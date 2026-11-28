@@ -42,7 +42,11 @@ export async function onRequestGet({ request, env }) {
   });
 }
 
+// The Meta Pixel setting is switched off until the client has paid for it; set to true to switch it on
+const META_PIXEL_ENABLED = false;
+
 export async function onRequestPost({ request, env }) {
+  if (!META_PIXEL_ENABLED) return json({ error: 'Not available.' }, 404);
   if (!isConfigured(env)) return json({ error: 'Orders are not set up yet.' }, 503);
   const admin = await requireAdmin(request, env);
   if (admin.error) return json({ error: admin.error }, admin.status);

@@ -979,9 +979,11 @@
   }
 
   /* Meta Pixel: the ID every page uses for Facebook and Instagram ads tracking (assets/pixel.js) */
+  // The card is in admin/index.html only while the Meta Pixel is switched on for the client
   var pixelForm = settingsSection.querySelector('[data-pixel-form]');
 
   function showPixel(meta) {
+    if (!pixelForm) return;
     var card = service('meta');
     var note = card.card.querySelector('[data-service-note]');
     var actions = card.card.querySelector('[data-service-actions]');
@@ -1021,7 +1023,7 @@
     });
   }
 
-  pixelForm.addEventListener('submit', function (event) {
+  if (pixelForm) pixelForm.addEventListener('submit', function (event) {
     event.preventDefault();
     savePixel(pixelForm.elements.pixelId.value.replace(/\s/g, ''));
   });
