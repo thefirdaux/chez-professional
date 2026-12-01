@@ -2821,7 +2821,6 @@ main > .lp-perks, main > .lp-struggle, main > .lp-cost, main > .lp-instant, main
 .lp-step__no { color: #1d1d1f; }
 .lp-step__meta, .lp-step__ticks li { color: #424245; }
 .lp-step__dot { background: #424245; }
-.lp-step__ticks li { background-image: url('assets/home/check-dark.svg'); }
 
 /* Routine cards, tidied: a large product picture beside the name, then two short points.
    The points use the card's full width. */
@@ -2832,4 +2831,17 @@ main > .lp-perks, main > .lp-struggle, main > .lp-cost, main > .lp-instant, main
 .lp-step__meta { margin-top: 0; }
 .lp-step__ticks { margin-top: 14px; }
 /* Step 3's photo: frame from the bottle down to her chin, so her whole face shows above the panel */
-.lp-step__photo--tonic { object-position: 50% 16%; }
+
+/* Routine cards v3 (Figma 91:237): beige card, square photo, bigger bottle */
+.lp-step, .lp-step__panel { background: rgba(235, 214, 195, .71); }
+.lp-step { min-height: 511px; }
+.lp-step__photo { height: auto; aspect-ratio: 1 / 1; object-position: 50% 0; background: transparent; }
+.lp-step__panel { padding: 9px 8px 24px; }
+.lp-step__head { gap: 8px; }
+.lp-step__head .lp-step__thumb { width: 92px; height: 115px; object-fit: contain; object-position: center; }
+.lp-step__body, .lp-step__no, .lp-step__name { color: #000; }
+.lp-step__head > div { display: flex; flex-direction: column; gap: 4px; }
+.lp-step__name, .lp-step__meta { margin-top: 0; }
+.lp-step__meta { font-size: var(--ap-caption); line-height: var(--ap-caption-lh); letter-spacing: var(--ap-caption-ls); color: #000; }
+.lp-step__ticks { gap: 8px; margin-top: 12px; }
+.lp-step__ticks li { color: #000; padding-left: 28px; min-height: 20px; background-image: url('assets/home/check-black.svg'); background-size: 20px 20px; background-position: 0 0; }
