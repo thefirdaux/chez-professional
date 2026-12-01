@@ -476,6 +476,10 @@ var linkedSection = (function () {
       onScreen = true;
     }
 
+    // Always start at the first step: a reload can bring back where the row was scrolled to
+    autoScrolling = true;
+    autoTimer = setTimeout(function () { autoScrolling = false; }, 300);
+    row.scrollLeft = 0;
     active = -1;
     setActive(0);
     render();

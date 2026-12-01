@@ -2743,3 +2743,75 @@ main > .lp-perks, main > .lp-struggle, main > .lp-cost, main > .lp-instant, main
   .page--home .lp-instant__image { max-width: 480px; margin-left: auto; margin-right: auto; }
   .page--home .lp-cost__eyebrow, .page--home .lp-cost__title, .page--home .lp-routine__intro { max-width: 1200px; margin-left: auto; margin-right: auto; text-align: center; }
 }
+
+/* ---------- Home page type, following apple.com ----------
+   Phones (apple.com below 735px): Headline 32/36, Section 28/32, Card title 21/25, Eyebrow and Body 17,
+   Small 14/20, Caption 12/16, SF Pro with Apple's letter-spacing. Computers use the site's existing
+   apple.com desktop sizes (--type-* in :root). */
+:root {
+  --ap-headline: 32px;  --ap-headline-lh: 36px;  --ap-headline-ls: 0.004em;
+  --ap-section: 28px;   --ap-section-lh: 32px;   --ap-section-ls: 0.007em;
+  --ap-card: 21px;      --ap-card-lh: 25px;      --ap-card-ls: 0.011em;
+  --ap-body: 17px;      --ap-body-lh: 25px;      --ap-body-ls: -0.022em;
+  --ap-small: 14px;     --ap-small-lh: 20px;     --ap-small-ls: -0.016em;
+  --ap-caption: 12px;   --ap-caption-lh: 16px;   --ap-caption-ls: -0.01em;
+  --ap-grey: #6e6e73;
+}
+
+/* Headlines */
+.lp-struggle__title,
+.lp-instant__title,
+.lp-routine__title {
+  font-size: var(--ap-headline); line-height: var(--ap-headline-lh); letter-spacing: var(--ap-headline-ls); font-weight: 600;
+}
+.lp-instant__accent { font-weight: 600; }
+
+/* Section headings */
+.lp-hero__title,
+.lp-cost__title {
+  font-size: var(--ap-section); line-height: var(--ap-section-lh); letter-spacing: var(--ap-section-ls); font-weight: 600;
+}
+
+/* Eyebrows above headings */
+.lp-cost__eyebrow,
+.lp-routine__eyebrow {
+  font-size: var(--ap-body); line-height: 21px; letter-spacing: var(--ap-body-ls); font-weight: 600;
+}
+.lp-routine__eyebrow { color: var(--ap-grey); }
+.lp-routine__title, .lp-cost__title { margin-top: 8px; }
+
+/* Seller card */
+.lp-seller__name { font-size: var(--ap-body); line-height: 21px; letter-spacing: var(--ap-body-ls); font-weight: 600; }
+.lp-chip { font-size: var(--ap-small); line-height: 18px; letter-spacing: var(--ap-small-ls); }
+
+/* Perk squares */
+.lp-perk__title { font-size: var(--ap-body); line-height: 21px; letter-spacing: var(--ap-body-ls); font-weight: 600; }
+.lp-perk__text { font-size: var(--ap-small); line-height: 18px; letter-spacing: var(--ap-small-ls); color: var(--ap-grey); }
+
+/* Captions over the struggle photos */
+.lp-photo-card p { font-size: var(--ap-card); line-height: var(--ap-card-lh); letter-spacing: var(--ap-card-ls); font-weight: 600; }
+
+/* Stories under the cost photos */
+.lp-story__title { font-size: var(--ap-body); line-height: 21px; letter-spacing: var(--ap-body-ls); font-weight: 600; }
+.lp-story__text { font-size: var(--ap-small); line-height: var(--ap-small-lh); letter-spacing: var(--ap-small-ls); color: #424245; }
+
+/* Button */
+.lp-instant__cta { padding: 12px 22px; font-size: var(--ap-body); line-height: 21px; letter-spacing: var(--ap-body-ls); font-weight: 400; }
+
+/* Routine cards */
+.lp-step__no { font-size: var(--ap-caption); line-height: var(--ap-caption-lh); letter-spacing: var(--ap-caption-ls); font-weight: 600; }
+.lp-step__name { font-size: var(--ap-card); line-height: var(--ap-card-lh); letter-spacing: var(--ap-card-ls); font-weight: 600; }
+.lp-step__meta { font-size: var(--ap-small); line-height: var(--ap-small-lh); letter-spacing: var(--ap-small-ls); }
+.lp-step__ticks li { font-size: var(--ap-small); line-height: var(--ap-small-lh); letter-spacing: var(--ap-small-ls); background-position: 0 3px; }
+
+@media (min-width: 768px) {
+  .page--home {
+    --ap-headline: var(--type-headline); --ap-headline-lh: var(--type-headline-lh); --ap-headline-ls: var(--type-headline-ls);
+    --ap-section: var(--type-section);   --ap-section-lh: var(--type-section-lh);   --ap-section-ls: var(--type-section-ls);
+    --ap-card: 24px; --ap-card-lh: 28px; --ap-card-ls: 0.009em;
+  }
+}
+/* "by Chez Professional • 280ml" reads as one line of text and wraps like text */
+.lp-step__meta { display: block; }
+.lp-step__dot { display: inline-block; margin: 0 4px; vertical-align: middle; }
+.lp-step__size { white-space: nowrap; }
