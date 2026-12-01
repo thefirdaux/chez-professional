@@ -2461,3 +2461,192 @@ select.field__input {
   .site-footer__company { text-align: right; align-items: flex-end; }
   .site-footer__social { justify-content: flex-end; }
 }
+
+/* ==========================================================================
+   Home page from the Figma design (Dec 2026): a mobile sales page.
+   Sizes follow the 402px-wide design; on computers the content sits in a centred column.
+   ========================================================================== */
+.lp-hero, .lp-perks, .lp-struggle, .lp-cost, .lp-instant, .lp-routine, .lp-shop { overflow: hidden; }
+.lp-hero, .lp-perks, .lp-cost, .lp-routine { background: var(--color-beige); }
+.lp-struggle, .lp-instant, .lp-shop { background: #fff; }
+main > .lp-perks, main > .lp-struggle, main > .lp-cost, main > .lp-instant, main > .lp-routine, main > .lp-shop { margin-top: 0; }
+
+/* Horizontal rows of cards that scroll sideways */
+.lp-row {
+  display: flex;
+  gap: 16px;
+  margin: 0;
+  padding: 0 var(--gutter);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-left: var(--gutter);
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.lp-row::-webkit-scrollbar { display: none; }
+.lp-row > li { flex: 0 0 auto; scroll-snap-align: start; }
+
+/* Hero */
+.lp-hero { padding: 25px var(--gutter) 44px; text-align: center; }
+.lp-hero__title { font-size: 24px; line-height: 29px; font-weight: 600; }
+.lp-hero__title span:not(.visually-hidden) { display: block; }
+.lp-seller {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 16px;
+  padding: 10px;
+  border-radius: 16px;
+  background: #f5f5f5;
+  filter: drop-shadow(0 4px 2px rgba(0, 0, 0, 0.25));
+  text-align: left;
+}
+.lp-seller__avatar { width: 56px; height: 56px; flex: none; }
+.lp-seller__info { display: flex; flex-direction: column; gap: 8px; }
+.lp-seller__name { font-size: 14px; line-height: 17px; font-weight: 600; }
+.lp-seller__chips { display: flex; gap: 8px; }
+.lp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: #d9d9d9;
+  font-size: 12px;
+  line-height: 14px;
+  white-space: pre;
+}
+.lp-chip img { width: 15px; height: 14px; margin: 1px 0 1px 0; }
+.lp-hero__image { width: 274px; height: 411px; margin: 16px auto 0; object-fit: cover; opacity: 0.8; }
+
+/* Perks: 2 x 2 white squares */
+.lp-perks { padding: 37px var(--gutter) 45px; }
+.lp-perks__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
+.lp-perk {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+  aspect-ratio: 1;
+  padding: 16px 10px;
+  border-radius: 16px;
+  background: #fff;
+}
+.lp-perk__title { font-size: 14px; line-height: 17px; font-weight: 600; }
+.lp-perk__text { font-size: 12px; line-height: 14px; }
+
+/* Struggle: photo cards with the caption over the top */
+.lp-struggle { padding: 25px 0 22px; }
+.lp-struggle__title { padding: 0 var(--gutter); font-size: 28px; line-height: 33px; font-weight: 600; text-align: center; }
+.lp-struggle__title span { display: block; }
+.lp-row--struggle { margin-top: 19px; }
+.lp-photo-card {
+  position: relative;
+  width: 274px;
+  height: 405px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #fff;
+}
+.lp-photo-card img { width: 100%; height: 100%; object-fit: cover; }
+.lp-photo-card p {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  height: 147px;
+  padding: 10px;
+  color: #fff;
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 600;
+  text-align: center;
+  text-wrap: balance;
+  justify-content: center;
+}
+
+/* Cost: photo, bold line and a short story under it */
+.lp-cost { padding: 23px 0 50px; }
+.lp-cost__eyebrow { padding: 0 18px; font-size: 16px; line-height: 19px; font-weight: 500; }
+.lp-cost__title { margin-top: 11px; padding: 0 18px; font-size: 24px; line-height: 29px; font-weight: 700; }
+.lp-cost__title span { display: block; }
+.lp-row--cost { margin-top: 34px; padding: 0 18px; scroll-padding-left: 18px; }
+.lp-story { display: flex; flex-direction: column; gap: 4px; width: 275px; }
+.lp-story img { width: 100%; height: 350px; margin-bottom: 12px; border-radius: 16px; object-fit: cover; background: #fff; }
+.lp-story__title { font-size: 12px; line-height: 14px; font-weight: 700; }
+.lp-story__text { font-size: 12px; line-height: 16px; }
+
+/* Instant result */
+.lp-instant { position: relative; padding-top: 21px; text-align: center; }
+.lp-instant__title { padding: 0 var(--gutter); font-size: 28px; line-height: 33px; font-weight: 600; }
+.lp-instant__accent { color: #fbae8a; font-weight: 700; }
+.lp-instant__cta {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  margin-top: 19px;
+  padding: 12px 24px;
+  border-radius: 99px;
+  background: #000;
+  color: var(--color-beige);
+  font-size: 12px;
+  line-height: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.lp-instant__image { position: relative; height: 409px; margin-top: 39px; overflow: hidden; }
+.lp-instant__image img {
+  position: absolute;
+  left: 0;
+  top: -20.46%;
+  width: 100%;
+  max-width: none;
+  height: 123.57%;
+  object-fit: cover;
+  object-position: top;
+}
+
+/* Routine: product cards with a rosy panel */
+.lp-routine { padding: 31px 0 30px; }
+.lp-routine__intro { padding: 0 var(--gutter); }
+.lp-routine__eyebrow { color: #757575; font-size: 13px; line-height: 16px; font-weight: 500; }
+.lp-routine__title { margin-top: 8px; font-size: 32px; line-height: 38px; font-weight: 700; }
+.lp-routine__title span { display: block; }
+.lp-row--routine { margin-top: 31px; }
+.lp-step { position: relative; width: 274px; height: 410px; overflow: hidden; border-radius: 16px; background: #fff; }
+.lp-step__photo { width: 100%; height: 404px; object-fit: cover; }
+.lp-step__panel { position: absolute; inset: auto 0 0; height: 140px; background: #cbb4ad; }
+.lp-step__thumb { position: absolute; left: 9px; top: 25px; height: 70px; width: 55px; object-fit: contain; object-position: top; }
+.lp-step__thumb--tonic, .lp-step__thumb--spray { top: 31px; }
+.lp-step__body { position: absolute; left: 69px; top: 7px; width: 180px; color: #fff; }
+.lp-step__body--low { top: 12px; }
+.lp-step__no { color: #000; font-size: 6px; line-height: 7px; font-weight: 500; }
+.lp-step__name { margin-top: 4px; font-size: 12px; line-height: 14px; font-weight: 700; }
+.lp-step__meta { display: flex; align-items: center; gap: 4px; font-size: 8px; line-height: 10px; }
+.lp-step__dot { width: 4px; height: 4px; border-radius: 4px; background: #fff; }
+.lp-step__ticks { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.lp-step__ticks li {
+  padding-left: 13px;
+  background: url('assets/home/check.svg') no-repeat 0 1px / 8px 8px;
+  font-size: 8px;
+  line-height: 10px;
+}
+
+/* Dots under the routine row: the current card is a long pill */
+.lp-dots { display: flex; justify-content: center; gap: 6px; margin-top: 30px; }
+.lp-dots span { width: 11px; height: 11px; border-radius: 99px; background: #cbb4ad; transition: width 0.25s ease; }
+.lp-dots span.is-active { width: 52px; background: linear-gradient(90deg, rgba(235, 214, 195, 0.71) 0 30px, #cbb4ad 30px); }
+
+/* Shop (kept from the old home page) */
+.lp-shop { padding: 40px 0 48px; }
+.lp-shop__title { padding: 0 var(--gutter); font-size: 28px; line-height: 33px; font-weight: 700; text-align: center; }
+.lp-shop .shop-block { margin-top: 32px; }
+
+@media (min-width: 768px) {
+  /* Keep the phone design in a readable centred column on computers */
+  .page--home .lp-hero { padding-left: max(var(--gutter), calc((100% - 560px) / 2)); padding-right: max(var(--gutter), calc((100% - 560px) / 2)); }
+  .page--home .lp-perks__grid { max-width: 560px; margin-left: auto; margin-right: auto; }
+  .page--home .lp-row { justify-content: safe center; }
+  .page--home .lp-instant__image { max-width: 560px; height: 560px; margin-left: auto; margin-right: auto; }
+  .page--home .lp-cost__eyebrow, .page--home .lp-cost__title, .page--home .lp-routine__intro { max-width: 1200px; margin-left: auto; margin-right: auto; text-align: center; }
+}

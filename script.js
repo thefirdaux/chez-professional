@@ -402,3 +402,28 @@ var linkedSection = (function () {
     update();
   });
 })();
+
+/* ---------- Dots under the 4-step routine row ---------- */
+(function () {
+  document.querySelectorAll('[data-dots-for]').forEach(function (row) {
+    var dots = document.querySelector('[data-dots="' + row.getAttribute('data-dots-for') + '"]');
+    if (!dots) return;
+    var cards = Array.prototype.slice.call(row.children);
+    cards.forEach(function () { dots.appendChild(document.createElement('span')); });
+    function update() {
+      // the card whose left edge is nearest the row's left padding
+      var edge = row.getBoundingClientRect().left + parseFloat(getComputedStyle(row).paddingLeft);
+      var left = row.scrollLeft, best = 0, bestGap = Infinity;
+      cards.forEach(function (card, i) {
+        var gap = Math.abs(card.getBoundingClientRect().left - edge);
+        if (gap < bestGap) { bestGap = gap; best = i; }
+      });
+      // at the far right the last card is the current one
+      if (left + row.clientWidth >= row.scrollWidth - 2) best = cards.length - 1;
+      Array.prototype.forEach.call(dots.children, function (d, i) { d.classList.toggle('is-active', i === best); });
+    }
+    row.addEventListener('scroll', function () { window.requestAnimationFrame(update); }, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  });
+})();

@@ -69,7 +69,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=255cec7a">
+  <link rel="stylesheet" href="styles.css?v=06700ab0">
 </head>
 <body>
   <div class="page page--home">
@@ -87,323 +87,178 @@
     </header>
 
     <main id="top">
-      <!-- Hero -->
-      <section class="hero section--beige">
-        <div class="section-intro">
-          <h1 class="section-title text-title1"><span class="visually-hidden">Chez Professional: </span><span>Penjagaan Rambut Profesional.</span> <span class="accent">Khas untuk anda.</span></h1>
-          <p class="text-body"><span class="line">Temui keperluan penjagaan rambut anda,</span> <span class="line">daripada penjagaan akar hingga rawatan keratin,</span><br class="br-desktop"> <span class="line">direka untuk melengkapi rutin harian anda.</span></p>
+      <!-- Hero: the everyday worry, Chez Hamdan, and Leave In Keratin Spray -->
+      <section class="lp-hero">
+        <h1 class="lp-hero__title"><span class="visually-hidden">Chez Professional: </span><span>Selalu blow &amp; iron rambut</span> <span>tapi takut rambut rosak ?</span></h1>
+        <div class="lp-seller">
+          <img class="lp-seller__avatar" src="assets/home/avatar.svg" alt="" width="56" height="56">
+          <div class="lp-seller__info">
+            <p class="lp-seller__name">Chez. hamdan</p>
+            <div class="lp-seller__chips">
+              <span class="lp-chip"><img src="assets/home/star.svg" alt="" width="15" height="14">4.8</span>
+              <span class="lp-chip">12.0k&nbsp; terjual</span>
+            </div>
+          </div>
         </div>
-        <div class="crop section-image hero__image">
-          <img class="cover" src="assets/hero-banner.png?v=7d73bdc0" srcset="assets/hero-banner.png?v=7d73bdc0 900w, assets/hero-banner-1264.webp 1264w" sizes="(min-width: 768px) 92.5vw, calc(100vw - 32px)" alt="Keratin shampoo, keratin mask, keratin spray dan hair tonic Chez Professional">
+        <img class="lp-hero__image" src="assets/home/hero-spray.png" alt="Leave In Keratin Spray Chez Professional" width="274" height="411">
+      </section>
+
+      <!-- Four reasons to buy -->
+      <section class="lp-perks" aria-label="Kelebihan">
+        <ul class="lp-perks__grid">
+          <li class="lp-perk"><p class="lp-perk__title">Tak perlu Bilas</p><p class="lp-perk__text">Spray dan terus<br>gayakan</p></li>
+          <li class="lp-perk"><p class="lp-perk__title">Kelembapan tambahan</p><p class="lp-perk__text">Rambut lembut dan<br>tak kering</p></li>
+          <li class="lp-perk"><p class="lp-perk__title">Lindungi daripada haba</p><p class="lp-perk__text">Pengering rambut dan pelurus rambut</p></li>
+          <li class="lp-perk"><p class="lp-perk__title">Pos seluruh Malaysia</p><p class="lp-perk__text">RM8 Semenanjung<br>melalui J&amp;T</p></li>
+        </ul>
+      </section>
+
+      <!-- Hair that is hard to manage -->
+      <section class="lp-struggle" aria-labelledby="lp-struggle-title">
+        <h2 class="lp-struggle__title" id="lp-struggle-title"><span>Rambut susah diurus.</span> <span>Setiap hari.</span></h2>
+        <ul class="lp-row lp-row--struggle">
+          <li class="lp-photo-card">
+            <img src="assets/home/struggle-comb.jpg" alt="Wanita menyikat rambut kusut selepas mandi" width="274" height="405" loading="lazy">
+            <p>Bergelut dengan sikat selepas mandi. Lebih banyak tarikan menyebabkan rambut putus.</p>
+          </li>
+          <li class="lp-photo-card">
+            <img src="assets/home/struggle-heat.jpg" alt="Wanita menggunakan alat panas pada rambut" width="274" height="405" loading="lazy">
+            <p>Haba tanpa perlindungan dan rambut kering, hari demi hari.</p>
+          </li>
+          <li class="lp-photo-card">
+            <img src="assets/home/struggle-chemical.jpg" alt="Rambut yang menjalani rawatan kimia di salon" width="274" height="405" loading="lazy">
+            <p>Rawatan kimia berulang boleh menyebabkan rambut kering, rapuh, dan mudah putus.</p>
+          </li>
+        </ul>
+      </section>
+
+      <!-- When it keeps happening -->
+      <section class="lp-cost" aria-labelledby="lp-cost-title">
+        <p class="lp-cost__eyebrow">Bila keadaan ini berulang</p>
+        <h2 class="lp-cost__title" id="lp-cost-title"><span>Rambut rosak setiap hari,</span> <span>bil salon pada setiap bulan</span></h2>
+        <ul class="lp-row lp-row--cost">
+          <li class="lp-story">
+            <img src="assets/home/pain-mirror.jpg" alt="Wanita melihat rambut kusutnya di cermin" width="275" height="350" loading="lazy">
+            <p class="lp-story__title">Hilang keyakinan depan cermin.</p>
+            <p class="lp-story__text">Kusut, kembang dan kusam. Gaya apa pun, rambut tetap nampak tak terurus setiap hari.</p>
+          </li>
+          <li class="lp-story">
+            <img src="assets/home/pain-cut.jpg" alt="Hujung rambut kering dipotong" width="275" height="350" loading="lazy">
+            <p class="lp-story__title">Terpaksa potong rambut</p>
+            <p class="lp-story__text">Hujung rambut yang kering dan bercabang tak boleh disambung semula. Rambut panjang yang dijaga bertahun-tahun terpaksa dipendekkan.</p>
+          </li>
+          <li class="lp-story">
+            <img src="assets/home/pain-salon.jpg" alt="Wanita di salon menerima rawatan rambut" width="275" height="350" loading="lazy">
+            <p class="lp-story__title">Duit habis di salon.</p>
+            <p class="lp-story__text">Rawatan demi rawatan untuk “selamatkan” rambut. Ratusan ringgit setiap sesi, dan kitarannya berulang.</p>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Instant result -->
+      <section class="lp-instant" aria-labelledby="lp-instant-title">
+        <h2 class="lp-instant__title" id="lp-instant-title"><span class="lp-instant__accent">Instant result</span> selepas semburan</h2>
+        <a class="lp-instant__cta" href="#rutin">Lihat cara untuk dapat rambut sihat</a>
+        <div class="lp-instant__image">
+          <img src="assets/home/instant-result.png" alt="Semburan halus daripada botol Chez Professional" width="840" height="1260" loading="lazy">
         </div>
       </section>
 
-      <!-- Main product -->
-      <section class="main-product section--beige" id="keratin">
-        <div class="section-intro">
-          <h2 class="section-title section-title--accent text-title1"><span>Keratin kualiti salon.</span> <span>Kini di rumah.</span></h2>
-          <p class="text-body">Nikmati penjagaan rambut kualiti salon di rumah dengan rawatan keratin yang menyuburkan, melicinkan dan memulihkan rambut anda, untuk hasil yang lebih lembut dan kelihatan lebih sihat.</p>
+      <!-- 4-step routine -->
+      <section class="lp-routine" id="rutin" aria-labelledby="lp-routine-title">
+        <div class="lp-routine__intro">
+          <p class="lp-routine__eyebrow">Kenali produk Chez Professional</p>
+          <h2 class="lp-routine__title" id="lp-routine-title"><span>Rutin 4 langkah</span> <span>untuk rambut lebih sihat</span></h2>
         </div>
-        <div class="crop section-image main-product__poster">
-          <img class="cover" src="assets/keratin-poster.png" alt="Keratin Treatment Shampoo, Keratin Treatment Mask dan Leave-in Keratin Spray di atas blok pameran">
-        </div>
+        <ul class="lp-row lp-row--routine" data-dots-for="routine">
+          <li class="lp-step">
+            <img class="lp-step__photo" src="assets/home/step-shampoo.jpg" alt="Wanita mencuci rambut dengan syampu" width="274" height="404" loading="lazy">
+            <div class="lp-step__panel">
+              <img class="lp-step__thumb lp-step__thumb--shampoo" src="assets/home/thumb-shampoo.png" alt="" loading="lazy">
+              <div class="lp-step__body">
+                <p class="lp-step__no">Langkah 1</p>
+                <p class="lp-step__name">Keratin Treatment Shampoo</p>
+                <p class="lp-step__meta">by Chez Professional <span class="lp-step__dot"></span> 280ml</p>
+                <ul class="lp-step__ticks">
+                  <li>Membantu meningkatkan kadar kelembapan rambut</li>
+                  <li>Merawat struktur rambut untuk menguatkan dan menyihatkan rambut</li>
+                  <li>Tiada kandungan SLS dan Paraben yang menyingkirkan protein rambut</li>
+                </ul>
+              </div>
+            </div>
+          </li>
+          <li class="lp-step">
+            <img class="lp-step__photo" src="assets/home/step-mask.jpg" alt="Wanita menyapu mask rambut" width="274" height="404" loading="lazy">
+            <div class="lp-step__panel">
+              <img class="lp-step__thumb lp-step__thumb--mask" src="assets/home/thumb-mask.png" alt="" loading="lazy">
+              <div class="lp-step__body">
+                <p class="lp-step__no">Langkah 2</p>
+                <p class="lp-step__name">Keratin Treatment Mask</p>
+                <p class="lp-step__meta">by Chez Professional <span class="lp-step__dot"></span> 280ml</p>
+                <ul class="lp-step__ticks">
+                  <li>Memulihkan rambut rosak dengan mengembalikan protein keratin akibat pelunturan, pewarnaan, dan haba</li>
+                  <li>Mengawal rambut mengembang dan kusut agar lebih licin, terurus dan mudah digayakan.</li>
+                </ul>
+              </div>
+            </div>
+          </li>
+          <li class="lp-step">
+            <img class="lp-step__photo" src="assets/home/step-tonic.jpg" alt="Hair tonic disembur ke kulit kepala" width="274" height="406" loading="lazy">
+            <div class="lp-step__panel">
+              <img class="lp-step__thumb lp-step__thumb--tonic" src="assets/home/thumb-tonic.png" alt="" loading="lazy">
+              <div class="lp-step__body lp-step__body--low">
+                <p class="lp-step__no">Langkah 3</p>
+                <p class="lp-step__name">Root Booster Hair Tonic</p>
+                <p class="lp-step__meta">by Chez Professional <span class="lp-step__dot"></span> 135ml</p>
+                <ul class="lp-step__ticks">
+                  <li>Menangani pelbagai masalah kulit kepala untuk rambut lebih sihat.</li>
+                  <li>Membantu mengurankan rambut gugur dan menggalakkan pertumbuhan rambut lebih lebat.</li>
+                </ul>
+              </div>
+            </div>
+          </li>
+          <li class="lp-step">
+            <img class="lp-step__photo" src="assets/home/step-spray.jpg" alt="Keratin spray disembur pada rambut" width="275" height="405" loading="lazy">
+            <div class="lp-step__panel">
+              <img class="lp-step__thumb lp-step__thumb--spray" src="assets/home/thumb-spray.png" alt="" loading="lazy">
+              <div class="lp-step__body lp-step__body--low">
+                <p class="lp-step__no">Langkah 4</p>
+                <p class="lp-step__name">Leave In Keratin Spray</p>
+                <p class="lp-step__meta">by Chez Professional <span class="lp-step__dot"></span> 135ml</p>
+                <ul class="lp-step__ticks">
+                  <li>Tak perlu bilas selepas sembur.</li>
+                  <li>Menangani pelbagai masalah kulit kepala untuk rambut lebih sihat.</li>
+                  <li>Membantu mengurankan rambut gugur dan menggalakkan pertumbuhan rambut lebih lebat.</li>
+                </ul>
+              </div>
+            </div>
+          </li>
+        </ul>
+        <div class="lp-dots" data-dots="routine" aria-hidden="true"></div>
       </section>
 
-      <!-- Keratin Shampoo & Mask -->
-      <section class="keratin section--beige" id="keratin-shampoo-mask">
-        <div class="section-intro">
-          <h2 class="section-title section-title--stack text-title1"><span>Kembalikan <span class="accent-olive">kelembapan</span>.</span> <span>Kuatkan setiap helai.</span></h2>
-        </div>
-
-        <div class="duo">
-          <div class="crop duo__image">
-            <img src="assets/keratin-shampoo-mask.png" srcset="assets/keratin-shampoo-mask.png 600w, assets/keratin-shampoo-mask-1024.webp 1024w" sizes="(min-width: 768px) max(580px, 45vw), 217px" alt="Keratin Treatment Shampoo dan Keratin Treatment Mask, 280ml setiap satu" style="width:122.36%;height:133.03%;left:-7.38%;top:-14.98%">
-          </div>
-          <div class="duo__label duo__label--left">
-            <span class="duo__brand">CHEZ PROFESSIONAL</span>
-            <span class="duo__name">KERATIN<br class="br-mobile"> TREATMENT<br>SHAMPOO</span>
-            <span class="duo__size">280ml</span>
-            <span class="duo__sold" data-sold="shampoo-1"></span>
-          </div>
-          <div class="duo__label duo__label--right">
-            <span class="duo__brand">CHEZ PROFESSIONAL</span>
-            <span class="duo__name">KERATIN<br class="br-mobile"> TREATMENT<br>MASK</span>
-            <span class="duo__size">280ml</span>
-            <span class="duo__sold" data-sold="mask-1"></span>
-          </div>
-        </div>
-
-        <div class="keratin__details">
-        <dl class="product-list">
-          <div class="product-list__item">
-            <dt class="text-callout-emphasized product-list__caps">Keratin Treatment Shampoo</dt>
-            <dd class="text-subheadline">Direka untuk menyuburkan dan menjaga rambut anda. Formula ini membantu meningkatkan kelembapan, memperbaiki struktur rambut dan mengurangkan kekakuan akibat air laut.</dd>
-          </div>
-          <div class="product-list__item">
-            <dt class="text-callout-emphasized product-list__caps">Keratin Treatment Mask</dt>
-            <dd class="text-subheadline">Melembapkan rambut kering dan rapuh secara mendalam untuk helaian yang lebih lembut dan sihat. Menggantikan protein keratin untuk membaiki kerosakan akibat peluntur, pewarna rambut dan alat penggayaan panas.</dd>
-          </div>
-          <div class="product-list__item">
-            <dt class="text-callout-emphasized">TANPA SLS. Tanpa Paraben.</dt>
-            <dd class="text-subheadline">SLS boleh menghilangkan minyak semula jadi sehingga rambut dan kulit kepala terasa kering, manakala paraben ialah bahan pengawet untuk menghalang pertumbuhan bakteria dan kulat dalam produk penjagaan rambut. Formula kami bebas daripada kedua-duanya, sesuai untuk anda yang mahukan pencucian lebih lembut tanpa paraben.</dd>
-          </div>
-        </dl>
-        <div class="crop keratin__side-image">
-          <img src="assets/keratin-shampoo-mask.png" srcset="assets/keratin-shampoo-mask.png 600w, assets/keratin-shampoo-mask-1024.webp 1024w" sizes="max(491px, 38vw)" alt="" loading="lazy" style="width:122.36%;height:133.03%;left:-7.38%;top:-14.98%">
-        </div>
-        </div>
-
-        <!-- Hair transformation -->
-        <div class="transformation" id="transformation">
-          <h2 class="text-title3 transformation__title"><span class="line">Mulakan transformasi rambut anda sekarang</span><br class="br-desktop"> <span class="line">dengan rutin penjagaan rambut profesional kami.</span></h2>
-          <ul class="carousel" aria-label="Hasil pada rambut">
-            <li class="carousel__item">
-              <div class="crop carousel__image">
-                <img src="assets/hair-strength.png" alt="Sebelum dan selepas: rambut lurus perang, anti-patah dan lebih kuat" style="width:129.93%;height:100%;left:-14.97%;top:3.49%">
-              </div>
-              <p class="carousel__caption">Anti-patah &amp;<br>lebih kuat.</p>
-            </li>
-            <li class="carousel__item">
-              <div class="crop carousel__image">
-                <img class="cover" src="assets/hair-curly.png" alt="Sebelum dan selepas: rambut kerinting gelap">
-              </div>
-              <p class="carousel__caption">Rambut Kerinting.</p>
-            </li>
-            <li class="carousel__item">
-              <div class="crop carousel__image">
-                <img class="cover" src="assets/hair-frizz.png" alt="Sebelum dan selepas: kawalan rambut kembang">
-              </div>
-              <p class="carousel__caption">Kawal Rambut Kembang.</p>
-            </li>
-          </ul>
-        </div>
-
-        <div class="reviews">
-          <h3 class="text-title3 reviews__title">Ulasan Produk</h3>
-          <ul class="reviews__list" aria-label="Ulasan Keratin Shampoo dan Mask">
-            <li class="review-card">
-              <div class="review-card__meta">
-                <img src="assets/icon-tiktok.svg?v=2c7d9041" alt="TikTok" width="16" height="16">
-                <img src="assets/stars-5.svg?v=d3b4f43a" alt="5 daripada 5 bintang" width="80" height="16">
-              </div>
-              <p>Item Chez tak pernah mengecewakan, yang penting consistency. Pocket friendly 1st wash, dah rasa lembut.. wangi pon wangi.. from shampoo to serum, semua memang A++</p>
-            </li>
-            <li class="review-card">
-              <div class="review-card__meta">
-                <img src="assets/icon-tiktok.svg?v=2c7d9041" alt="TikTok" width="16" height="16">
-                <img src="assets/stars-5.svg?v=d3b4f43a" alt="5 daripada 5 bintang" width="80" height="16">
-              </div>
-              <p>Saya ni masalah rambut tebal dan kasar. So bila color rambut, rambut akan jadi kejung sikit. But suprisingly even pakai shampoo je pon da buat rambut soft gila! Dah la harga murah....</p>
-            </li>
-            <li class="review-card">
-              <div class="review-card__meta">
-                <img src="assets/icon-tiktok.svg?v=2c7d9041" alt="TikTok" width="16" height="16">
-                <img src="assets/stars-5.svg?v=d3b4f43a" alt="5 daripada 5 bintang" width="80" height="16">
-              </div>
-              <p>Baru first time try, scalp memang rasa ringan sangat. Selalunya hari-hari kena basuh ni, ni 2 hari sekali basuh pun scalp tak oily. Memang rasa scalp clean sangat.</p>
-            </li>
-          </ul>
-        </div>
-
-        <div class="shop-block shop-block--keratin" id="shop-keratin">
-          <h3 class="text-title3">Beli Produk</h3>
+      <!-- Shop: kept so visitors can still buy from the home page (not in the Figma design) -->
+      <section class="lp-shop" id="beli" aria-labelledby="lp-shop-title">
+        <h2 class="lp-shop__title" id="lp-shop-title">Beli Produk</h2>
+        <div class="shop-block" id="keratin-shampoo-mask">
+          <h3 class="text-title3">Keratin Shampoo &amp; Mask</h3>
           <ul class="shop" data-shop="keratin" aria-label="Beli Keratin Shampoo dan Mask"></ul>
         </div>
-      </section>
-
-      <!-- Keratin Spray -->
-      <section class="spray section--beige" id="keratin-spray">
-        <div class="section-intro">
-          <h2 class="section-title section-title--stack text-title1"><span>Rambut Licin.</span> <span class="accent">Perlindungan Berpanjangan.</span></h2>
-          <p class="section-sold" data-sold="spray-1" hidden></p>
-        </div>
-        <img class="spray__image" src="assets/keratin-spray-hero.png" srcset="assets/keratin-spray-hero.png 466w, assets/keratin-spray-hero-1024.webp 1024w" sizes="(min-width: 768px) max(487px, 38vw), 274px" alt="Leave-in Keratin Spray Chez Professional" width="274" height="411">
-        <p class="section-copy text-body">Rambut lebih mudah diurus dengan kelembapan berpanjangan, perlindungan haba dan tambahan keratin. Rambut anda jadi lebih lembut, sihat dan mudah digayakan.</p>
-        <ul class="benefits spray__benefits" aria-label="Kelebihan Keratin Spray">
-          <li class="benefit-card">
-            <img class="benefit-card__image" src="assets/benefit-control.jpg" alt="Wanita mengeringkan dan menyikat rambutnya" loading="lazy">
-            <p class="benefit-card__text text-body"><span>Rambut lebih mudah dikawal<br> dan diurus</span></p>
-          </li>
-          <li class="benefit-card">
-            <img class="benefit-card__image" src="assets/benefit-moisture.jpg" alt="Rambut panjang yang licin dan lembap" loading="lazy">
-            <p class="benefit-card__text text-body"><span>Memberi kelembapan tambahan kepada rambut anda.</span></p>
-          </li>
-          <li class="benefit-card">
-            <img class="benefit-card__image" src="assets/benefit-heat.png" alt="Rambut digayakan dengan alat panas" loading="lazy">
-            <p class="benefit-card__text text-body"><span>Melindungi rambut anda daripada haba pengering rambut / pelurus rambut</span></p>
-          </li>
-          <li class="benefit-card">
-            <img class="benefit-card__image" src="assets/benefit-keratin.jpg" alt="Rambut yang sihat, lembut dan licin" loading="lazy">
-            <p class="benefit-card__text text-body"><span>Diperkaya dengan protein keratin untuk rambut yang lebih sihat, lembut dan licin.</span></p>
-          </li>
-        </ul>
-        <div class="reviews">
-          <h3 class="text-title3 reviews__title">Ulasan Produk</h3>
-          <ul class="reviews__list" aria-label="Ulasan Keratin Spray">
-            <li class="review-card">
-              <div class="review-card__meta">
-                <img src="assets/icon-tiktok.svg?v=2c7d9041" alt="TikTok" width="16" height="16">
-                <img src="assets/stars-5.svg?v=d3b4f43a" alt="5 daripada 5 bintang" width="80" height="16">
-              </div>
-              <p>This was my 3rd purchase from this awesome seller. Very high quality product made by very professional hair stylist. Highly recommended to buy. Just follow the guideline and enjoy.</p>
-            </li>
-            <li class="review-card">
-              <div class="review-card__meta">
-                <img src="assets/icon-tiktok.svg?v=2c7d9041" alt="TikTok" width="16" height="16">
-                <img src="assets/stars-5.svg?v=d3b4f43a" alt="5 daripada 5 bintang" width="80" height="16">
-              </div>
-              <p>Keratin spray memang superb. Lepas cuci rambut, pakai hair tonic, wajib yer spray keratin ni.. wangi, rambut lembut, senang sikat yer..</p>
-            </li>
-            <li class="review-card">
-              <div class="review-card__meta">
-                <img src="assets/icon-tiktok.svg?v=2c7d9041" alt="TikTok" width="16" height="16">
-                <img src="assets/stars-5.svg?v=d3b4f43a" alt="5 daripada 5 bintang" width="80" height="16">
-              </div>
-              <p>This is my 2nd bottle. Rambut frizzy and dry spray leave in keratin ni on damp hair, rambut jadi lembut tak kusut after blow dry. Lurve sangat</p>
-            </li>
-          </ul>
-        </div>
-        <div class="shop-block">
-          <h3 class="text-title3">Beli Produk</h3>
+        <div class="shop-block" id="keratin-spray">
+          <h3 class="text-title3">Leave In Keratin Spray</h3>
           <ul class="shop" data-shop="spray" aria-label="Beli Keratin Spray"></ul>
         </div>
-      </section>
-
-      <!-- Hair Tonic -->
-      <section class="tonic section--beige" id="hair-tonic">
-        <div class="section-intro">
-          <h2 class="section-title section-title--stack text-title1"><span>Rawatan Kulit Kepala dan</span> <span>Galakkan Pertumbuhan Rambut.</span></h2>
-          <p class="section-sold" data-sold="tonic-1" hidden></p>
-        </div>
-        <div class="crop section-image tonic__image">
-          <img class="cover" src="assets/hair-tonic-product.png" srcset="assets/hair-tonic-product.png 804w, assets/hair-tonic-product-1024.webp 1024w" sizes="(min-width: 768px) max(731px, 57vw), calc(100vw - 32px)" alt="Root Booster Hair Tonic Chez Professional">
-        </div>
-        <p class="section-copy text-body">Tonik harian yang menyegarkan untuk menjaga kulit kepala, membantu mengekalkan kelembapan dan menjadikan rambut anda terasa lebih bertenaga.</p>
-        <ul class="benefits tonic__benefits" aria-label="Kelebihan Hair Tonic">
-          <li class="benefit-card">
-            <img class="benefit-card__image" src="assets/tonic-card-ingredients.png" alt="Sikat membelah rambut yang bersih dan sihat di kulit kepala" loading="lazy">
-            <p class="benefit-card__text benefit-card__text--auto text-body"><span>Mengandungi bahan seperti ginseng, biotin dan mentol untuk membantu menyuburkan akar rambut dan menyegarkan kulit kepala</span></p>
-          </li>
-          <li class="benefit-card">
-            <img class="benefit-card__image" src="assets/tonic-card-hijab.jpg" alt="Wanita bertudung yang rasa segar dan yakin" loading="lazy">
-            <p class="benefit-card__text benefit-card__text--auto text-body"><span>Kulit kepala kekal segar dan selesa sepanjang hari, walaupun di bawah tudung. Rasa segar dan yakin dari akar rambut.</span></p>
-          </li>
-        </ul>
-        <div class="reviews">
-          <h3 class="text-title3 reviews__title">Ulasan Produk</h3>
-          <ul class="reviews__list" aria-label="Ulasan Hair Tonic">
-            <li class="review-card">
-              <div class="review-card__meta">
-                <img src="assets/icon-tiktok.svg?v=2c7d9041" alt="TikTok" width="16" height="16">
-                <img src="assets/stars-5.svg?v=d3b4f43a" alt="5 daripada 5 bintang" width="80" height="16">
-              </div>
-              <p>Best sangat tonic ni, anak rambut cepat naik, rambut kurang gugur and paling penting kulit kepala tak gatal dah ye.. Thanks didi suggest this product</p>
-            </li>
-            <li class="review-card">
-              <div class="review-card__meta">
-                <img src="assets/icon-tiktok.svg?v=2c7d9041" alt="TikTok" width="16" height="16">
-                <img src="assets/stars-5.svg?v=d3b4f43a" alt="5 daripada 5 bintang" width="80" height="16">
-              </div>
-              <p>This one also.. wajib pakai lepas cuci rambut.. supaya scalp sihat, rambut kurang gugur, anak rambut tumbuh, dan bau dia perghh wangi tau.. then ada rasa cooling jer lepas spray..best</p>
-            </li>
-            <li class="review-card">
-              <div class="review-card__meta">
-                <img src="assets/icon-tiktok.svg?v=2c7d9041" alt="TikTok" width="16" height="16">
-                <img src="assets/stars-5.svg?v=d3b4f43a" alt="5 daripada 5 bintang" width="80" height="16">
-              </div>
-              <p>Serious best, kulit kepala rasa segar je bila pakai, dah more than 1 week, Rambut dah kurang gugur.<br>Scent : bau fresh menthol.</p>
-            </li>
-            <li class="review-card">
-              <div class="review-card__meta">
-                <img src="assets/icon-tiktok.svg?v=2c7d9041" alt="TikTok" width="16" height="16">
-                <img src="assets/stars-5.svg?v=d3b4f43a" alt="5 daripada 5 bintang" width="80" height="16">
-              </div>
-              <p>Rambut i kurang gugur and itchy pon no more. Kulit kepala rasa cool plus wangi. Produk yang terbaik thats why i repeat beli kali ke-2</p>
-            </li>
-          </ul>
-        </div>
-        <div class="shop-block">
-          <h3 class="text-title3">Beli Produk</h3>
+        <div class="shop-block" id="hair-tonic">
+          <h3 class="text-title3">Root Booster Hair Tonic</h3>
           <ul class="shop" data-shop="tonic" aria-label="Beli Hair Tonic"></ul>
         </div>
-      </section>
-
-      <!-- Aqua Base -->
-      <section class="aqua section--beige" id="aqua-base">
-        <div class="section-intro">
-          <p class="aqua__badge">Baharu</p>
-          <h2 class="section-title section-title--stack text-title1"><span>Aqua Base.</span> <span class="accent">Gaya Yang Kekal.</span></h2>
-          <p class="aqua__tagline text-body">Penggayaan Berasaskan Air <span aria-hidden="true">|</span> Pegangan Kuat <span aria-hidden="true">|</span> Mudah Dibilas</p>
-        </div>
-        <img class="aqua__image" src="assets/aqua-base-hero.png" srcset="assets/aqua-base-hero.png 600w, assets/aqua-base-hero.webp 1000w" sizes="(min-width: 768px) 420px, 280px" alt="Aqua Base Styling Hydration Chez Professional" width="280" height="319" loading="lazy">
-        <ul class="aqua__benefits" aria-label="Kelebihan Aqua Base">
-          <li class="aqua-benefit">
-            <span class="aqua-benefit__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></span>
-            <h3 class="aqua-benefit__title">Pegangan Kuat</h3>
-            <p class="aqua-benefit__text">Mengekalkan gaya rambut anda untuk penampilan yang kemas dan terbentuk.</p>
-          </li>
-          <li class="aqua-benefit">
-            <span class="aqua-benefit__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3.5 4.2 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 2.5-6.8 6-11z"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/></svg></span>
-            <h3 class="aqua-benefit__title">Formula Berasaskan Air</h3>
-            <p class="aqua-benefit__text">Formula penggayaan berasaskan air, mudah untuk kegunaan harian.</p>
-          </li>
-          <li class="aqua-benefit">
-            <span class="aqua-benefit__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9c1.5-1.3 3-1.3 4.5 0s3 1.3 4.5 0 3-1.3 4.5 0 3 1.3 4.5 0"/><path d="M3 14c1.5-1.3 3-1.3 4.5 0s3 1.3 4.5 0 3-1.3 4.5 0 3 1.3 4.5 0"/><path d="M3 19c1.5-1.3 3-1.3 4.5 0s3 1.3 4.5 0 3-1.3 4.5 0 3 1.3 4.5 0"/></svg></span>
-            <h3 class="aqua-benefit__title">Mudah Dibilas</h3>
-            <p class="aqua-benefit__text">Mudah dicuci dengan air, jadi rambut cepat bersih tanpa leceh.</p>
-          </li>
-        </ul>
-        <div class="shop-block">
-          <h3 class="text-title3">Beli Produk</h3>
+        <div class="shop-block" id="aqua-base">
+          <h3 class="text-title3">Aqua Base</h3>
           <ul class="shop" data-shop="aqua" aria-label="Beli Aqua Base"></ul>
         </div>
-      </section>
-
-      <!-- Combo deals -->
-      <section class="combos section--beige" id="combos">
-        <div class="section-intro">
-          <h2 class="section-title text-title1"><span>Lebih Terjaga.</span> <span>Lebih Jimat.</span></h2>
-          <p class="text-body">Gandingkan produk penjagaan rambut pilihan anda dan nikmati penjimatan eksklusif dengan set combo istimewa kami</p>
-        </div>
-        <div class="crop section-image combos__image">
-          <img class="cover" src="assets/hero-banner.png?v=7d73bdc0" srcset="assets/hero-banner.png?v=7d73bdc0 900w, assets/hero-banner-1264.webp 1264w" sizes="(min-width: 768px) 92.5vw, calc(100vw - 32px)" alt="Keratin shampoo, keratin mask, keratin spray dan hair tonic bersama" loading="lazy">
-        </div>
-        <div class="shop-block">
-          <h3 class="text-title3">Beli Produk</h3>
+        <div class="shop-block" id="combos">
+          <h3 class="text-title3">Tawaran Combo</h3>
           <ul class="shop" data-shop="combos" aria-label="Beli tawaran combo"></ul>
-        </div>
-      </section>
-
-      <!-- Miss Universe Malaysia 2026 sponsorship -->
-      <section class="sponsor" id="sponsor" aria-labelledby="sponsor-title">
-        <div class="sponsor__intro">
-          <p class="sponsor__eyebrow">Penaja Rasmi</p>
-          <h2 class="sponsor__title" id="sponsor-title">
-            <span class="sponsor__name">Miss Universe</span>
-            <span class="sponsor__year">Malaysia 2026</span>
-          </h2>
-        </div>
-        <picture>
-          <source type="image/webp" srcset="assets/miss-universe-900.webp?v=c228db99 900w, assets/miss-universe-1536.webp?v=8713593a 1536w" sizes="(min-width: 768px) 100vw, min(100vw, 480px)">
-          <img class="sponsor__image" src="assets/miss-universe-900.jpg?v=75f356d7" srcset="assets/miss-universe-900.jpg?v=75f356d7 900w, assets/miss-universe-1536.jpg?v=8249f852 1536w" sizes="(min-width: 768px) 100vw, min(100vw, 480px)" alt="Dua finalis Miss Universe Malaysia 2026 memegang keratin shampoo, mask dan spray Chez Professional" width="1536" height="1024" loading="lazy">
-        </picture>
-      </section>
-
-      <!-- About -->
-      <section class="about" id="about">
-        <div class="about__intro">
-          <h2 class="text-title1">CHEZ HAMDAN</h2>
-          <p class="text-subheadline">Pendandan Rambut Profesional</p>
-          <ul class="about__roles text-subheadline">
-            <li>Pakar Pendandan Rambut</li>
-            <li>Pengarah Kreatif</li>
-          </ul>
-        </div>
-        <img class="about__image" src="assets/chez-hamdan.png?v=0f12bfce" srcset="assets/chez-hamdan.png?v=0f12bfce 418w, assets/chez-hamdan-1400.webp 1400w" sizes="(min-width: 768px) 92.5vw, calc(100vw - 32px)" alt="Chez Hamdan, pendandan rambut profesional" width="418" height="519" loading="lazy">
-        <div class="about__text">
-          <p>Berpangkalan di Kuala Lumpur, Malaysia, Chez Hamdan ialah pendandan rambut profesional dengan pendekatan kreatif dalam reka bentuk rambut, gaya peribadi dan ekspresi diri.</p>
-          <p>Identiti profesionalnya menggabungkan penggayaan rambut, visi artistik dan penghayatan tentang bagaimana gaya rambut yang tepat dapat menyerlahkan perwatakan dan keyakinan seseorang.</p>
-          <p>Rambut bukan sekadar penampilan. Ia ialah satu bentuk ekspresi diri.</p>
         </div>
       </section>
     </main>
@@ -512,7 +367,7 @@
   <script src="assets/pixel.js?v=80a0e52f" defer></script>
   <script type="module" src="products.js?v=83fed173"></script>
   <script type="module" src="cart.js?v=ace76160"></script>
-  <script type="module" src="script.js?v=2b556784"></script>
+  <script type="module" src="script.js?v=573a6b88"></script>
   <script src="assets/track.js?v=8b8cd4fc" defer></script>
   <script src="assets/footer.js?v=47b5aed7" defer></script>
 </body>
