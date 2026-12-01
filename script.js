@@ -307,62 +307,6 @@ var linkedSection = (function () {
       cartSheet.open(cartButton);
     });
   }
-
-  /* --- Combo deals popup: every time the home page opens, after a few seconds --- */
-  (function () {
-    var promo = document.getElementById('combo-promo');
-    var deals = promo && promo.querySelector('[data-promo-deals]');
-    if (!promo || !deals || typeof promo.showModal !== 'function') return;
-
-    // Prices come from products.js, so the popup always matches the shop
-    (CHEZ.shops.combos || []).forEach(function (id) {
-      var p = products[id];
-      if (!p) return;
-      var li = el('li', 'promo__deal');
-      var photo = el('img', 'promo__deal-image');
-      photo.src = 'assets/products/' + id + '.png';
-      photo.alt = '';
-      photo.width = 72;
-      photo.height = 72;
-      li.appendChild(photo);
-      var info = el('span', 'promo__deal-info');
-      info.appendChild(el('span', 'promo__deal-name', p.name.replace(/\s*\(Combo\)$/, '')));
-      var price = el('span', 'promo__deal-price', rm(p.price));
-      if (p.was) {
-        price.insertBefore(el('s', '', rm(p.was)), price.firstChild);
-        var save = el('span', 'promo__deal-save', 'Jimat ' + rm(p.was - p.price) + ' ');
-        save.appendChild(el('span', 'discount-badge', discountText(p)));
-        price.appendChild(save);
-      }
-      info.appendChild(price);
-      li.appendChild(info);
-      deals.appendChild(li);
-    });
-
-    function close() {
-      if (!promo.open || promo.classList.contains('is-closing')) return;
-      promo.classList.add('is-closing');
-      var done = function () { promo.classList.remove('is-closing'); promo.close(); };
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) done();
-      else setTimeout(done, 200);
-    }
-
-    promo.addEventListener('cancel', function (event) { event.preventDefault(); close(); });
-    promo.addEventListener('click', function (event) { if (event.target === promo) close(); });
-    promo.querySelector('.promo__close').addEventListener('click', close);
-    promo.querySelector('[data-promo-cta]').addEventListener('click', function () {
-      // The link scrolls to the combo deals once the popup is gone
-      promo.close();
-    });
-
-    // Not when the visitor was sent to a section, e.g. "Continue shopping" from checkout or a section address
-    if (location.hash || linkedSection) return;
-    setTimeout(function () {
-      // Wait for the buyer if a product or cart sheet is already open
-      if (document.querySelector('dialog[open]')) return;
-      promo.showModal();
-    }, 3000);
-  })();
 })();
 
 /* ---------- "See more" arrow on horizontal scrollers ---------- */
