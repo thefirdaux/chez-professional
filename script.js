@@ -347,26 +347,46 @@ var linkedSection = (function () {
   });
 })();
 
-/* ---------- Dots under the 4-step routine row ---------- */
+/* ---------- Dots under the 4-step routine row (apple.com style) ---------- */
+// One button per card: the current card's dot is a long pill, and tapping a dot scrolls to its card.
 (function () {
   document.querySelectorAll('[data-dots-for]').forEach(function (row) {
     var dots = document.querySelector('[data-dots="' + row.getAttribute('data-dots-for') + '"]');
     if (!dots) return;
     var cards = Array.prototype.slice.call(row.children);
-    cards.forEach(function () { dots.appendChild(document.createElement('span')); });
+    var buttons = cards.map(function (card, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-label', 'Langkah ' + (i + 1));
+      b.addEventListener('click', function () {
+        var pad = parseFloat(getComputedStyle(row).paddingLeft) || 0;
+        var left = row.scrollLeft + card.getBoundingClientRect().left - row.getBoundingClientRect().left - pad;
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        row.scrollTo({ left: left, behavior: reduce ? 'auto' : 'smooth' });
+      });
+      dots.appendChild(b);
+      return b;
+    });
     function update() {
       // the card whose left edge is nearest the row's left padding
       var edge = row.getBoundingClientRect().left + parseFloat(getComputedStyle(row).paddingLeft);
-      var left = row.scrollLeft, best = 0, bestGap = Infinity;
+      var best = 0, bestGap = Infinity;
       cards.forEach(function (card, i) {
         var gap = Math.abs(card.getBoundingClientRect().left - edge);
         if (gap < bestGap) { bestGap = gap; best = i; }
       });
       // at the far right the last card is the current one
-      if (left + row.clientWidth >= row.scrollWidth - 2) best = cards.length - 1;
-      Array.prototype.forEach.call(dots.children, function (d, i) { d.classList.toggle('is-active', i === best); });
+      if (row.scrollLeft + row.clientWidth >= row.scrollWidth - 2) best = cards.length - 1;
+      buttons.forEach(function (b, i) {
+        var on = i === best;
+        b.classList.toggle('is-active', on);
+        if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+      });
     }
-    row.addEventListener('scroll', function () { window.requestAnimationFrame(update); }, { passive: true });
+    var ticking = false;
+    row.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; window.requestAnimationFrame(function () { ticking = false; update(); }); }
+    }, { passive: true });
     window.addEventListener('resize', update);
     update();
   });
