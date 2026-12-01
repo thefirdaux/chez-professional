@@ -2815,3 +2815,10 @@ main > .lp-perks, main > .lp-struggle, main > .lp-cost, main > .lp-instant, main
 .lp-step__meta { display: block; }
 .lp-step__dot { display: inline-block; margin: 0 4px; vertical-align: middle; }
 .lp-step__size { white-space: nowrap; }
+
+/* Routine cards: dark text on the rosy panel, as apple.com cards use #1d1d1f with a softer grey for details */
+.lp-step__body { color: #1d1d1f; }
+.lp-step__no { color: #1d1d1f; }
+.lp-step__meta, .lp-step__ticks li { color: #424245; }
+.lp-step__dot { background: #424245; }
+.lp-step__ticks li { background-image: url('assets/home/check-dark.svg'); }
