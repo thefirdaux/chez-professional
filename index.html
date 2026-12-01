@@ -69,7 +69,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=a216ed40">
+  <link rel="stylesheet" href="styles.css?v=f68e42f2">
 </head>
 <body>
   <div class="page page--home">
@@ -261,50 +261,56 @@
         </div>
       </section>
 
-      <!-- Full package vs buying one by one. Prices come from products.js (data-price-of). -->
+      <!-- Full package vs buying one by one, laid out like an apple.com product tile and spec list.
+           Prices come from products.js (data-price-of); script.js adds up the total and the saving. -->
       <section class="lp-bundle" id="pakej-lengkap" aria-labelledby="lp-bundle-title">
         <div class="lp-bundle__intro">
-          <p class="lp-bundle__eyebrow">Pakej Lengkap 4 Langkah</p>
           <h2 class="lp-bundle__title" id="lp-bundle-title">Kenapa ambil pakej lengkap?</h2>
-          <p class="lp-bundle__lead">Rutin penuh untuk rambut dan kulit kepala, dengan harga lebih rendah daripada membeli satu-satu.</p>
+          <p class="lp-bundle__lead">Empat langkah. Satu pakej. <span class="lp-bundle__accent" data-bundle-save>Jimat RM 13.00.</span></p>
         </div>
 
-        <p class="lp-bundle__label">Jika beli satu-satu</p>
-        <ul class="lp-bundle__items" data-bundle-parts>
-          <li class="lp-bundle__item">
-            <img src="assets/home/bottle-shampoo.png" alt="" width="92" height="115" loading="lazy">
-            <p class="lp-bundle__step">Langkah 1</p>
-            <p class="lp-bundle__name">Keratin Treatment Shampoo</p>
-            <p class="lp-bundle__price" data-price-of="shampoo-1">RM 42.00</p>
-          </li>
-          <li class="lp-bundle__item">
-            <img src="assets/home/bottle-mask.png" alt="" width="92" height="115" loading="lazy">
-            <p class="lp-bundle__step">Langkah 2</p>
-            <p class="lp-bundle__name">Keratin Treatment Mask</p>
-            <p class="lp-bundle__price" data-price-of="mask-1">RM 42.00</p>
-          </li>
-          <li class="lp-bundle__item">
-            <img src="assets/home/bottle-tonic.png" alt="" width="92" height="115" loading="lazy">
-            <p class="lp-bundle__step">Langkah 3</p>
-            <p class="lp-bundle__name">Root Booster Hair Tonic</p>
-            <p class="lp-bundle__price" data-price-of="tonic-1">RM 39.00</p>
-          </li>
-          <li class="lp-bundle__item">
-            <img src="assets/home/bottle-spray.png" alt="" width="92" height="115" loading="lazy">
-            <p class="lp-bundle__step">Langkah 4</p>
-            <p class="lp-bundle__name">Leave In Keratin Spray</p>
-            <p class="lp-bundle__price" data-price-of="spray-1">RM 39.00</p>
-          </li>
-        </ul>
-        <p class="lp-bundle__sum">Jumlah <span data-bundle-sum>RM 162.00</span></p>
-
-        <div class="lp-bundle__card">
-          <span class="lp-bundle__save" data-bundle-save>Jimat RM 13.00</span>
+        <div class="lp-bundle__tile">
+          <p class="lp-bundle__new">Pakej baharu</p>
+          <h3 class="lp-bundle__name">Pakej Lengkap 4 Langkah</h3>
+          <p class="lp-bundle__desc">Shampoo, Mask, Hair Tonic dan Keratin Spray. Rutin penuh untuk rambut dan kulit kepala.</p>
+          <p class="lp-bundle__price"><span data-price-of="full-set">RM 149.00</span></p>
+          <p class="lp-bundle__was">Beli satu-satu <s data-bundle-sum>RM 162.00</s></p>
+          <div class="lp-bundle__ctas">
+            <button class="lp-bundle__buy" type="button" data-product="full-set">Beli</button>
+            <a class="lp-bundle__more" href="#lp-bundle-list">Lihat isi pakej</a>
+          </div>
           <img class="lp-bundle__image" src="assets/products/large/full-set.png" alt="Pakej lengkap: Keratin Treatment Shampoo, Mask, Root Booster Hair Tonic dan Leave In Keratin Spray" width="900" height="900" loading="lazy">
-          <p class="lp-bundle__card-name">Pakej Lengkap 4 Langkah</p>
-          <p class="lp-bundle__card-size">Shampoo + Mask + Hair Tonic + Keratin Spray</p>
-          <p class="lp-bundle__compare"><s data-bundle-sum>RM 162.00</s> <span class="lp-bundle__now" data-price-of="full-set">RM 149.00</span></p>
-          <button class="lp-bundle__buy" type="button" data-product="full-set">Beli pakej lengkap</button>
+        </div>
+
+        <div class="lp-bundle__compare" id="lp-bundle-list">
+          <h3 class="lp-bundle__subtitle">Apa yang ada dalam pakej.</h3>
+          <ul class="lp-bundle__list" data-bundle-parts>
+            <li>
+              <img src="assets/home/bottle-shampoo.png" alt="" width="92" height="115" loading="lazy">
+              <span class="lp-bundle__item"><span class="lp-bundle__step">Langkah 1</span>Keratin Treatment Shampoo</span>
+              <span class="lp-bundle__cost" data-price-of="shampoo-1">RM 42.00</span>
+            </li>
+            <li>
+              <img src="assets/home/bottle-mask.png" alt="" width="92" height="115" loading="lazy">
+              <span class="lp-bundle__item"><span class="lp-bundle__step">Langkah 2</span>Keratin Treatment Mask</span>
+              <span class="lp-bundle__cost" data-price-of="mask-1">RM 42.00</span>
+            </li>
+            <li>
+              <img src="assets/home/bottle-tonic.png" alt="" width="92" height="115" loading="lazy">
+              <span class="lp-bundle__item"><span class="lp-bundle__step">Langkah 3</span>Root Booster Hair Tonic</span>
+              <span class="lp-bundle__cost" data-price-of="tonic-1">RM 39.00</span>
+            </li>
+            <li>
+              <img src="assets/home/bottle-spray.png" alt="" width="92" height="115" loading="lazy">
+              <span class="lp-bundle__item"><span class="lp-bundle__step">Langkah 4</span>Leave In Keratin Spray</span>
+              <span class="lp-bundle__cost" data-price-of="spray-1">RM 39.00</span>
+            </li>
+          </ul>
+          <dl class="lp-bundle__totals">
+            <div><dt>Jumlah jika beli satu-satu</dt><dd data-bundle-sum>RM 162.00</dd></div>
+            <div><dt>Harga pakej lengkap</dt><dd data-price-of="full-set">RM 149.00</dd></div>
+            <div class="lp-bundle__saving"><dt>Anda jimat</dt><dd data-bundle-diff>RM 13.00</dd></div>
+          </dl>
         </div>
       </section>
 
@@ -362,7 +368,7 @@
   <script src="assets/pixel.js?v=80a0e52f" defer></script>
   <script type="module" src="products.js?v=9f589397"></script>
   <script type="module" src="cart.js?v=ace76160"></script>
-  <script type="module" src="script.js?v=bcdf707c"></script>
+  <script type="module" src="script.js?v=261de85a"></script>
   <script src="assets/track.js?v=8b8cd4fc" defer></script>
   <script src="assets/footer.js?v=47b5aed7" defer></script>
 </body>

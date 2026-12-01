@@ -2871,33 +2871,50 @@ main > .lp-perks, main > .lp-struggle, main > .lp-cost, main > .lp-instant, main
 .lp-paddle:disabled { background: rgba(232, 232, 237, 0.64); color: rgba(0, 0, 0, 0.24); cursor: default; }
 .lp-paddle:focus-visible { outline: 2px solid #0071e3; outline-offset: 2px; }
 
-/* Full package: the four bottles' own prices, then the set at its lower price (apple.com compare style) */
-.lp-bundle { padding: 48px var(--gutter) 56px; background: #fff; color: #1d1d1f; text-align: center; }
-.lp-bundle__eyebrow { color: #bf4800; font-size: var(--ap-body); line-height: 21px; letter-spacing: var(--ap-body-ls); font-weight: 600; }
-.lp-bundle__title { margin-top: 8px; font-size: var(--ap-section); line-height: var(--ap-section-lh); letter-spacing: var(--ap-section-ls); font-weight: 600; }
-.lp-bundle__lead { max-width: 34em; margin: 12px auto 0; color: #424245; font-size: var(--ap-body); line-height: var(--ap-body-lh); letter-spacing: var(--ap-body-ls); }
-.lp-bundle__label { margin-top: 36px; color: var(--ap-grey); font-size: var(--ap-small); line-height: var(--ap-small-lh); letter-spacing: var(--ap-small-ls); font-weight: 600; }
-.lp-bundle__items { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 12px 0 0; padding: 0; list-style: none; }
-.lp-bundle__item { display: flex; flex-direction: column; align-items: center; padding: 18px 12px 16px; border-radius: 18px; background: #f5f5f7; }
-.lp-bundle__item img { width: 74px; height: 92px; object-fit: contain; }
-.lp-bundle__step { margin-top: 10px; color: var(--ap-grey); font-size: var(--ap-caption); line-height: var(--ap-caption-lh); letter-spacing: var(--ap-caption-ls); font-weight: 600; }
-.lp-bundle__name { margin-top: 2px; font-size: var(--ap-small); line-height: 18px; letter-spacing: var(--ap-small-ls); font-weight: 600; text-wrap: balance; }
-.lp-bundle__price { margin-top: auto; padding-top: 8px; font-size: var(--ap-body); line-height: 21px; letter-spacing: var(--ap-body-ls); }
-.lp-bundle__sum { margin-top: 16px; color: #424245; font-size: var(--ap-body); line-height: 21px; letter-spacing: var(--ap-body-ls); }
-.lp-bundle__sum span { color: #1d1d1f; font-weight: 600; }
-.lp-bundle__card { position: relative; margin-top: 28px; padding: 28px 20px 28px; border-radius: 24px; background: rgba(235, 214, 195, .71); }
-.lp-bundle__save { position: absolute; top: 16px; right: 16px; padding: 6px 12px; border-radius: 99px; background: #bf4800; color: #fff; font-size: var(--ap-caption); line-height: var(--ap-caption-lh); font-weight: 600; }
-.lp-bundle__save[hidden] { display: none; }
-.lp-bundle__image { display: block; width: 100%; max-width: 320px; height: auto; margin: 8px auto 0; }
-.lp-bundle__card-name { margin-top: 12px; font-size: var(--ap-card); line-height: var(--ap-card-lh); letter-spacing: var(--ap-card-ls); font-weight: 600; }
-.lp-bundle__card-size { margin-top: 4px; color: #424245; font-size: var(--ap-small); line-height: var(--ap-small-lh); letter-spacing: var(--ap-small-ls); }
-.lp-bundle__compare { margin-top: 14px; font-size: var(--ap-body); line-height: 21px; letter-spacing: var(--ap-body-ls); }
-.lp-bundle__compare s { color: var(--ap-grey); }
-.lp-bundle__now { margin-left: 6px; font-size: var(--ap-card); line-height: var(--ap-card-lh); font-weight: 600; }
-.lp-bundle__buy { margin-top: 20px; padding: 12px 24px; border: 0; border-radius: 99px; background: #000; color: #fff; font: inherit; font-size: var(--ap-body); line-height: 21px; letter-spacing: var(--ap-body-ls); cursor: pointer; }
-.lp-bundle__buy:hover { background: #333; }
-.lp-bundle__buy:focus-visible { outline: 2px solid #0071e3; outline-offset: 3px; }
+/* Full package, in apple.com's style: a big centred headline with a grey follow-on line, a light grey
+   product tile with price and Buy, then a spec-style list of what's inside with hairline dividers */
+.lp-bundle { padding: 56px var(--gutter) 64px; background: #fff; color: #1d1d1f; }
+.lp-bundle__intro { text-align: center; }
+.lp-bundle__title { font-size: var(--ap-headline); line-height: var(--ap-headline-lh); letter-spacing: var(--ap-headline-ls); font-weight: 600; text-wrap: balance; }
+.lp-bundle__lead { margin-top: 8px; color: #86868b; font-size: var(--ap-card); line-height: var(--ap-card-lh); letter-spacing: var(--ap-card-ls); font-weight: 600; text-wrap: balance; }
+.lp-bundle__accent { display: block; color: #bf4800; }
+.lp-bundle__accent[hidden] { display: none; }
+
+.lp-bundle__tile { margin-top: 36px; padding: 40px 24px 0; overflow: hidden; border-radius: 28px; background: #f5f5f7; text-align: center; }
+.lp-bundle__new { color: #bf4800; font-size: var(--ap-small); line-height: var(--ap-small-lh); letter-spacing: var(--ap-small-ls); font-weight: 600; }
+.lp-bundle__name { margin-top: 4px; font-size: var(--ap-section); line-height: var(--ap-section-lh); letter-spacing: var(--ap-section-ls); font-weight: 600; }
+.lp-bundle__desc { max-width: 22em; margin: 10px auto 0; color: #1d1d1f; font-size: var(--ap-body); line-height: var(--ap-body-lh); letter-spacing: var(--ap-body-ls); }
+.lp-bundle__price { margin-top: 16px; font-size: var(--ap-body); line-height: 21px; letter-spacing: var(--ap-body-ls); font-weight: 600; }
+.lp-bundle__was { margin-top: 2px; color: #6e6e73; font-size: var(--ap-small); line-height: var(--ap-small-lh); letter-spacing: var(--ap-small-ls); }
+.lp-bundle__ctas { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px 24px; margin-top: 18px; }
+.lp-bundle__buy { min-width: 28px; padding: 8px 16px; border: 0; border-radius: 980px; background: #0071e3; color: #fff; font: inherit; font-size: var(--ap-body); line-height: 21px; letter-spacing: var(--ap-body-ls); cursor: pointer; }
+.lp-bundle__buy:hover { background: #0077ed; }
+.lp-bundle__buy:focus-visible, .lp-bundle__more:focus-visible { outline: 2px solid #0071e3; outline-offset: 3px; }
+.lp-bundle__more { color: #0066cc; font-size: var(--ap-body); line-height: 21px; letter-spacing: var(--ap-body-ls); text-decoration: none; }
+.lp-bundle__more::after { content: ''; display: inline-block; width: 6px; height: 6px; margin-left: 5px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; transform: translateY(-2px) rotate(45deg); }
+.lp-bundle__more:hover { text-decoration: underline; }
+.lp-bundle__image { display: block; width: 100%; max-width: 360px; height: auto; margin: 24px auto 0; }
+
+.lp-bundle__compare { margin-top: 56px; }
+.lp-bundle__subtitle { font-size: var(--ap-card); line-height: var(--ap-card-lh); letter-spacing: var(--ap-card-ls); font-weight: 600; }
+.lp-bundle__list { margin: 16px 0 0; padding: 0; list-style: none; border-top: 1px solid #d2d2d7; }
+.lp-bundle__list li { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid #d2d2d7; }
+.lp-bundle__list img { flex: none; width: 44px; height: 55px; object-fit: contain; }
+.lp-bundle__item { flex: 1; min-width: 0; font-size: var(--ap-body); line-height: 22px; letter-spacing: var(--ap-body-ls); font-weight: 600; }
+.lp-bundle__step { display: block; color: #6e6e73; font-size: var(--ap-caption); line-height: var(--ap-caption-lh); letter-spacing: var(--ap-caption-ls); font-weight: 400; }
+.lp-bundle__cost { flex: none; font-size: var(--ap-body); line-height: 22px; letter-spacing: var(--ap-body-ls); }
+.lp-bundle__totals { margin: 20px 0 0; }
+.lp-bundle__totals div { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; font-size: var(--ap-body); line-height: 22px; letter-spacing: var(--ap-body-ls); }
+.lp-bundle__totals dt { color: #6e6e73; }
+.lp-bundle__totals dd { margin: 0; }
+.lp-bundle__totals div:first-child dd { color: #6e6e73; text-decoration: line-through; }
+.lp-bundle__saving { margin-top: 6px; padding-top: 12px !important; border-top: 1px solid #d2d2d7; font-weight: 600; }
+.lp-bundle__saving dt, .lp-bundle__saving dd { color: #bf4800; }
+
 @media (min-width: 768px) {
-  .lp-bundle__intro, .lp-bundle__label, .lp-bundle__items, .lp-bundle__sum, .lp-bundle__card { max-width: 720px; margin-left: auto; margin-right: auto; }
-  .lp-bundle__items { grid-template-columns: repeat(4, 1fr); }
+  .lp-bundle { padding-top: 96px; padding-bottom: 96px; }
+  .lp-bundle__intro, .lp-bundle__tile, .lp-bundle__compare { max-width: 820px; margin-left: auto; margin-right: auto; }
+  .lp-bundle__tile { margin-top: 48px; padding-top: 56px; }
+  .lp-bundle__image { max-width: 460px; }
+  .lp-bundle__compare { max-width: 640px; margin-top: 72px; }
 }

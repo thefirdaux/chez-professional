@@ -149,7 +149,8 @@ var linkedSection = (function () {
     parts.forEach(function (node) { sum += products[node.dataset.priceOf].price; });
     document.querySelectorAll('[data-bundle-sum]').forEach(function (node) { node.textContent = rm(sum); });
     var save = document.querySelector('[data-bundle-save]');
-    if (save) { save.textContent = 'Jimat ' + rm(sum - set.price); save.hidden = sum <= set.price; }
+    if (save) { save.textContent = 'Jimat ' + rm(sum - set.price) + '.'; save.hidden = sum <= set.price; }
+    document.querySelectorAll('[data-bundle-diff]').forEach(function (node) { node.textContent = rm(sum - set.price); });
   })();
 
   /* --- Shop grids, rendered from products.js --- */
