@@ -69,7 +69,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=42ccd63f">
+  <link rel="stylesheet" href="styles.css?v=2ca6c080">
 </head>
 <body>
   <div class="page page--home">
@@ -116,7 +116,7 @@
       <!-- Hair that is hard to manage -->
       <section class="lp-struggle" aria-labelledby="lp-struggle-title">
         <h2 class="lp-struggle__title" id="lp-struggle-title"><span>Rambut susah diurus.</span> <span>Setiap hari.</span></h2>
-        <ul class="lp-row lp-row--struggle">
+        <ul class="lp-row lp-row--struggle" data-paddles-for="struggle">
           <li class="lp-photo-card">
             <img src="assets/home/struggle-comb.jpg" alt="Wanita menyikat rambut kusut selepas mandi" width="274" height="405" loading="lazy">
             <p>Bergelut dengan sikat selepas mandi. Lebih banyak tarikan menyebabkan rambut putus.</p>
@@ -130,13 +130,17 @@
             <p>Rawatan kimia berulang boleh menyebabkan rambut kering, rapuh, dan mudah putus.</p>
           </li>
         </ul>
+        <div class="lp-paddles" data-paddles="struggle" role="group" aria-label="Tatal kad" hidden>
+          <button class="lp-paddle" type="button" data-dir="-1" aria-label="Kad sebelumnya"><svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><path d="M20.5 12 14.5 18l6 6"/></svg></button>
+          <button class="lp-paddle" type="button" data-dir="1" aria-label="Kad seterusnya"><svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><path d="M15.5 12l6 6-6 6"/></svg></button>
+        </div>
       </section>
 
       <!-- When it keeps happening -->
       <section class="lp-cost" aria-labelledby="lp-cost-title">
         <p class="lp-cost__eyebrow">Bila keadaan ini berulang</p>
         <h2 class="lp-cost__title" id="lp-cost-title"><span>Rambut rosak setiap hari,</span> <span>bil salon pada setiap bulan</span></h2>
-        <ul class="lp-row lp-row--cost">
+        <ul class="lp-row lp-row--cost" data-paddles-for="cost">
           <li class="lp-story">
             <img src="assets/home/pain-mirror.jpg" alt="Wanita melihat rambut kusutnya di cermin" width="275" height="350" loading="lazy">
             <p class="lp-story__title">Hilang keyakinan depan cermin.</p>
@@ -153,6 +157,10 @@
             <p class="lp-story__text">Rawatan demi rawatan untuk “selamatkan” rambut. Ratusan ringgit setiap sesi, dan kitarannya berulang.</p>
           </li>
         </ul>
+        <div class="lp-paddles" data-paddles="cost" role="group" aria-label="Tatal kad" hidden>
+          <button class="lp-paddle" type="button" data-dir="-1" aria-label="Kad sebelumnya"><svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><path d="M20.5 12 14.5 18l6 6"/></svg></button>
+          <button class="lp-paddle" type="button" data-dir="1" aria-label="Kad seterusnya"><svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><path d="M15.5 12l6 6-6 6"/></svg></button>
+        </div>
       </section>
 
       <!-- Instant result -->
@@ -306,7 +314,7 @@
   <script src="assets/pixel.js?v=80a0e52f" defer></script>
   <script type="module" src="products.js?v=83fed173"></script>
   <script type="module" src="cart.js?v=ace76160"></script>
-  <script type="module" src="script.js?v=48f67df9"></script>
+  <script type="module" src="script.js?v=23c9fc25"></script>
   <script src="assets/track.js?v=8b8cd4fc" defer></script>
   <script src="assets/footer.js?v=47b5aed7" defer></script>
 </body>

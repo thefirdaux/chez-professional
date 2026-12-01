@@ -532,3 +532,34 @@ var linkedSection = (function () {
     }, { threshold: 0.3 }).observe(video);
   });
 })();
+
+/* ---------- Previous / next arrows under the card rows, like apple.com galleries ---------- */
+// Each press moves one card; an arrow greys out at its end. Hidden when every card already fits.
+(function () {
+  document.querySelectorAll('[data-paddles]').forEach(function (nav) {
+    var row = document.querySelector('[data-paddles-for="' + nav.dataset.paddles + '"]');
+    if (!row) return;
+    var prev = nav.querySelector('[data-dir="-1"]');
+    var next = nav.querySelector('[data-dir="1"]');
+    function step() {
+      var cards = row.children;
+      if (cards.length < 2) return row.clientWidth;
+      return cards[1].getBoundingClientRect().left - cards[0].getBoundingClientRect().left;
+    }
+    function update() {
+      var max = row.scrollWidth - row.clientWidth;
+      nav.hidden = max < 2;
+      prev.disabled = row.scrollLeft <= 1;
+      next.disabled = row.scrollLeft >= max - 1;
+    }
+    [prev, next].forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        row.scrollBy({ left: step() * Number(btn.dataset.dir), behavior: smooth ? 'smooth' : 'auto' });
+      });
+    });
+    row.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  });
+})();
