@@ -69,7 +69,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=06700ab0">
+  <link rel="stylesheet" href="styles.css?v=3fc272fc">
 </head>
 <body>
   <div class="page page--home">
@@ -160,7 +160,12 @@
         <h2 class="lp-instant__title" id="lp-instant-title"><span class="lp-instant__accent">Instant result</span> selepas semburan</h2>
         <a class="lp-instant__cta" href="#rutin">Lihat cara untuk dapat rambut sihat</a>
         <div class="lp-instant__image">
-          <img src="assets/home/instant-result.png" alt="Semburan halus daripada botol Chez Professional" width="840" height="1260" loading="lazy">
+          <video class="lp-instant__video" muted loop playsinline preload="metadata" poster="assets/home/instant-result-poster.jpg" aria-label="Jari menekan pam botol Chez Professional">
+            <source src="assets/home/instant-result.mp4" type="video/mp4">
+          </video>
+          <button class="lp-video-toggle" type="button" aria-label="Jeda video" hidden>
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path class="i-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="i-play" d="M8 5.5v13l11-6.5z"/></svg>
+          </button>
         </div>
       </section>
 
@@ -367,7 +372,7 @@
   <script src="assets/pixel.js?v=80a0e52f" defer></script>
   <script type="module" src="products.js?v=83fed173"></script>
   <script type="module" src="cart.js?v=ace76160"></script>
-  <script type="module" src="script.js?v=573a6b88"></script>
+  <script type="module" src="script.js?v=1c753784"></script>
   <script src="assets/track.js?v=8b8cd4fc" defer></script>
   <script src="assets/footer.js?v=47b5aed7" defer></script>
 </body>

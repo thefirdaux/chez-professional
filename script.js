@@ -427,3 +427,28 @@ var linkedSection = (function () {
     update();
   });
 })();
+
+/* ---------- Product video: plays muted and looping only while on screen ---------- */
+// Visitors who ask for less motion see the still poster until they press play.
+(function () {
+  document.querySelectorAll('.lp-instant__video').forEach(function (video) {
+    var toggle = video.parentNode.querySelector('.lp-video-toggle');
+    var userPaused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function play() { if (!userPaused) { var p = video.play(); if (p) p.catch(function () {}); } }
+    function sync() {
+      if (!toggle) return;
+      toggle.classList.toggle('is-paused', video.paused);
+      toggle.setAttribute('aria-label', video.paused ? 'Main video' : 'Jeda video');
+    }
+    video.addEventListener('play', sync);
+    video.addEventListener('pause', sync);
+    video.addEventListener('loadeddata', function () { if (toggle) toggle.hidden = false; sync(); });
+    if (toggle) toggle.addEventListener('click', function () {
+      if (video.paused) { userPaused = false; play(); } else { userPaused = true; video.pause(); }
+    });
+    if (!('IntersectionObserver' in window)) { play(); return; }
+    new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) play(); else video.pause(); });
+    }, { threshold: 0.3 }).observe(video);
+  });
+})();
