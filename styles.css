@@ -2635,23 +2635,22 @@ main > .lp-perks, main > .lp-struggle, main > .lp-cost, main > .lp-instant, main
 .lp-routine__title { margin-top: 8px; font-size: 32px; line-height: 38px; font-weight: 700; }
 .lp-routine__title span { display: block; }
 .lp-row--routine { margin-top: 31px; }
-.lp-step { position: relative; width: 274px; height: 410px; overflow: hidden; border-radius: 16px; background: #fff; }
-.lp-step__photo { width: 100%; height: 404px; object-fit: cover; }
-.lp-step__panel { position: absolute; inset: auto 0 0; height: 140px; background: #cbb4ad; }
-.lp-step__thumb { position: absolute; left: 9px; top: 25px; height: 70px; width: 55px; object-fit: contain; object-position: top; }
-.lp-step__thumb--tonic, .lp-step__thumb--spray { top: 31px; }
-.lp-step__body { position: absolute; left: 69px; top: 7px; width: 180px; color: #fff; }
-.lp-step__body--low { top: 12px; }
-.lp-step__no { color: #000; font-size: 6px; line-height: 7px; font-weight: 500; }
-.lp-step__name { margin-top: 4px; font-size: 12px; line-height: 14px; font-weight: 700; }
-.lp-step__meta { display: flex; align-items: center; gap: 4px; font-size: 8px; line-height: 10px; }
+/* The photo shows down to where the rosy panel starts; the panel grows with its text */
+.lp-step { display: flex; flex-direction: column; width: 274px; overflow: hidden; border-radius: 16px; background: #cbb4ad; }
+.lp-step__photo { width: 100%; height: 270px; object-fit: cover; object-position: top; background: #fff; }
+.lp-step__panel { display: flex; flex: 1; align-items: flex-start; gap: 12px; padding: 14px 14px 18px 9px; background: #cbb4ad; }
+.lp-step__thumb { flex: none; width: 55px; height: 70px; margin-top: 18px; object-fit: contain; object-position: top; }
+.lp-step__body { flex: 1; min-width: 0; color: #fff; }
+.lp-step__no { color: #000; font-size: 12px; line-height: 15px; font-weight: 600; }
+.lp-step__name { margin-top: 4px; font-size: 17px; line-height: 21px; font-weight: 700; }
+.lp-step__meta { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: 13px; line-height: 17px; }
 .lp-step__dot { width: 4px; height: 4px; border-radius: 4px; background: #fff; }
-.lp-step__ticks { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.lp-step__ticks { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 .lp-step__ticks li {
-  padding-left: 13px;
-  background: url('assets/home/check.svg') no-repeat 0 1px / 8px 8px;
-  font-size: 8px;
-  line-height: 10px;
+  padding-left: 20px;
+  background: url('assets/home/check.svg') no-repeat 0 2px / 14px 14px;
+  font-size: 13px;
+  line-height: 18px;
 }
 
 /* Dots under the routine row: the current card is a long pill */
