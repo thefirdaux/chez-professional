@@ -350,8 +350,9 @@ var linkedSection = (function () {
 /* ---------- Dots under the 4-step routine row (apple.com style) ---------- */
 // One button per card: the current card's dot is a long pill, and tapping a dot scrolls to its card.
 // While the row is on screen the steps play by themselves: the pill fills up over a few seconds, then
-// the row moves to the next card (and back to the first after the last). Swiping the row pauses it;
-// the round button next to the dots pauses and plays. Visitors who ask for less motion start paused.
+// the row moves to the next card (and back to the first after the last). While the visitor swipes the
+// row the timer waits; once the swipe settles, it starts again from the card the swipe ended on.
+// The round button next to the dots pauses and plays. Visitors who ask for less motion start paused.
 (function () {
   var STEP_MS = 5000;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -364,8 +365,9 @@ var linkedSection = (function () {
     var cards = Array.prototype.slice.call(row.children);
     var active = 0;
 
-    var playing = !reduce;   // the visitor's choice (button / swipe)
+    var playing = !reduce;   // the visitor's choice (play/pause button)
     var onScreen = false;
+    var holding = false;     // true while the visitor is swiping the row
     var elapsed = 0;         // ms spent on the current card
     var last = 0, frame = 0;
 
@@ -419,6 +421,7 @@ var linkedSection = (function () {
     function tick(now) {
       frame = 0;
       if (!playing || !onScreen) return;
+      if (holding) { last = now; frame = window.requestAnimationFrame(tick); return; }
       elapsed += last ? Math.min(now - last, 100) : 0;
       last = now;
       if (elapsed >= STEP_MS) {
@@ -442,8 +445,6 @@ var linkedSection = (function () {
       if (!running && frame) { window.cancelAnimationFrame(frame); frame = 0; }
     }
 
-    function pause() { if (playing) { playing = false; render(); } }
-
     if (toggle) {
       toggle.hidden = false;
       toggle.addEventListener('click', function () {
@@ -453,19 +454,40 @@ var linkedSection = (function () {
       });
     }
 
-    // Only a real sideways swipe of the row pauses it. A touch that scrolls the page up or down does
-    // not move the row sideways, so it never pauses the steps.
-    var ticking = false;
+    // A sideways swipe of the row holds the timer while it moves. When the row comes to rest (it snaps
+    // to a card), the steps carry on from that card with a fresh timer. Scrolling the page up or down
+    // does not move the row sideways, so it never interrupts the steps.
+    var ticking = false, settleTimer = 0, fingerDown = false;
+    function settle() {
+      clearTimeout(settleTimer);
+      if (!holding || fingerDown) return;
+      holding = false;
+      elapsed = 0;
+      setActive(cardInView());
+      buttons[active].style.setProperty('--progress', 0);
+    }
     row.addEventListener('scroll', function () {
       if (autoScrolling) return;
-      pause();
+      holding = true;
+      clearTimeout(settleTimer);
+      // Safari before 18 has no scrollend: treat a short quiet spell as the end of the swipe
+      settleTimer = setTimeout(settle, 180);
       if (ticking) return;
       ticking = true;
       window.requestAnimationFrame(function () { ticking = false; setActive(cardInView()); });
     }, { passive: true });
     row.addEventListener('scrollend', function () {
       // the page's own scroll has settled; the next movement is the visitor's
-      if (autoScrolling) { clearTimeout(autoTimer); autoScrolling = false; }
+      if (autoScrolling) { clearTimeout(autoTimer); autoScrolling = false; return; }
+      settle();
+    });
+    // A finger held still mid-swipe keeps the hold until it lifts
+    row.addEventListener('touchstart', function () { fingerDown = true; }, { passive: true });
+    ['touchend', 'touchcancel'].forEach(function (type) {
+      row.addEventListener(type, function () {
+        fingerDown = false;
+        if (holding) { clearTimeout(settleTimer); settleTimer = setTimeout(settle, 180); }
+      }, { passive: true });
     });
 
     if ('IntersectionObserver' in window) {
