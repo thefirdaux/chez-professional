@@ -2823,29 +2823,11 @@ main > .lp-perks, main > .lp-struggle, main > .lp-cost, main > .lp-instant, main
 .lp-step__dot { background: #424245; }
 .lp-step__ticks li { background-image: url('assets/home/check-dark.svg'); }
 
-/* Routine cards, tidied: thumbnail beside the name, two short points, then price and a Buy button.
-   The whole text area uses the card's full width. */
+/* Routine cards, tidied: a large product picture beside the name, then two short points.
+   The points use the card's full width. */
 .lp-step__panel { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 16px 18px 18px; }
 .lp-step__head { display: flex; align-items: center; gap: 12px; }
-.lp-step__head .lp-step__thumb { width: 40px; height: 56px; margin: 0; flex: none; }
+.lp-step__head .lp-step__thumb { width: 64px; height: 92px; margin: 0; flex: none; }
 .lp-step__name { margin-top: 2px; }
 .lp-step__meta { margin-top: 0; }
 .lp-step__ticks { margin-top: 14px; }
-.lp-step__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 18px; }
-.lp-step__price { font-size: var(--ap-body); line-height: 21px; letter-spacing: var(--ap-body-ls); font-weight: 600; color: #1d1d1f; }
-.lp-step__buy {
-  padding: 8px 18px;
-  border: 0;
-  border-radius: 99px;
-  background: #1d1d1f;
-  color: #fff;
-  font: inherit;
-  font-size: var(--ap-small);
-  line-height: 18px;
-  letter-spacing: var(--ap-small-ls);
-  cursor: pointer;
-  transition: background-color 0.2s ease, transform 0.15s ease;
-}
-.lp-step__buy:hover { background: #000; }
-.lp-step__buy:active { transform: scale(0.97); }
-.lp-step__buy:focus-visible { outline: 2px solid #0071e3; outline-offset: 2px; }

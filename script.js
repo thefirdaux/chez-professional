@@ -235,12 +235,6 @@ var linkedSection = (function () {
   }
 
   /* --- Product sheet --- */
-  // Prices on the home page's routine cards, from products.js so they always match checkout
-  document.querySelectorAll('[data-price-for]').forEach(function (node) {
-    var product = products[node.getAttribute('data-price-for')];
-    if (product) node.textContent = rm(product.price);
-  });
-
   var productDialog = document.getElementById('product-sheet');
   var productSheet = bottomSheet(productDialog);
   var currentId = null;
@@ -270,7 +264,7 @@ var linkedSection = (function () {
 
   if (productSheet) {
     document.addEventListener('click', function (event) {
-      var button = event.target.closest('.shop-card__buy[data-product], .lp-step__buy[data-product]');
+      var button = event.target.closest('.shop-card__buy[data-product]');
       if (!button) return;
       currentId = button.dataset.product;
       fillProduct(currentId);
