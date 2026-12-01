@@ -2831,3 +2831,5 @@ main > .lp-perks, main > .lp-struggle, main > .lp-cost, main > .lp-instant, main
 .lp-step__name { margin-top: 2px; }
 .lp-step__meta { margin-top: 0; }
 .lp-step__ticks { margin-top: 14px; }
+/* Step 3's photo: frame from the bottle down to her chin, so her whole face shows above the panel */
+.lp-step__photo--tonic { object-position: 50% 16%; }
