@@ -2655,11 +2655,11 @@ main > .lp-perks, main > .lp-struggle, main > .lp-cost, main > .lp-instant, main
 
 /* Dots under the routine row, like apple.com galleries: grey dots in a frosted capsule,
    the current card's dot stretches into a darker pill */
+.lp-carousel-nav { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 30px; }
 .lp-dots {
   display: flex;
   align-items: center;
   width: max-content;
-  margin: 30px auto 0;
   padding: 0 10px;
   height: 36px;
   border-radius: 99px;
@@ -2688,7 +2688,43 @@ main > .lp-perks, main > .lp-struggle, main > .lp-cost, main > .lp-instant, main
 }
 .lp-dots button:hover::before { background: rgba(0, 0, 0, 0.56); }
 .lp-dots button.is-active { width: 48px; cursor: default; }
+.lp-dots button { position: relative; }
 .lp-dots button.is-active::before { width: 36px; background: rgba(0, 0, 0, 0.8); }
+/* While the steps play by themselves, the current pill fills up like a timer */
+.lp-dots.is-playing button.is-active::before { background: rgba(0, 0, 0, 0.42); }
+.lp-dots button::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 14px;
+  width: 0;
+  height: 8px;
+  border-radius: 99px;
+  background: rgba(0, 0, 0, 0.8);
+  opacity: 0;
+}
+.lp-dots.is-playing button.is-active::after { opacity: 1; width: calc(36px * var(--progress, 0)); }
+
+.lp-autoplay {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(210, 210, 215, 0.64);
+  color: rgba(0, 0, 0, 0.8);
+  cursor: pointer;
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+.lp-autoplay[hidden] { display: none; }
+.lp-autoplay:hover { background: rgba(223, 223, 227, 0.72); }
+.lp-autoplay:focus-visible { outline: 2px solid #0071e3; outline-offset: 2px; }
+.lp-autoplay svg { fill: currentColor; }
+.lp-autoplay .i-play, .lp-autoplay.is-paused .i-pause { display: none; }
+.lp-autoplay.is-paused .i-play { display: inline; }
 .lp-dots button:focus-visible { outline: 2px solid #0071e3; outline-offset: -6px; border-radius: 99px; }
 @media (prefers-reduced-motion: reduce) {
   .lp-dots button, .lp-dots button::before { transition: none; }

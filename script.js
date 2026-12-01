@@ -349,46 +349,136 @@ var linkedSection = (function () {
 
 /* ---------- Dots under the 4-step routine row (apple.com style) ---------- */
 // One button per card: the current card's dot is a long pill, and tapping a dot scrolls to its card.
+// While the row is on screen the steps play by themselves: the pill fills up over a few seconds, then
+// the row moves to the next card (and back to the first after the last). Swiping the row pauses it;
+// the round button next to the dots pauses and plays. Visitors who ask for less motion start paused.
 (function () {
+  var STEP_MS = 5000;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   document.querySelectorAll('[data-dots-for]').forEach(function (row) {
-    var dots = document.querySelector('[data-dots="' + row.getAttribute('data-dots-for') + '"]');
+    var name = row.getAttribute('data-dots-for');
+    var dots = document.querySelector('[data-dots="' + name + '"]');
     if (!dots) return;
+    var toggle = document.querySelector('[data-autoplay="' + name + '"]');
     var cards = Array.prototype.slice.call(row.children);
+    var active = 0;
+
+    var playing = !reduce;   // the visitor's choice (button / swipe)
+    var onScreen = false;
+    var elapsed = 0;         // ms spent on the current card
+    var last = 0, frame = 0;
+
+    // Scrolls the page makes itself, so they are not taken for the visitor swiping the row
+    var autoScrolling = false, autoTimer = 0;
+    function scrollToCard(i) {
+      var pad = parseFloat(getComputedStyle(row).paddingLeft) || 0;
+      var left = row.scrollLeft + cards[i].getBoundingClientRect().left - row.getBoundingClientRect().left - pad;
+      autoScrolling = true;
+      clearTimeout(autoTimer);
+      autoTimer = setTimeout(function () { autoScrolling = false; }, 1200);
+      row.scrollTo({ left: left, behavior: reduce ? 'auto' : 'smooth' });
+    }
+
     var buttons = cards.map(function (card, i) {
       var b = document.createElement('button');
       b.type = 'button';
       b.setAttribute('aria-label', 'Langkah ' + (i + 1));
       b.addEventListener('click', function () {
-        var pad = parseFloat(getComputedStyle(row).paddingLeft) || 0;
-        var left = row.scrollLeft + card.getBoundingClientRect().left - row.getBoundingClientRect().left - pad;
-        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        row.scrollTo({ left: left, behavior: reduce ? 'auto' : 'smooth' });
+        elapsed = 0;
+        setActive(i);
+        scrollToCard(i);
       });
       dots.appendChild(b);
       return b;
     });
-    function update() {
-      // the card whose left edge is nearest the row's left padding
+
+    function setActive(i) {
+      if (i === active && buttons[i].classList.contains('is-active')) return;
+      active = i;
+      buttons.forEach(function (b, n) {
+        var on = n === i;
+        b.classList.toggle('is-active', on);
+        if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+        b.style.removeProperty('--progress');
+      });
+    }
+
+    // The card whose left edge is nearest the row's left padding
+    function cardInView() {
       var edge = row.getBoundingClientRect().left + parseFloat(getComputedStyle(row).paddingLeft);
       var best = 0, bestGap = Infinity;
       cards.forEach(function (card, i) {
         var gap = Math.abs(card.getBoundingClientRect().left - edge);
         if (gap < bestGap) { bestGap = gap; best = i; }
       });
-      // at the far right the last card is the current one
       if (row.scrollLeft + row.clientWidth >= row.scrollWidth - 2) best = cards.length - 1;
-      buttons.forEach(function (b, i) {
-        var on = i === best;
-        b.classList.toggle('is-active', on);
-        if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+      return best;
+    }
+
+    function tick(now) {
+      frame = 0;
+      if (!playing || !onScreen) return;
+      elapsed += last ? Math.min(now - last, 100) : 0;
+      last = now;
+      if (elapsed >= STEP_MS) {
+        elapsed = 0;
+        var next = (active + 1) % cards.length;
+        setActive(next);
+        scrollToCard(next);
+      }
+      buttons[active].style.setProperty('--progress', Math.min(elapsed / STEP_MS, 1));
+      frame = window.requestAnimationFrame(tick);
+    }
+
+    function render() {
+      var running = playing && onScreen;
+      dots.classList.toggle('is-playing', playing);
+      if (toggle) {
+        toggle.classList.toggle('is-paused', !playing);
+        toggle.setAttribute('aria-label', playing ? 'Jeda tayangan langkah' : 'Main tayangan langkah');
+      }
+      if (running && !frame) { last = 0; frame = window.requestAnimationFrame(tick); }
+      if (!running && frame) { window.cancelAnimationFrame(frame); frame = 0; }
+    }
+
+    function pause() { if (playing) { playing = false; render(); } }
+
+    if (toggle) {
+      toggle.hidden = false;
+      toggle.addEventListener('click', function () {
+        playing = !playing;
+        if (playing) { active = cardInView(); elapsed = 0; setActive(active); }
+        render();
       });
     }
+
+    // Only a real sideways swipe of the row pauses it. A touch that scrolls the page up or down does
+    // not move the row sideways, so it never pauses the steps.
     var ticking = false;
     row.addEventListener('scroll', function () {
-      if (!ticking) { ticking = true; window.requestAnimationFrame(function () { ticking = false; update(); }); }
+      if (autoScrolling) return;
+      pause();
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(function () { ticking = false; setActive(cardInView()); });
     }, { passive: true });
-    window.addEventListener('resize', update);
-    update();
+    row.addEventListener('scrollend', function () {
+      // the page's own scroll has settled; the next movement is the visitor's
+      if (autoScrolling) { clearTimeout(autoTimer); autoScrolling = false; }
+    });
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { onScreen = e.isIntersecting; render(); });
+      }, { threshold: 0.3 }).observe(row);
+    } else {
+      onScreen = true;
+    }
+
+    active = -1;
+    setActive(0);
+    render();
   });
 })();
 
