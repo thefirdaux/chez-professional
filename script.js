@@ -136,6 +136,22 @@ var linkedSection = (function () {
     node.hidden = false;
   });
 
+  /* --- Full package section: the bottles' own prices, their total and the saving --- */
+  document.querySelectorAll('[data-price-of]').forEach(function (node) {
+    var product = products[node.dataset.priceOf];
+    if (product) node.textContent = rm(product.price);
+  });
+  (function () {
+    var parts = document.querySelectorAll('[data-bundle-parts] [data-price-of]');
+    var set = products['full-set'];
+    if (!parts.length || !set) return;
+    var sum = 0;
+    parts.forEach(function (node) { sum += products[node.dataset.priceOf].price; });
+    document.querySelectorAll('[data-bundle-sum]').forEach(function (node) { node.textContent = rm(sum); });
+    var save = document.querySelector('[data-bundle-save]');
+    if (save) { save.textContent = 'Jimat ' + rm(sum - set.price); save.hidden = sum <= set.price; }
+  })();
+
   /* --- Shop grids, rendered from products.js --- */
   document.querySelectorAll('[data-shop]').forEach(function (list) {
     var ids = CHEZ.shops[list.dataset.shop];
@@ -264,7 +280,7 @@ var linkedSection = (function () {
 
   if (productSheet) {
     document.addEventListener('click', function (event) {
-      var button = event.target.closest('.shop-card__buy[data-product]');
+      var button = event.target.closest('.shop-card__buy[data-product], .lp-bundle__buy[data-product]');
       if (!button) return;
       currentId = button.dataset.product;
       fillProduct(currentId);

@@ -64,6 +64,12 @@ var products = {
     eyebrow: 'SCALP TREATMENT SET',
     description: 'Jaga rambut dan kulit kepala serentak: Keratin Treatment Shampoo dan Mask untuk rambut yang lebih lembut dan kuat, serta Root Booster Hair Tonic dengan ginseng, biotin dan mentol untuk menyuburkan akar rambut.',
     highlights: ['Tanpa SLS. Tanpa Paraben. Lembut pada rambut dan kulit kepala', 'Keratin Treatment Shampoo 280ml', 'Keratin Treatment Mask 280ml', 'Root Booster Hair Tonic 135ml']
+  }, { combo: true }),
+  // The whole 4-step routine. `was` is the four bottles' original prices added up (62 + 65 + 58 + 52).
+  'full-set': product('Pakej Lengkap 4 Langkah', '280ml x 2 + 135ml x 2 botol', 14900, 23700, {
+    eyebrow: 'PAKEJ LENGKAP 4 LANGKAH',
+    description: 'Keempat-empat langkah rutin Chez Professional dalam satu pakej: Keratin Treatment Shampoo dan Mask untuk membersih dan membaiki, Root Booster Hair Tonic untuk kulit kepala dan akar rambut, dan Keratin Spray Leave In untuk kelembapan dan perlindungan haba. Lebih jimat daripada membeli satu-satu.',
+    highlights: ['Tanpa SLS. Tanpa Paraben. Lembut pada rambut dan kulit kepala', 'Keratin Treatment Shampoo 280ml', 'Keratin Treatment Mask 280ml', 'Root Booster Hair Tonic 135ml', 'Keratin Spray Leave In 135ml']
   }, { combo: true })
 };
 
@@ -73,7 +79,7 @@ var shops = {
   spray: ['spray-1', 'spray-3'],
   tonic: ['tonic-1', 'tonic-3'],
   aqua: ['aqua-1'],
-  combos: ['keratin-set', 'scalp-set']
+  combos: ['keratin-set', 'scalp-set', 'full-set']
 };
 
 // Postage in sen. Within Malaysia the buyer pays one flat fee per order, whatever is in it (since
@@ -102,7 +108,9 @@ var parcels = {
   'shampoo-1': SINGLE, 'mask-1': SINGLE, 'spray-1': SINGLE, 'tonic-1': SINGLE, 'aqua-1': SINGLE,
   'shampoo-3': BUNDLE, 'mask-3': BUNDLE, 'spray-3': BUNDLE, 'tonic-3': BUNDLE,
   // Three bottles, so packed like a bundle until the client gives the real size
-  'keratin-set': BUNDLE, 'scalp-set': BUNDLE
+  'keratin-set': BUNDLE, 'scalp-set': BUNDLE,
+  // Four bottles: a guess until the client gives the real weight and box size
+  'full-set': { weight: 2, box: [20, 15, 10] }
 };
 
 // Voucher codes buyers can type at checkout (any letter case), in sen. The discount comes off
