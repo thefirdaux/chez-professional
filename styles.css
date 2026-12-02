@@ -2461,3 +2461,472 @@ select.field__input {
   .site-footer__company { text-align: right; align-items: flex-end; }
   .site-footer__social { justify-content: flex-end; }
 }
+
+/* ==========================================================================
+   Home page from the Figma design (Dec 2026): a mobile sales page.
+   Sizes follow the 402px-wide design; on computers the content sits in a centred column.
+   ========================================================================== */
+.lp-hero, .lp-perks, .lp-struggle, .lp-cost, .lp-instant, .lp-routine, .lp-shop { overflow: hidden; }
+.lp-hero, .lp-perks, .lp-cost, .lp-routine { background: var(--color-beige); }
+.lp-struggle, .lp-instant, .lp-shop { background: #fff; }
+main > .lp-perks, main > .lp-struggle, main > .lp-cost, main > .lp-instant, main > .lp-routine, main > .lp-shop { margin-top: 0; }
+
+/* Horizontal rows of cards that scroll sideways */
+.lp-row {
+  display: flex;
+  gap: 16px;
+  margin: 0;
+  padding: 0 var(--gutter);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-left: var(--gutter);
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.lp-row::-webkit-scrollbar { display: none; }
+.lp-row > li { flex: 0 0 auto; scroll-snap-align: start; }
+
+/* Hero */
+.lp-hero { padding: 25px var(--gutter) 44px; text-align: center; }
+.lp-hero__title { font-size: 24px; line-height: 29px; font-weight: 600; }
+.lp-hero__title span:not(.visually-hidden) { display: block; }
+.lp-seller {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 16px;
+  padding: 10px;
+  border-radius: 16px;
+  background: #f5f5f5;
+  filter: drop-shadow(0 4px 2px rgba(0, 0, 0, 0.25));
+  text-align: left;
+}
+.lp-seller__avatar { width: 56px; height: 56px; flex: none; }
+.lp-seller__info { display: flex; flex-direction: column; gap: 8px; }
+.lp-seller__name { font-size: 14px; line-height: 17px; font-weight: 600; }
+.lp-seller__chips { display: flex; gap: 8px; }
+.lp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: #d9d9d9;
+  font-size: 12px;
+  line-height: 14px;
+  white-space: pre;
+}
+.lp-chip img { width: 15px; height: 14px; margin: 1px 0 1px 0; }
+.lp-hero__image { width: 274px; height: 411px; margin: 16px auto 0; object-fit: cover; opacity: 0.8; }
+
+/* Perks: 2 x 2 white squares */
+.lp-perks { padding: 37px var(--gutter) 45px; }
+.lp-perks__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
+.lp-perk {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+  aspect-ratio: 1;
+  padding: 16px 10px;
+  border-radius: 16px;
+  background: #fff;
+}
+.lp-perk__title { font-size: 14px; line-height: 17px; font-weight: 600; }
+.lp-perk__text { font-size: 12px; line-height: 14px; }
+
+/* Struggle: photo cards with the caption over the top */
+.lp-struggle { padding: 25px 0 22px; }
+.lp-struggle__title { padding: 0 var(--gutter); font-size: 28px; line-height: 33px; font-weight: 600; text-align: center; }
+.lp-struggle__title span { display: block; }
+.lp-row--struggle { margin-top: 19px; }
+.lp-photo-card {
+  position: relative;
+  width: 274px;
+  height: 405px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #fff;
+}
+.lp-photo-card img { width: 100%; height: 100%; object-fit: cover; }
+.lp-photo-card p {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  height: 147px;
+  padding: 10px;
+  color: #fff;
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 600;
+  text-align: center;
+  text-wrap: balance;
+  justify-content: center;
+}
+
+/* Cost: photo, bold line and a short story under it */
+.lp-cost { padding: 23px 0 50px; }
+.lp-cost__eyebrow { padding: 0 18px; font-size: 16px; line-height: 19px; font-weight: 500; }
+.lp-cost__title { margin-top: 11px; padding: 0 18px; font-size: 24px; line-height: 29px; font-weight: 700; }
+.lp-cost__title span { display: block; }
+.lp-row--cost { margin-top: 34px; padding: 0 18px; scroll-padding-left: 18px; }
+.lp-story { display: flex; flex-direction: column; gap: 4px; width: 275px; }
+.lp-story img { width: 100%; height: 350px; margin-bottom: 12px; border-radius: 16px; object-fit: cover; background: #fff; }
+.lp-story__title { font-size: 12px; line-height: 14px; font-weight: 700; }
+.lp-story__text { font-size: 12px; line-height: 16px; }
+
+/* Instant result */
+.lp-instant { position: relative; padding-top: 21px; text-align: center; }
+.lp-instant__title { padding: 0 var(--gutter); font-size: 28px; line-height: 33px; font-weight: 600; }
+.lp-instant__accent { color: #fbae8a; font-weight: 700; }
+.lp-instant__cta {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  margin-top: 19px;
+  padding: 12px 24px;
+  border-radius: 99px;
+  background: #000;
+  color: var(--color-beige);
+  font-size: 12px;
+  line-height: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.lp-instant__image { position: relative; aspect-ratio: 4 / 5; margin-top: 39px; overflow: hidden; }
+/* The video is 9:16; a 4:5 window from the top shows the finger, the pump and the bottle's shoulder */
+.lp-instant__video {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+  background: #fff;
+}
+.lp-video-toggle {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(232, 232, 237, 0.8);
+  color: #1d1d1f;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.lp-video-toggle[hidden] { display: none; }
+.lp-video-toggle svg { fill: currentColor; }
+.lp-video-toggle .i-play, .lp-video-toggle.is-paused .i-pause { display: none; }
+.lp-video-toggle.is-paused .i-play { display: inline; }
+
+/* Routine: product cards with a rosy panel */
+.lp-routine { padding: 31px 0 30px; }
+.lp-routine__intro { padding: 0 var(--gutter); }
+.lp-routine__eyebrow { color: #757575; font-size: 13px; line-height: 16px; font-weight: 500; }
+.lp-routine__title { margin-top: 8px; font-size: 32px; line-height: 38px; font-weight: 700; }
+.lp-routine__title span { display: block; }
+.lp-row--routine { margin-top: 31px; }
+/* The photo shows down to where the rosy panel starts; the panel grows with its text */
+.lp-step { display: flex; flex-direction: column; width: 274px; overflow: hidden; border-radius: 16px; background: #cbb4ad; }
+.lp-step__photo { width: 100%; height: 270px; object-fit: cover; object-position: top; background: #fff; }
+.lp-step__panel { display: flex; flex: 1; align-items: flex-start; gap: 12px; padding: 14px 14px 18px 9px; background: #cbb4ad; }
+.lp-step__thumb { flex: none; width: 55px; height: 70px; margin-top: 18px; object-fit: contain; object-position: top; }
+.lp-step__body { flex: 1; min-width: 0; color: #fff; }
+.lp-step__no { color: #000; font-size: 12px; line-height: 15px; font-weight: 600; }
+.lp-step__name { margin-top: 4px; font-size: 17px; line-height: 21px; font-weight: 700; }
+.lp-step__meta { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: 13px; line-height: 17px; }
+.lp-step__dot { width: 4px; height: 4px; border-radius: 4px; background: #fff; }
+.lp-step__ticks { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.lp-step__ticks li {
+  padding-left: 20px;
+  background: url('assets/home/check.svg') no-repeat 0 2px / 14px 14px;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/* Dots under the routine row, like apple.com galleries: grey dots in a frosted capsule,
+   the current card's dot stretches into a darker pill */
+.lp-carousel-nav { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 30px; }
+.lp-dots {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  padding: 0 10px;
+  height: 36px;
+  border-radius: 99px;
+  background: rgba(210, 210, 215, 0.64);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+.lp-dots button {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: width 0.4s cubic-bezier(0.4, 0, 0.25, 1);
+}
+.lp-dots button::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 99px;
+  background: rgba(0, 0, 0, 0.42);
+  transition: width 0.4s cubic-bezier(0.4, 0, 0.25, 1), background-color 0.4s ease;
+}
+.lp-dots button:hover::before { background: rgba(0, 0, 0, 0.56); }
+.lp-dots button.is-active { width: 48px; cursor: default; }
+.lp-dots button { position: relative; }
+.lp-dots button.is-active::before { width: 36px; background: rgba(0, 0, 0, 0.8); }
+/* While the steps play by themselves, the current pill fills up like a timer */
+.lp-dots.is-playing button.is-active::before { background: rgba(0, 0, 0, 0.42); }
+.lp-dots button::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 14px;
+  width: 0;
+  height: 8px;
+  border-radius: 99px;
+  background: rgba(0, 0, 0, 0.8);
+  opacity: 0;
+}
+.lp-dots.is-playing button.is-active::after { opacity: 1; width: calc(36px * var(--progress, 0)); }
+
+.lp-autoplay {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(210, 210, 215, 0.64);
+  color: rgba(0, 0, 0, 0.8);
+  cursor: pointer;
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+.lp-autoplay[hidden] { display: none; }
+.lp-autoplay:hover { background: rgba(223, 223, 227, 0.72); }
+.lp-autoplay:focus-visible { outline: 2px solid #0071e3; outline-offset: 2px; }
+.lp-autoplay svg { fill: currentColor; }
+.lp-autoplay .i-play, .lp-autoplay.is-paused .i-pause { display: none; }
+.lp-autoplay.is-paused .i-play { display: inline; }
+.lp-dots button:focus-visible { outline: 2px solid #0071e3; outline-offset: -6px; border-radius: 99px; }
+@media (prefers-reduced-motion: reduce) {
+  .lp-dots button, .lp-dots button::before { transition: none; }
+}
+
+/* Shop (kept from the old home page) */
+.lp-shop { padding: 40px 0 48px; }
+.lp-shop__title { padding: 0 var(--gutter); font-size: 28px; line-height: 33px; font-weight: 700; text-align: center; }
+.lp-shop .shop-block { margin-top: 32px; }
+
+@media (min-width: 768px) {
+  /* Keep the phone design in a readable centred column on computers */
+  .page--home .lp-hero { padding-left: max(var(--gutter), calc((100% - 560px) / 2)); padding-right: max(var(--gutter), calc((100% - 560px) / 2)); }
+  .page--home .lp-perks__grid { max-width: 560px; margin-left: auto; margin-right: auto; }
+  .page--home .lp-row { justify-content: safe center; }
+  .page--home .lp-instant__image { max-width: 480px; margin-left: auto; margin-right: auto; }
+  .page--home .lp-cost__eyebrow, .page--home .lp-cost__title, .page--home .lp-routine__intro { max-width: 1200px; margin-left: auto; margin-right: auto; text-align: center; }
+}
+
+/* ---------- Home page type, following apple.com ----------
+   Phones (apple.com below 735px): Headline 32/36, Section 28/32, Card title 21/25, Eyebrow and Body 17,
+   Small 14/20, Caption 12/16, SF Pro with Apple's letter-spacing. Computers use the site's existing
+   apple.com desktop sizes (--type-* in :root). */
+:root {
+  --ap-headline: 32px;  --ap-headline-lh: 36px;  --ap-headline-ls: 0.004em;
+  --ap-section: 28px;   --ap-section-lh: 32px;   --ap-section-ls: 0.007em;
+  --ap-card: 21px;      --ap-card-lh: 25px;      --ap-card-ls: 0.011em;
+  --ap-body: 17px;      --ap-body-lh: 25px;      --ap-body-ls: -0.022em;
+  --ap-small: 14px;     --ap-small-lh: 20px;     --ap-small-ls: -0.016em;
+  --ap-caption: 12px;   --ap-caption-lh: 16px;   --ap-caption-ls: -0.01em;
+  --ap-grey: #6e6e73;
+}
+
+/* Headlines */
+.lp-struggle__title,
+.lp-instant__title,
+.lp-routine__title {
+  font-size: var(--ap-headline); line-height: var(--ap-headline-lh); letter-spacing: var(--ap-headline-ls); font-weight: 600;
+}
+.lp-instant__accent { font-weight: 600; }
+
+/* Section headings */
+.lp-hero__title,
+.lp-cost__title {
+  font-size: var(--ap-section); line-height: var(--ap-section-lh); letter-spacing: var(--ap-section-ls); font-weight: 600;
+}
+
+/* Eyebrows above headings */
+.lp-cost__eyebrow,
+.lp-routine__eyebrow {
+  font-size: var(--ap-body); line-height: 21px; letter-spacing: var(--ap-body-ls); font-weight: 600;
+}
+.lp-routine__eyebrow { color: var(--ap-grey); }
+.lp-routine__title, .lp-cost__title { margin-top: 8px; }
+
+/* Seller card */
+.lp-seller__name { font-size: var(--ap-body); line-height: 21px; letter-spacing: var(--ap-body-ls); font-weight: 600; }
+.lp-chip { font-size: var(--ap-small); line-height: 18px; letter-spacing: var(--ap-small-ls); }
+
+/* Perk squares */
+.lp-perk__title { font-size: var(--ap-body); line-height: 21px; letter-spacing: var(--ap-body-ls); font-weight: 600; }
+.lp-perk__text { font-size: var(--ap-small); line-height: 18px; letter-spacing: var(--ap-small-ls); color: var(--ap-grey); }
+
+/* Captions over the struggle photos */
+.lp-photo-card p { font-size: 17px; line-height: 22px; letter-spacing: -0.022em; font-weight: 600; }
+
+/* Stories under the cost photos */
+.lp-story__title { font-size: var(--ap-body); line-height: 21px; letter-spacing: var(--ap-body-ls); font-weight: 600; }
+.lp-story__text { font-size: var(--ap-small); line-height: var(--ap-small-lh); letter-spacing: var(--ap-small-ls); color: #424245; }
+
+/* Button */
+.lp-instant__cta { padding: 12px 22px; font-size: var(--ap-body); line-height: 21px; letter-spacing: var(--ap-body-ls); font-weight: 400; }
+
+/* Routine cards */
+.lp-step__no { font-size: var(--ap-caption); line-height: var(--ap-caption-lh); letter-spacing: var(--ap-caption-ls); font-weight: 600; }
+.lp-step__name { font-size: var(--ap-card); line-height: var(--ap-card-lh); letter-spacing: var(--ap-card-ls); font-weight: 600; }
+.lp-step__meta { font-size: var(--ap-small); line-height: var(--ap-small-lh); letter-spacing: var(--ap-small-ls); }
+.lp-step__ticks li { font-size: var(--ap-small); line-height: var(--ap-small-lh); letter-spacing: var(--ap-small-ls); background-position: 0 3px; }
+
+@media (min-width: 768px) {
+  .page--home {
+    --ap-headline: var(--type-headline); --ap-headline-lh: var(--type-headline-lh); --ap-headline-ls: var(--type-headline-ls);
+    --ap-section: var(--type-section);   --ap-section-lh: var(--type-section-lh);   --ap-section-ls: var(--type-section-ls);
+    --ap-card: 24px; --ap-card-lh: 28px; --ap-card-ls: 0.009em;
+  }
+}
+/* "by Chez Professional • 280ml" reads as one line of text and wraps like text */
+.lp-step__meta { display: block; }
+.lp-step__dot { display: inline-block; margin: 0 4px; vertical-align: middle; }
+.lp-step__size { white-space: nowrap; }
+
+/* Routine cards: dark text on the rosy panel, as apple.com cards use #1d1d1f with a softer grey for details */
+.lp-step__body { color: #1d1d1f; }
+.lp-step__no { color: #1d1d1f; }
+.lp-step__meta, .lp-step__ticks li { color: #424245; }
+.lp-step__dot { background: #424245; }
+
+/* Routine cards, tidied: a large product picture beside the name, then two short points.
+   The points use the card's full width. */
+.lp-step__panel { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 16px 18px 18px; }
+.lp-step__head { display: flex; align-items: center; gap: 12px; }
+.lp-step__head .lp-step__thumb { width: 64px; height: 92px; margin: 0; flex: none; }
+.lp-step__name { margin-top: 2px; }
+.lp-step__meta { margin-top: 0; }
+.lp-step__ticks { margin-top: 14px; }
+/* Step 3's photo: frame from the bottle down to her chin, so her whole face shows above the panel */
+
+/* Routine cards v3 (Figma 91:237): beige card, square photo, bigger bottle */
+.lp-step, .lp-step__panel { background: rgba(235, 214, 195, .71); }
+.lp-step { min-height: 511px; }
+.lp-step__photo { height: auto; aspect-ratio: 1 / 1; object-position: 50% 0; background: transparent; }
+.lp-step__panel { padding: 9px 8px 24px; }
+.lp-step__head { gap: 8px; }
+.lp-step__head .lp-step__thumb { width: 92px; height: 115px; object-fit: contain; object-position: center; }
+.lp-step__body, .lp-step__no, .lp-step__name { color: #000; }
+.lp-step__head > div { display: flex; flex-direction: column; gap: 4px; }
+.lp-step__name, .lp-step__meta { margin-top: 0; }
+.lp-step__meta { font-size: var(--ap-caption); line-height: var(--ap-caption-lh); letter-spacing: var(--ap-caption-ls); color: #000; }
+.lp-step__ticks { gap: 8px; margin-top: 12px; }
+.lp-step__ticks li { color: #000; padding-left: 28px; min-height: 20px; background-image: url('assets/home/check-black.svg'); background-size: 20px 20px; background-position: 0 0; }
+
+/* Previous / next arrows under the struggle and cost rows (apple.com paddle nav) */
+.lp-paddles { display: flex; justify-content: flex-end; gap: 18px; margin-top: 24px; padding: 0 var(--gutter); }
+.lp-row--cost + .lp-paddles { padding: 0 18px; }
+.lp-paddles[hidden] { display: none; }
+.lp-paddle {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(210, 210, 215, 0.64);
+  color: rgba(0, 0, 0, 0.56);
+  cursor: pointer;
+  transition: background-color .1s linear, color .1s linear;
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+.lp-paddle svg { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.lp-paddle:hover:not(:disabled) { background: rgba(223, 223, 227, 0.7); color: rgba(0, 0, 0, 0.64); }
+.lp-paddle:active:not(:disabled) { background: rgba(193, 193, 198, 0.6); }
+.lp-paddle:disabled { background: rgba(232, 232, 237, 0.64); color: rgba(0, 0, 0, 0.24); cursor: default; }
+.lp-paddle:focus-visible { outline: 2px solid #0071e3; outline-offset: 2px; }
+
+/* ---------- Sections after the routine (Figma 1:2, Dec 2026) ---------- */
+/* Shared centred heading: peach eyebrow over a 30px title */
+.lp-head { padding: 0 var(--gutter); text-align: center; }
+.lp-head__eyebrow { color: #fbae8a; font-size: 15px; line-height: 21px; letter-spacing: -0.022em; font-weight: 600; }
+.lp-head__title { margin-top: 4px; font-size: 30px; line-height: 36px; letter-spacing: 0.004em; font-weight: 600; }
+
+/* Customer stories */
+.lp-reviews { padding: 23px 0 56px; background: #fff; color: #000; overflow: hidden; }
+.lp-tabs { display: flex; gap: 12px; margin-top: 26px; padding: 0 var(--gutter); overflow-x: auto; scrollbar-width: none; }
+.lp-tabs::-webkit-scrollbar { display: none; }
+.lp-tab { flex: none; padding: 10px 16px; border: 0; border-radius: 99px; background: #f5f5f5; color: #b1afaf; font: inherit; font-size: var(--ap-body); line-height: 21px; letter-spacing: var(--ap-body-ls); white-space: nowrap; cursor: pointer; }
+.lp-tab[aria-pressed="true"] { background: #f5ebe1; color: #000; }
+.lp-tab:focus-visible { outline: 2px solid #0071e3; outline-offset: 2px; }
+.lp-row--reviews { margin-top: 36px; }
+.lp-review { display: flex; flex-direction: column; width: 274px; min-height: 313px; padding: 24px 20px; border-radius: 16px; background: #f5f5f5; }
+.lp-review[hidden] { display: none; }
+.lp-review__meta { display: flex; align-items: center; gap: 8px; }
+.lp-review__text { margin-top: 16px; font-size: var(--ap-body); line-height: 25px; letter-spacing: var(--ap-body-ls); }
+.lp-review__product { margin-top: auto; padding-top: 16px; color: #757575; font-size: var(--ap-caption); line-height: var(--ap-caption-lh); letter-spacing: var(--ap-caption-ls); font-weight: 600; }
+
+/* Legal details */
+.lp-legal { min-height: 406px; padding: 23px var(--gutter) 48px; background: #f5ebe1; color: #000; }
+.lp-legal .lp-head { padding: 0; }
+
+/* About the founder */
+.lp-founder { padding: 23px var(--gutter) 56px; background: #242523; color: #fff; text-align: center; }
+.lp-founder .lp-head { padding: 0; }
+.lp-founder__role { margin-top: 8px; font-size: 15px; line-height: 21px; letter-spacing: -0.022em; }
+.lp-founder__tags { display: flex; justify-content: center; margin: 4px 0 0; padding: 0; list-style: none; font-size: 15px; line-height: 21px; letter-spacing: -0.022em; }
+.lp-founder__tags li { padding: 0 16px; }
+.lp-founder__tags li + li { border-left: 1px solid #fff; }
+.lp-founder__photo { display: block; width: 271px; height: auto; margin: 13px auto 0; }
+.lp-founder__text { max-width: 370px; margin: 24px auto 0; font-size: var(--ap-small); line-height: var(--ap-small-lh); letter-spacing: var(--ap-small-ls); }
+
+/* Packages */
+.lp-packages { padding: 35px 0 56px; background: #fff; color: #000; overflow: hidden; }
+.lp-packages__intro { padding: 0 var(--gutter); text-align: center; font-weight: 600; }
+.lp-packages__title { font-size: var(--ap-section); line-height: var(--ap-section-lh); letter-spacing: var(--ap-section-ls); font-weight: 600; }
+.lp-packages__lead { margin-top: 12px; color: #b1afaf; font-size: var(--ap-body); line-height: 21px; letter-spacing: var(--ap-body-ls); }
+.lp-packages__save { margin-top: 4px; color: #a81318; font-size: var(--ap-body); line-height: 21px; letter-spacing: var(--ap-body-ls); }
+.lp-packages__save[hidden] { display: none; }
+.lp-row--packages { margin-top: 21px; gap: 17px; }
+.lp-package { display: flex; flex-direction: column; align-items: center; width: 318px; min-height: 466px; padding: 33px 16px 24px; border-radius: 16px; background: #f3f3f6; text-align: center; }
+.lp-package__label { color: #a81318; font-size: var(--ap-caption); line-height: var(--ap-caption-lh); letter-spacing: var(--ap-caption-ls); font-weight: 600; }
+.lp-package__name { margin-top: 4px; font-size: var(--ap-card); line-height: var(--ap-card-lh); letter-spacing: var(--ap-card-ls); font-weight: 600; }
+.lp-package__desc { margin-top: 8px; font-size: 13px; line-height: 17px; letter-spacing: -0.01em; }
+.lp-package__price { margin-top: 12px; font-size: var(--ap-small); line-height: 18px; letter-spacing: -0.01em; font-weight: 600; }
+.lp-package__was { margin-top: 4px; color: #757575; font-size: 13px; line-height: 17px; letter-spacing: -0.01em; }
+.lp-package__was s { color: #a65d3f; }
+.lp-package__ctas { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 16px; }
+.lp-package__buy, .lp-package__more { display: inline-flex; align-items: center; justify-content: center; padding: 10px 16px; border: 0; border-radius: 99px; font: inherit; font-size: 13px; line-height: 19px; letter-spacing: -0.016em; font-weight: 500; cursor: default; }
+.lp-package__buy { min-width: 73px; background: #0a66d9; color: #fff; }
+.lp-package__more { gap: 10px; background: none; color: #0a66d9; }
+.lp-package__buy:focus-visible, .lp-package__more:focus-visible { outline: 2px solid #0071e3; outline-offset: 2px; }
+.lp-package__image { display: block; width: 100%; max-width: 286px; height: auto; margin-top: auto; padding-top: 29px; }
+
+@media (min-width: 768px) {
+  .lp-reviews .lp-tabs { justify-content: safe center; }
+}
