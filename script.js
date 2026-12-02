@@ -300,7 +300,7 @@ var linkedSection = (function () {
 
   if (productSheet) {
     document.addEventListener('click', function (event) {
-      var button = event.target.closest('.shop-card__buy[data-product], .lp-package [data-product], .lp-pick-row__add[data-product]');
+      var button = event.target.closest('.shop-card__buy[data-product], .lp-package [data-product]');
       if (!button) return;
       currentId = button.dataset.product;
       fillProduct(currentId);
@@ -363,44 +363,104 @@ var linkedSection = (function () {
     node.textContent = n > 1 ? n + ' pilihan · dari ' + rmTight(p.price) : rmTight(p.price);
   });
 
-  var pick = document.querySelector('[data-pick]');
-  if (pick) {
-    var options = pick.querySelectorAll('[data-option]');
-    var qtyOut = pick.querySelector('[data-pick-qty]');
-    var minus = pick.querySelector('[data-step="-1"]');
-    var selected = options[0] && options[0].dataset.option;
-    var qty = 1;
-    var showPick = function () {
-      var p = products[selected];
+  // One quantity picker, used by the main card and by the popup for the other products.
+  // `root` holds [data-option] tiles, [data-pick-now|was|save], [data-pick-qty], [data-step] and [data-pick-add].
+  function makePicker(root, onAdd) {
+    var state = { selected: null, qty: 1 };
+    function show() {
+      var p = products[state.selected];
       if (!p) return;
-      options.forEach(function (o) { o.setAttribute('aria-checked', String(o.dataset.option === selected)); });
-      pick.querySelector('[data-pick-now]').textContent = rmTight(p.price * qty);
-      var was = pick.querySelector('[data-pick-was]');
-      var save = pick.querySelector('[data-pick-save]');
+      root.querySelectorAll('[data-option]').forEach(function (o) {
+        o.setAttribute('aria-checked', String(o.dataset.option === state.selected));
+      });
+      root.querySelector('[data-pick-now]').textContent = rmTight(p.price * state.qty);
+      var was = root.querySelector('[data-pick-was]');
+      var save = root.querySelector('[data-pick-save]');
       var hasWas = p.was && p.was > p.price;
       was.hidden = save.hidden = !hasWas;
       if (hasWas) {
-        was.textContent = rmTight(p.was * qty);
-        save.textContent = 'Jimat ' + rmTight((p.was - p.price) * qty);
+        was.textContent = rmTight(p.was * state.qty);
+        save.textContent = 'Jimat ' + rmTight((p.was - p.price) * state.qty);
       }
-      qtyOut.textContent = qty;
-      minus.disabled = qty <= 1;
+      root.querySelector('[data-pick-qty]').textContent = state.qty;
+      root.querySelector('[data-step="-1"]').disabled = state.qty <= 1;
+    }
+    root.addEventListener('click', function (event) {
+      var option = event.target.closest('[data-option]');
+      var step = event.target.closest('[data-step]');
+      if (option && root.contains(option)) { state.selected = option.dataset.option; show(); }
+      else if (step && root.contains(step)) { state.qty = Math.min(10, Math.max(1, state.qty + Number(step.dataset.step))); show(); }
+      else if (event.target.closest('[data-pick-add]')) {
+        cart.add(state.selected, state.qty);
+        pixel('AddToCart', state.selected);
+        showToast('Ditambah ke troli');
+        if (onAdd) onAdd();
+      }
+    });
+    return {
+      reset: function () {
+        var first = root.querySelector('[data-option]');
+        state.selected = first ? first.dataset.option : null;
+        state.qty = 1;
+        show();
+      }
     };
-    options.forEach(function (o) {
-      o.addEventListener('click', function () { selected = o.dataset.option; showPick(); });
-    });
-    pick.querySelectorAll('[data-step]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        qty = Math.min(10, Math.max(1, qty + Number(b.dataset.step)));
-        showPick();
+  }
+
+  var pick = document.querySelector('[data-pick]');
+  if (pick) makePicker(pick).reset();
+
+  /* Popup for the other products: the same picker with that product's 1, 2 and 3 bottle packs */
+  var PICK_GROUPS = {
+    shampoo: { thumb: 'assets/home/bottle-shampoo.png' },
+    mask: { thumb: 'assets/home/bottle-mask.png' },
+    tonic: { thumb: 'assets/home/bottle-tonic.png' },
+    aqua: { thumb: 'assets/products/aqua-1.png' }
+  };
+  var pickDialog = document.getElementById('pick-sheet');
+  var pickSheet = bottomSheet(pickDialog);
+  if (pickSheet) {
+    var pickBody = pickDialog.querySelector('[data-pick-sheet]');
+    var sheetPicker = makePicker(pickBody, function () { pickSheet.close(); });
+    var optionsBox = pickDialog.querySelector('[data-pick-options]');
+    document.addEventListener('click', function (event) {
+      var button = event.target.closest('[data-pick-group]');
+      if (!button || !PICK_GROUPS[button.dataset.pickGroup]) return;
+      var key = button.dataset.pickGroup;
+      var first = products[key + '-1'];
+      if (!first) return;
+      pickDialog.querySelector('[data-pick-sheet-image]').src = 'assets/products/large/' + key + '-1.png';
+      pickDialog.querySelector('[data-pick-sheet-image]').alt = first.name;
+      pickDialog.querySelector('[data-pick-sheet-name]').textContent = first.name;
+      var size = /ml/.test(first.size) ? first.size.split(' x ')[0] : '';
+      var meta = [size, first.sold ? first.sold + ' terjual di TikTok' : ''].filter(Boolean).join(' · ');
+      var metaNode = pickDialog.querySelector('[data-pick-sheet-meta]');
+      metaNode.textContent = meta;
+      metaNode.hidden = !meta;
+      optionsBox.textContent = '';
+      [1, 2, 3].forEach(function (n) {
+        var id = key + '-' + n;
+        var p = products[id];
+        if (!p) return;
+        var tile = el('button', 'lp-pick-option');
+        tile.type = 'button';
+        tile.setAttribute('role', 'radio');
+        tile.dataset.option = id;
+        var img = el('img');
+        img.src = n === 1 ? PICK_GROUPS[key].thumb : 'assets/products/' + id + '.png';
+        img.alt = '';
+        img.width = 70;
+        img.height = 70;
+        tile.appendChild(img);
+        tile.appendChild(el('span', 'lp-pick-option__label', n + ' botol'));
+        tile.appendChild(el('span', 'lp-pick-option__price', rmTight(p.price)));
+        if (p.was && p.was > p.price) tile.appendChild(el('span', 'lp-pick-option__save', 'Jimat ' + rmTight(p.was - p.price)));
+        optionsBox.appendChild(tile);
       });
+      sheetPicker.reset();
+      pickSheet.open(button);
+      pixel('ViewContent', key + '-1');
     });
-    pick.querySelector('[data-pick-add]').addEventListener('click', function () {
-      cart.add(selected, qty);
-      pixel('AddToCart', selected);
-      showToast('Ditambah ke troli');
-    });
-    showPick();
   }
 
   var more = document.querySelector('[data-pick-more]');

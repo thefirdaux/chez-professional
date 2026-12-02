@@ -3003,3 +3003,11 @@ main > .lp-perks, main > .lp-struggle, main > .lp-cost, main > .lp-instant, main
 .lp-pick__add-icon { flex: none; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
 .lp-pick__add { white-space: nowrap; }
 .lp-pick-row__add svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+
+/* Popup for the other products: white panel, same picker as the main card */
+.lp-picksheet .sheet__panel { background: #fff; }
+.lp-picksheet__body { display: flex; flex-direction: column; align-items: center; padding: 0 var(--gutter); text-align: center; color: #000; }
+.lp-picksheet__image { width: 220px; height: 220px; margin-top: 12px; object-fit: contain; }
+.lp-picksheet .lp-pick__name { margin-top: 8px; }
+.lp-picksheet .lp-pick__meta[hidden] { display: none; }
+.lp-picksheet__note { margin-top: 14px; color: #6e6e73; font-size: 12px; line-height: 16px; }
