@@ -44,9 +44,6 @@ var linkedSection = (function () {
 
 (function () {
   if (!window.history || !history.replaceState) return;
-  // Only on the home page and its section addresses, not on other pages such as /test
-  var here = location.pathname.replace(/^\/+|\/+$/g, '');
-  if (here !== '' && here !== 'index.html' && SECTION_LINKS.indexOf(here) === -1) return;
   var sections = Array.prototype.slice.call(document.querySelectorAll('main > section'));
   if (!sections.length) return;
   var ticking = false;
