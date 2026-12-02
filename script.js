@@ -136,22 +136,41 @@ var linkedSection = (function () {
     node.hidden = false;
   });
 
-  /* --- Full package section: the bottles' own prices, their total and the saving --- */
+  /* --- Package cards: each set's price, its bottles' total bought one by one, and the saving --- */
+  function alaCarte(set) {
+    return (set.parts || []).reduce(function (sum, id) { return sum + products[id].price; }, 0);
+  }
   document.querySelectorAll('[data-price-of]').forEach(function (node) {
     var product = products[node.dataset.priceOf];
     if (product) node.textContent = rm(product.price);
   });
-  (function () {
-    var parts = document.querySelectorAll('[data-bundle-parts] [data-price-of]');
-    var set = products['full-set'];
-    if (!parts.length || !set) return;
-    var sum = 0;
-    parts.forEach(function (node) { sum += products[node.dataset.priceOf].price; });
-    document.querySelectorAll('[data-bundle-sum]').forEach(function (node) { node.textContent = rm(sum); });
-    var save = document.querySelector('[data-bundle-save]');
-    if (save) { save.textContent = 'Jimat ' + rm(sum - set.price) + '.'; save.hidden = sum <= set.price; }
-    document.querySelectorAll('[data-bundle-diff]').forEach(function (node) { node.textContent = rm(sum - set.price); });
-  })();
+  document.querySelectorAll('[data-alacarte-of]').forEach(function (node) {
+    var set = products[node.dataset.alacarteOf];
+    if (set) node.textContent = rm(alaCarte(set));
+  });
+  document.querySelectorAll('[data-save-of]').forEach(function (node) {
+    var set = products[node.dataset.saveOf];
+    var saving = set ? alaCarte(set) - set.price : 0;
+    node.textContent = 'Jimat ' + rm(saving).replace(' ', '');
+    node.hidden = saving <= 0;
+  });
+
+  /* --- Customer stories: the tabs show one product's reviews, or all of them --- */
+  document.querySelectorAll('.lp-reviews').forEach(function (section) {
+    var row = section.querySelector('.lp-row--reviews');
+    var tabs = section.querySelectorAll('.lp-tab');
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        var filter = tab.dataset.filter;
+        tabs.forEach(function (t) { t.setAttribute('aria-pressed', String(t === tab)); });
+        row.querySelectorAll('.lp-review').forEach(function (card) {
+          card.hidden = filter !== 'all' && card.dataset.tag !== filter;
+        });
+        row.scrollLeft = 0;
+        row.dispatchEvent(new Event('scroll'));
+      });
+    });
+  });
 
   /* --- Shop grids, rendered from products.js --- */
   document.querySelectorAll('[data-shop]').forEach(function (list) {
@@ -281,7 +300,7 @@ var linkedSection = (function () {
 
   if (productSheet) {
     document.addEventListener('click', function (event) {
-      var button = event.target.closest('.shop-card__buy[data-product], .lp-bundle__buy[data-product]');
+      var button = event.target.closest('.shop-card__buy[data-product], .lp-package [data-product]');
       if (!button) return;
       currentId = button.dataset.product;
       fillProduct(currentId);

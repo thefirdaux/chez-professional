@@ -45,6 +45,7 @@ function product(name, size, price, was, info, extra) {
   return p;
 }
 
+// A set's `parts` are the single bottles it holds: the home page adds up their prices to show the saving.
 var products = {
   'shampoo-1': product('Keratin Treatment Shampoo', '280ml x 1 botol', 4200, 6200, SHAMPOO),
   'shampoo-3': product('Keratin Treatment Shampoo', '280ml x 3 botol', 12500, 18600, SHAMPOO),
@@ -59,18 +60,18 @@ var products = {
     eyebrow: 'KERATIN TREATMENT SET',
     description: 'Rutin keratin yang lengkap: Keratin Treatment Shampoo dan Mask untuk membersih dan membaiki, diikuti Keratin Spray Leave In untuk kelembapan berpanjangan, perlindungan haba dan penggayaan yang lebih mudah.',
     highlights: ['Tanpa SLS. Tanpa Paraben. Lembut pada rambut dan kulit kepala', 'Keratin Treatment Shampoo 280ml', 'Keratin Treatment Mask 280ml', 'Keratin Spray Leave In 135ml']
-  }, { combo: true }),
+  }, { combo: true, parts: ['shampoo-1', 'mask-1', 'spray-1'] }),
   'scalp-set': product('Scalp Treatment Set', '280ml x 2 + 135ml x 1 botol', 12200, 18500, {
     eyebrow: 'SCALP TREATMENT SET',
     description: 'Jaga rambut dan kulit kepala serentak: Keratin Treatment Shampoo dan Mask untuk rambut yang lebih lembut dan kuat, serta Root Booster Hair Tonic dengan ginseng, biotin dan mentol untuk menyuburkan akar rambut.',
     highlights: ['Tanpa SLS. Tanpa Paraben. Lembut pada rambut dan kulit kepala', 'Keratin Treatment Shampoo 280ml', 'Keratin Treatment Mask 280ml', 'Root Booster Hair Tonic 135ml']
-  }, { combo: true }),
+  }, { combo: true, parts: ['shampoo-1', 'mask-1', 'tonic-1'] }),
   // The whole 4-step routine. `was` is the four bottles' original prices added up (62 + 65 + 58 + 52).
   'full-set': product('Pakej Lengkap 4 Langkah', '280ml x 2 + 135ml x 2 botol', 14900, 23700, {
     eyebrow: 'PAKEJ LENGKAP 4 LANGKAH',
     description: 'Keempat-empat langkah rutin Chez Professional dalam satu pakej: Keratin Treatment Shampoo dan Mask untuk membersih dan membaiki, Root Booster Hair Tonic untuk kulit kepala dan akar rambut, dan Keratin Spray Leave In untuk kelembapan dan perlindungan haba. Lebih jimat daripada membeli satu-satu.',
     highlights: ['Tanpa SLS. Tanpa Paraben. Lembut pada rambut dan kulit kepala', 'Keratin Treatment Shampoo 280ml', 'Keratin Treatment Mask 280ml', 'Root Booster Hair Tonic 135ml', 'Keratin Spray Leave In 135ml']
-  }, { combo: true })
+  }, { combo: true, parts: ['shampoo-1', 'mask-1', 'tonic-1', 'spray-1'] })
 };
 
 // Which products appear in each shop grid on the home page, in order

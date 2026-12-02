@@ -69,7 +69,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=f68e42f2">
+  <link rel="stylesheet" href="styles.css?v=4127f3ab">
 </head>
 <body>
   <div class="page page--home">
@@ -261,56 +261,180 @@
         </div>
       </section>
 
-      <!-- Full package vs buying one by one, laid out like an apple.com product tile and spec list.
-           Prices come from products.js (data-price-of); script.js adds up the total and the saving. -->
-      <section class="lp-bundle" id="pakej-lengkap" aria-labelledby="lp-bundle-title">
-        <div class="lp-bundle__intro">
-          <h2 class="lp-bundle__title" id="lp-bundle-title">Kenapa ambil pakej lengkap?</h2>
-          <p class="lp-bundle__lead">Empat langkah. Satu pakej. <span class="lp-bundle__accent" data-bundle-save>Jimat RM 13.00.</span></p>
+      <!-- Customer stories: real TikTok Shop reviews, filtered by the tabs (script.js) -->
+      <section class="lp-reviews" aria-labelledby="lp-reviews-title">
+        <div class="lp-head">
+          <p class="lp-head__eyebrow">Cerita Pelanggan</p>
+          <h2 class="lp-head__title" id="lp-reviews-title">Mereka sudah mencuba.<br>Ini ceritanya</h2>
         </div>
-
-        <div class="lp-bundle__tile">
-          <p class="lp-bundle__new">Pakej baharu</p>
-          <h3 class="lp-bundle__name">Pakej Lengkap 4 Langkah</h3>
-          <p class="lp-bundle__desc">Shampoo, Mask, Hair Tonic dan Keratin Spray. Rutin penuh untuk rambut dan kulit kepala.</p>
-          <p class="lp-bundle__price"><span data-price-of="full-set">RM 149.00</span></p>
-          <p class="lp-bundle__was">Beli satu-satu <s data-bundle-sum>RM 162.00</s></p>
-          <div class="lp-bundle__ctas">
-            <button class="lp-bundle__buy" type="button" data-product="full-set">Beli</button>
-            <a class="lp-bundle__more" href="#lp-bundle-list">Lihat isi pakej</a>
-          </div>
-          <img class="lp-bundle__image" src="assets/products/large/full-set.png" alt="Pakej lengkap: Keratin Treatment Shampoo, Mask, Root Booster Hair Tonic dan Leave In Keratin Spray" width="900" height="900" loading="lazy">
+        <div class="lp-tabs" role="group" aria-label="Tapis ulasan">
+          <button class="lp-tab" type="button" data-filter="all" aria-pressed="true">Semua</button>
+          <button class="lp-tab" type="button" data-filter="spray" aria-pressed="false">Leave In Keratin Spray</button>
+          <button class="lp-tab" type="button" data-filter="scalp" aria-pressed="false">Scalp Treatment Combo Set</button>
+          <button class="lp-tab" type="button" data-filter="keratin" aria-pressed="false">Keratin Treatment Combo Set</button>
         </div>
+        <ul class="lp-row lp-row--reviews" data-paddles-for="reviews">
+          <li class="lp-review" data-tag="spray">
+            <div class="lp-review__meta">
+              <img src="assets/icon-tiktok.svg" alt="TikTok" width="16" height="16">
+              <img src="assets/stars-5.svg" alt="5 daripada 5 bintang" width="80" height="16">
+            </div>
+            <p class="lp-review__text">This was my 3rd purchase from this awesome seller. Very high quality product made by very professional hair stylist. Highly recommended to buy. Just follow the guideline and enjoy.</p>
+            <p class="lp-review__product">Leave In Keratin Spray</p>
+          </li>
+          <li class="lp-review" data-tag="keratin">
+            <div class="lp-review__meta">
+              <img src="assets/icon-tiktok.svg" alt="TikTok" width="16" height="16">
+              <img src="assets/stars-5.svg" alt="5 daripada 5 bintang" width="80" height="16">
+            </div>
+            <p class="lp-review__text">Item Chez tak pernah mengecewakan, yang penting consistency. Pocket friendly 1st wash, dah rasa lembut.. wangi pon wangi.. from shampoo to serum, semua memang A++</p>
+            <p class="lp-review__product">Keratin Treatment Shampoo &amp; Mask</p>
+          </li>
+          <li class="lp-review" data-tag="scalp">
+            <div class="lp-review__meta">
+              <img src="assets/icon-tiktok.svg" alt="TikTok" width="16" height="16">
+              <img src="assets/stars-5.svg" alt="5 daripada 5 bintang" width="80" height="16">
+            </div>
+            <p class="lp-review__text">Best sangat tonic ni, anak rambut cepat naik, rambut kurang gugur and paling penting kulit kepala tak gatal dah ye.. Thanks didi suggest this product</p>
+            <p class="lp-review__product">Root Booster Hair Tonic</p>
+          </li>
+          <li class="lp-review" data-tag="spray">
+            <div class="lp-review__meta">
+              <img src="assets/icon-tiktok.svg" alt="TikTok" width="16" height="16">
+              <img src="assets/stars-5.svg" alt="5 daripada 5 bintang" width="80" height="16">
+            </div>
+            <p class="lp-review__text">Keratin spray memang superb. Lepas cuci rambut, pakai hair tonic, wajib yer spray keratin ni.. wangi, rambut lembut, senang sikat yer..</p>
+            <p class="lp-review__product">Leave In Keratin Spray</p>
+          </li>
+          <li class="lp-review" data-tag="keratin">
+            <div class="lp-review__meta">
+              <img src="assets/icon-tiktok.svg" alt="TikTok" width="16" height="16">
+              <img src="assets/stars-5.svg" alt="5 daripada 5 bintang" width="80" height="16">
+            </div>
+            <p class="lp-review__text">Saya ni masalah rambut tebal dan kasar. So bila color rambut, rambut akan jadi kejung sikit. But suprisingly even pakai shampoo je pon da buat rambut soft gila! Dah la harga murah....</p>
+            <p class="lp-review__product">Keratin Treatment Shampoo &amp; Mask</p>
+          </li>
+          <li class="lp-review" data-tag="scalp">
+            <div class="lp-review__meta">
+              <img src="assets/icon-tiktok.svg" alt="TikTok" width="16" height="16">
+              <img src="assets/stars-5.svg" alt="5 daripada 5 bintang" width="80" height="16">
+            </div>
+            <p class="lp-review__text">This one also.. wajib pakai lepas cuci rambut.. supaya scalp sihat, rambut kurang gugur, anak rambut tumbuh, dan bau dia perghh wangi tau.. then ada rasa cooling jer lepas spray..best</p>
+            <p class="lp-review__product">Root Booster Hair Tonic</p>
+          </li>
+          <li class="lp-review" data-tag="spray">
+            <div class="lp-review__meta">
+              <img src="assets/icon-tiktok.svg" alt="TikTok" width="16" height="16">
+              <img src="assets/stars-5.svg" alt="5 daripada 5 bintang" width="80" height="16">
+            </div>
+            <p class="lp-review__text">This is my 2nd bottle. Rambut frizzy and dry spray leave in keratin ni on damp hair, rambut jadi lembut tak kusut after blow dry. Lurve sangat</p>
+            <p class="lp-review__product">Leave In Keratin Spray</p>
+          </li>
+          <li class="lp-review" data-tag="keratin">
+            <div class="lp-review__meta">
+              <img src="assets/icon-tiktok.svg" alt="TikTok" width="16" height="16">
+              <img src="assets/stars-5.svg" alt="5 daripada 5 bintang" width="80" height="16">
+            </div>
+            <p class="lp-review__text">Baru first time try, scalp memang rasa ringan sangat. Selalunya hari-hari kena basuh ni, ni 2 hari sekali basuh pun scalp tak oily. Memang rasa scalp clean sangat.</p>
+            <p class="lp-review__product">Keratin Treatment Shampoo &amp; Mask</p>
+          </li>
+          <li class="lp-review" data-tag="scalp">
+            <div class="lp-review__meta">
+              <img src="assets/icon-tiktok.svg" alt="TikTok" width="16" height="16">
+              <img src="assets/stars-5.svg" alt="5 daripada 5 bintang" width="80" height="16">
+            </div>
+            <p class="lp-review__text">Serious best, kulit kepala rasa segar je bila pakai, dah more than 1 week, Rambut dah kurang gugur. Scent : bau fresh menthol.</p>
+            <p class="lp-review__product">Root Booster Hair Tonic</p>
+          </li>
+        </ul>
+        <div class="lp-paddles" data-paddles="reviews" role="group" aria-label="Tatal kad" hidden>
+          <button class="lp-paddle" type="button" data-dir="-1" aria-label="Kad sebelumnya"><svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><path d="M20.5 12 14.5 18l6 6"/></svg></button>
+          <button class="lp-paddle" type="button" data-dir="1" aria-label="Kad seterusnya"><svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><path d="M15.5 12l6 6-6 6"/></svg></button>
+        </div>
+      </section>
 
-        <div class="lp-bundle__compare" id="lp-bundle-list">
-          <h3 class="lp-bundle__subtitle">Apa yang ada dalam pakej.</h3>
-          <ul class="lp-bundle__list" data-bundle-parts>
-            <li>
-              <img src="assets/home/bottle-shampoo.png" alt="" width="92" height="115" loading="lazy">
-              <span class="lp-bundle__item"><span class="lp-bundle__step">Langkah 1</span>Keratin Treatment Shampoo</span>
-              <span class="lp-bundle__cost" data-price-of="shampoo-1">RM 42.00</span>
-            </li>
-            <li>
-              <img src="assets/home/bottle-mask.png" alt="" width="92" height="115" loading="lazy">
-              <span class="lp-bundle__item"><span class="lp-bundle__step">Langkah 2</span>Keratin Treatment Mask</span>
-              <span class="lp-bundle__cost" data-price-of="mask-1">RM 42.00</span>
-            </li>
-            <li>
-              <img src="assets/home/bottle-tonic.png" alt="" width="92" height="115" loading="lazy">
-              <span class="lp-bundle__item"><span class="lp-bundle__step">Langkah 3</span>Root Booster Hair Tonic</span>
-              <span class="lp-bundle__cost" data-price-of="tonic-1">RM 39.00</span>
-            </li>
-            <li>
-              <img src="assets/home/bottle-spray.png" alt="" width="92" height="115" loading="lazy">
-              <span class="lp-bundle__item"><span class="lp-bundle__step">Langkah 4</span>Leave In Keratin Spray</span>
-              <span class="lp-bundle__cost" data-price-of="spray-1">RM 39.00</span>
-            </li>
-          </ul>
-          <dl class="lp-bundle__totals">
-            <div><dt>Jumlah jika beli satu-satu</dt><dd data-bundle-sum>RM 162.00</dd></div>
-            <div><dt>Harga pakej lengkap</dt><dd data-price-of="full-set">RM 149.00</dd></div>
-            <div class="lp-bundle__saving"><dt>Anda jimat</dt><dd data-bundle-diff>RM 13.00</dd></div>
-          </dl>
+      <!-- Legal details: the business registration and the shop's policies -->
+      <section class="lp-legal" aria-labelledby="lp-legal-title">
+        <div class="lp-head">
+          <p class="lp-head__eyebrow">Maklumat Sah</p>
+          <h2 class="lp-head__title" id="lp-legal-title">Pendaftaran &amp;<br>Kelulusan</h2>
+        </div>
+        <div class="lp-legal__card">
+          <p class="lp-legal__label">Berdaftar dengan Suruhanjaya Syarikat Malaysia (SSM)</p>
+          <p class="lp-legal__name">CHEZ H.H ENTERPRISE</p>
+          <p class="lp-legal__no">202003104948 (RA0057637-W)</p>
+        </div>
+        <ul class="lp-legal__links">
+          <li><a href="/shipping-policy">Polisi Penghantaran</a></li>
+          <li><a href="/refund-policy">Polisi Bayaran Balik &amp; Pemulangan</a></li>
+          <li><a href="/privacy-policy">Polisi Privasi</a></li>
+          <li><a href="/terms">Terma &amp; Syarat</a></li>
+        </ul>
+      </section>
+
+      <!-- About the founder -->
+      <section class="lp-founder" aria-labelledby="lp-founder-title">
+        <div class="lp-head">
+          <p class="lp-head__eyebrow">Tentang Pengasas</p>
+          <h2 class="lp-head__title" id="lp-founder-title">Chez Hamdan</h2>
+        </div>
+        <p class="lp-founder__role">Pendandan Rambut Professional</p>
+        <ul class="lp-founder__tags">
+          <li>Pakar Pendandan Rambut</li>
+          <li>Pengarah Kreatif</li>
+        </ul>
+        <img class="lp-founder__photo" src="assets/home/founder.png" alt="Chez Hamdan, pendandan rambut profesional" width="271" height="337" loading="lazy">
+        <p class="lp-founder__text">Berpangkalan di Kuala Lumpur, Malaysia, Chez Hamdan ialah pendandan rambut professional dengan pendekatan kreatif dalam reka bentuk rambut, gaya peribadi dan ekspresi diri.</p>
+      </section>
+
+      <!-- Packages: each set's price against its bottles bought one by one (prices from products.js) -->
+      <section class="lp-packages" id="pakej-lengkap" aria-labelledby="lp-packages-title">
+        <div class="lp-packages__intro">
+          <h2 class="lp-packages__title" id="lp-packages-title">Kenapa ambil<br>pakej lengkap ?</h2>
+          <p class="lp-packages__lead">4 Langkah. 1 Pakej</p>
+          <p class="lp-packages__save" data-save-of="full-set">Jimat RM13.00</p>
+        </div>
+        <ul class="lp-row lp-row--packages" data-paddles-for="packages">
+          <li class="lp-package">
+            <p class="lp-package__label">Pakej baharu</p>
+            <h3 class="lp-package__name">Pakej Lengkap 4 Langkah</h3>
+            <p class="lp-package__desc">Shampoo, Mask, Hair Tonic dan Keratin Spray.<br>Rutin penuh untuk rambut dan kulit kepala.</p>
+            <p class="lp-package__price" data-price-of="full-set">RM 0.00</p>
+            <p class="lp-package__was">Beli ala carte <s data-alacarte-of="full-set">RM 0.00</s></p>
+            <div class="lp-package__ctas">
+              <button class="lp-package__buy" type="button" data-product="full-set">Beli</button>
+              <button class="lp-package__more" type="button" data-product="full-set">Lihat isi pakej<img src="assets/home/chevron-blue.svg" alt="" width="20" height="20"></button>
+            </div>
+            <img class="lp-package__image" src="assets/home/package-full.png" alt="Keratin Treatment Shampoo, Mask, Root Booster Hair Tonic dan Leave In Keratin Spray" width="286" height="159" loading="lazy">
+          </li>
+          <li class="lp-package">
+            <p class="lp-package__label">Pakej kombo 1</p>
+            <h3 class="lp-package__name">Pakej Keratin Treatment</h3>
+            <p class="lp-package__desc">Shampoo, Mask, Keratin Spray.<br>Rutin penuh untuk rambut.</p>
+            <p class="lp-package__price" data-price-of="keratin-set">RM 0.00</p>
+            <p class="lp-package__was">Beli ala carte <s data-alacarte-of="keratin-set">RM 0.00</s></p>
+            <div class="lp-package__ctas">
+              <button class="lp-package__buy" type="button" data-product="keratin-set">Beli</button>
+              <button class="lp-package__more" type="button" data-product="keratin-set">Lihat isi pakej<img src="assets/home/chevron-blue.svg" alt="" width="20" height="20"></button>
+            </div>
+            <img class="lp-package__image" src="assets/home/package-keratin.png" alt="Keratin Treatment Shampoo, Mask dan Leave In Keratin Spray" width="286" height="159" loading="lazy">
+          </li>
+          <li class="lp-package">
+            <p class="lp-package__label">Pakej kombo 2</p>
+            <h3 class="lp-package__name">Pakej Scalp Treatment</h3>
+            <p class="lp-package__desc">Shampoo, Mask, Hair Tonic.<br>Rutin penuh untuk kulit kepala.</p>
+            <p class="lp-package__price" data-price-of="scalp-set">RM 0.00</p>
+            <p class="lp-package__was">Beli ala carte <s data-alacarte-of="scalp-set">RM 0.00</s></p>
+            <div class="lp-package__ctas">
+              <button class="lp-package__buy" type="button" data-product="scalp-set">Beli</button>
+              <button class="lp-package__more" type="button" data-product="scalp-set">Lihat isi pakej<img src="assets/home/chevron-blue.svg" alt="" width="20" height="20"></button>
+            </div>
+            <img class="lp-package__image" src="assets/home/package-scalp.png" alt="Keratin Treatment Shampoo, Mask dan Root Booster Hair Tonic" width="286" height="159" loading="lazy">
+          </li>
+        </ul>
+        <div class="lp-paddles" data-paddles="packages" role="group" aria-label="Tatal kad" hidden>
+          <button class="lp-paddle" type="button" data-dir="-1" aria-label="Kad sebelumnya"><svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><path d="M20.5 12 14.5 18l6 6"/></svg></button>
+          <button class="lp-paddle" type="button" data-dir="1" aria-label="Kad seterusnya"><svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><path d="M15.5 12l6 6-6 6"/></svg></button>
         </div>
       </section>
 
@@ -366,9 +490,9 @@
   <div class="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="assets/pixel.js?v=80a0e52f" defer></script>
-  <script type="module" src="products.js?v=9f589397"></script>
+  <script type="module" src="products.js?v=3f2113d3"></script>
   <script type="module" src="cart.js?v=ace76160"></script>
-  <script type="module" src="script.js?v=261de85a"></script>
+  <script type="module" src="script.js?v=b9eab371"></script>
   <script src="assets/track.js?v=8b8cd4fc" defer></script>
   <script src="assets/footer.js?v=47b5aed7" defer></script>
 </body>
