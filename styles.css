@@ -3000,6 +3000,6 @@ main > .lp-perks, main > .lp-struggle, main > .lp-cost, main > .lp-instant, main
   .lp-pick__main { margin-top: 28px; }
   .lp-bagbar { left: 50%; right: auto; width: 520px; transform: translateX(-50%); }
 }
-.lp-pick__add-icon { flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.lp-pick__add-icon { flex: none; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
 .lp-pick__add { white-space: nowrap; }
 .lp-pick-row__add svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
