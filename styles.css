@@ -2909,11 +2909,10 @@ main > .lp-perks, main > .lp-struggle, main > .lp-cost, main > .lp-instant, main
 .lp-packages { padding: 35px 0 56px; background: #fff; color: #000; overflow: hidden; }
 .lp-packages__intro { padding: 0 var(--gutter); text-align: center; font-weight: 600; }
 .lp-packages__title { font-size: var(--ap-section); line-height: var(--ap-section-lh); letter-spacing: var(--ap-section-ls); font-weight: 600; }
-.lp-packages__lead { margin-top: 12px; color: #b1afaf; font-size: var(--ap-body); line-height: 21px; letter-spacing: var(--ap-body-ls); }
-.lp-packages__save { margin-top: 4px; color: #a81318; font-size: var(--ap-body); line-height: 21px; letter-spacing: var(--ap-body-ls); }
-.lp-packages__save[hidden] { display: none; }
+.lp-packages__lead { margin-top: 12px; color: #a81318; font-size: var(--ap-body); line-height: 21px; letter-spacing: var(--ap-body-ls); }
+.lp-package__save { margin-top: 12px; color: #a81318; font-size: 13px; line-height: 17px; font-weight: 600; }
 .lp-row--packages { margin-top: 21px; gap: 17px; }
-.lp-package { display: flex; flex-direction: column; align-items: center; width: 318px; min-height: 466px; padding: 33px 16px 24px; border-radius: 16px; background: #f3f3f6; text-align: center; }
+.lp-package { display: flex; flex-direction: column; align-items: center; width: 318px; min-height: 466px; padding: 33px 16px 24px; border-radius: 16px; background: #f5ebe1; text-align: center; }
 .lp-package__label { color: #a81318; font-size: var(--ap-caption); line-height: var(--ap-caption-lh); letter-spacing: var(--ap-caption-ls); font-weight: 600; }
 .lp-package__name { margin-top: 4px; font-size: var(--ap-card); line-height: var(--ap-card-lh); letter-spacing: var(--ap-card-ls); font-weight: 600; }
 .lp-package__desc { margin-top: 8px; font-size: 13px; line-height: 17px; letter-spacing: -0.01em; }
@@ -2925,7 +2924,7 @@ main > .lp-perks, main > .lp-struggle, main > .lp-cost, main > .lp-instant, main
 .lp-package__buy { min-width: 73px; background: #0a66d9; color: #fff; }
 .lp-package__more { gap: 10px; background: none; color: #0a66d9; }
 .lp-package__buy:focus-visible, .lp-package__more:focus-visible { outline: 2px solid #0071e3; outline-offset: 2px; }
-.lp-package__image { display: block; width: 100%; max-width: 286px; height: auto; margin-top: auto; padding-top: 29px; }
+.lp-package__image { display: block; width: 100%; max-width: 286px; height: auto; margin-top: auto; padding-top: 24px; }
 
 @media (min-width: 768px) {
   .lp-reviews .lp-tabs { justify-content: safe center; }
