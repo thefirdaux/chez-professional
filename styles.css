@@ -2892,14 +2892,8 @@ main > .lp-perks, main > .lp-struggle, main > .lp-cost, main > .lp-instant, main
 .lp-review__product { margin-top: auto; padding-top: 16px; color: #757575; font-size: var(--ap-caption); line-height: var(--ap-caption-lh); letter-spacing: var(--ap-caption-ls); font-weight: 600; }
 
 /* Legal details */
-.lp-legal { padding: 23px var(--gutter) 48px; background: #f5ebe1; color: #000; }
+.lp-legal { min-height: 406px; padding: 23px var(--gutter) 48px; background: #f5ebe1; color: #000; }
 .lp-legal .lp-head { padding: 0; }
-.lp-legal__card { margin-top: 28px; padding: 24px 20px; border-radius: 16px; background: #fff; text-align: center; }
-.lp-legal__label { color: #757575; font-size: var(--ap-small); line-height: var(--ap-small-lh); letter-spacing: var(--ap-small-ls); }
-.lp-legal__name { margin-top: 8px; font-size: var(--ap-card); line-height: var(--ap-card-lh); letter-spacing: var(--ap-card-ls); font-weight: 600; }
-.lp-legal__no { margin-top: 4px; font-size: var(--ap-body); line-height: 21px; letter-spacing: var(--ap-body-ls); }
-.lp-legal__links { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 24px 0 0; padding: 0; list-style: none; }
-.lp-legal__links a { color: #000; font-size: var(--ap-small); line-height: var(--ap-small-lh); letter-spacing: var(--ap-small-ls); text-decoration: underline; text-underline-offset: 2px; }
 
 /* About the founder */
 .lp-founder { padding: 23px var(--gutter) 56px; background: #242523; color: #fff; text-align: center; }
@@ -2927,16 +2921,12 @@ main > .lp-perks, main > .lp-struggle, main > .lp-cost, main > .lp-instant, main
 .lp-package__was { margin-top: 4px; color: #757575; font-size: 13px; line-height: 17px; letter-spacing: -0.01em; }
 .lp-package__was s { color: #a65d3f; }
 .lp-package__ctas { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 16px; }
-.lp-package__buy, .lp-package__more { display: inline-flex; align-items: center; justify-content: center; padding: 10px 16px; border: 0; border-radius: 99px; font: inherit; font-size: 13px; line-height: 19px; letter-spacing: -0.016em; font-weight: 500; cursor: pointer; }
+.lp-package__buy, .lp-package__more { display: inline-flex; align-items: center; justify-content: center; padding: 10px 16px; border: 0; border-radius: 99px; font: inherit; font-size: 13px; line-height: 19px; letter-spacing: -0.016em; font-weight: 500; cursor: default; }
 .lp-package__buy { min-width: 73px; background: #0a66d9; color: #fff; }
-.lp-package__buy:hover { background: #0071e3; }
 .lp-package__more { gap: 10px; background: none; color: #0a66d9; }
-.lp-package__more:hover { text-decoration: underline; }
 .lp-package__buy:focus-visible, .lp-package__more:focus-visible { outline: 2px solid #0071e3; outline-offset: 2px; }
 .lp-package__image { display: block; width: 100%; max-width: 286px; height: auto; margin-top: auto; padding-top: 29px; }
 
 @media (min-width: 768px) {
   .lp-reviews .lp-tabs { justify-content: safe center; }
-  .lp-legal__card, .lp-legal__links { max-width: 560px; margin-left: auto; margin-right: auto; }
-  .lp-legal__links { margin-top: 20px; }
 }
