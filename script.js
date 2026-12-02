@@ -300,7 +300,7 @@ var linkedSection = (function () {
 
   if (productSheet) {
     document.addEventListener('click', function (event) {
-      var button = event.target.closest('.shop-card__buy[data-product], .lp-package [data-product]');
+      var button = event.target.closest('.shop-card__buy[data-product], .lp-package [data-product], .lp-pick-row__add[data-product]');
       if (!button) return;
       currentId = button.dataset.product;
       fillProduct(currentId);
@@ -342,6 +342,90 @@ var linkedSection = (function () {
       renderCart();
       cartSheet.open(cartButton);
     });
+  }
+
+  /* --- Choose by need: quantity picker, add to cart, the other products and the bag bar --- */
+  var rmTight = function (sen) { return rm(sen).replace(' ', ''); };
+  document.querySelectorAll('[data-pick-price]').forEach(function (node) {
+    var p = products[node.dataset.pickPrice];
+    if (p) node.textContent = rmTight(p.price);
+  });
+  document.querySelectorAll('[data-pick-saving]').forEach(function (node) {
+    var p = products[node.dataset.pickSaving];
+    node.hidden = !p || !p.was || p.was <= p.price;
+    if (!node.hidden) node.textContent = 'Jimat ' + rmTight(p.was - p.price);
+  });
+  // "2 pilihan · dari RM42.00": the cheapest of the product's choices
+  document.querySelectorAll('[data-from]').forEach(function (node) {
+    var p = products[node.dataset.from];
+    if (!p) return;
+    var n = Number(node.dataset.options) || 1;
+    node.textContent = n > 1 ? n + ' pilihan · dari ' + rmTight(p.price) : rmTight(p.price);
+  });
+
+  var pick = document.querySelector('[data-pick]');
+  if (pick) {
+    var options = pick.querySelectorAll('[data-option]');
+    var qtyOut = pick.querySelector('[data-pick-qty]');
+    var minus = pick.querySelector('[data-step="-1"]');
+    var selected = options[0] && options[0].dataset.option;
+    var qty = 1;
+    var showPick = function () {
+      var p = products[selected];
+      if (!p) return;
+      options.forEach(function (o) { o.setAttribute('aria-checked', String(o.dataset.option === selected)); });
+      pick.querySelector('[data-pick-now]').textContent = rmTight(p.price * qty);
+      var was = pick.querySelector('[data-pick-was]');
+      var save = pick.querySelector('[data-pick-save]');
+      var hasWas = p.was && p.was > p.price;
+      was.hidden = save.hidden = !hasWas;
+      if (hasWas) {
+        was.textContent = rmTight(p.was * qty);
+        save.textContent = 'Jimat ' + rmTight((p.was - p.price) * qty);
+      }
+      qtyOut.textContent = qty;
+      minus.disabled = qty <= 1;
+    };
+    options.forEach(function (o) {
+      o.addEventListener('click', function () { selected = o.dataset.option; showPick(); });
+    });
+    pick.querySelectorAll('[data-step]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        qty = Math.min(10, Math.max(1, qty + Number(b.dataset.step)));
+        showPick();
+      });
+    });
+    pick.querySelector('[data-pick-add]').addEventListener('click', function () {
+      cart.add(selected, qty);
+      pixel('AddToCart', selected);
+      showToast('Ditambah ke troli');
+    });
+    showPick();
+  }
+
+  var more = document.querySelector('[data-pick-more]');
+  if (more) {
+    more.addEventListener('click', function () {
+      document.querySelectorAll('.lp-pick-row[data-more]').forEach(function (row) { row.hidden = false; });
+      more.setAttribute('aria-expanded', 'true');
+      more.hidden = true;
+    });
+  }
+
+  var bagbar = document.querySelector('[data-bagbar]');
+  function renderBagbar() {
+    if (!bagbar) return;
+    var n = cart.count();
+    bagbar.hidden = n === 0;
+    document.querySelector('.page').classList.toggle('has-bagbar', n > 0);
+    bagbar.querySelector('[data-bagbar-count]').textContent = n + ' item · Jumlah';
+    bagbar.querySelector('[data-bagbar-total]').textContent = rmTight(cart.subtotal());
+  }
+  if (bagbar) {
+    document.addEventListener('cart:change', renderBagbar);
+    renderBagbar();
+    var openCart = bagbar.querySelector('[data-bagbar-open]');
+    if (cartSheet) openCart.addEventListener('click', function () { renderCart(); cartSheet.open(openCart); });
   }
 })();
 

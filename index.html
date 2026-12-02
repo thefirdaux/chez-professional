@@ -69,7 +69,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=a89164fd">
+  <link rel="stylesheet" href="styles.css?v=53491f19">
 </head>
 <body>
   <div class="page page--home">
@@ -449,7 +449,115 @@
         </div>
       </section>
 
+
+      <!-- Choose by need: one main product with a quantity choice, then the others (Figma 128:109).
+           Prices come from products.js; adding fills the real cart. -->
+      <section class="lp-pick" id="pilih" aria-labelledby="lp-pick-title">
+        <div class="lp-head">
+          <p class="lp-head__eyebrow">Pilih ikut keperluan</p>
+          <h2 class="lp-head__title" id="lp-pick-title">Mula dengan Keratin Spray, atau pilih pakej jimat.</h2>
+        </div>
+
+        <div class="lp-pick__main" data-pick>
+          <p class="lp-pick__badge">Pilihan utama</p>
+          <img class="lp-pick__hero" src="assets/home/hero-spray.png" alt="Leave In Keratin Spray Chez Professional" width="180" height="270" loading="lazy">
+          <h3 class="lp-pick__name">Leave In Keratin Spray</h3>
+          <p class="lp-pick__meta">135ml · 3k terjual di TikTok</p>
+          <p class="lp-pick__label" id="lp-pick-qty">Pilih kuantiti.</p>
+          <div class="lp-pick__options" role="radiogroup" aria-labelledby="lp-pick-qty">
+            <button class="lp-pick-option" type="button" role="radio" aria-checked="true" data-option="spray-1">
+              <img src="assets/home/bottle-spray.png" alt="" width="56" height="70">
+              <span class="lp-pick-option__label">1 botol</span>
+              <span class="lp-pick-option__price" data-pick-price="spray-1">RM39.00</span>
+              <span class="lp-pick-option__save" data-pick-saving="spray-1">Jimat RM13.00</span>
+            </button>
+            <button class="lp-pick-option" type="button" role="radio" aria-checked="false" data-option="spray-3">
+              <img src="assets/home/bottle-spray.png" alt="" width="56" height="70">
+              <span class="lp-pick-option__label">3 botol</span>
+              <span class="lp-pick-option__price" data-pick-price="spray-3">RM116.00</span>
+              <span class="lp-pick-option__save" data-pick-saving="spray-3">Jimat RM40.00</span>
+            </button>
+          </div>
+          <div class="lp-pick__price">
+            <p class="lp-pick__now" data-pick-now>RM39.00</p>
+            <p class="lp-pick__was"><s data-pick-was>RM52.00</s> <span data-pick-save>Jimat RM13.00</span></p>
+          </div>
+          <div class="lp-pick__actions">
+            <div class="lp-pick__stepper" role="group" aria-label="Kuantiti">
+              <button type="button" data-step="-1" aria-label="Kurang satu">−</button>
+              <output data-pick-qty aria-live="polite">1</output>
+              <button type="button" data-step="1" aria-label="Tambah satu">+</button>
+            </div>
+            <button class="lp-pick__add" type="button" data-pick-add>Tambah ke troli</button>
+          </div>
+        </div>
+
+        <div class="lp-pick__others">
+          <h3 class="lp-pick__subtitle">Atau pilih yang lain.</h3>
+          <ul class="lp-pick__list">
+            <li class="lp-pick-row">
+              <img src="assets/home/bottle-shampoo.png" alt="" width="52" height="65" loading="lazy">
+              <div class="lp-pick-row__text">
+                <p class="lp-pick-row__name">Keratin Treatment Shampoo</p>
+                <p class="lp-pick-row__sub" data-from="shampoo-1" data-options="2">2 pilihan · dari RM0.00</p>
+              </div>
+              <button class="lp-pick-row__add" type="button" data-product="shampoo-1" aria-label="Tambah Keratin Treatment Shampoo">Tambah</button>
+            </li>
+            <li class="lp-pick-row">
+              <img src="assets/home/bottle-mask.png" alt="" width="52" height="65" loading="lazy">
+              <div class="lp-pick-row__text">
+                <p class="lp-pick-row__name">Keratin Treatment Mask</p>
+                <p class="lp-pick-row__sub" data-from="mask-1" data-options="2">2 pilihan · dari RM0.00</p>
+              </div>
+              <button class="lp-pick-row__add" type="button" data-product="mask-1" aria-label="Tambah Keratin Treatment Mask">Tambah</button>
+            </li>
+            <li class="lp-pick-row">
+              <img src="assets/home/bottle-tonic.png" alt="" width="52" height="65" loading="lazy">
+              <div class="lp-pick-row__text">
+                <p class="lp-pick-row__name">Root Booster Hair Tonic</p>
+                <p class="lp-pick-row__sub" data-from="tonic-1" data-options="2">2 pilihan · dari RM0.00</p>
+              </div>
+              <button class="lp-pick-row__add" type="button" data-product="tonic-1" aria-label="Tambah Root Booster Hair Tonic">Tambah</button>
+            </li>
+            <li class="lp-pick-row" data-more hidden>
+              <img src="assets/products/aqua-1.png" alt="" width="52" height="65" loading="lazy">
+              <div class="lp-pick-row__text">
+                <p class="lp-pick-row__name">Aqua Base Styling Hydration</p>
+                <p class="lp-pick-row__sub" data-from="aqua-1" data-options="1">1 pilihan · dari RM0.00</p>
+              </div>
+              <button class="lp-pick-row__add" type="button" data-product="aqua-1" aria-label="Tambah Aqua Base Styling Hydration">Tambah</button>
+            </li>
+            <li class="lp-pick-row" data-more hidden>
+              <img src="assets/products/keratin-set.png" alt="" width="52" height="65" loading="lazy">
+              <div class="lp-pick-row__text">
+                <p class="lp-pick-row__name">Keratin Treatment Set</p>
+                <p class="lp-pick-row__sub" data-from="keratin-set" data-options="1">1 pilihan · dari RM0.00</p>
+              </div>
+              <button class="lp-pick-row__add" type="button" data-product="keratin-set" aria-label="Tambah Keratin Treatment Set">Tambah</button>
+            </li>
+            <li class="lp-pick-row" data-more hidden>
+              <img src="assets/products/scalp-set.png" alt="" width="52" height="65" loading="lazy">
+              <div class="lp-pick-row__text">
+                <p class="lp-pick-row__name">Scalp Treatment Set</p>
+                <p class="lp-pick-row__sub" data-from="scalp-set" data-options="1">1 pilihan · dari RM0.00</p>
+              </div>
+              <button class="lp-pick-row__add" type="button" data-product="scalp-set" aria-label="Tambah Scalp Treatment Set">Tambah</button>
+            </li>
+          </ul>
+          <button class="lp-pick__more" type="button" data-pick-more aria-expanded="false">Lihat semua (3 lagi)<svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path d="M3 5l4 4 4-4"/></svg></button>
+        </div>
+      </section>
     </main>
+
+    <!-- Bag bar: stays at the bottom of the screen once the cart has something in it (script.js) -->
+    <div class="lp-bagbar" data-bagbar hidden>
+      <button class="lp-bagbar__sum" type="button" data-bagbar-open aria-label="Lihat troli">
+        <span class="lp-bagbar__count" data-bagbar-count>1 item · Jumlah</span>
+        <span class="lp-bagbar__total" data-bagbar-total>RM0.00</span>
+        <span class="lp-bagbar__note">+ pos dikira di checkout</span>
+      </button>
+      <a class="lp-bagbar__checkout" href="checkout.html">Checkout</a>
+    </div>
 
   </div>
 
@@ -503,7 +611,7 @@
   <script src="assets/pixel.js?v=80a0e52f" defer></script>
   <script type="module" src="products.js?v=3f2113d3"></script>
   <script type="module" src="cart.js?v=ace76160"></script>
-  <script type="module" src="script.js?v=b9eab371"></script>
+  <script type="module" src="script.js?v=5665d8a1"></script>
   <script src="assets/track.js?v=8b8cd4fc" defer></script>
 </body>
 </html>
