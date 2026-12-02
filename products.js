@@ -48,14 +48,20 @@ function product(name, size, price, was, info, extra) {
 // A set's `parts` are the single bottles it holds: the home page adds up their prices to show the saving.
 var products = {
   'shampoo-1': product('Keratin Treatment Shampoo', '280ml x 1 botol', 4200, 6200, SHAMPOO),
-  'shampoo-3': product('Keratin Treatment Shampoo', '280ml x 3 botol', 12500, 18600, SHAMPOO),
+  'shampoo-2': product('Keratin Treatment Shampoo', '280ml x 2 botol', 8200, 12400, SHAMPOO),
+  'shampoo-3': product('Keratin Treatment Shampoo', '280ml x 3 botol', 12000, 18600, SHAMPOO),
   'mask-1': product('Keratin Treatment Mask', '280ml x 1 botol', 4200, 6500, MASK),
-  'mask-3': product('Keratin Treatment Mask', '280ml x 3 botol', 12500, 19500, MASK),
+  'mask-2': product('Keratin Treatment Mask', '280ml x 2 botol', 8200, 13000, MASK),
+  'mask-3': product('Keratin Treatment Mask', '280ml x 3 botol', 12000, 19500, MASK),
   'spray-1': product('Keratin Spray Leave In', '135ml x 1 botol', 3900, 5200, SPRAY),
-  'spray-3': product('Keratin Spray Leave In', '135ml x 3 botol', 11600, 15600, SPRAY),
+  'spray-2': product('Keratin Spray Leave In', '135ml x 2 botol', 7600, 10400, SPRAY),
+  'spray-3': product('Keratin Spray Leave In', '135ml x 3 botol', 11000, 15600, SPRAY),
   'tonic-1': product('Root Booster Hair Tonic', '135ml x 1 botol', 3900, 5800, TONIC),
-  'tonic-3': product('Root Booster Hair Tonic', '135ml x 3 botol', 11600, 17400, TONIC),
+  'tonic-2': product('Root Booster Hair Tonic', '135ml x 2 botol', 7600, 11600, TONIC),
+  'tonic-3': product('Root Booster Hair Tonic', '135ml x 3 botol', 11000, 17400, TONIC),
   'aqua-1': product('Aqua Base Styling Hydration', '1 unit', 3800, null, AQUA),
+  'aqua-2': product('Aqua Base Styling Hydration', '2 unit', 7500, null, AQUA),
+  'aqua-3': product('Aqua Base Styling Hydration', '3 unit', 11000, null, AQUA),
   'keratin-set': product('Keratin Treatment Set', '280ml x 2 + 135ml x 1 botol', 12200, 17900, {
     eyebrow: 'KERATIN TREATMENT SET',
     description: 'Rutin keratin yang lengkap: Keratin Treatment Shampoo dan Mask untuk membersih dan membaiki, diikuti Keratin Spray Leave In untuk kelembapan berpanjangan, perlindungan haba dan penggayaan yang lebih mudah.',
@@ -104,10 +110,13 @@ var districts = ['Brunei-Muara', 'Belait', 'Tutong', 'Temburong'];
 // weight in kg (packaging included) and box size in cm, length x width x height.
 // The admin can still change the weight before booking.
 var SINGLE = { weight: 0.5, box: [15, 10, 5] };
+// Two bottles, packed like the client's combo box (1kg, 15x10x10)
+var DUO = { weight: 1, box: [15, 10, 10] };
 var BUNDLE = { weight: 1.5, box: [15, 15, 10] };
 var parcels = {
   'shampoo-1': SINGLE, 'mask-1': SINGLE, 'spray-1': SINGLE, 'tonic-1': SINGLE, 'aqua-1': SINGLE,
-  'shampoo-3': BUNDLE, 'mask-3': BUNDLE, 'spray-3': BUNDLE, 'tonic-3': BUNDLE,
+  'shampoo-2': DUO, 'mask-2': DUO, 'spray-2': DUO, 'tonic-2': DUO, 'aqua-2': DUO,
+  'shampoo-3': BUNDLE, 'mask-3': BUNDLE, 'spray-3': BUNDLE, 'tonic-3': BUNDLE, 'aqua-3': BUNDLE,
   // Three bottles, so packed like a bundle until the client gives the real size
   'keratin-set': BUNDLE, 'scalp-set': BUNDLE,
   // Four bottles: a guess until the client gives the real weight and box size
