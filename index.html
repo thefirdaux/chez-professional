@@ -537,6 +537,25 @@
           <button class="lp-pick__more" type="button" data-pick-more aria-expanded="false">Lihat semua (1 lagi)<svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path d="M3 5l4 4 4-4"/></svg></button>
         </div>
       </section>
+
+      <!-- Section 12 (Figma 169:161): cart summary box, kept in step with the cart by script.js -->
+      <section class="lp-summary" id="ringkasan-troli" aria-labelledby="lp-summary-title" data-summary>
+        <div class="lp-summary__box">
+          <div class="lp-summary__head">
+            <h2 class="lp-summary__count" id="lp-summary-title" data-summary-count>0 item dalam troli</h2>
+            <p class="lp-summary__total" data-summary-total>RM0.00</p>
+          </div>
+          <dl class="lp-summary__rows">
+            <div><dt>Subtotal</dt><dd data-summary-subtotal>RM0.00</dd></div>
+            <div><dt>Penghantaran</dt><dd>Dikira di checkout</dd></div>
+          </dl>
+          <p class="lp-summary__note">RM8 Semenanjung · RM15 Sabah, Sarawak &amp; Labuan, mengikut alamat penghantaran</p>
+          <a class="lp-summary__checkout" href="checkout.html" data-summary-checkout>Checkout · RM0.00</a>
+          <p class="lp-summary__secure"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path d="M3.5 12.8333H10.5C11.1417 12.8333 11.6667 12.3083 11.6667 11.6667V6.41667C11.6667 5.775 11.1417 5.25 10.5 5.25H9.91667V4.08333C9.91667 2.47333 8.61 1.16667 7 1.16667C5.39 1.16667 4.08333 2.47333 4.08333 4.08333V5.25H3.5C2.85833 5.25 2.33333 5.775 2.33333 6.41667V11.6667C2.33333 12.3083 2.85833 12.8333 3.5 12.8333ZM5.25 4.08333C5.25 3.12083 6.0375 2.33333 7 2.33333C7.9625 2.33333 8.75 3.12083 8.75 4.08333V5.25H5.25V4.08333ZM3.5 6.41667H10.5V11.6667H3.5V6.41667Z"/></svg>Pembayaran selamat · FPX &amp; DuitNow QR</p>
+          <p class="lp-summary__rating"><svg viewBox="0 0 13.3148 12.6631" width="14" height="14" aria-hidden="true"><path d="M6.6574 0L8.22899 4.83688H13.3148L9.20029 7.82624L10.7719 12.6631L6.6574 9.67376L2.5429 12.6631L4.1145 7.82624L0 4.83688H5.0858L6.6574 0Z"/></svg>4.8 · 12.0k terjual di TikTok Shop</p>
+          <a class="lp-summary__chat" href="https://wa.me/601159500464" target="_blank" rel="noopener">Ada soalan? Chat dengan kami &gt;</a>
+        </div>
+      </section>
     </main>
 
     <!-- Bag bar: stays at the bottom of the screen once the cart has something in it (script.js) -->

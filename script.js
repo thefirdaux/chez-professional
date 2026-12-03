@@ -481,6 +481,25 @@ var linkedSection = (function () {
     bagbar.querySelector('[data-bagbar-count]').textContent = n + ' item · Jumlah';
     bagbar.querySelector('[data-bagbar-total]').textContent = rmTight(cart.subtotal());
   }
+  // Section 12 cart summary box: same numbers as the bag bar
+  var summary = document.querySelector('[data-summary]');
+  function renderSummary() {
+    if (!summary) return;
+    var n = cart.count();
+    var total = rmTight(cart.subtotal());
+    summary.querySelector('[data-summary-count]').textContent = n + ' item dalam troli';
+    summary.querySelector('[data-summary-total]').textContent = total;
+    summary.querySelector('[data-summary-subtotal]').textContent = total;
+    var go = summary.querySelector('[data-summary-checkout]');
+    go.classList.toggle('is-empty', n === 0);
+    go.textContent = n === 0 ? 'Pilih produk dahulu' : 'Checkout · ' + total;
+    go.setAttribute('href', n === 0 ? '#pilih' : 'checkout.html');
+  }
+  if (summary) {
+    document.addEventListener('cart:change', renderSummary);
+    renderSummary();
+  }
+
   if (bagbar) {
     document.addEventListener('cart:change', renderBagbar);
     renderBagbar();
