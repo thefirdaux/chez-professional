@@ -355,16 +355,16 @@ var linkedSection = (function () {
     node.hidden = !p || !p.was || p.was <= p.price;
     if (!node.hidden) node.textContent = 'Jimat ' + rmTight(p.was - p.price);
   });
-  // "2 pilihan · dari RM42.00": the cheapest of the product's choices
+  // "3 bundle · dari RM42.00": the cheapest of the product's choices
   document.querySelectorAll('[data-from]').forEach(function (node) {
     var p = products[node.dataset.from];
     if (!p) return;
     var n = Number(node.dataset.options) || 1;
-    node.textContent = n > 1 ? n + ' pilihan · dari ' + rmTight(p.price) : rmTight(p.price);
+    node.textContent = n > 1 ? n + ' bundle · dari ' + rmTight(p.price) : rmTight(p.price);
   });
 
   // One quantity picker, used by the main card and by the popup for the other products.
-  // `root` holds [data-option] tiles, [data-pick-now|was|save], [data-pick-qty], [data-step] and [data-pick-add].
+  // `root` holds [data-option] tiles, [data-pick-now|was|off], [data-pick-qty], [data-step] and [data-pick-add].
   function makePicker(root, onAdd) {
     var state = { selected: null, qty: 1 };
     function show() {
@@ -373,14 +373,21 @@ var linkedSection = (function () {
       root.querySelectorAll('[data-option]').forEach(function (o) {
         o.setAttribute('aria-checked', String(o.dataset.option === state.selected));
       });
-      root.querySelector('[data-pick-now]').textContent = rmTight(p.price * state.qty);
+      // "RM 39.00" with the ringgit part large, as in the Figma price row
+      var parts = rm(p.price * state.qty).replace(/^RM\s*/, '').split('.');
+      var now = root.querySelector('[data-pick-now]');
+      now.textContent = '';
+      now.appendChild(el('span', 'lp-pick__cur', 'RM'));
+      now.appendChild(el('span', 'lp-pick__int', parts[0]));
+      now.appendChild(el('span', 'lp-pick__sen', '.' + (parts[1] || '00')));
+      now.setAttribute('aria-label', rmTight(p.price * state.qty));
       var was = root.querySelector('[data-pick-was]');
-      var save = root.querySelector('[data-pick-save]');
+      var off = root.querySelector('[data-pick-off]');
       var hasWas = p.was && p.was > p.price;
-      was.hidden = save.hidden = !hasWas;
+      was.hidden = off.hidden = !hasWas;
       if (hasWas) {
         was.textContent = rmTight(p.was * state.qty);
-        save.textContent = 'Jimat ' + rmTight((p.was - p.price) * state.qty);
+        off.textContent = discountText(p);
       }
       root.querySelector('[data-pick-qty]').textContent = state.qty;
       root.querySelector('[data-step="-1"]').disabled = state.qty <= 1;
