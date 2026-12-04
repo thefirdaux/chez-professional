@@ -510,13 +510,19 @@ var linkedSection = (function () {
   // Section 12 cart summary box: same numbers as the bag bar
   var summary = document.querySelector('[data-summary]');
 
-  // The floating bag bar is for sections 1–11 only: it slides away once the summary box
-  // (section 12) comes up the screen, and comes back when the visitor scrolls up again
-  if (bagbar && summary && 'IntersectionObserver' in window) {
-    new IntersectionObserver(function (entries) {
-      var reached = entries[0].isIntersecting || entries[0].boundingClientRect.top < 0;
-      bagbar.classList.toggle('is-away', reached);
-    }, { threshold: 0 }).observe(summary);
+  // The floating bag bar steps aside only while the summary box (section 12) is on screen, since
+  // that box has its own Checkout button; above it (sections 1–11) and below it (sections 13, 14)
+  // the bar shows. Checked on every scroll, so a fast fling or a jump to #cara-order /
+  // #soalan-lazim always lands in the right state.
+  if (bagbar && summary) {
+    var placeBagbar = function () {
+      var box = summary.getBoundingClientRect();
+      bagbar.classList.toggle('is-away', box.top < window.innerHeight && box.bottom > 0);
+    };
+    window.addEventListener('scroll', placeBagbar, { passive: true });
+    window.addEventListener('resize', placeBagbar);
+    window.addEventListener('load', placeBagbar);
+    placeBagbar();
   }
   function renderSummary() {
     if (!summary) return;
