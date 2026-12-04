@@ -3266,3 +3266,8 @@ main > .lp-perks, main > .lp-struggle, main > .lp-cost, main > .lp-instant, main
   .page--home .lp-pick-row__text { flex: 0 1 179px; }
   .page--home .lp-pick-row__add { margin-left: auto; }
 }
+
+/* Bag bar hides while section 12 (the cart summary box) is on screen or above */
+.lp-bagbar { transition: transform 0.3s cubic-bezier(0.4, 0, 0.25, 1), opacity 0.3s ease; }
+.lp-bagbar.is-away { transform: translateY(calc(100% + 24px)); opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .lp-bagbar { transition: none; } }

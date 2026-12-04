@@ -497,6 +497,15 @@ var linkedSection = (function () {
   }
   // Section 12 cart summary box: same numbers as the bag bar
   var summary = document.querySelector('[data-summary]');
+
+  // The floating bag bar is for sections 1–11 only: it slides away once the summary box
+  // (section 12) comes up the screen, and comes back when the visitor scrolls up again
+  if (bagbar && summary && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      var reached = entries[0].isIntersecting || entries[0].boundingClientRect.top < 0;
+      bagbar.classList.toggle('is-away', reached);
+    }, { threshold: 0 }).observe(summary);
+  }
   function renderSummary() {
     if (!summary) return;
     var n = cart.count();
