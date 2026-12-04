@@ -3328,3 +3328,30 @@ main > .lp-perks, main > .lp-struggle, main > .lp-cost, main > .lp-instant, main
 .lp-picksheet .lp-pick-option img { width: 118px; height: 118px; margin: -1px 0 0 -1px; padding: 0; object-fit: cover; background: #f2f2f2; flex: none; }
 /* Figma 190:300: 32px under the button, content 58px from the top edge */
 .lp-picksheet .sheet__panel { padding: 0 0 env(safe-area-inset-bottom, 0px); }
+
+/* ---------- Section 13 (Figma 207:180): Cara Order + Penghantaran ---------- */
+.lp-order { padding: 24px 16px; background: #fff; color: #000; font-family: "Inter", var(--font); }
+.lp-order > * { max-width: 560px; margin-left: auto; margin-right: auto; }
+.lp-order p, .lp-order h2, .lp-order h3 { margin: 0; }
+.lp-order__head { text-align: center; }
+.lp-order__eyebrow { color: #d06534; font-size: 15px; line-height: 21px; font-weight: 600; }
+.lp-order__title { margin-top: 8px !important; font-family: var(--sf, -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif); font-size: 30px; line-height: 36px; letter-spacing: 0.12px; font-weight: 600; }
+.lp-order__lead { margin-top: 16px !important; color: #6e6e73; font-size: 17px; line-height: 25px; letter-spacing: -0.374px; }
+.lp-order__steps { list-style: none; margin-top: 32px; padding: 20px 16px; border-radius: 16px; background: #f5f5f7; }
+.lp-order__step { display: flex; align-items: center; gap: 24px; padding: 10px 0; border-bottom: 1px solid #d9d9d9; }
+.lp-order__step:first-child { padding-top: 0; }
+.lp-order__step:last-child { border-bottom: 0; }
+.lp-order__step--pay { gap: 20px; }
+.lp-order__step img { flex: none; width: 56px; height: 56px; }
+.lp-order__step > div { flex: 1; min-width: 0; }
+.lp-order__num { color: #d06534; font-size: 12px; line-height: 16px; letter-spacing: -0.12px; font-weight: 600; }
+.lp-order__name { margin-top: 4px !important; font-size: 21px; line-height: 25px; letter-spacing: 0.105px; font-weight: 600; }
+.lp-order__text { margin-top: 8px !important; color: #6e6e73; font-size: 17px; line-height: 25px; letter-spacing: -0.374px; }
+.lp-order__ship { margin-top: 32px; }
+.lp-order__ship-title { font-size: 21px; line-height: 25px; letter-spacing: 0.105px; font-weight: 600; }
+.lp-order__ship-note { margin-top: 4px !important; color: #6e6e73; font-size: 12px; line-height: 16px; letter-spacing: -0.12px; }
+.lp-order__rates { display: flex; gap: 16px; margin-top: 24px; }
+.lp-order__rate { display: flex; flex-direction: column; justify-content: center; gap: 8px; flex: 1; aspect-ratio: 1; max-width: 177px; padding: 0 10px; border-radius: 16px; background: #f5f5f7; }
+.lp-order__zone { font-size: 14px; line-height: 20px; letter-spacing: -0.224px; font-weight: 600; }
+.lp-order__price { font-size: 40px; line-height: 48px; letter-spacing: -0.4px; font-weight: 600; }
+.lp-order__days { color: #6e6e73; font-size: 14px; line-height: 20px; letter-spacing: -0.224px; }
