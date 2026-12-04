@@ -2929,9 +2929,9 @@ main > .lp-perks, main > .lp-struggle, main > .lp-cost, main > .lp-instant, main
 .lp-package__was s { color: #a65d3f; }
 .lp-package__ctas { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 16px; }
 .lp-package__buy, .lp-package__more { display: inline-flex; align-items: center; justify-content: center; padding: 10px 16px; border: 0; border-radius: 99px; font: inherit; font-size: 13px; line-height: 19px; letter-spacing: -0.016em; font-weight: 500; cursor: default; }
-.lp-package__buy { min-width: 73px; background: #0a66d9; color: #fff; }
-.lp-package__more { gap: 10px; background: none; color: #0a66d9; }
-.lp-package__buy:focus-visible, .lp-package__more:focus-visible { outline: 2px solid #0071e3; outline-offset: 2px; }
+.lp-package__buy { min-width: 73px; background: #d06534; color: #fff; } /* Figma 118:947: orange Beli and Lihat isi pakej */
+.lp-package__more { gap: 10px; background: none; color: #d06534; }
+.lp-package__buy:focus-visible, .lp-package__more:focus-visible { outline: 2px solid #d06534; outline-offset: 2px; }
 .lp-package__image { display: block; width: 100%; max-width: 286px; height: auto; margin-top: auto; padding-top: 24px; }
 
 @media (min-width: 768px) {
@@ -3031,7 +3031,8 @@ main > .lp-perks, main > .lp-struggle, main > .lp-cost, main > .lp-instant, main
 .lp-summary__note { margin: 14px 0 0; font-size: 12px; line-height: 16px; color: #757575; text-align: left; }
 .lp-summary__checkout { display: block; margin-top: 14px; padding: 14px 20px; border-radius: 99px; background: #d06534; color: #fff; font-size: 17px; line-height: 22px; font-weight: 500; text-decoration: none; }
 .lp-summary__checkout:hover { background: #b9572b; }
-.lp-summary__checkout.is-empty { background: #0a66d9; }
+.lp-summary__checkout.is-empty { background: #d9d9d9; color: #b1afaf; } /* same grey as an unselected Tambah ke troli (Figma 200:597) */
+.lp-summary__checkout.is-empty:hover { background: #d9d9d9; }
 .lp-summary__secure, .lp-summary__rating { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 14px 0 0; font-size: 12px; line-height: 16px; }
 .lp-summary__secure svg { flex: none; fill: #d06534; }
 .lp-summary__rating { margin-top: 14px; font-size: 14px; line-height: 20px; font-weight: 500; }
