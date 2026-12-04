@@ -3322,3 +3322,4 @@ main > .lp-perks, main > .lp-struggle, main > .lp-cost, main > .lp-instant, main
 .lp-picksheet .lp-pick-option__save { font-weight: 600; }
 .lp-picksheet__qty-label { font-weight: 500; letter-spacing: 0; }
 .lp-picksheet .lp-pick__add { padding: 12px 20px; gap: 8px; font-size: 17px; line-height: 22px; font-weight: 500; }
+.lp-picksheet__thumb, .lp-picksheet .lp-pick-option img { background: #f2f2f2; }
