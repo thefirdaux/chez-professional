@@ -3355,3 +3355,37 @@ main > .lp-perks, main > .lp-struggle, main > .lp-cost, main > .lp-instant, main
 .lp-order__zone { font-size: 14px; line-height: 20px; letter-spacing: -0.224px; font-weight: 600; }
 .lp-order__price { font-size: 40px; line-height: 48px; letter-spacing: -0.4px; font-weight: 600; }
 .lp-order__days { color: #6e6e73; font-size: 14px; line-height: 20px; letter-spacing: -0.224px; }
+
+/* ---------- Section 14 (Figma 218:234): Soalan lazim, Apple-style FAQ list ---------- */
+.lp-faq { padding: 48px 24px 56px; background: #fff; color: #1d1d1f; font-family: "Inter", var(--font); }
+.lp-faq > * { max-width: 560px; margin-left: auto; margin-right: auto; }
+.lp-faq p, .lp-faq h2, .lp-faq h3 { margin: 0; }
+.lp-faq__head { text-align: center; }
+.lp-faq__eyebrow { color: #d06534; font-size: 17px; line-height: 21px; letter-spacing: -0.374px; font-weight: 600; }
+.lp-faq__title { margin-top: 8px !important; font-size: 32px; line-height: 36px; letter-spacing: 0.128px; font-weight: 600; }
+.lp-faq__list { margin-top: 40px; border-bottom: 1px solid #d2d2d7; }
+.lp-faq__item { border-top: 1px solid #d2d2d7; }
+.lp-faq__item summary { display: flex; align-items: center; gap: 16px; padding: 20px 0; font-size: 17px; line-height: 22px; letter-spacing: -0.374px; font-weight: 600; list-style: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.lp-faq__item summary::-webkit-details-marker { display: none; }
+.lp-faq__item summary::after {
+  content: ""; flex: none; width: 28px; height: 28px; margin-left: auto; border-radius: 50%;
+  background: linear-gradient(#1d1d1f, #1d1d1f) center / 12px 1.75px no-repeat, linear-gradient(#1d1d1f, #1d1d1f) center / 1.75px 12px no-repeat, #f5f5f7;
+  transition: transform 0.3s ease;
+}
+.lp-faq__item[open] summary::after {
+  background: linear-gradient(#fff, #fff) center / 12px 1.75px no-repeat, linear-gradient(#fff, #fff) center / 1.75px 12px no-repeat, #d06534;
+  transform: rotate(45deg);
+}
+.lp-faq__item summary:focus-visible { outline: 2px solid #0071e3; outline-offset: 2px; border-radius: 4px; }
+.lp-faq__item p { padding: 0 44px 20px 0; color: #6e6e73; font-size: 17px; line-height: 25px; letter-spacing: -0.374px; }
+.lp-faq__item[open] p { animation: lp-faq-in 0.3s ease; }
+@keyframes lp-faq-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.lp-faq__help { margin-top: 40px; padding: 28px 24px; border-radius: 20px; background: #f5f5f7; text-align: center; }
+.lp-faq__help-title { font-size: 21px; line-height: 25px; letter-spacing: 0.105px; font-weight: 600; }
+.lp-faq__help-text { margin-top: 4px !important; color: #6e6e73; font-size: 14px; line-height: 20px; letter-spacing: -0.224px; }
+.lp-faq__help-link { display: inline-block; margin-top: 12px; color: #0066cc; font-size: 17px; line-height: 21px; letter-spacing: -0.374px; text-decoration: none; }
+.lp-faq__help-link:hover { text-decoration: underline; }
+@media (prefers-reduced-motion: reduce) {
+  .lp-faq__item summary::after { transition: none; }
+  .lp-faq__item[open] p { animation: none; }
+}
