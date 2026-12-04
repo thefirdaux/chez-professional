@@ -69,7 +69,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=0962469b">
+  <link rel="stylesheet" href="styles.css?v=63b34186">
 </head>
 <body>
   <div class="page page--home">
@@ -563,26 +563,31 @@
     <div class="sheet__panel" tabindex="-1" autofocus>
       <div class="sheet__grabber" aria-hidden="true"></div>
       <button class="sheet__close" type="button" aria-label="Tutup">&times;</button>
+      <!-- Figma 190:300: product row with price, bundle tiles, quantity, Tambah ke troli -->
       <div class="lp-picksheet__body" data-pick-sheet>
-        <img class="lp-picksheet__image" data-pick-sheet-image alt="" width="220" height="220">
-        <h2 class="lp-pick__name" id="pick-sheet-title" data-pick-sheet-name></h2>
-        <p class="lp-pick__meta" data-pick-sheet-meta></p>
-        <p class="lp-pick__label" id="pick-sheet-qty">Bundle (3)</p>
-        <div class="lp-pick__options" role="radiogroup" aria-labelledby="pick-sheet-qty" data-pick-options></div>
-        <div class="lp-pick__buy">
-          <div class="lp-pick__pricerow">
-            <p class="lp-pick__off" data-pick-off></p>
-            <p class="lp-pick__now" data-pick-now></p>
-            <div class="lp-pick__stepper" role="group" aria-label="Kuantiti">
-              <button type="button" data-step="-1" aria-label="Kurang satu">−</button>
-              <output data-pick-qty aria-live="polite">1</output>
-              <button type="button" data-step="1" aria-label="Tambah satu">+</button>
+        <div class="lp-picksheet__head">
+          <img class="lp-picksheet__thumb" data-pick-sheet-image alt="" width="97" height="100">
+          <div class="lp-picksheet__info">
+            <h2 class="lp-picksheet__name" id="pick-sheet-title" data-pick-sheet-name></h2>
+            <p class="lp-picksheet__meta" data-pick-sheet-meta></p>
+            <div class="lp-picksheet__price">
+              <p class="lp-pick__off" data-pick-off></p>
+              <p class="lp-pick__now" data-pick-now></p>
+              <s class="lp-picksheet__was" data-pick-was></s>
             </div>
           </div>
-          <p class="lp-pick__was"><s data-pick-was></s> <span>(Tidak termasuk kos pos)</span></p>
+        </div>
+        <p class="lp-picksheet__label" id="pick-sheet-qty">Bundle (3)</p>
+        <div class="lp-pick__options lp-picksheet__options" role="radiogroup" aria-labelledby="pick-sheet-qty" data-pick-options></div>
+        <div class="lp-picksheet__qty">
+          <p class="lp-picksheet__qty-label" id="pick-sheet-quantity">Quantity</p>
+          <div class="lp-pick__stepper" role="group" aria-labelledby="pick-sheet-quantity">
+            <button type="button" data-step="-1" aria-label="Kurang satu">−</button>
+            <output data-pick-qty aria-live="polite">1</output>
+            <button type="button" data-step="1" aria-label="Tambah satu">+</button>
+          </div>
         </div>
         <button class="lp-pick__add" type="button" data-pick-add disabled><img class="lp-pick__add-icon lp-pick__add-icon--off" src="assets/home/icon-cart-off.svg" alt="" width="22" height="22"><img class="lp-pick__add-icon lp-pick__add-icon--on" src="assets/home/icon-cart-on.svg" alt="" width="22" height="22">Tambah ke troli</button>
-        <p class="lp-picksheet__note">Pos dikira di checkout · Pembayaran selamat oleh CHIP</p>
       </div>
     </div>
   </dialog>
@@ -636,7 +641,7 @@
   <script src="assets/pixel.js?v=80a0e52f" defer></script>
   <script type="module" src="products.js?v=fe797e94"></script>
   <script type="module" src="cart.js?v=ace76160"></script>
-  <script type="module" src="script.js?v=1c0dd674"></script>
+  <script type="module" src="script.js?v=a93d3e0d"></script>
   <script src="assets/track.js?v=8b8cd4fc" defer></script>
 </body>
 </html>

@@ -443,10 +443,11 @@ var linkedSection = (function () {
       var key = button.dataset.pickGroup;
       var first = products[key + '-1'];
       if (!first) return;
-      pickDialog.querySelector('[data-pick-sheet-image]').src = 'assets/products/large/' + key + '-1.png';
+      pickDialog.querySelector('[data-pick-sheet-image]').src = PICK_GROUPS[key].thumb;
       pickDialog.querySelector('[data-pick-sheet-image]').alt = first.name;
       pickDialog.querySelector('[data-pick-sheet-name]').textContent = first.name;
-      var size = /ml/.test(first.size) ? first.size.split(' x ')[0] : '';
+      // "280 ml · 2.8k terjual di TikTok", as in Figma 190:300
+      var size = /ml/.test(first.size) ? first.size.split(' x ')[0].replace(/(\d)ml/, '$1 ml') : '';
       var meta = [size, first.sold ? first.sold + ' terjual di TikTok' : ''].filter(Boolean).join(' · ');
       var metaNode = pickDialog.querySelector('[data-pick-sheet-meta]');
       metaNode.textContent = meta;
@@ -463,12 +464,12 @@ var linkedSection = (function () {
         var img = el('img');
         img.src = n === 1 ? PICK_GROUPS[key].thumb : 'assets/products/' + id + '.png';
         img.alt = '';
-        img.width = 70;
-        img.height = 70;
+        img.width = 118;
+        img.height = 118;
         tile.appendChild(img);
         tile.appendChild(el('span', 'lp-pick-option__label', n + ' botol'));
-        tile.appendChild(el('span', 'lp-pick-option__price', rmTight(p.price)));
-        if (p.was && p.was > p.price) tile.appendChild(el('span', 'lp-pick-option__save', 'Jimat ' + rmTight(p.was - p.price).replace(/^RM/, '')));
+        tile.appendChild(el('span', 'lp-pick-option__price', rm(p.price)));
+        if (p.was && p.was > p.price) tile.appendChild(el('span', 'lp-pick-option__save', 'Jimat ' + rmTight(p.was - p.price)));
         optionsBox.appendChild(tile);
       });
       sheetPicker.reset(true); // 1 botol chosen from the start, like the main card
