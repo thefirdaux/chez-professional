@@ -621,6 +621,9 @@ a.button { display: inline-block; text-decoration: none; }
 .bulk__all { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; cursor: pointer; }
 .bulk__actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .bulk__actions .button--primary { padding: 10px 16px; }
+.bulk__actions .button[hidden] { display: none; }
+.button--danger { color: #d70015; }
+.button--danger:disabled { color: inherit; }
 
 .bulk__all input,
 .order__check { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--ink); cursor: pointer; }

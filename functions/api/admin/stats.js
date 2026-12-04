@@ -32,7 +32,7 @@ export async function onRequestGet({ request, env }) {
     db.prepare('SELECT device AS name, COUNT(DISTINCT visitor) AS count FROM page_views WHERE day >= ? GROUP BY device ORDER BY count DESC').bind(since).all(),
     db.prepare('SELECT path AS name, COUNT(*) AS count FROM page_views WHERE day >= ? GROUP BY path ORDER BY count DESC').bind(since).all(),
     db.prepare("SELECT COUNT(DISTINCT visitor) AS visitors FROM page_views WHERE day >= ? AND path = 'Checkout'").bind(since).first(),
-    db.prepare("SELECT paid_at, total, items FROM orders WHERE status = 'paid' AND (is_test IS NULL OR is_test = 0) AND paid_at >= ?").bind(sinceIso).all()
+    db.prepare("SELECT paid_at, total, items FROM orders WHERE status = 'paid' AND (is_test IS NULL OR is_test = 0) AND deleted_at IS NULL AND paid_at >= ?").bind(sinceIso).all()
   ]);
 
   const byDay = {};

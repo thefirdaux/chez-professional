@@ -89,13 +89,14 @@
 
     <div class="ep-bar" data-ep-bar hidden></div>
 
-    <!-- Tick several orders to book one courier for all, print their AWBs together or mark them shipped -->
+    <!-- Tick orders to book one courier for all, print their AWBs together, mark them shipped, or delete them (any tab) -->
     <div class="bulk" data-bulk hidden>
       <label class="bulk__all"><input type="checkbox" data-bulk-all><span data-bulk-count>Select all</span></label>
       <div class="bulk__actions">
         <button type="button" class="button button--primary" data-bulk-book>Book Courier</button>
         <button type="button" class="button button--primary" data-bulk-print>Print AWB</button>
         <button type="button" class="button" data-bulk-shipped>Mark Shipped</button>
+        <button type="button" class="button button--danger" data-bulk-delete>Delete</button>
       </div>
     </div>
     <dialog class="bulk-dialog" data-bulk-dialog aria-label="Book couriers"></dialog>

@@ -525,25 +525,31 @@
   var bulkBook = document.querySelector('[data-bulk-book]');
   var bulkPrint = document.querySelector('[data-bulk-print]');
   var bulkShipped = document.querySelector('[data-bulk-shipped]');
+  var bulkDelete = document.querySelector('[data-bulk-delete]');
   var bulkDialog = document.querySelector('[data-bulk-dialog]');
   var bulkBusy = false;
 
   // Paid orders still waiting to be shipped can be ticked
+  // Any order can be ticked (to delete it); booking, printing and Mark Shipped only use the ones still to ship
   function isSelectable(order) {
+    return Boolean(order);
+  }
+
+  function isToShip(order) {
     return order.status === 'paid' && !order.shipped_at;
   }
 
   function canBook(order) {
-    return easyparcel.enabled && !order.ep_order_no && (!order.is_test || easyparcel.demo);
+    return isToShip(order) && easyparcel.enabled && !order.ep_order_no && (!order.is_test || easyparcel.demo);
   }
 
   // Booked, with an AWB link already or one EasyParcel can be asked for
   function canPrint(order) {
-    return Boolean(order.ep_awb_link || (easyparcel.enabled && order.ep_order_no && order.ep_order_no !== 'booked'));
+    return isToShip(order) && Boolean(order.ep_awb_link || (easyparcel.enabled && order.ep_order_no && order.ep_order_no !== 'booked'));
   }
 
   function selectableShown() {
-    return view === 'paid' ? visibleOrders().filter(isSelectable) : [];
+    return visibleOrders().filter(isSelectable);
   }
 
   function selectedShown() {
@@ -557,20 +563,25 @@
   function renderBulk() {
     var shown = selectableShown();
     var picked = selectedShown();
-    bulkBar.hidden = shown.length < 2;
+    bulkBar.hidden = shown.length < 1;
     bulkAll.checked = shown.length > 0 && picked.length === shown.length;
     bulkAll.indeterminate = picked.length > 0 && picked.length < shown.length;
     bulkCount.textContent = picked.length ? picked.length + ' of ' + shown.length + ' selected' : 'Select all (' + shown.length + ')';
 
     var toBook = picked.filter(canBook).length;
     var toPrint = picked.filter(canPrint).length;
-    bulkBook.hidden = !easyparcel.enabled;
+    var shipping = view === 'paid';
+    var toShip = picked.filter(isToShip).length;
+    bulkBook.hidden = !easyparcel.enabled || !shipping;
+    bulkPrint.hidden = bulkShipped.hidden = !shipping;
     bulkBook.disabled = bulkBusy || !toBook;
     bulkBook.textContent = 'Book Courier' + (toBook ? ' (' + toBook + ')' : '');
     bulkPrint.disabled = bulkBusy || !toPrint;
     bulkPrint.textContent = 'Print AWB' + (toPrint ? ' (' + toPrint + ')' : '');
-    bulkShipped.disabled = bulkBusy || !picked.length;
-    bulkShipped.textContent = 'Mark Shipped' + (picked.length ? ' (' + picked.length + ')' : '');
+    bulkShipped.disabled = bulkBusy || !toShip;
+    bulkShipped.textContent = 'Mark Shipped' + (toShip ? ' (' + toShip + ')' : '');
+    bulkDelete.disabled = bulkBusy || !picked.length;
+    bulkDelete.textContent = 'Delete' + (picked.length ? ' (' + picked.length + ')' : '');
   }
 
   bulkAll.addEventListener('change', function () {
@@ -951,8 +962,34 @@
     });
   });
 
-  bulkShipped.addEventListener('click', function () {
+  /* Delete: take test orders and own bookings off the list. They stay in the database, so a mistake can be undone. */
+  bulkDelete.addEventListener('click', function () {
     var targets = selectedShown();
+    if (!targets.length) return;
+    var real = targets.filter(function (order) { return order.status === 'paid' && !order.is_test; }).length;
+    if (!window.confirm('Delete ' + plural(targets.length, 'order') + ' from the list?' +
+      (real ? ' ' + real + ' of them ' + (real === 1 ? 'is a paid order' : 'are paid orders') + ', so ' + (real === 1 ? 'it' : 'they') + ' will also leave the sales numbers.' : '') +
+      ' This does not cancel any courier booking or refund a payment.')) return;
+    bulkBusy = true;
+    renderBulk();
+    var failed = [];
+    eachLimited(targets, 3, function (order) {
+      return api('POST', { id: order.id, action: 'delete' }).then(null, function (error) {
+        if (error.status === 401) throw error;
+        failed.push(order.id);
+      });
+    }).then(function () {
+      bulkBusy = false;
+      selected = {};
+      load(plural(targets.length - failed.length, 'order') + ' deleted.' + (failed.length ? ' Not deleted: ' + failed.join(', ') + '.' : ''));
+    }, function (error) {
+      bulkBusy = false;
+      handleError(error);
+    });
+  });
+
+  bulkShipped.addEventListener('click', function () {
+    var targets = selectedShown().filter(isToShip);
     if (!targets.length) return;
     var unbooked = targets.filter(function (order) { return !order.ep_order_no; }).length;
     if (!window.confirm('Mark ' + plural(targets.length, 'order') + ' as shipped?' +

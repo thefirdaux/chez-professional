@@ -131,7 +131,9 @@ const LATER_COLUMNS = [
   'country TEXT', 'ship_cost INTEGER', 'ship_service TEXT', 'ship_courier TEXT',
   // EasyParcel shipment (see _lib/easyparcel.js)
   'ep_order_no TEXT', 'ep_courier TEXT', 'ep_price INTEGER', 'ep_paid_at TEXT',
-  'ep_awb TEXT', 'ep_awb_link TEXT', 'ep_tracking_url TEXT', 'ep_status TEXT', 'ep_lock INTEGER'
+  'ep_awb TEXT', 'ep_awb_link TEXT', 'ep_tracking_url TEXT', 'ep_status TEXT', 'ep_lock INTEGER',
+  // Removed from the admin list (test orders, own bookings). Kept in the database so a mistake can be undone.
+  'deleted_at TEXT'
 ];
 
 /** Creates the orders table on first use, so no separate migration step is needed. */
