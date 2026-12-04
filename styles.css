@@ -2595,6 +2595,8 @@ main > .lp-perks, main > .lp-struggle, main > .lp-cost, main > .lp-instant, main
   text-decoration: none;
 }
 .lp-instant__image { position: relative; aspect-ratio: 4 / 5; margin-top: 39px; overflow: hidden; }
+/* Instant result photo (Figma 51:171): fills the frame on computers; phones place it exactly as Figma further down */
+.lp-instant__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; }
 /* The video is 9:16; a 4:5 window from the top shows the finger, the pump and the bottle's shoulder */
 .lp-instant__video {
   position: absolute;
@@ -3087,3 +3089,180 @@ main > .lp-perks, main > .lp-struggle, main > .lp-cost, main > .lp-instant, main
 .lp-picksheet .lp-pick-option img { object-fit: contain; padding: 8px 8px 0; background: #fff; }
 .lp-pick__more { color: #d06534; }
 .lp-pick__more:focus-visible, .lp-pick-row__add:focus-visible { outline-color: #d06534; }
+
+/* =====================================================================
+   Phones: the home page exactly as Figma 1:2 (iPhone 402 frame), section by section.
+   Placed last so it wins over the earlier apple.com type sizes. Sections 1–6 use SF Pro
+   in Figma (the system font on iPhone and Mac), the later ones Inter.
+   ===================================================================== */
+@media (max-width: 767px) {
+  .page--home { --sf: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif; }
+  .page--home .lp-paddles { display: none; } /* no ‹ › arrows on the Figma page */
+
+  /* Section 1 (1:212): title, seller card, spray */
+  .page--home .lp-hero { padding: 25px 16px 44px; font-family: var(--sf); }
+  .page--home .lp-hero__title { font-size: 24px; line-height: normal; letter-spacing: 0; font-weight: 600; }
+  .page--home .lp-seller { margin-top: 16px; padding: 10px; gap: 18px; }
+  .page--home .lp-seller__name { font-size: 14px; line-height: normal; letter-spacing: 0; font-weight: 600; }
+  .page--home .lp-seller__info { gap: 8px; width: 136px; }
+  .page--home .lp-chip { padding: 4px 10px; font-size: 12px; line-height: normal; letter-spacing: 0; }
+  .page--home .lp-chip img { width: 16px; height: 16px; margin: 0; }
+  .page--home .lp-hero__image { width: 274px; height: 411px; margin-top: 16px; opacity: 0.8; }
+
+  /* Section 2 (1:213): four white squares */
+  .page--home .lp-perks { padding: 37px 16px 45px; font-family: var(--sf); }
+  .page--home .lp-perks__grid { gap: 8px 16px; }
+  .page--home .lp-perk { padding: 16px 10px; gap: 4px; color: #000; }
+  .page--home .lp-perk__title { font-size: 14px; line-height: normal; letter-spacing: 0; font-weight: 600; color: #000; }
+  .page--home .lp-perk__text { font-size: 12px; line-height: normal; letter-spacing: 0; font-weight: 400; color: #000; }
+
+  /* Section 3 (1:244 + 51:138): "Rambut susah diurus", photo cards */
+  .page--home .lp-struggle { padding: 25px 0 22px; font-family: var(--sf); }
+  .page--home .lp-struggle__title { padding: 0 16px; font-size: 28px; line-height: normal; letter-spacing: 0; font-weight: 600; }
+  .page--home .lp-row--struggle { margin-top: 19px; gap: 16px; padding: 0 18px; scroll-padding-left: 18px; }
+  .page--home .lp-photo-card { width: 274px; height: 405px; border-radius: 16px; }
+  .page--home .lp-photo-card p { height: 147px; padding: 10px; font-size: 16px; line-height: 20px; letter-spacing: 0; font-weight: 600; }
+  .page--home .lp-photo-card:first-child p { font-size: 17px; line-height: 21px; letter-spacing: -0.374px; }
+  .page--home .lp-photo-card:nth-child(3) p { line-height: 16px; }
+
+  /* Section 4 (1:272): "Bila keadaan ini berulang" */
+  .page--home .lp-cost { padding: 23px 0 50px; font-family: var(--sf); }
+  .page--home .lp-cost__eyebrow { padding: 0 18px; font-size: 16px; line-height: normal; letter-spacing: 0; font-weight: 500; color: #000; }
+  .page--home .lp-cost__title { margin-top: 11px; padding: 0 18px; font-size: 24px; line-height: normal; letter-spacing: 0; font-weight: 700; }
+  .page--home .lp-row--cost { margin-top: 34px; gap: 16px; padding: 0 18px; scroll-padding-left: 18px; }
+  .page--home .lp-story { width: 275px; gap: 4px; }
+  .page--home .lp-story img { height: 350px; margin-bottom: 12px; border-radius: 16px; }
+  .page--home .lp-story__title { font-size: 12px; line-height: normal; letter-spacing: 0; font-weight: 700; color: #000; }
+  .page--home .lp-story__text { font-size: 12px; line-height: 16px; letter-spacing: 0; color: #000; }
+
+  /* Section 5 (51:139): Instant result, photo starting 39px under the button */
+  .page--home .lp-instant { height: 592px; padding-top: 21px; font-family: var(--sf); }
+  .page--home .lp-instant__title { padding: 0 16px; font-size: 28px; line-height: normal; letter-spacing: 0; font-weight: 600; }
+  .page--home .lp-instant__accent { font-weight: 700; }
+  .page--home .lp-instant__cta { margin-top: 19px; padding: 12px 24px; font-size: 12px; line-height: normal; letter-spacing: 0; font-weight: 500; color: #f5ebe1; }
+  .page--home .lp-instant__image { position: absolute; left: 0; top: 183px; width: 416px; height: 505px; margin: 0; aspect-ratio: auto; overflow: hidden; }
+  .page--home .lp-instant__photo { position: absolute; left: -0.03%; top: -20.46%; width: 100.07%; height: 123.57%; max-width: none; object-fit: cover; }
+
+  /* Section 6 (59:174 + 91:237): 4-step routine */
+  .page--home .lp-routine { padding: 31px 0 37px; }
+  .page--home .lp-routine__intro { padding: 0 16px; font-family: var(--sf); text-align: left; }
+  .page--home .lp-routine__eyebrow { font-size: 13px; line-height: normal; letter-spacing: 0; font-weight: 500; color: #757575; }
+  .page--home .lp-routine__title { margin-top: 8px; font-size: 32px; line-height: normal; letter-spacing: 0; font-weight: 700; }
+  .page--home .lp-routine__title span + span { margin-top: 2px; }
+  .page--home .lp-row--routine { margin-top: 39px; gap: 17px; padding: 0 19px; scroll-padding-left: 19px; }
+  .page--home .lp-step { width: 274px; min-height: 511px; border-radius: 16px; background: rgba(235, 214, 195, 0.71); }
+  .page--home .lp-step__photo { width: 274px; height: 274px; aspect-ratio: auto; object-fit: cover; }
+  .page--home .lp-step__panel { padding: 9px 8px 24px; background: none; }
+  .page--home .lp-step__head { gap: 8px; }
+  .page--home .lp-step__head .lp-step__thumb { width: 92px; height: 115px; }
+  .page--home .lp-step__head > div { width: 158px; gap: 4px; }
+  .page--home .lp-step__no { font-size: 12px; line-height: 16px; letter-spacing: -0.12px; font-weight: 600; color: #000; }
+  .page--home .lp-step__name { font-size: 21px; line-height: 25px; letter-spacing: 0.231px; font-weight: 600; color: #000; }
+  .page--home .lp-step__meta { font-size: 12px; line-height: 16px; letter-spacing: -0.12px; font-weight: 400; color: #000; }
+  .page--home .lp-step__ticks { margin-top: 12px; gap: 8px; }
+  .page--home .lp-step__ticks li { font-size: 14px; line-height: 20px; letter-spacing: -0.224px; color: #000; }
+  .page--home .lp-carousel-nav { margin-top: 30px; gap: 12px; }
+
+  /* Sections 7–9 (93:704, 95:738, 95:754): shared heading */
+  .page--home .lp-head { padding: 0 16px 0 11px; }
+  .page--home .lp-head__eyebrow { font-size: 15px; line-height: 21px; letter-spacing: -0.33px; font-weight: 600; color: #fbae8a; }
+  .page--home .lp-head__title { margin-top: 4px; font-size: 30px; line-height: 36px; letter-spacing: 0.12px; font-weight: 600; }
+
+  /* Section 7: customer stories */
+  .page--home .lp-reviews { padding: 23px 0 64px; }
+  .page--home .lp-tabs { margin-top: 26px; gap: 12px; padding: 0 16px; }
+  .page--home .lp-tab { padding: 10px 16px; font-size: 17px; line-height: 21px; letter-spacing: -0.374px; }
+  .page--home .lp-row--reviews { margin-top: 36px; gap: 16px; padding: 0 14px; scroll-padding-left: 14px; }
+  .page--home .lp-review { width: 274px; height: 313px; min-height: 0; overflow: hidden; border-radius: 16px; background: #f5f5f5; }
+  .page--home .lp-review__text { font-size: 14px; line-height: 20px; letter-spacing: -0.224px; }
+
+  /* Section 8: legal details */
+  .page--home .lp-legal { padding: 23px 16px 38px; }
+  .page--home .lp-legal .lp-head { padding: 0; }
+  .page--home .lp-notif-list { margin-top: 26px; gap: 8px; }
+  .page--home .lp-notif { padding: 12px 16px; gap: 16px; }
+  .page--home .lp-notif__brand { font-size: 12px; line-height: normal; font-weight: 500; }
+  .page--home .lp-notif__name { margin-top: 2px; font-size: 16px; line-height: normal; font-weight: 700; }
+  .page--home .lp-notif__label { margin-top: 8px; font-size: 10px; line-height: normal; }
+  .page--home .lp-notif__no { margin-top: 5px; font-size: 14px; line-height: normal; }
+
+  /* Section 9: founder */
+  .page--home .lp-founder { padding: 23px 16px 70px; }
+  .page--home .lp-founder .lp-head { padding: 0; }
+  .page--home .lp-founder__role { margin-top: 8px; font-size: 15px; line-height: 21px; letter-spacing: -0.33px; }
+  .page--home .lp-founder__tags { margin-top: 4px; font-size: 15px; line-height: 21px; letter-spacing: -0.33px; }
+  .page--home .lp-founder__tags li { padding: 0 16px; }
+  .page--home .lp-founder__tags li + li { border-left: 0; }
+  .page--home .lp-founder__tags li:first-child { border-right: 1px solid #fff; }
+  .page--home .lp-founder__photo { width: 271px; height: 337px; margin-top: 13px; object-fit: cover; }
+  .page--home .lp-founder__text { margin-top: 24px; font-size: 14px; line-height: 20px; letter-spacing: -0.224px; }
+
+  /* Section 10 (95:793 + 118:947): packages */
+  .page--home .lp-packages { padding: 35px 0 36px; }
+  .page--home .lp-packages__intro { padding: 0 16px; }
+  .page--home .lp-packages__title { font-size: 28px; line-height: 32px; letter-spacing: 0.196px; font-weight: 600; }
+  .page--home .lp-packages__lead { margin-top: 12px; font-size: 17px; line-height: 21px; letter-spacing: -0.374px; font-weight: 600; }
+  .page--home .lp-row--packages { margin-top: 33px; gap: 17px; padding: 0 14px; scroll-padding-left: 14px; }
+  .page--home .lp-package { width: 318px; height: 466px; min-height: 0; padding: 33px 16px 0; }
+  .page--home .lp-package__label { font-size: 12px; line-height: 16px; letter-spacing: -0.12px; }
+  .page--home .lp-package__name { font-size: 21px; line-height: 25px; letter-spacing: 0.231px; }
+  .page--home .lp-package__desc { font-size: 13px; line-height: 17px; letter-spacing: -0.13px; }
+  .page--home .lp-package__price { font-size: 14px; line-height: 18px; letter-spacing: -0.14px; }
+  .page--home .lp-package__was { font-size: 13px; line-height: 17px; letter-spacing: -0.13px; }
+  .page--home .lp-package__ctas { margin-top: 16px; }
+  .page--home .lp-package__buy, .page--home .lp-package__more { font-size: 13px; line-height: 19px; letter-spacing: -0.208px; }
+  .page--home .lp-package__image { width: 286px; height: 159px; max-width: none; margin-top: 24px; padding: 0; object-fit: cover; }
+
+  /* Section 11 (138:1029): Pilih ikut keperluan */
+  .page--home .lp-pick .lp-head { padding: 0 16px; }
+  .page--home .lp-pick .lp-head__eyebrow { color: #d06534; letter-spacing: 0; }
+  .page--home .lp-pick .lp-head__title { font-family: var(--sf); font-size: 30px; line-height: 36px; letter-spacing: 0.12px; }
+  .page--home .lp-pick-option__save { font-size: 8px; line-height: 12px; }
+}
+
+@media (max-width: 767px) {
+  /* Section 11 (138:1029) continued: card, other products */
+  .page--home .lp-pick { padding: 18px 16px 18px; }
+  .page--home .lp-pick__main { margin-top: 14px; padding: 16px 15px 34px; border-radius: 16px; }
+  .page--home .lp-pick__name { font-size: 28px; line-height: 32px; letter-spacing: 0.196px; font-weight: 600; }
+  .page--home .lp-pick__meta { margin-top: 4px; gap: 4px; font-size: 14px; line-height: 20px; letter-spacing: -0.224px; }
+  .page--home .lp-pick__meta .lp-pick__dot { margin: 0 4px; }
+  .page--home .lp-pick__others { margin-top: 16px; }
+  .page--home .lp-pick__subtitle { font-size: 21px; line-height: 25px; letter-spacing: 0.231px; font-weight: 600; }
+  .page--home .lp-pick__list { margin-top: 12px; }
+  .page--home .lp-pick-row { gap: 8px; padding: 14px 0; border-bottom: 1px solid #d9d9d9; }
+  .page--home .lp-pick-row img { width: 71px; height: 71px; object-fit: contain; }
+  .page--home .lp-pick-row__name { font-size: 17px; line-height: 21px; letter-spacing: -0.374px; font-weight: 600; }
+  .page--home .lp-pick-row__sub { margin-top: 9px; color: #6e6e73; font-size: 14px; line-height: 20px; letter-spacing: -0.224px; }
+  .page--home .lp-pick-row__add { gap: 4px; padding: 8px 14px 8px 12px; font-size: 14px; line-height: 18px; font-weight: 500; background: #f5ebe1; color: #d06534; }
+
+  /* Section 12 (169:161): summary box */
+  .page--home .lp-summary { padding: 14px 16px; }
+}
+/* The bag bar's checkout matches the page's orange buttons */
+.lp-bagbar__checkout { background: #d06534; }
+
+@media (max-width: 767px) {
+  /* Figma sets these sections in Inter */
+  .page--home .lp-step, .page--home .lp-reviews, .page--home .lp-legal, .page--home .lp-founder,
+  .page--home .lp-packages, .page--home .lp-pick, .page--home .lp-summary { font-family: "Inter", var(--font); }
+  .page--home .lp-pick .lp-head__title { font-family: var(--sf); }
+  /* SF Pro Display in Figma is a touch narrower than the phone's SF Pro Text at 12–14px */
+  .page--home .lp-perk__title, .page--home .lp-seller__name { letter-spacing: -0.2px; }
+  .page--home .lp-seller__chips { gap: 8px; }
+  .page--home .lp-chip { gap: 4px; }
+  /* Card 1's text box is 48px tall and centred in Figma */
+  .page--home .lp-story:first-child .lp-story__text { min-height: 48px; display: flex; align-items: center; }
+}
+
+@media (max-width: 767px) {
+  .page--home .lp-chip { flex: none; } /* the two chips run past the 136px name column, as in Figma */
+  .page--home .lp-row--routine { margin-top: 42px; }
+  .page--home .lp-carousel-nav { margin-top: 36px; }
+}
+
+@media (max-width: 767px) {
+  /* Figma 138:1029: the name column is 179px, so "Root Booster / Hair Tonic" takes two lines */
+  .page--home .lp-pick-row__text { flex: 0 1 179px; }
+  .page--home .lp-pick-row__add { margin-left: auto; }
+}

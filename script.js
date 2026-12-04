@@ -353,14 +353,14 @@ var linkedSection = (function () {
   document.querySelectorAll('[data-pick-saving]').forEach(function (node) {
     var p = products[node.dataset.pickSaving];
     node.hidden = !p || !p.was || p.was <= p.price;
-    if (!node.hidden) node.textContent = 'Jimat ' + rmTight(p.was - p.price);
+    if (!node.hidden) node.textContent = 'Jimat ' + rmTight(p.was - p.price).replace(/^RM/, ''); // "Jimat 13.00" as in Figma 138:1029
   });
   // "3 bundle · dari RM42.00": the cheapest of the product's choices
   document.querySelectorAll('[data-from]').forEach(function (node) {
     var p = products[node.dataset.from];
     if (!p) return;
     var n = Number(node.dataset.options) || 1;
-    node.textContent = n > 1 ? n + ' bundle · dari ' + rmTight(p.price) : rmTight(p.price);
+    node.textContent = n > 1 ? n + ' bundle . dari ' + rmTight(p.price) : rmTight(p.price); // as written in Figma 138:1029
   });
 
   // One quantity picker, used by the main card and by the popup for the other products.
@@ -411,16 +411,18 @@ var linkedSection = (function () {
       }
     });
     return {
-      reset: function () {
-        state.selected = null;
+      reset: function (chooseFirst) {
+        var firstOption = root.querySelector('[data-option]');
+        state.selected = chooseFirst && firstOption ? firstOption.dataset.option : null;
         state.qty = 1;
         show();
       }
     };
   }
 
+  // The main card opens with 1 botol chosen, as on the Figma page; the popup waits for a choice
   var pick = document.querySelector('[data-pick]');
-  if (pick) makePicker(pick).reset();
+  if (pick) makePicker(pick).reset(true);
 
   /* Popup for the other products: the same picker with that product's 1, 2 and 3 bottle packs */
   var PICK_GROUPS = {
@@ -466,7 +468,7 @@ var linkedSection = (function () {
         tile.appendChild(img);
         tile.appendChild(el('span', 'lp-pick-option__label', n + ' botol'));
         tile.appendChild(el('span', 'lp-pick-option__price', rmTight(p.price)));
-        if (p.was && p.was > p.price) tile.appendChild(el('span', 'lp-pick-option__save', 'Jimat ' + rmTight(p.was - p.price)));
+        if (p.was && p.was > p.price) tile.appendChild(el('span', 'lp-pick-option__save', 'Jimat ' + rmTight(p.was - p.price).replace(/^RM/, '')));
         optionsBox.appendChild(tile);
       });
       sheetPicker.reset();
