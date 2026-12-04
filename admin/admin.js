@@ -222,6 +222,14 @@
           awb.href = order.ep_awb_link;
           awb.target = '_blank';
           awb.rel = 'noopener';
+          if (!order.shipped_at) {
+            awb.addEventListener('click', function () {
+              api('POST', { id: order.id, action: 'shipped' }).then(function () {
+                delete selected[order.id];
+                load('AWB opened for ' + order.id + '. The order moved to Shipped.');
+              }, handleError);
+            });
+          }
           actions.appendChild(awb);
         } else if (!order.ep_order_no && easyparcel.enabled && !order.shipped_at) {
           var book = button('Book Courier', true);
@@ -839,11 +847,33 @@
     });
   }
 
-  function fetchPdf(url) {
-    return fetch(url, { credentials: 'omit', cache: 'no-store' }).then(function (res) {
-      if (!res.ok) throw new Error('EasyParcel didn\u2019t send the AWB (' + res.status + ')');
-      return res.arrayBuffer();
+  // Through our server: the browser isn't allowed to read EasyParcel's PDF directly (no CORS)
+  function fetchPdf(order) {
+    return fetch('/api/admin/awb', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: order.id }),
+      credentials: 'same-origin',
+      cache: 'no-store'
+    }).then(function (res) {
+      if (res.ok) return res.arrayBuffer();
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        var error = new Error(data.error || 'EasyParcel didn\u2019t send the AWB (' + res.status + ')');
+        error.status = res.status;
+        throw error;
+      });
     });
+  }
+
+  // Printing the AWB means the parcel is going out: move those orders to Shipped
+  function markShipped(orders) {
+    var failed = [];
+    return eachLimited(orders, 3, function (order) {
+      return api('POST', { id: order.id, action: 'shipped' }).then(null, function (error) {
+        if (error.status === 401) throw error;
+        failed.push(order.id);
+      });
+    }).then(function () { return failed; });
   }
 
   bulkPrint.addEventListener('click', function () {
@@ -859,7 +889,7 @@
     var files = [];
     var skipped = [];
     eachLimited(targets, 3, function (order) {
-      return awbLink(order).then(fetchPdf).then(function (bytes) {
+      return awbLink(order).then(function () { return fetchPdf(order); }).then(function (bytes) {
         files.push({ order: order, bytes: bytes });
       }, function (error) {
         if (error.status === 401) throw error;
@@ -890,8 +920,10 @@
     }).then(function (bytes) {
       var url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
       var printed = targets.length - skipped.length;
-      if (tab && !tab.closed) tab.location.href = url;
-      else {
+      if (tab && !tab.closed) {
+        tab.location.href = url;
+        tab = null; // the labels are open: keep that tab even if marking shipped fails
+      } else {
         var link = document.createElement('a');
         link.href = url;
         link.download = 'AWB-' + malaysiaToday() + '.pdf';
@@ -900,10 +932,17 @@
         link.remove();
       }
       setTimeout(function () { URL.revokeObjectURL(url); }, 60 * 1000);
-      bulkBusy = false;
-      render();
-      showMessage(plural(printed, 'AWB') + ' opened in a new tab: print from there on the A6 label printer.' +
-        (skipped.length ? ' Not included: ' + skipped.join('; ') + '.' : ''));
+      var printedOrders = files.filter(function (file) {
+        return !skipped.some(function (note) { return note.indexOf(file.order.id + ':') === 0; });
+      }).map(function (file) { return file.order; });
+      return markShipped(printedOrders).then(function (failed) {
+        bulkBusy = false;
+        selected = {};
+        load(plural(printed, 'AWB') + ' opened in a new tab: print from there on the A6 label printer. ' +
+          plural(printedOrders.length - failed.length, 'order') + ' moved to Shipped.' +
+          (failed.length ? ' Not moved: ' + failed.join(', ') + '.' : '') +
+          (skipped.length ? ' Not included: ' + skipped.join('; ') + '.' : ''));
+      });
     }).catch(function (error) {
       if (tab) tab.close();
       bulkBusy = false;
