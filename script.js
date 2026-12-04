@@ -443,7 +443,7 @@ var linkedSection = (function () {
       var key = button.dataset.pickGroup;
       var first = products[key + '-1'];
       if (!first) return;
-      pickDialog.querySelector('[data-pick-sheet-image]').src = PICK_GROUPS[key].thumb;
+      pickDialog.querySelector('[data-pick-sheet-image]').src = 'assets/home/sheet/' + key + '-1.jpg';
       pickDialog.querySelector('[data-pick-sheet-image]').alt = first.name;
       pickDialog.querySelector('[data-pick-sheet-name]').textContent = first.name;
       // "280 ml · 2.8k terjual di TikTok", as in Figma 190:300
@@ -462,7 +462,7 @@ var linkedSection = (function () {
         tile.setAttribute('role', 'radio');
         tile.dataset.option = id;
         var img = el('img');
-        img.src = n === 1 ? PICK_GROUPS[key].thumb : 'assets/products/' + id + '.png';
+        img.src = 'assets/home/sheet/' + id + '.jpg'; // grey studio photos, as in Figma 190:300
         img.alt = '';
         img.width = 118;
         img.height = 118;

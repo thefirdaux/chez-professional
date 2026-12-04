@@ -3323,3 +3323,6 @@ main > .lp-perks, main > .lp-struggle, main > .lp-cost, main > .lp-instant, main
 .lp-picksheet__qty-label { font-weight: 500; letter-spacing: 0; }
 .lp-picksheet .lp-pick__add { padding: 12px 20px; gap: 8px; font-size: 17px; line-height: 22px; font-weight: 500; }
 .lp-picksheet__thumb, .lp-picksheet .lp-pick-option img { background: #f2f2f2; }
+/* Figma 190:300: photos fill the frame on their own grey background */
+.lp-picksheet__thumb { object-fit: contain; background: #fff; }
+.lp-picksheet .lp-pick-option img { width: 118px; height: 118px; margin: -1px 0 0 -1px; padding: 0; object-fit: cover; background: #f2f2f2; flex: none; }
