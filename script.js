@@ -420,7 +420,7 @@ var linkedSection = (function () {
     };
   }
 
-  // The main card opens with 1 botol chosen, as on the Figma page; the popup waits for a choice
+  // The main card and the popup both open with 1 botol chosen, as on the Figma page
   var pick = document.querySelector('[data-pick]');
   if (pick) makePicker(pick).reset(true);
 
@@ -471,7 +471,7 @@ var linkedSection = (function () {
         if (p.was && p.was > p.price) tile.appendChild(el('span', 'lp-pick-option__save', 'Jimat ' + rmTight(p.was - p.price).replace(/^RM/, '')));
         optionsBox.appendChild(tile);
       });
-      sheetPicker.reset();
+      sheetPicker.reset(true); // 1 botol chosen from the start, like the main card
       pickSheet.open(button);
       pixel('ViewContent', key + '-1');
     });
