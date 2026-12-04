@@ -367,8 +367,13 @@ var linkedSection = (function () {
   // `root` holds [data-option] tiles, [data-pick-now|was|off], [data-pick-qty], [data-step] and [data-pick-add].
   function makePicker(root, onAdd) {
     var state = { selected: null, qty: 1 };
+    var addButton = root.querySelector('[data-pick-add]');
     function show() {
-      var p = products[state.selected];
+      // Until a bundle is chosen the price row shows the first one and "Tambah ke troli" stays grey
+      // (Figma 200:597: Unselect / Selected)
+      var first = root.querySelector('[data-option]');
+      var p = products[state.selected || (first && first.dataset.option)];
+      if (addButton) addButton.disabled = !state.selected;
       if (!p) return;
       root.querySelectorAll('[data-option]').forEach(function (o) {
         o.setAttribute('aria-checked', String(o.dataset.option === state.selected));
@@ -398,6 +403,7 @@ var linkedSection = (function () {
       if (option && root.contains(option)) { state.selected = option.dataset.option; show(); }
       else if (step && root.contains(step)) { state.qty = Math.min(10, Math.max(1, state.qty + Number(step.dataset.step))); show(); }
       else if (event.target.closest('[data-pick-add]')) {
+        if (!state.selected) return;
         cart.add(state.selected, state.qty);
         pixel('AddToCart', state.selected);
         showToast('Ditambah ke troli');
@@ -406,8 +412,7 @@ var linkedSection = (function () {
     });
     return {
       reset: function () {
-        var first = root.querySelector('[data-option]');
-        state.selected = first ? first.dataset.option : null;
+        state.selected = null;
         state.qty = 1;
         show();
       }

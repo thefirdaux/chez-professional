@@ -2999,7 +2999,13 @@ main > .lp-perks, main > .lp-struggle, main > .lp-cost, main > .lp-instant, main
   .lp-pick__main { margin-top: 28px; }
   .lp-bagbar { left: 50%; right: auto; width: 520px; transform: translateX(-50%); }
 }
-.lp-pick__add-icon { flex: none; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+.lp-pick__add-icon { flex: none; width: 22px; height: 22px; }
+/* Figma 200:597 "Add to troley button": grey until a bundle is chosen (Unselect), orange once one is (Selected) */
+.lp-pick__add-icon--off { display: none; }
+.lp-pick__add:disabled { background: #d9d9d9; color: #b1afaf; cursor: not-allowed; }
+.lp-pick__add:disabled:hover { background: #d9d9d9; }
+.lp-pick__add:disabled .lp-pick__add-icon--on { display: none; }
+.lp-pick__add:disabled .lp-pick__add-icon--off { display: block; }
 .lp-pick__add { white-space: nowrap; }
 .lp-pick-row__add svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 
