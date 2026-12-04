@@ -3306,3 +3306,19 @@ main > .lp-perks, main > .lp-struggle, main > .lp-cost, main > .lp-instant, main
 .lp-picksheet .lp-pick-option img { margin: 0; }
 .lp-picksheet .lp-pick-option__label { margin-top: 2px; }
 .lp-picksheet .lp-pick-option__price, .lp-picksheet .lp-pick-option__save { margin-top: 4px; }
+
+/* Figma 190:300 popup — exact values */
+.lp-picksheet .sheet__close { padding: 0; border: 0; border-radius: 50%; background: url("assets/home/icon-close.svg") center / 32px 32px no-repeat; color: transparent; font-size: 0; }
+.lp-picksheet__head { align-items: center; }
+.lp-picksheet__info { justify-content: space-between; height: 100px; }
+.lp-picksheet__meta { margin-top: 4px; font-size: 14px; line-height: 20px; letter-spacing: -0.224px; }
+.lp-picksheet__label { color: #000; }
+.lp-picksheet .lp-pick-option, .lp-picksheet .lp-pick-option[aria-checked="true"] { border: 1px solid #d9d9d9; border-radius: 12px; outline: 0; }
+.lp-picksheet .lp-pick-option[aria-checked="true"] { border-color: #d06534; }
+.lp-picksheet .lp-pick-option::before { top: 3px; left: 3px; }
+.lp-picksheet .lp-pick-option__label, .lp-picksheet .lp-pick-option__price, .lp-picksheet .lp-pick-option__save { color: #000; }
+.lp-picksheet .lp-pick-option[aria-checked="true"] .lp-pick-option__label, .lp-picksheet .lp-pick-option[aria-checked="true"] .lp-pick-option__price { color: #d06534; }
+.lp-picksheet .lp-pick-option[aria-checked="true"] .lp-pick-option__save { color: #a81318; }
+.lp-picksheet .lp-pick-option__save { font-weight: 600; }
+.lp-picksheet__qty-label { font-weight: 500; letter-spacing: 0; }
+.lp-picksheet .lp-pick__add { padding: 12px 20px; gap: 8px; font-size: 17px; line-height: 22px; font-weight: 500; }
