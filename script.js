@@ -889,7 +889,28 @@ var linkedSection = (function () {
   var soundBtn = viewer.querySelector('[data-live-sound]');
   var buyBtn = viewer.querySelector('[data-live-buy]');
   var CLOSED_KEY = 'chez-livepip-closed';
-  var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Start the muted corner preview. iPhone in Low Power Mode blocks videos that start on their own,
+  // so if that happens, try again on the visitor's first tap anywhere on the page.
+  function playPip() {
+    if (pip.hidden || pip.classList.contains('is-mini') || viewer.open) return;
+    pipVideo.muted = true;
+    var p = pipVideo.play();
+    if (p && p.catch) p.catch(function () { waitForTap(); });
+  }
+  var waiting = false;
+  function waitForTap() {
+    if (waiting) return;
+    waiting = true;
+    var retry = function (e) {
+      if (e && e.target && e.target.closest && e.target.closest('[data-live-open]')) return; // opening the viewer plays the big video instead
+      waiting = false;
+      document.removeEventListener('touchend', retry, true);
+      document.removeEventListener('click', retry, true);
+      playPip();
+    };
+    document.addEventListener('touchend', retry, true);
+    document.addEventListener('click', retry, true);
+  }
 
   // Price and crossed-out price come from the product catalogue, so they follow any price change
   var product = CHEZ.products && CHEZ.products[PRODUCT_ID];
@@ -907,7 +928,7 @@ var linkedSection = (function () {
   function setMini(mini) {
     pip.classList.toggle('is-mini', mini);
     if (mini) pipVideo.pause();
-    else if (!calm && !viewer.open) pipVideo.play().catch(function () {});
+    else playPip();
   }
   var startMini = false;
   try { startMini = sessionStorage.getItem(CLOSED_KEY) === '1'; } catch (e) {}
@@ -962,7 +983,7 @@ var linkedSection = (function () {
     video.pause();
     clearInterval(reviewTimer);
     document.documentElement.classList.remove('is-live-open');
-    if (!pip.hidden && !pip.classList.contains('is-mini') && !calm) pipVideo.play().catch(function () {});
+    playPip();
   });
 
   document.querySelectorAll('[data-live-open]').forEach(function (b) { b.addEventListener('click', open); });
