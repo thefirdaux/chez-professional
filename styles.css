@@ -3508,3 +3508,5 @@ html.is-live-open { overflow: hidden; }
 .lp-livepip.is-mini .lp-livepip__mini { position: relative; display: inline-flex; animation: lp-live-mini-in .3s ease; }
 @keyframes lp-live-mini-in { from { opacity: 0; scale: .8; } }
 @media (prefers-reduced-motion: reduce) { .lp-livepip.is-mini .lp-livepip__mini { animation: none; } }
+/* Figma 1:90: seller photo in a circle */
+.lp-seller__avatar { border-radius: 50%; object-fit: cover; }
