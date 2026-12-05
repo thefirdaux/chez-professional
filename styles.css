@@ -3498,3 +3498,13 @@ html.is-live-open { overflow: hidden; }
 @media (min-width: 768px) { .lp-live__top, .lp-live__bottom { left: 50%; right: auto; width: 440px; translate: -50% 0; } .lp-live__side { right: calc(50% - 280px); } }
 @media (prefers-reduced-motion: reduce) { .lp-live-badge__dot, .lp-live[open], .lp-live__action[aria-pressed="true"] .lp-live__icon { animation: none; } .lp-live__reviews li { transition: none; } }
 @media print { .lp-livepip, .lp-live { display: none !important; } }
+/* ✕ on the preview shrinks it to a small "Live" pill on the right; tapping the pill brings it back */
+.lp-livepip__mini { display: none; align-items: center; gap: 6px; padding: 7px 12px; border: 2px solid #fff; border-radius: 99px; background: linear-gradient(135deg, #e07a45, #c0532a); color: #fff; font: inherit; font-size: 12px; line-height: 15px; font-weight: 800; box-shadow: 0 6px 16px rgba(192, 83, 42, 0.35); cursor: pointer; }
+.lp-livepip__mini .lp-live-badge__dot { background: #fff; }
+.lp-livepip__mini::after { content: ''; position: absolute; inset: -6px; }
+.lp-livepip__mini:focus-visible { outline: 2px solid #0071e3; outline-offset: 2px; }
+.lp-livepip.is-mini { width: auto; }
+.lp-livepip.is-mini .lp-livepip__open, .lp-livepip.is-mini .lp-livepip__close { display: none; }
+.lp-livepip.is-mini .lp-livepip__mini { position: relative; display: inline-flex; animation: lp-live-mini-in .3s ease; }
+@keyframes lp-live-mini-in { from { opacity: 0; scale: .8; } }
+@media (prefers-reduced-motion: reduce) { .lp-livepip.is-mini .lp-livepip__mini { animation: none; } }

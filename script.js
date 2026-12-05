@@ -899,19 +899,31 @@ var linkedSection = (function () {
     if (product.was) was.textContent = CHEZ.formatRM(product.was); else was.remove();
   }
 
-  // Corner preview: shows a moment after the page opens, unless closed earlier this visit
-  var closedBefore = false;
-  try { closedBefore = sessionStorage.getItem(CLOSED_KEY) === '1'; } catch (e) {}
-  if (!closedBefore) {
-    setTimeout(function () {
-      pip.hidden = false;
-      if (!calm) pipVideo.play().catch(function () {});
-    }, 1200);
+  // Corner preview: shows a moment after the page opens. ✕ shrinks it to a small "Live" pill
+  // (remembered for this visit); tapping the pill brings the preview back.
+  function remember(mini) {
+    try { if (mini) sessionStorage.setItem(CLOSED_KEY, '1'); else sessionStorage.removeItem(CLOSED_KEY); } catch (e) {}
   }
+  function setMini(mini) {
+    pip.classList.toggle('is-mini', mini);
+    if (mini) pipVideo.pause();
+    else if (!calm && !viewer.open) pipVideo.play().catch(function () {});
+  }
+  var startMini = false;
+  try { startMini = sessionStorage.getItem(CLOSED_KEY) === '1'; } catch (e) {}
+  setTimeout(function () {
+    pip.hidden = false;
+    setMini(startMini);
+  }, 1200);
   pip.querySelector('[data-livepip-close]').addEventListener('click', function () {
-    pip.hidden = true;
-    pipVideo.pause();
-    try { sessionStorage.setItem(CLOSED_KEY, '1'); } catch (e) {}
+    setMini(true);
+    remember(true);
+    pip.querySelector('[data-livepip-reopen]').focus();
+  });
+  pip.querySelector('[data-livepip-reopen]').addEventListener('click', function () {
+    setMini(false);
+    remember(false);
+    pip.querySelector('[data-live-open]').focus();
   });
 
   // Review bubbles take turns, like comments in a TikTok Live
@@ -950,7 +962,7 @@ var linkedSection = (function () {
     video.pause();
     clearInterval(reviewTimer);
     document.documentElement.classList.remove('is-live-open');
-    if (!pip.hidden && !calm) pipVideo.play().catch(function () {});
+    if (!pip.hidden && !pip.classList.contains('is-mini') && !calm) pipVideo.play().catch(function () {});
   });
 
   document.querySelectorAll('[data-live-open]').forEach(function (b) { b.addEventListener('click', open); });
