@@ -2995,7 +2995,8 @@ main > .lp-perks, main > .lp-struggle, main > .lp-cost, main > .lp-instant, main
 .lp-bagbar__note { color: #6e6e73; font-size: 12px; line-height: 16px; }
 .lp-bagbar__checkout { flex: none; padding: 12px 22px; border-radius: 99px; background: #0a66d9; color: #fff; font-size: 17px; line-height: 22px; font-weight: 500; text-decoration: none; }
 .lp-bagbar__checkout:focus-visible, .lp-bagbar__sum:focus-visible { outline: 2px solid #0071e3; outline-offset: 2px; }
-.page--home.has-bagbar main { padding-bottom: 96px; }
+/* Room under the footer (the page's last block) so the floating bag bar never covers its last lines */
+.page--home.has-bagbar .site-footer { padding-bottom: calc(40px + 96px); }
 @media (min-width: 768px) {
   .lp-pick .lp-head, .lp-pick__main, .lp-pick__others { max-width: 560px; margin-left: auto; margin-right: auto; }
   .lp-pick__main { margin-top: 28px; }
