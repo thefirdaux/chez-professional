@@ -3441,7 +3441,7 @@ main > .lp-perks, main > .lp-struggle, main > .lp-cost, main > .lp-instant, main
 .lp-livepip__open:focus-visible, .lp-livepip__close:focus-visible { outline: 2px solid #0071e3; outline-offset: 2px; }
 
 .lp-live-badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 99px; background: rgba(0, 0, 0, 0.45); color: #fff; font-size: 12px; line-height: 16px; font-weight: 600; white-space: nowrap; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
-.lp-live-badge__dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: #ff3b5c; animation: lp-live-blink 1.4s ease-in-out infinite; }
+.lp-live-badge__dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: #d06534; animation: lp-live-blink 1.4s ease-in-out infinite; }
 @keyframes lp-live-blink { 50% { opacity: .35; } }
 
 /* Full-screen viewer */
@@ -3519,17 +3519,30 @@ html.is-live-open { overflow: hidden; }
 .lp-live__pin { position: absolute; top: 0; left: 0; min-width: 26px; padding: 3px 7px; border-bottom-right-radius: 10px; background: rgba(0, 0, 0, 0.6); color: #fff; font-size: 13px; line-height: 16px; font-weight: 600; text-align: center; }
 .lp-live__info { display: flex; flex-direction: column; flex: 1; min-width: 0; padding-right: 26px; }
 .lp-live__title { display: flex; align-items: center; gap: 6px; margin: 2px 0 0; min-width: 0; }
-.lp-live__tag { flex: none; padding: 1px 6px; border-radius: 6px; background: #ea4359; color: #fff; font-size: 12px; line-height: 18px; font-weight: 700; }
+.lp-live__tag { flex: none; padding: 1px 6px; border-radius: 6px; background: #d06534; color: #fff; font-size: 12px; line-height: 18px; font-weight: 700; }
 .lp-live__product .lp-live__name { min-width: 0; margin: 0; font-size: 15px; line-height: 20px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lp-live__was { margin-top: 2px; color: #8a8a8e; font-size: 13px; line-height: 16px; }
 .lp-live__deal { position: relative; display: flex; align-items: flex-end; gap: 8px; margin: auto -26px 0 0; }
 .lp-live__drop { position: absolute; left: -2px; bottom: 0; width: 46px; height: 46px; pointer-events: none; }
 .lp-live__now { flex: 1; min-width: 0; padding-left: 50px; }
-.lp-live__sold { display: flex; align-items: center; gap: 4px; margin: 0; color: #ea4359; font-size: 12px; line-height: 16px; font-weight: 600; white-space: nowrap; }
+.lp-live__sold { display: flex; align-items: center; gap: 4px; margin: 0; color: #d06534; font-size: 12px; line-height: 16px; font-weight: 600; white-space: nowrap; }
 .lp-live__product .lp-live__price { margin: 0; color: #000; font-size: 15px; line-height: 30px; font-weight: 700; white-space: nowrap; }
 .lp-live__product .lp-live__price b { font-size: 26px; letter-spacing: -0.5px; }
-.lp-live__product .lp-live__buy { flex: none; min-width: 78px; padding: 9px 16px; border-radius: 12px; background: #ea4359; font-size: 17px; line-height: 22px; font-weight: 600; }
-.lp-live__product .lp-live__buy:hover { background: #d63a4f; }
+.lp-live__product .lp-live__buy { flex: none; min-width: 78px; padding: 9px 16px; border-radius: 12px; background: #d06534; font-size: 17px; line-height: 22px; font-weight: 600; }
+.lp-live__product .lp-live__buy:hover { background: #b9552a; }
 .lp-live__product .lp-live__buy.is-added { background: #1d1d1f; }
 .lp-live__hide { position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: #efefef; color: #555; font-size: 18px; line-height: 1; cursor: pointer; }
 .lp-live__product .lp-live__sold img { flex: none; width: 13px; height: 12px; border-radius: 0; background: none; object-fit: contain; }
+
+/* Double tap on the live video: hearts pop up where the finger was, like TikTok */
+.lp-live__video { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.lp-live__hearts { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.lp-live__heart { position: absolute; width: 96px; height: 96px; margin: -48px 0 0 -48px; fill: #d06534; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.3)); animation: lp-live-heart 0.9s cubic-bezier(.2, .8, .3, 1) forwards; }
+@keyframes lp-live-heart {
+  0% { opacity: 0; transform: rotate(var(--tilt)) scale(0.2); }
+  15% { opacity: 1; transform: rotate(var(--tilt)) scale(1.2); }
+  30% { transform: rotate(var(--tilt)) scale(0.95); }
+  45% { transform: rotate(var(--tilt)) scale(1); }
+  100% { opacity: 0; transform: rotate(var(--tilt)) translateY(-160px) scale(1.4); }
+}
+@media (prefers-reduced-motion: reduce) { .lp-live__heart { animation-duration: 0.6s; } }

@@ -1025,15 +1025,40 @@ var linkedSection = (function () {
     soundBtn.hidden = true;
     video.play().catch(function () {});
   });
-  // Tap on the video itself: pause or play
-  video.addEventListener('click', function () {
-    if (video.paused) video.play().catch(function () {}); else video.pause();
+  // Tap on the video: one tap pauses or plays; a quick second tap (double tap) sends a heart
+  // where the finger was, like TikTok, and leaves the video playing
+  var hearts = viewer.querySelector('[data-live-hearts]');
+  var HEART = '<path d="M12 21.2s-8.6-5.3-8.6-11.6A4.9 4.9 0 0 1 12 6.7a4.9 4.9 0 0 1 8.6 2.9c0 6.3-8.6 11.6-8.6 11.6z"/>';
+  function popHeart(x, y) {
+    var box = viewer.getBoundingClientRect();
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('class', 'lp-live__heart');
+    svg.innerHTML = HEART;
+    svg.style.left = (x - box.left) + 'px';
+    svg.style.top = (y - box.top) + 'px';
+    svg.style.setProperty('--tilt', (Math.random() * 40 - 20).toFixed(0) + 'deg');
+    hearts.appendChild(svg);
+    svg.addEventListener('animationend', function () { svg.remove(); });
+  }
+  var lastTap = 0, tapTimer = null;
+  video.addEventListener('click', function (event) {
+    var now = Date.now();
+    if (now - lastTap < 300) {
+      clearTimeout(tapTimer);
+      tapTimer = null;
+      popHeart(event.clientX, event.clientY);
+      if (video.paused) video.play().catch(function () {});
+      lastTap = now; // keep tapping fast for more hearts
+      return;
+    }
+    lastTap = now;
+    tapTimer = setTimeout(function () {
+      tapTimer = null;
+      if (video.paused) video.play().catch(function () {}); else video.pause();
+    }, 300);
   });
-
-  var like = viewer.querySelector('[data-live-like]');
-  like.addEventListener('click', function () {
-    like.setAttribute('aria-pressed', like.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
-  });
+  video.addEventListener('dblclick', function (event) { event.preventDefault(); });
 
   var share = viewer.querySelector('[data-live-share]');
   share.addEventListener('click', function () {
