@@ -815,3 +815,64 @@ var linkedSection = (function () {
     update();
   });
 })();
+
+/* ---------- Scroll reveal, like apple.com: content fades and rises into place as it comes on screen ---------- */
+// Each section's blocks come in one after another; lists and card rows bring their items in
+// one by one; the big photos settle from a slight zoom. Runs once per element. Visitors who ask
+// for less motion (and browsers without IntersectionObserver) get the page as it is, no hiding.
+(function () {
+  if (!('IntersectionObserver' in window)) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var main = document.querySelector('.page--home main');
+  if (!main) return;
+
+  // Blocks whose children come in one by one rather than the block as a whole
+  var GROUPS = '.lp-perks__grid, .lp-row, .lp-faq__list, .lp-notif-list, .lp-founder__tags';
+  // Photos that settle from a slight zoom
+  var ZOOM = '.lp-hero__image, .lp-instant__image, .lp-founder__photo';
+  var MAX_STEP = 6; // later items wait no longer than the 6th
+
+  var targets = [];
+  main.querySelectorAll(':scope > section').forEach(function (section) {
+    var i = 0;
+    Array.prototype.forEach.call(section.children, function (child) {
+      if (child.hidden || child.matches('.visually-hidden')) return;
+      if (child.matches(GROUPS)) {
+        child.classList.add('reveal-group');
+        child.style.setProperty('--reveal-i', Math.min(i, MAX_STEP));
+        Array.prototype.forEach.call(child.children, function (item, n) {
+          item.style.setProperty('--reveal-n', Math.min(n, MAX_STEP));
+        });
+      } else {
+        child.classList.add('reveal');
+        if (child.matches(ZOOM)) child.classList.add('reveal--zoom');
+        child.style.setProperty('--reveal-i', Math.min(i, MAX_STEP));
+      }
+      targets.push(child);
+      i++;
+    });
+  });
+
+  function reveal(el) {
+    if (el.classList.contains('is-revealed')) return;
+    el.classList.add('is-revealed');
+    io.unobserve(el);
+  }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) reveal(e.target); });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0 });
+  targets.forEach(function (el) { io.observe(el); });
+  document.documentElement.classList.add('has-reveal');
+
+  // Safety net: once scrolling stops, anything already scrolled past is shown, so a very fast
+  // fling or a jump (the Harga pill, a #link) never leaves a block blank above the visitor
+  var settle;
+  window.addEventListener('scroll', function () {
+    clearTimeout(settle);
+    settle = setTimeout(function () {
+      targets.forEach(function (el) {
+        if (el.getBoundingClientRect().top < window.innerHeight) reveal(el);
+      });
+    }, 150);
+  }, { passive: true });
+})();
