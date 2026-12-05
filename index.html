@@ -69,7 +69,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=f84e5199">
+  <link rel="stylesheet" href="styles.css?v=bde902d4">
 </head>
 <body>
   <div class="page page--home">
@@ -744,13 +744,28 @@
         <li><span>&#9733;&#9733;&#9733;&#9733;&#9733; This was my 3rd purchase from this awesome seller. Very high quality product made by very professional hair stylist.</span></li>
       </ul>
 
-      <div class="lp-live__product">
-        <img src="assets/home/bottle-spray.png" alt="" width="56" height="70">
+      <!-- Checkout box, styled like the pinned product card in a TikTok Live -->
+      <div class="lp-live__product" data-live-product>
+        <div class="lp-live__thumb"><img src="assets/home/live-spray-thumb.jpg" alt="" width="100" height="100"><span class="lp-live__pin">1</span></div>
         <div class="lp-live__info">
-          <p class="lp-live__name">Leave In Keratin Spray 135ml</p>
-          <p class="lp-live__price"><strong data-live-price>RM39.00</strong> <s data-live-was>RM52.00</s></p>
+          <p class="lp-live__title"><span class="lp-live__tag" data-live-off>-25%</span><span class="lp-live__name">Leave In Keratin Spray 135ml</span></p>
+          <s class="lp-live__was" data-live-was>RM52.00</s>
+          <div class="lp-live__deal">
+            <svg class="lp-live__drop" viewBox="0 0 80 64" width="80" height="64" aria-hidden="true" preserveAspectRatio="none">
+              <defs><linearGradient id="lp-live-drop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ea4359" stop-opacity=".22"/><stop offset="1" stop-color="#ea4359" stop-opacity="0"/></linearGradient></defs>
+              <path d="M0 6C26 6 40 22 72 52V64H0Z" fill="url(#lp-live-drop)"/>
+              <path d="M0 6C26 6 40 22 72 52" fill="none" stroke="#ea4359" stroke-width="2" stroke-opacity=".75"/>
+              <line x1="76" y1="0" x2="76" y2="64" stroke="#ea4359" stroke-width="1.5" stroke-dasharray="3 3" stroke-opacity=".6"/>
+              <circle cx="74" cy="53" r="4.5" fill="#ea4359"/>
+            </svg>
+            <div class="lp-live__now">
+              <p class="lp-live__sold"><img src="assets/home/star.svg" alt="" width="14" height="13">4.8 · 12.0k terjual</p>
+              <p class="lp-live__price" data-live-price>RM<b>39</b>.00</p>
+            </div>
+            <button class="lp-live__buy" type="button" data-live-buy>Beli</button>
+          </div>
         </div>
-        <button class="lp-live__buy" type="button" data-live-buy>Beli</button>
+        <button class="lp-live__hide" type="button" data-live-hide aria-label="Sembunyikan kotak produk">&times;</button>
       </div>
 
       <div class="lp-live__bar">
@@ -851,7 +866,7 @@
   <script src="assets/pixel.js?v=80a0e52f" defer></script>
   <script type="module" src="products.js?v=fe797e94"></script>
   <script type="module" src="cart.js?v=ace76160"></script>
-  <script type="module" src="script.js?v=11c0e309"></script>
+  <script type="module" src="script.js?v=4a705ec0"></script>
   <script src="assets/track.js?v=8b8cd4fc" defer></script>
 </body>
 </html>

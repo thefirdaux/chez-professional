@@ -915,10 +915,41 @@ var linkedSection = (function () {
   // Price and crossed-out price come from the product catalogue, so they follow any price change
   var product = CHEZ.products && CHEZ.products[PRODUCT_ID];
   if (product && CHEZ.formatRM) {
-    viewer.querySelector('[data-live-price]').textContent = CHEZ.formatRM(product.price);
+    // "RM39.00" shown TikTok style: small RM, big ringgit, small sen
+    var priceText = CHEZ.formatRM(product.price).replace(/\s/g, '');
+    var parts = /^RM(\d[\d,]*)(\.\d\d)?$/.exec(priceText);
+    var priceNode = viewer.querySelector('[data-live-price]');
+    if (parts) {
+      priceNode.textContent = 'RM';
+      var big = document.createElement('b');
+      big.textContent = parts[1];
+      priceNode.appendChild(big);
+      priceNode.appendChild(document.createTextNode(parts[2] || ''));
+    } else {
+      priceNode.textContent = priceText;
+    }
     var was = viewer.querySelector('[data-live-was]');
-    if (product.was) was.textContent = CHEZ.formatRM(product.was); else was.remove();
+    var off = viewer.querySelector('[data-live-off]');
+    if (product.was && product.was > product.price) {
+      was.textContent = CHEZ.formatRM(product.was).replace(/\s/g, '');
+      off.textContent = '-' + Math.round((1 - product.price / product.was) * 100) + '%';
+    } else {
+      was.remove();
+      off.remove();
+    }
   }
+
+  // ✕ on the checkout box hides it; the bag button at the bottom brings it back
+  var productBox = viewer.querySelector('[data-live-product]');
+  viewer.querySelector('[data-live-hide]').addEventListener('click', function () {
+    productBox.classList.add('is-hidden');
+  });
+  viewer.querySelector('.lp-live__bag').addEventListener('click', function (event) {
+    if (!productBox.classList.contains('is-hidden')) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    productBox.classList.remove('is-hidden');
+  }, true);
 
   // Corner preview: shows a moment after the page opens. ✕ shrinks it to a small "Live" pill
   // (remembered for this visit); tapping the pill brings the preview back.
