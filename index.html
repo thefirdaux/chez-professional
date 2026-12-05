@@ -69,21 +69,23 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=b540255d">
+  <link rel="stylesheet" href="styles.css?v=d0593286">
 </head>
 <body>
   <div class="page page--home">
-    <header class="site-header">
+    <!-- Header (Figma 232:284): logo on the left; Harga pill and the shop icon on the right.
+         The shop icon goes to the Kedai Rasmi page, which is still to be built: give it its href then.
+         The cart opens from the bag bar at the bottom of the screen. -->
+    <header class="site-header site-header--home">
       <a class="site-header__logo" href="#top" aria-label="Laman utama Chez Professional">
-        <img src="assets/logo.png?v=ad0f70bf" alt="Chez Professional" width="85" height="40">
+        <img src="assets/logo.png?v=ad0f70bf" alt="Chez Professional" width="81" height="38">
       </a>
-      <button class="site-header__cart" type="button" aria-label="Troli" aria-haspopup="dialog" aria-controls="cart-sheet">
-        <picture>
-          <source media="(min-width: 768px)" srcset="assets/icon-bag-desktop.svg">
-          <img src="assets/icon-bag.svg?v=663fcdf9" alt="" width="32" height="32">
-        </picture>
-        <span class="site-header__cart-count" data-cart-count hidden>0</span>
-      </button>
+      <div class="site-header__actions">
+        <a class="site-header__price" href="#pilih">Harga</a>
+        <a class="site-header__shop" aria-label="Kedai rasmi" title="Kedai rasmi">
+          <img src="assets/home/icon-shop.svg?v=a5dab7ae" alt="" width="24" height="24">
+        </a>
+      </div>
     </header>
 
     <main id="top">
