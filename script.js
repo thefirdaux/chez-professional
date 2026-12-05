@@ -876,3 +876,123 @@ var linkedSection = (function () {
     }, 150);
   }, { passive: true });
 })();
+
+/* ---------- Live video: corner preview + full-screen TikTok Live style viewer ---------- */
+(function () {
+  var pip = document.querySelector('[data-livepip]');
+  var viewer = document.getElementById('live-viewer');
+  if (!pip || !viewer || typeof viewer.showModal !== 'function') return;
+  var CHEZ = window.CHEZ || {};
+  var PRODUCT_ID = 'spray-1';
+  var pipVideo = pip.querySelector('video');
+  var video = viewer.querySelector('[data-live-video]');
+  var soundBtn = viewer.querySelector('[data-live-sound]');
+  var buyBtn = viewer.querySelector('[data-live-buy]');
+  var CLOSED_KEY = 'chez-livepip-closed';
+  var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Price and crossed-out price come from the product catalogue, so they follow any price change
+  var product = CHEZ.products && CHEZ.products[PRODUCT_ID];
+  if (product && CHEZ.formatRM) {
+    viewer.querySelector('[data-live-price]').textContent = CHEZ.formatRM(product.price);
+    var was = viewer.querySelector('[data-live-was]');
+    if (product.was) was.textContent = CHEZ.formatRM(product.was); else was.remove();
+  }
+
+  // Corner preview: shows a moment after the page opens, unless closed earlier this visit
+  var closedBefore = false;
+  try { closedBefore = sessionStorage.getItem(CLOSED_KEY) === '1'; } catch (e) {}
+  if (!closedBefore) {
+    setTimeout(function () {
+      pip.hidden = false;
+      if (!calm) pipVideo.play().catch(function () {});
+    }, 1200);
+  }
+  pip.querySelector('[data-livepip-close]').addEventListener('click', function () {
+    pip.hidden = true;
+    pipVideo.pause();
+    try { sessionStorage.setItem(CLOSED_KEY, '1'); } catch (e) {}
+  });
+
+  // Review bubbles take turns, like comments in a TikTok Live
+  var reviews = viewer.querySelectorAll('[data-live-reviews] li');
+  var reviewAt = 0, reviewTimer = null;
+  function showReview() {
+    reviews.forEach(function (li, i) { li.classList.toggle('is-on', i === reviewAt); });
+    reviewAt = (reviewAt + 1) % reviews.length;
+  }
+
+  function open() {
+    if (viewer.open) return;
+    if (!isNaN(pipVideo.currentTime) && pipVideo.currentTime > 0) video.currentTime = pipVideo.currentTime;
+    pipVideo.pause();
+    viewer.showModal();
+    document.documentElement.classList.add('is-live-open');
+    video.muted = false;
+    soundBtn.hidden = true;
+    video.play().catch(function () {
+      // Some browsers won't play with sound straight away: play muted and offer a tap for sound
+      // (unless the viewer was closed while the video was still loading)
+      if (!viewer.open) return;
+      video.muted = true;
+      soundBtn.hidden = false;
+      video.play().catch(function () {});
+    });
+    showReview();
+    if (reviews.length > 1) reviewTimer = setInterval(showReview, 4000);
+    if (window.chezPixel && product) window.chezPixel('ViewContent', { content_ids: [PRODUCT_ID], content_name: product.name + ' (live video)', content_type: 'product', value: product.price / 100, currency: 'MYR' });
+  }
+
+  function close() {
+    if (viewer.open) viewer.close();
+  }
+  viewer.addEventListener('close', function () {
+    video.pause();
+    clearInterval(reviewTimer);
+    document.documentElement.classList.remove('is-live-open');
+    if (!pip.hidden && !calm) pipVideo.play().catch(function () {});
+  });
+
+  document.querySelectorAll('[data-live-open]').forEach(function (b) { b.addEventListener('click', open); });
+  viewer.querySelectorAll('[data-live-close]').forEach(function (b) { b.addEventListener('click', close); });
+
+  soundBtn.addEventListener('click', function () {
+    video.muted = false;
+    soundBtn.hidden = true;
+    video.play().catch(function () {});
+  });
+  // Tap on the video itself: pause or play
+  video.addEventListener('click', function () {
+    if (video.paused) video.play().catch(function () {}); else video.pause();
+  });
+
+  var like = viewer.querySelector('[data-live-like]');
+  like.addEventListener('click', function () {
+    like.setAttribute('aria-pressed', like.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+  });
+
+  var share = viewer.querySelector('[data-live-share]');
+  share.addEventListener('click', function () {
+    var url = location.origin + location.pathname;
+    if (navigator.share) {
+      navigator.share({ title: 'Chez Professional Keratin Spray', url: url }).catch(function () {});
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(url).then(function () {
+        var label = share.lastChild;
+        label.textContent = ' Disalin';
+        setTimeout(function () { label.textContent = ' Kongsi'; }, 1600);
+      });
+    }
+  });
+
+  // Checkout box: first tap puts one Keratin Spray in the cart, then the button takes them to checkout
+  buyBtn.addEventListener('click', function () {
+    if (buyBtn.classList.contains('is-added')) { location.href = 'checkout.html'; return; }
+    if (!CHEZ.cart) return;
+    CHEZ.cart.add(PRODUCT_ID, 1);
+    if (window.chezPixel && product) window.chezPixel('AddToCart', { content_ids: [PRODUCT_ID], content_name: product.name + ' (' + product.size + ')', content_type: 'product', contents: [{ id: PRODUCT_ID, quantity: 1 }], value: product.price / 100, currency: 'MYR' });
+    buyBtn.classList.add('is-added');
+    buyBtn.textContent = 'Ditambah ✓';
+    setTimeout(function () { buyBtn.textContent = 'Checkout'; }, 1400);
+  });
+})();
