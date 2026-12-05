@@ -498,6 +498,18 @@ var linkedSection = (function () {
     });
   }
 
+  // Header "Harga" pill: jumps straight to section 11 (#pilih) instead of the page's smooth scroll,
+  // so the visitor doesn't watch the whole page slide past
+  var priceLink = document.querySelector('.site-header__price');
+  var pickSection = document.getElementById('pilih');
+  if (priceLink && pickSection) {
+    priceLink.addEventListener('click', function (event) {
+      event.preventDefault();
+      pickSection.scrollIntoView({ behavior: 'instant', block: 'start' });
+      if (history.pushState) history.pushState(null, '', '#pilih');
+    });
+  }
+
   var bagbar = document.querySelector('[data-bagbar]');
   function renderBagbar() {
     if (!bagbar) return;
