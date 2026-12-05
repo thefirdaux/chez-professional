@@ -3546,3 +3546,10 @@ html.is-live-open { overflow: hidden; }
   100% { opacity: 0; transform: rotate(var(--tilt)) translateY(-160px) scale(1.4); }
 }
 @media (prefers-reduced-motion: reduce) { .lp-live__heart { animation-duration: 0.6s; } }
+
+/* Live viewer bag button: same as the shopping bag in TikTok Live */
+.lp-live__bar .lp-live__bag { width: 46px; height: 46px; border-radius: 50%; background: rgba(0, 0, 0, 0.35); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.lp-live__bar .lp-live__bag svg.lp-live__bag-icon { fill: initial; stroke: none; width: 30px; height: 30px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25)); }
+.lp-live__bar .lp-live__bag-count { top: -5px; right: -5px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: #ea4359; color: #fff; font-size: 14px; line-height: 22px; font-weight: 700; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.95); }
+.lp-live__bar .lp-live__bag { width: 48px; height: 48px; }
+.lp-live__bar .lp-live__bag svg.lp-live__bag-icon { width: 36px; height: 36px; margin-top: -2px; }

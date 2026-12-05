@@ -69,7 +69,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=921733ca">
+  <link rel="stylesheet" href="styles.css?v=778a99af">
 </head>
 <body>
   <div class="page page--home">
@@ -767,7 +767,18 @@
 
       <div class="lp-live__bar">
         <a class="lp-live__bag" href="#pilih" data-live-close aria-label="Lihat semua produk">
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg>
+          <!-- TikTok Live shopping bag: glossy orange bag with a loop handle -->
+          <svg class="lp-live__bag-icon" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+            <defs>
+              <linearGradient id="lp-bag-body" x1="0.15" y1="0" x2="0.85" y2="1"><stop offset="0" stop-color="#ffb648"/><stop offset="0.55" stop-color="#ff9a2e"/><stop offset="1" stop-color="#f4741c"/></linearGradient>
+              <linearGradient id="lp-bag-handle" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffa53a"/><stop offset="1" stop-color="#f0801f"/></linearGradient>
+            </defs>
+            <path d="M11 14.2V9.6a5 5 0 0 1 10 0v4.6" fill="none" stroke="url(#lp-bag-handle)" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M7.4 11.6h17.2c.9 0 1.6.7 1.7 1.6l1.1 13.1a2.7 2.7 0 0 1-2.7 2.9H7.3a2.7 2.7 0 0 1-2.7-2.9l1.1-13.1c.1-.9.8-1.6 1.7-1.6z" fill="url(#lp-bag-body)"/>
+            <path d="M7.6 13.2h3.2l-.9 13.9H6.6c-.5 0-.8-.4-.8-.9l1-12.3c.1-.4.4-.7.8-.7z" fill="#fff" opacity=".22"/>
+            <circle cx="11" cy="14.6" r="1.25" fill="#c85a12"/>
+            <circle cx="21" cy="14.6" r="1.25" fill="#c85a12"/>
+          </svg>
           <span class="lp-live__bag-count">5</span>
         </a>
         <a class="lp-live__ask" href="https://wa.me/601159500464?text=Hai%2C%20saya%20nak%20tanya%20tentang%20Keratin%20Spray" target="_blank" rel="noopener">Tanya kami tentang produk…</a>
