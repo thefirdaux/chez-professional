@@ -1095,12 +1095,15 @@ var linkedSection = (function () {
     var was = viewer.querySelector('[data-live-sheet-was]');
     var save = viewer.querySelector('[data-live-sheet-save]');
     var hasWas = p.was && p.was > p.price;
-    off.hidden = was.hidden = save.hidden = !hasWas;
+    off.hidden = was.hidden = !hasWas;
     if (hasWas) {
       off.textContent = '-' + Math.round((1 - p.price / p.was) * 100) + '%';
       was.textContent = CHEZ.formatRM(p.was).replace(/\s/g, '');
-      save.textContent = CHEZ.formatRM(p.was - p.price).replace(/\s/g, '').replace(/\.00$/, '') + ' OFF';
     }
+    // Grey tag: the RM3 HELLOCHEZ voucher from the shop list (amount from products.js)
+    var voucherOff = CHEZ.voucherDiscount ? CHEZ.voucherDiscount('HELLOCHEZ', p.price) : 0;
+    save.hidden = !voucherOff;
+    if (voucherOff) save.textContent = CHEZ.formatRM(voucherOff).replace(/\s/g, '').replace(/\.00$/, '') + ' OFF';
   }
   sheetOpts.forEach(function (b) { b.addEventListener('click', function () { choose(b.dataset.liveOption); }); });
 
