@@ -1103,7 +1103,39 @@ var linkedSection = (function () {
     }
   }
   sheetOpts.forEach(function (b) { b.addEventListener('click', function () { choose(b.dataset.liveOption); }); });
-  function openSheet() {
+
+  // The same popup serves every product that comes in 1, 2 or 3 bottles (Figma 304:1182)
+  var FAMILIES = {
+    spray: { pin: 1, live: true, name: 'Leave In Keratin Spray', size: '135ml' },
+    shampoo: { pin: 2, name: 'Keratin Treatment Shampoo', size: '280ml' },
+    mask: { pin: 3, name: 'Keratin Treatment Mask', size: '280ml' },
+    tonic: { pin: 4, name: 'Root Booster Hair Tonic', size: '135ml' }
+  };
+  var family = 'spray';
+  function setFamily(key) {
+    var f = FAMILIES[key];
+    if (!f) return;
+    family = key;
+    chosen = key + '-1';
+    viewer.querySelector('[data-live-sheet-pin]').textContent = f.pin;
+    viewer.querySelector('[data-live-sheet-live]').hidden = !f.live;
+    viewer.querySelector('[data-live-sheet-name]').textContent = f.name + ' \u00b7 ' + f.size;
+    sheet.setAttribute('aria-label', 'Pilih ' + f.name);
+    sheetOpts.forEach(function (b, i) {
+      var id = key + '-' + (i + 1);
+      b.dataset.liveOption = id;
+      b.querySelector('img').src = 'assets/home/live/' + id + '.jpg';
+      b.querySelector('[data-live-opt-ml]').textContent = f.size.replace('ml', ' ml');
+    });
+    viewer.querySelectorAll('.lp-live__zoom-slide img').forEach(function (img, i) {
+      img.src = 'assets/home/live/' + key + '-' + (i + 1) + '-large.jpg?v=2';
+      img.alt = 'Chez Professional ' + f.name + ', ' + (i + 1) + ' botol';
+    });
+    viewer.querySelector('[data-live-zoom-name]').textContent = f.name;
+  }
+  function openSheet(key) {
+    if (typeof key === 'string' && key !== family) setFamily(key);
+    else if (typeof key === 'string') chosen = key + '-1';
     choose(chosen);
     // keep the grey X (36px above the popup) clear of the host / Visit Shop pills
     var pills = viewer.querySelector('.lp-live__pills');
@@ -1118,7 +1150,7 @@ var linkedSection = (function () {
     viewer.classList.remove('is-sheet-open');
     setTimeout(function () { if (!viewer.classList.contains('is-sheet-open')) sheet.hidden = sheetBackdrop.hidden = true; }, 300);
   }
-  buyBtn.addEventListener('click', openSheet);
+  buyBtn.addEventListener('click', function () { openSheet('spray'); });
   sheetBackdrop.addEventListener('click', closeSheet);
   viewer.querySelector('[data-live-sheet-x]').addEventListener('click', closeSheet);
 
@@ -1130,7 +1162,7 @@ var linkedSection = (function () {
   var zoomTotal = zoomTrack.children.length;
   function zoomLabel(i) {
     zoomCount.textContent = (i + 1) + '/' + zoomTotal;
-    zoomCap.textContent = '135ml \u00b7 ' + (i + 1) + (i ? ' bottles' : ' bottle');
+    zoomCap.textContent = FAMILIES[family].size + ' \u00b7 ' + (i + 1) + (i ? ' bottles' : ' bottle');
   }
   function openZoom(i) {
     zoom.hidden = false;
@@ -1259,7 +1291,8 @@ var linkedSection = (function () {
       var buy = el('button', 'lp-live__store-buy', 'Buy');
       buy.type = 'button';
       buy.addEventListener('click', function () {
-        if (item.id === 'spray-1') { closeShop(); openSheet(); return; }
+        var fam = item.id.replace(/-\d+$/, '');
+        if (FAMILIES[fam]) { closeShop(); openSheet(fam); return; }
         addToCart(item.id);
         location.href = 'checkout.html';
       });

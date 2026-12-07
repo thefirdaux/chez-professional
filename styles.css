@@ -3716,3 +3716,6 @@ html.is-live-open { overflow: hidden; }
 
 /* Shop list: a little lower, with the same black close circle above it as the Buy popup */
 .lp-live__store > .lp-live__sheet-x { z-index: 1; }
+
+.lp-live__opt span i { font-style: normal; }
+.lp-live__sheet-live[hidden] { display: none; }
