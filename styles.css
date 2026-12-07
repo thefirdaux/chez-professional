@@ -3719,3 +3719,8 @@ html.is-live-open { overflow: hidden; }
 
 .lp-live__opt span i { font-style: normal; }
 .lp-live__sheet-live[hidden] { display: none; }
+
+/* Add to Cart popup (Figma 304:1186): same as Buy, beige button with black text */
+.lp-live__sheet.is-cart .lp-live__sheet-buy { background: #f5ebe1; color: #000; }
+.lp-live__sheet.is-cart .lp-live__sheet-buy:hover { background: #ecdccb; }
+.lp-live__sheet-buy:disabled { cursor: default; }

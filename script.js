@@ -1133,7 +1133,14 @@ var linkedSection = (function () {
     });
     viewer.querySelector('[data-live-zoom-name]').textContent = f.name;
   }
-  function openSheet(key) {
+  // mode 'cart' (Figma 304:1186): the same popup with an Add to Cart button instead of Buy Now
+  var sheetMode = 'buy';
+  function openSheet(key, mode) {
+    sheetMode = mode === 'cart' ? 'cart' : 'buy';
+    sheet.classList.toggle('is-cart', sheetMode === 'cart');
+    var buyNow = viewer.querySelector('[data-live-sheet-buy]');
+    buyNow.textContent = sheetMode === 'cart' ? 'Add to Cart' : 'Buy Now';
+    buyNow.disabled = false;
     if (typeof key === 'string' && key !== family) setFamily(key);
     else if (typeof key === 'string') chosen = key + '-1';
     choose(chosen);
@@ -1184,12 +1191,20 @@ var linkedSection = (function () {
   viewer.addEventListener('cancel', function (e) { if (!zoom.hidden) { e.preventDefault(); closeZoom(); } });
   viewer.addEventListener('close', closeZoom);
   viewer.addEventListener('close', function () { viewer.classList.remove('is-sheet-open'); sheet.hidden = sheetBackdrop.hidden = true; });
-  viewer.querySelector('[data-live-sheet-buy]').addEventListener('click', function () {
+  var sheetBuy = viewer.querySelector('[data-live-sheet-buy]');
+  sheetBuy.addEventListener('click', function () {
     var p = CHEZ.products && CHEZ.products[chosen];
-    if (!CHEZ.cart || !p) return;
+    if (!CHEZ.cart || !p || sheetBuy.disabled) return;
     CHEZ.cart.add(chosen, 1);
     if (window.chezPixel) window.chezPixel('AddToCart', { content_ids: [chosen], content_name: p.name + ' (' + p.size + ')', content_type: 'product', contents: [{ id: chosen, quantity: 1 }], value: p.price / 100, currency: 'MYR' });
-    location.href = 'checkout.html';
+    if (sheetMode !== 'cart') { location.href = 'checkout.html'; return; }
+    // Add to Cart: stay on the Live page, say it was added, then go back to the shop list
+    sheetBuy.textContent = 'Ditambah ke troli \u2713';
+    sheetBuy.disabled = true;
+    setTimeout(function () {
+      closeSheet();
+      setTimeout(openShop, 320);
+    }, 700);
   });
 
   // Shopping bag opens the shop list from the bottom (Figma 248:472): every product, with real prices
@@ -1284,6 +1299,8 @@ var linkedSection = (function () {
       var addImg = el('img'); addImg.src = 'assets/home/live/shop/addcart.svg'; addImg.alt = ''; addImg.width = 32; addImg.height = 32;
       add.appendChild(addImg);
       add.addEventListener('click', function () {
+        var famKey = item.id.replace(/-\d+$/, '');
+        if (FAMILIES[famKey]) { closeShop(); openSheet(famKey, 'cart'); return; }
         addToCart(item.id);
         add.classList.remove('is-added'); void add.offsetWidth; add.classList.add('is-added');
         setTimeout(function () { add.classList.remove('is-added'); }, 1200);
