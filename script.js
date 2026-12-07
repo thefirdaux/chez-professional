@@ -1194,7 +1194,7 @@ var linkedSection = (function () {
     var a = Math.random() * Math.PI * 2, d = rand(40, 95);
     dot.style.setProperty('--dx', (Math.cos(a) * d).toFixed(0) + 'px');
     dot.style.setProperty('--dy', (Math.sin(a) * d - 30).toFixed(0) + 'px');
-    dot.style.setProperty('--d', rand(6, 12).toFixed(0) + 'px');
+    dot.style.setProperty('--d', rand(5, 9).toFixed(0) + 'px');
     hearts.appendChild(dot);
     dot.addEventListener('animationend', function () { dot.remove(); });
   }
@@ -1212,7 +1212,7 @@ var linkedSection = (function () {
     var count = 2 + Math.floor(Math.random() * 2);
     for (var i = 0; i < count; i++) {
       var sx = left + rand(-28, 28), sy = top + rand(-24, 16);
-      var s = sticker(sx, sy, 'lp-live__like', Math.round(rand(72, 100)));
+      var s = sticker(sx, sy, 'lp-live__like', Math.round(rand(54, 76)));
       tumble(s);
       s.style.setProperty('--px', rand(-30, 30).toFixed(0) + 'px');
       s.style.setProperty('--py', rand(-50, -20).toFixed(0) + 'px');
@@ -1224,7 +1224,7 @@ var linkedSection = (function () {
     // and one small sticker floats up the right-hand side
     var anchor = viewer.querySelector('.lp-live__product:not([hidden])') || viewer.querySelector('.lp-live__bar');
     var from = anchor ? anchor.getBoundingClientRect().top - box.top - 20 : box.height - 160;
-    var r = sticker(box.width - rand(36, 56), from, 'lp-live__like-rise', Math.round(rand(38, 50)));
+    var r = sticker(box.width - rand(36, 56), from, 'lp-live__like-rise', Math.round(rand(30, 40)));
     tumble(r);
     r.style.setProperty('--sway', rand(-30, 10).toFixed(0) + 'px');
     // the like counts when the first sticker reaches the bar
