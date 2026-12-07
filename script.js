@@ -983,22 +983,22 @@ var linkedSection = (function () {
 
   // Viewer questions that rise up the video like TikTok Live comments, timed to what the host shows
   var CHAT = [
-    [1, 'nurul.ain', 'Assalamualaikum Chez! Baru join 👋'],
-    [4, 'aisyah_92', 'Ni set penuh ke? Shampoo, mask dengan tonic?'],
-    [9, 'farah.hanim', 'Botol pink tu keratin spray kan?'],
-    [13, 'mira_zul', 'Spray ni kena bilas tak lepas pakai?'],
-    [18, 'syaz.rina', 'Rambut saya kering & kembang lepas rebonding, sesuai tak?'],
-    [23, 'hafiz.k', 'Boleh pakai hari-hari ke?'],
-    [28, 'dayana_', 'Spray masa rambut basah ke kering?'],
-    [34, 'qis.rahman', 'Sebelum blow dry kena spray dulu kan? 🔥'],
-    [40, 'liyana.m', 'Satu botol tahan berapa lama?'],
-    [46, 'amir.danial', 'Lelaki boleh guna juga?'],
-    [52, 'ain_sofea', 'Bau dia wangi tak?'],
-    [59, 'iza.hani', 'Oh spray kat batang rambut, bukan kat scalp 👍'],
-    [65, 'nadia.rs', 'Berapa kali pam sekali pakai?'],
-    [71, 'ekin.ahmad', 'Rambut berwarna boleh pakai?'],
-    [77, 'sya_irah', 'Ada combo spray dengan tonic tak?'],
-    [83, 'fatin.z', 'Live esok pukul berapa Chez? 😍']
+    [1.5, 'nurul.ain', 'Rambut saya memang kering & kembang 😭'],
+    [5, 'aisyah_92', 'Macam mana nak pakai spray ni Chez?'],
+    [9.5, 'farah.hanim', 'Oh kena shake dulu baru spray 👌'],
+    [12, 'mira_zul', 'Kalau terkena kulit kepala okay ke?'],
+    [18.5, 'syaz.rina', 'Saya blow kejap je, lepas tu kembang balik 😩'],
+    [28.5, 'hafiz.k', 'Boleh spray sebelum iron rambut?'],
+    [35, 'qis.rahman', 'Jadi ni heat protector sekali la? 🔥'],
+    [41.5, 'liyana.m', 'Ada protein sekali, best!'],
+    [45, 'dayana_', 'Spray ni berminyak tak?'],
+    [54, 'amir.danial', 'Water base, patut cepat serap 👍'],
+    [59, 'ain_sofea', 'Rambut nipis pun dapat volume ke?'],
+    [65, 'iza.hani', 'Magic product 😍'],
+    [68, 'nadia.rs', 'Rutin Chez macam mana? Shampoo dulu ke?'],
+    [76, 'ekin.ahmad', 'Mask terus, tak payah conditioner? Noted 📝'],
+    [80.5, 'sya_irah', 'Mask lagi bagus dari conditioner? Nak try!'],
+    [84, 'fatin.z', 'Combo mask dengan keratin spray ada lagi tak?']
   ];
   var CHAT_COLORS = ['#f6a36b', '#8fc7ff', '#b9e48c', '#ffb3c7', '#d3b3ff', '#ffd66b'];
   var chatList = viewer.querySelector('[data-live-chat]');
