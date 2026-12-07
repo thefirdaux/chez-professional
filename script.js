@@ -1000,6 +1000,7 @@ var linkedSection = (function () {
     if (!isNaN(pipVideo.currentTime) && pipVideo.currentTime > 0) video.currentTime = pipVideo.currentTime;
     pipVideo.pause();
     viewer.showModal();
+    viewer.focus(); // keep focus on the page itself, so iPhone draws no ring around the X
     document.documentElement.classList.add('is-live-open');
     video.muted = false;
     soundBtn.hidden = true;
