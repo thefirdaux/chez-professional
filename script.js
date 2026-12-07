@@ -1128,6 +1128,7 @@ var linkedSection = (function () {
   }
   buyBtn.addEventListener('click', openSheet);
   sheetBackdrop.addEventListener('click', closeSheet);
+  viewer.querySelector('[data-live-sheet-x]').addEventListener('click', closeSheet);
   viewer.addEventListener('close', function () { viewer.classList.remove('is-sheet-open'); sheet.hidden = sheetBackdrop.hidden = true; });
   viewer.querySelector('[data-live-sheet-buy]').addEventListener('click', function () {
     var p = CHEZ.products && CHEZ.products[chosen];
