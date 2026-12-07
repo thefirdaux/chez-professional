@@ -3747,3 +3747,6 @@ html.is-live-open { overflow: hidden; }
 
 /* Instant result: 2-second silent loop of the spray in place of the still photo */
 .lp-instant__video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; background: #fff; }
+
+/* Live top bar: Visit Shop removed; host pill on the left, close button on the same line at the right */
+.lp-live .lp-live__pills .lp-live__close { margin-left: auto; }

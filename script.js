@@ -1225,7 +1225,8 @@ var linkedSection = (function () {
     { id: 'full-set', cat: 'combo', title: '[Combo 3] Routine Treatment Combo', img: 'full-set.jpg' }
   ];
   // "N products" on Visit Shop and the bag badge: the products in this shop list
-  viewer.querySelector('[data-live-products]').textContent = SHOP_ITEMS.length + ' products';
+  var liveProducts = viewer.querySelector('[data-live-products]');
+  if (liveProducts) liveProducts.textContent = SHOP_ITEMS.length + ' products';
   viewer.querySelector('[data-live-products-count]').textContent = SHOP_ITEMS.length;
   function el(tag, cls, text) {
     var n = document.createElement(tag);
