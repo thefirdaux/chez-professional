@@ -1135,6 +1135,36 @@ var linkedSection = (function () {
   buyBtn.addEventListener('click', openSheet);
   sheetBackdrop.addEventListener('click', closeSheet);
   viewer.querySelector('[data-live-sheet-x]').addEventListener('click', closeSheet);
+
+  // Expand icon on an option opens its photo full screen (Figma 276:1317); swipe for the other two
+  var zoom = viewer.querySelector('[data-live-zoom]');
+  var zoomTrack = viewer.querySelector('[data-live-zoom-track]');
+  var zoomCount = viewer.querySelector('[data-live-zoom-count]');
+  var zoomCap = viewer.querySelector('[data-live-zoom-cap]');
+  var zoomTotal = zoomTrack.children.length;
+  function zoomLabel(i) {
+    zoomCount.textContent = (i + 1) + '/' + zoomTotal;
+    zoomCap.textContent = '135ml \u00b7 ' + (i + 1) + (i ? ' bottles' : ' bottle');
+  }
+  function openZoom(i) {
+    zoom.hidden = false;
+    zoomTrack.scrollLeft = i * zoomTrack.clientWidth;
+    zoomLabel(i);
+    viewer.querySelector('[data-live-zoom-x]').focus({ preventScroll: true });
+  }
+  function closeZoom() { zoom.hidden = true; }
+  zoomTrack.addEventListener('scroll', function () {
+    var w = zoomTrack.clientWidth;
+    if (w) zoomLabel(Math.max(0, Math.min(zoomTotal - 1, Math.round(zoomTrack.scrollLeft / w))));
+  }, { passive: true });
+  viewer.querySelector('[data-live-zoom-x]').addEventListener('click', closeZoom);
+  sheetOpts.forEach(function (b, i) {
+    var icon = b.querySelector('.lp-live__opt-zoom');
+    if (!icon) return;
+    icon.addEventListener('click', function (e) { e.stopPropagation(); openZoom(i); });
+  });
+  viewer.addEventListener('cancel', function (e) { if (!zoom.hidden) { e.preventDefault(); closeZoom(); } });
+  viewer.addEventListener('close', closeZoom);
   viewer.addEventListener('close', function () { viewer.classList.remove('is-sheet-open'); sheet.hidden = sheetBackdrop.hidden = true; });
   viewer.querySelector('[data-live-sheet-buy]').addEventListener('click', function () {
     var p = CHEZ.products && CHEZ.products[chosen];
