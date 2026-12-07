@@ -1501,7 +1501,7 @@ var linkedSection = (function () {
 })();
 
 // Live viewer: "Tanya kami tentang produk" opens a TikTok-style chat with Chez Professional AI.
-// Answers stream from /api/chat; if it can't be reached, the chat points to WhatsApp instead.
+// No paid AI service: each question is matched against the answer library below, in the browser.
 (function () {
   var viewer = document.getElementById('live-viewer');
   if (!viewer) return;
@@ -1515,13 +1515,145 @@ var linkedSection = (function () {
   var input = panel.querySelector('[data-live-ai-input]');
   var send = form.querySelector('.lp-live__ai-send');
   var WHATSAPP = 'https://wa.me/601159500464';
-  var history = [];   // { role, content } sent to /api/chat
-  var busy = false;
 
-  // Text with web links made tappable; **bold** markers dropped
+  // Price of a product from products.js, e.g. 'RM39' (or 'RM39.90')
+  function rm(id) {
+    var p = window.CHEZ && window.CHEZ.products[id];
+    if (!p) return '';
+    var v = p.price / 100;
+    return 'RM' + (v % 1 ? v.toFixed(2) : v);
+  }
+
+  /*
+   * ANSWER LIBRARY. To add a question: add a line to ANSWERS.
+   * `q` is a list of word groups. The answer is used when the question holds at least one word
+   * from EVERY group; when several answers fit, the one with the most groups wins (then the higher one).
+   * Short words (3 letters or less) must appear as a whole word; longer ones may start a word.
+   */
+  var W = {
+    spray: ['spray', 'semburan', 'sembur', 'leave in', 'leave-in', 'leavein'],
+    shampoo: ['shampoo', 'syampu', 'sampu', 'syampoo', 'shampu'],
+    mask: ['mask', 'masker', 'conditioner', 'kondisioner'],
+    tonic: ['tonic', 'tonik', 'root booster', 'booster'],
+    aqua: ['aqua', 'wax', 'gel', 'pomade', 'styling'],
+    set: ['set', 'combo', 'pakej', 'bundle', 'package', 'lengkap'],
+    price: ['harga', 'berapa', 'brp', 'hrg', 'price', 'mahal', 'murah', 'rm'],
+    how: ['cara', 'guna', 'pakai', 'apply', 'camne', 'macam mana', 'mcm mana', 'macamana', 'mcmana', 'bagaimana', 'kali', 'langkah', 'step', 'rutin'],
+    dry: ['kering', 'kembang', 'frizz', 'kusut', 'mengerbang', 'kasar', 'keras', 'kusam', 'tak lembut'],
+    damage: ['rosak', 'bleach', 'peluntur', 'warna', 'color', 'colour', 'dye', 'bercabang', 'patah', 'rapuh', 'highlight', 'rebonding', 'rebond'],
+    fall: ['gugur', 'luruh', 'rontok', 'botak', 'nipis', 'tumbuh', 'hair loss', 'hairloss', 'jarang'],
+    scalp: ['kulit kepala', 'scalp', 'gatal', 'kelemumur', 'dandruff', 'berminyak', 'minyak', 'lemau'],
+    heat: ['haba', 'panas', 'blow', 'dryer', 'pengering', 'iron', 'straight', 'pelurus', 'curl', 'catok', 'hair dryer'],
+    ship: ['pos', 'postage', 'shipping', 'penghantaran', 'hantar', 'sampai', 'courier', 'kurier', 'delivery', 'caj pos', 'j&t'],
+    east: ['sabah', 'sarawak', 'labuan', 'kk', 'kuching', 'miri', 'sandakan', 'tawau'],
+    abroad: ['singapore', 'singapura', 'brunei', 'luar negara', 'oversea', 'international'],
+    pay: ['bayar', 'bayaran', 'payment', 'fpx', 'duitnow', 'cod', 'online banking', 'kad', 'card', 'transfer', 'debit', 'kredit'],
+    voucher: ['voucher', 'baucar', 'diskaun', 'discount', 'promo', 'kod', 'code', 'potongan', 'offer'],
+    track: ['track', 'tracking', 'jejak', 'status', 'belum sampai', 'tak sampai', 'parcel', 'nombor pesanan'],
+    halal: ['halal', 'jakim'],
+    ingr: ['bahan', 'ingredient', 'kandungan', 'formula', 'sls', 'paraben', 'sulfate', 'sulfat'],
+    reg: ['kkm', 'daftar', 'berdaftar', 'lulus', 'notifikasi', 'original', 'ori', 'tiruan', 'palsu', 'selamat'],
+    special: ['mengandung', 'pregnant', 'hamil', 'menyusu', 'bersalin', 'pantang', 'bayi', 'baby', 'budak', 'kanak', 'anak', 'alahan', 'alergi', 'allergy', 'sensitif'],
+    men: ['lelaki', 'men', 'laki', 'suami', 'abang'],
+    hijab: ['tudung', 'hijab', 'bertudung'],
+    result: ['hasil', 'result', 'nampak', 'berkesan', 'effect', 'kesan', 'berapa lama', 'cepat'],
+    diff: ['beza', 'berbeza', 'difference', 'compare', 'banding', 'lebih bagus', 'mana satu', 'pilih'],
+    order: ['order', 'beli', 'pesan', 'tempah', 'checkout', 'nak ambil', 'cara beli'],
+    rinse: ['bilas', 'rinse', 'basuh'],
+    size: ['ml', 'saiz', 'size', 'tahan', 'habis', 'isi', 'besar'],
+    hello: ['hai', 'hi', 'hello', 'helo', 'assalamualaikum', 'salam', 'hey', 'selamat pagi', 'selamat petang'],
+    thanks: ['terima kasih', 'thanks', 'thank', 'tq', 'ty', 'tenkiu'],
+    human: ['admin', 'staff', 'whatsapp', 'wa', 'call', 'telefon', 'hubungi', 'contact', 'cakap dengan orang']
+  };
+
+  var ANSWERS = [
+    // Prices
+    { q: [W.price, W.spray], a: function () { return 'Leave In Keratin Spray 135ml: ' + rm('spray-1') + ' sebotol (harga asal RM52). Beli 2 botol ' + rm('spray-2') + ', 3 botol ' + rm('spray-3') + '. Harga belum termasuk pos 😊'; } },
+    { q: [W.price, W.shampoo], a: function () { return 'Keratin Treatment Shampoo 280ml: ' + rm('shampoo-1') + ' sebotol. 2 botol ' + rm('shampoo-2') + ', 3 botol ' + rm('shampoo-3') + '. Harga belum termasuk pos.'; } },
+    { q: [W.price, W.mask], a: function () { return 'Keratin Treatment Mask 280ml: ' + rm('mask-1') + ' sebotol. 2 botol ' + rm('mask-2') + ', 3 botol ' + rm('mask-3') + '. Harga belum termasuk pos.'; } },
+    { q: [W.price, W.tonic], a: function () { return 'Root Booster Hair Tonic 135ml: ' + rm('tonic-1') + ' sebotol. 2 botol ' + rm('tonic-2') + ', 3 botol ' + rm('tonic-3') + '. Harga belum termasuk pos.'; } },
+    { q: [W.price, W.aqua], a: function () { return 'Aqua Base Styling Hydration: ' + rm('aqua-1') + ' seunit, 2 unit ' + rm('aqua-2') + ', 3 unit ' + rm('aqua-3') + '.'; } },
+    { q: [W.price, W.set], a: function () { return 'Set yang ada:\n• Keratin Treatment Set (shampoo + mask + spray): ' + rm('keratin-set') + '\n• Scalp Treatment Set (shampoo + mask + hair tonic): ' + rm('scalp-set') + '\n• Pakej Lengkap 4 Langkah (semua 4 produk): ' + rm('full-set') + '\nLebih jimat daripada beli satu-satu 👍'; } },
+    { q: [W.price], a: function () { return 'Harga sebotol:\n• Keratin Spray Leave In 135ml: ' + rm('spray-1') + '\n• Keratin Treatment Shampoo 280ml: ' + rm('shampoo-1') + '\n• Keratin Treatment Mask 280ml: ' + rm('mask-1') + '\n• Root Booster Hair Tonic 135ml: ' + rm('tonic-1') + '\n• Pakej Lengkap 4 Langkah: ' + rm('full-set') + '\nBeli lebih banyak botol, lebih jimat.'; } },
+
+    // Which product
+    { q: [W.heat, W.spray], a: 'Boleh! Sembur Keratin Spray sebelum blow dry, iron atau curl. Ia membantu melindungi rambut daripada haba dan buat rambut lebih mudah digayakan 🔥' },
+    { q: [W.order, W.how], a: 'Cara beli: tekan ikon beg di bawah, pilih produk dan bilangan botol, tekan Buy, isi alamat, kemudian bayar dengan FPX atau DuitNow QR. Resit dihantar ke emel anda 🛍️' },
+    { q: [W.diff, W.shampoo, W.mask], a: 'Shampoo untuk membersih dan menambah kelembapan. Mask pula rawatan lebih mendalam selepas shampoo, untuk membaiki rambut rosak akibat haba dan pewarna serta mengawal rambut kembang. Paling baik guna kedua-duanya 👌' },
+    { q: [W.diff], a: 'Ringkasnya:\n• Shampoo: bersih dan lembapkan\n• Mask: baiki rambut rosak, kurangkan kembang\n• Hair Tonic: segarkan kulit kepala, suburkan akar\n• Keratin Spray: lembap, lindungi daripada haba, tak perlu bilas\nCeritakan masalah rambut anda, saya cadangkan yang sesuai 😊' },
+    { q: [W.dry], a: function () { return 'Untuk rambut kering dan kembang, cuba Keratin Treatment Set (shampoo + mask + spray), ' + rm('keratin-set') + '. Kalau nak mula dengan satu produk, Keratin Spray ' + rm('spray-1') + ': sembur, terus rasa lebih lembut dan mudah diurus ✨'; } },
+    { q: [W.damage], a: function () { return 'Untuk rambut rosak akibat peluntur, pewarna atau haba, Keratin Treatment Mask membantu menggantikan protein keratin dan mengurangkan rambut patah dan bercabang. Lebih lengkap dengan Keratin Treatment Set, ' + rm('keratin-set') + '.'; } },
+    { q: [W.fall], a: function () { return 'Untuk akar rambut, cuba Root Booster Hair Tonic (' + rm('tonic-1') + '): ada ginseng, biotin dan mentol untuk menyuburkan akar dan menyegarkan kulit kepala. Atau Scalp Treatment Set ' + rm('scalp-set') + '. Kalau rambut gugur teruk, sebaiknya jumpa doktor ya.'; } },
+    { q: [W.scalp], a: 'Root Booster Hair Tonic membantu menyegarkan kulit kepala dengan ginseng, biotin dan mentol. Shampoo kami juga tanpa SLS dan paraben, lembut pada kulit kepala. Kalau gatal atau kelemumur teruk, sebaiknya jumpa doktor.' },
+    { q: [W.heat], a: 'Ya, Leave In Keratin Spray membantu melindungi rambut daripada haba pengering dan pelurus rambut. Sembur sebelum blow dry atau iron 🔥' },
+    { q: [W.hijab], a: 'Sesuai untuk yang bertudung 🧕 Hair Tonic membantu kulit kepala kekal segar sepanjang hari walaupun di bawah tudung, dan Keratin Spray buat rambut lembut tanpa perlu bilas.' },
+    { q: [W.men], a: 'Boleh, produk Chez Professional sesuai untuk lelaki dan perempuan. Aqua Base pula untuk gaya rambut kemas dengan pegangan kuat.' },
+    { q: [W.special], a: 'Untuk keadaan ini (mengandung, menyusu, kanak-kanak atau kulit sensitif), saya tak dapat pastikan. Sila tanya pasukan kami di ' + WHATSAPP + ' atau rujuk doktor dahulu ya.' },
+    { q: [W.result], a: 'Keratin Spray: ramai pelanggan rasa rambut lebih lembut terus selepas disembur. Untuk produk lain, hasil berbeza ikut keadaan rambut, jadi guna secara konsisten dalam rutin 4 langkah.' },
+
+    // How to use
+    { q: [W.how, W.spray], a: 'Cara guna Keratin Spray: sembur pada rambut (paling sesuai rambut yang masih lembap), sikat supaya rata, kemudian blow dry atau gaya seperti biasa. Tak perlu bilas ✨' },
+    { q: [W.rinse, W.spray], a: 'Keratin Spray tak perlu bilas. Sembur terus pada rambut dan gayakan.' },
+    { q: [W.how, W.shampoo], a: 'Keratin Treatment Shampoo ialah langkah 1. Basahkan rambut, sapu dan urut perlahan pada rambut dan kulit kepala, kemudian bilas. Sila ikut juga arahan pada label botol.' },
+    { q: [W.how, W.mask], a: 'Keratin Treatment Mask ialah langkah 2, selepas shampoo. Sapu dari batang hingga hujung rambut, biarkan seketika, kemudian bilas. Sila ikut juga arahan pada label botol.' },
+    { q: [W.how, W.tonic], a: 'Root Booster Hair Tonic ialah langkah 3. Sapukan pada kulit kepala dan urut perlahan supaya meresap. Sila ikut juga arahan pada label botol.' },
+    { q: [W.how, W.aqua], a: 'Aqua Base: ambil sedikit, ratakan pada rambut dan bentukkan gaya. Ia berasaskan air, jadi mudah dicuci dengan air sahaja.' },
+    { q: [W.how], a: 'Rutin 4 langkah Chez Professional:\n1. Keratin Treatment Shampoo: bersihkan dan lembapkan\n2. Keratin Treatment Mask: pulihkan rambut rosak\n3. Root Booster Hair Tonic: untuk kulit kepala dan akar rambut\n4. Leave In Keratin Spray: sembur, tak perlu bilas, terus gayakan' },
+    { q: [W.rinse], a: 'Shampoo dan mask perlu dibilas. Keratin Spray pula tak perlu bilas: sembur dan terus gayakan.' },
+
+    // Product facts
+    { q: [W.halal], a: 'Untuk status halal, sila semak dengan pasukan kami di ' + WHATSAPP + ' ya, mereka akan sahkan.' },
+    { q: [W.ingr, W.tonic], a: 'Root Booster Hair Tonic mengandungi ginseng, biotin dan mentol. Untuk senarai bahan penuh, sila tanya pasukan kami di ' + WHATSAPP },
+    { q: [W.ingr], a: 'Shampoo dan Mask kami tanpa SLS dan tanpa paraben. Spray diperkaya protein keratin, Hair Tonic ada ginseng, biotin dan mentol. Untuk senarai bahan penuh, sila tanya pasukan kami di ' + WHATSAPP },
+    { q: [W.reg], a: 'Leave In Keratin Spray berdaftar dengan nombor notifikasi NOT250500223K. Untuk produk lain, pasukan kami boleh beri nombornya di ' + WHATSAPP },
+    { q: [W.size], a: 'Saiz botol: Shampoo dan Mask 280ml, Keratin Spray dan Hair Tonic 135ml.' },
+
+    // Orders and shipping
+    { q: [W.ship, W.east], a: 'Pos ke Sabah, Sarawak dan Labuan: RM15 satu pesanan, sampai dalam 3 hingga 7 hari bekerja 📦' },
+    { q: [W.east], a: 'Ya, kami hantar ke Sabah, Sarawak dan Labuan. Pos RM15 satu pesanan, 3 hingga 7 hari bekerja.' },
+    { q: [W.abroad], a: 'Buat masa ini kami hanya hantar dalam Malaysia. Singapura dan Brunei akan dibuka tidak lama lagi.' },
+    { q: [W.ship], a: 'Kos pos satu kadar setiap pesanan:\n• Semenanjung: RM8 (1 hingga 3 hari bekerja)\n• Sabah, Sarawak, Labuan: RM15 (3 hingga 7 hari bekerja)\nPesanan dipos dalam 1 hingga 2 hari bekerja selepas bayaran disahkan, melalui J&T Express.' },
+    { q: [W.pay], a: 'Bayaran online melalui FPX (online banking) atau DuitNow QR, diproses oleh CHIP. Caj pemprosesan RM1 setiap pesanan. Buat masa ini tiada COD.' },
+    { q: [W.voucher], a: 'Guna kod HELLOCHEZ semasa checkout untuk potongan RM3 🎉' },
+    { q: [W.track], a: 'Pesanan dipos dalam 1 hingga 2 hari bekerja selepas bayaran disahkan. Untuk semak status pesanan, WhatsApp pasukan kami dengan nombor pesanan anda: ' + WHATSAPP },
+    { q: [W.order], a: 'Cara beli: tekan ikon beg di bawah, pilih produk dan bilangan botol, tekan Buy, isi alamat, kemudian bayar dengan FPX atau DuitNow QR. Resit dihantar ke emel anda 🛍️' },
+
+    // A product on its own
+    { q: [W.set], a: function () { return 'Set yang ada:\n• Keratin Treatment Set (shampoo + mask + spray): ' + rm('keratin-set') + '\n• Scalp Treatment Set (shampoo + mask + hair tonic): ' + rm('scalp-set') + '\n• Pakej Lengkap 4 Langkah: ' + rm('full-set'); } },
+    { q: [W.spray], a: function () { return 'Leave In Keratin Spray 135ml (' + rm('spray-1') + '): kelembapan berpanjangan, perlindungan haba dan tambahan keratin. Tak perlu bilas, sembur dan terus gayakan ✨'; } },
+    { q: [W.shampoo], a: function () { return 'Keratin Treatment Shampoo 280ml (' + rm('shampoo-1') + '): tanpa SLS dan paraben, meningkatkan kelembapan dan memperbaiki struktur rambut.'; } },
+    { q: [W.mask], a: function () { return 'Keratin Treatment Mask 280ml (' + rm('mask-1') + '): melembapkan rambut kering secara mendalam, membaiki kerosakan akibat peluntur, pewarna dan haba, dan melicinkan rambut kembang.'; } },
+    { q: [W.tonic], a: function () { return 'Root Booster Hair Tonic 135ml (' + rm('tonic-1') + '): dengan ginseng, biotin dan mentol untuk menyuburkan akar rambut dan menyegarkan kulit kepala.'; } },
+    { q: [W.aqua], a: function () { return 'Aqua Base Styling Hydration (' + rm('aqua-1') + '): pegangan kuat untuk gaya kemas, berasaskan air dan mudah dibilas.'; } },
+
+    // Small talk
+    { q: [W.human], a: 'Boleh chat terus dengan pasukan kami di WhatsApp: ' + WHATSAPP },
+    { q: [W.thanks], a: 'Sama-sama! 🥰 Ada apa-apa lagi yang nak ditanya?' },
+    { q: [W.hello], a: 'Hai! 👋 Nak tahu tentang harga, cara guna, atau produk yang sesuai untuk rambut anda?' }
+  ];
+  var UNKNOWN = 'Maaf, saya belum ada jawapan untuk soalan itu 🙏 Pasukan kami boleh bantu di ' + WHATSAPP + '\nAtau cuba tanya tentang harga, cara guna, masalah rambut atau kos pos.';
+
+  function clean(text) {
+    return ' ' + String(text).toLowerCase().replace(/[^a-z0-9&\s-]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+  }
+  function has(text, word) {
+    return text.indexOf(' ' + word + (word.length <= 3 ? ' ' : '')) >= 0;
+  }
+  function answerFor(question) {
+    var text = clean(question);
+    var best = null;
+    ANSWERS.forEach(function (entry) {
+      var fits = entry.q.every(function (group) { return group.some(function (w) { return has(text, w); }); });
+      if (fits && (!best || entry.q.length > best.q.length)) best = entry;
+    });
+    if (!best) return UNKNOWN;
+    return typeof best.a === 'function' ? best.a() : best.a;
+  }
+
+  // Text with web links made tappable
   function fill(node, text) {
     node.textContent = '';
-    String(text).replace(/\*\*/g, '').split(/(https?:\/\/[^\s)]+)/).forEach(function (part, i) {
+    String(text).split(/(https?:\/\/[^\s)]+)/).forEach(function (part, i) {
       if (i % 2) {
         var a = document.createElement('a');
         a.href = part; a.target = '_blank'; a.rel = 'noopener';
@@ -1540,59 +1672,35 @@ var linkedSection = (function () {
     log.scrollTop = log.scrollHeight;
     return p;
   }
-  function typing(p) {
-    p.className = 'lp-live__ai-typing';
-    p.innerHTML = '<i></i><i></i><i></i>';
-    p.setAttribute('aria-label', 'Sedang menaip');
-  }
 
-  function greet() {
-    if (log.children.length) return;
-    bubble('bot', 'Hai! 👋 Saya Chez Professional AI. Tanya apa saja tentang Keratin Spray, shampoo, mask, hair tonic, harga atau penghantaran.');
-  }
-
-  function askAI(text) {
+  var busy = false;
+  function askBot(text) {
     text = String(text || '').trim();
     if (!text || busy) return;
     busy = true;
     send.disabled = true;
     chips.hidden = true;
     bubble('user', text);
-    history.push({ role: 'user', content: text });
     var p = bubble('bot', null);
-    typing(p);
-    var answer = '';
-    function show() { p.className = ''; p.removeAttribute('aria-label'); fill(p, answer); log.scrollTop = log.scrollHeight; }
-    fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: history }) })
-      .then(function (res) {
-        if (!res.ok || !res.body) throw new Error('chat ' + res.status);
-        var reader = res.body.getReader();
-        var decoder = new TextDecoder();
-        function next() {
-          return reader.read().then(function (r) {
-            if (r.done) return;
-            answer += decoder.decode(r.value, { stream: true });
-            if (answer.trim()) show();
-            return next();
-          });
-        }
-        return next();
-      })
-      .then(function () {
-        if (!answer.trim()) throw new Error('empty');
-        history.push({ role: 'assistant', content: answer });
-      })
-      .catch(function () {
-        history.pop();
-        answer = 'Maaf, saya tak dapat jawab sekarang. Pasukan kami sedia membantu di ' + WHATSAPP + '?text=' + encodeURIComponent(text);
-        show();
-      })
-      .then(function () {
-        busy = false;
-        send.disabled = !input.value.trim();
-      });
+    p.className = 'lp-live__ai-typing';
+    p.innerHTML = '<i></i><i></i><i></i>';
+    p.setAttribute('aria-label', 'Sedang menaip');
+    // A short "typing" pause, like a person answering
+    setTimeout(function () {
+      p.className = '';
+      p.removeAttribute('aria-label');
+      fill(p, answerFor(text));
+      busy = false;
+      send.disabled = !input.value.trim();
+      chips.hidden = false;
+      log.scrollTop = log.scrollHeight;
+    }, 700 + Math.random() * 500);
   }
 
+  function greet() {
+    if (log.children.length) return;
+    bubble('bot', 'Hai! 👋 Saya Chez Professional AI. Tanya apa saja tentang Keratin Spray, shampoo, mask, hair tonic, harga atau penghantaran.');
+  }
   function open() {
     var pills = viewer.querySelector('.lp-live__pills');
     if (pills) {
@@ -1618,7 +1726,7 @@ var linkedSection = (function () {
   viewer.addEventListener('close', function () { viewer.classList.remove('is-ai-open'); panel.hidden = backdrop.hidden = true; });
   chips.addEventListener('click', function (event) {
     var b = event.target.closest('button');
-    if (b) askAI(b.textContent);
+    if (b) askBot(b.textContent);
   });
   input.addEventListener('input', function () { send.disabled = busy || !input.value.trim(); });
   form.addEventListener('submit', function (event) {
@@ -1626,6 +1734,6 @@ var linkedSection = (function () {
     var text = input.value;
     input.value = '';
     send.disabled = true;
-    askAI(text);
+    askBot(text);
   });
 })();
