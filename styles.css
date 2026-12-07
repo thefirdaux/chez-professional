@@ -3732,4 +3732,5 @@ html.is-live-open { overflow: hidden; }
 .lp-live__store-hit { background: #ffe58a; color: inherit; border-radius: 3px; padding: 0 1px; }
 
 /* Perk cards: small brand icon at the top-left */
-.lp-perk__icon { width: 48px; height: 48px; margin-bottom: auto; }
+.lp-perk__icon { width: 40px; height: 40px; margin-bottom: 8px; }
+.page--home .lp-perk { aspect-ratio: auto; justify-content: flex-start; }
