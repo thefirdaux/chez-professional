@@ -1082,10 +1082,8 @@ var linkedSection = (function () {
   // Tap on the video: one tap pauses or plays; a quick second tap (double tap) sends a heart
   // where the finger was, like TikTok, and leaves the video playing
   var hearts = viewer.querySelector('[data-live-hearts]');
-  var HEART = '<path d="M12 21.2s-8.6-5.3-8.6-11.6A4.9 4.9 0 0 1 12 6.7a4.9 4.9 0 0 1 8.6 2.9c0 6.3-8.6 11.6-8.6 11.6z"/>';
   // TikTok LIVE style: a big heart pops where the finger was, small hearts burst out and float up,
   // and the like count at the top goes up. The viewer's own likes are kept on this device.
-  var HEART_COLORS = ['#fe2c55', '#ff4f7b', '#ff7aa2', '#ff9a3c', '#d06534', '#ff3b5c'];
   var likesBox = viewer.querySelector('[data-live-likes]');
   var likesCount = viewer.querySelector('[data-live-likes-count]');
   var LIKES_BASE = 15236;
@@ -1105,33 +1103,83 @@ var linkedSection = (function () {
       likesBox.classList.add('is-bump');
     }
   }
-  function heartAt(left, top, cls, color) {
-    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('viewBox', '0 0 24 24');
+  // TikTok LIVE style likes: chunky 3D stickers (a tile, a gem, a smile and a heart, our own designs)
+  // tumble out where the finger was with a burst of confetti, and one more sticker floats up
+  // the right-hand side. Colours are set once in a hidden <svg> of gradients.
+  var NS = 'http://www.w3.org/2000/svg';
+  var defs = document.createElementNS(NS, 'svg');
+  defs.setAttribute('width', '0'); defs.setAttribute('height', '0'); defs.setAttribute('aria-hidden', 'true');
+  defs.style.position = 'absolute';
+  defs.innerHTML = '<defs>' +
+    '<linearGradient id="lk-cyan" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5ff2f5"/><stop offset="1" stop-color="#2d7dff"/></linearGradient>' +
+    '<linearGradient id="lk-violet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8f86ff"/><stop offset="1" stop-color="#4b35e6"/></linearGradient>' +
+    '<linearGradient id="lk-pink" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6fb1"/><stop offset="1" stop-color="#c13cff"/></linearGradient>' +
+    '<linearGradient id="lk-red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a9c"/><stop offset="1" stop-color="#fe2c55"/></linearGradient>' +
+    '</defs>';
+  hearts.appendChild(defs);
+  var GLYPH_HEART = 'M24 33s-8.5-5.2-8.5-11.2a4.6 4.6 0 0 1 8.5-2.5 4.6 4.6 0 0 1 8.5 2.5C32.5 27.8 24 33 24 33z';
+  // Each sticker: a darker copy underneath (the 3D edge) and the coloured face on top
+  var STICKERS = [
+    // rounded tile with a heart
+    '<rect x="9" y="11" width="32" height="32" rx="8" fill="#e8337f"/><rect x="6" y="6" width="32" height="32" rx="8" fill="url(#lk-cyan)"/><path transform="translate(-2 -3)" d="' + GLYPH_HEART + '" fill="#1f56d8"/>',
+    // gem with a heart
+    '<path d="M27 8l15 9-4 19-14 7-14-7-4-19z" fill="#2f22a8" transform="translate(2 3)"/><path d="M24 5l15 9-4 19-11 7-11-7-4-19z" fill="url(#lk-violet)"/><path transform="translate(0 -3)" d="' + GLYPH_HEART + '" fill="#2b1c9c"/>',
+    // circle with a smile
+    '<circle cx="26" cy="27" r="17" fill="#8423c9"/><circle cx="23" cy="23" r="17" fill="url(#lk-pink)"/><path d="M14 21h18a9 9 0 0 1-18 0z" fill="#7a14b5"/>',
+    // plain heart
+    '<path transform="translate(2 3) scale(1.7) translate(-10 -10.5)" d="' + GLYPH_HEART + '" fill="#b5123c"/><path transform="scale(1.7) translate(-10 -10.5)" d="' + GLYPH_HEART + '" fill="url(#lk-red)"/>'
+  ];
+  var CONFETTI = ['#ff4f9a', '#ffd43b', '#5ab8ff', '#ff8fc1', '#7ee0ff'];
+  function rand(min, max) { return min + Math.random() * (max - min); }
+  function sticker(left, top, cls, size) {
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 48 48');
     svg.setAttribute('class', cls);
-    svg.innerHTML = HEART;
+    svg.innerHTML = STICKERS[Math.floor(Math.random() * STICKERS.length)];
     svg.style.left = left + 'px';
     svg.style.top = top + 'px';
-    svg.style.fill = color;
+    svg.style.setProperty('--size', size + 'px');
     hearts.appendChild(svg);
     svg.addEventListener('animationend', function () { svg.remove(); });
     return svg;
   }
+  function confetti(left, top) {
+    var dot = document.createElement('i');
+    dot.className = 'lp-live__like-dot';
+    dot.style.left = left + 'px';
+    dot.style.top = top + 'px';
+    dot.style.background = CONFETTI[Math.floor(Math.random() * CONFETTI.length)];
+    var a = Math.random() * Math.PI * 2, d = rand(40, 95);
+    dot.style.setProperty('--dx', (Math.cos(a) * d).toFixed(0) + 'px');
+    dot.style.setProperty('--dy', (Math.sin(a) * d - 30).toFixed(0) + 'px');
+    dot.style.setProperty('--d', rand(6, 12).toFixed(0) + 'px');
+    hearts.appendChild(dot);
+    dot.addEventListener('animationend', function () { dot.remove(); });
+  }
+  function tumble(el) {
+    el.style.setProperty('--rx', rand(-50, 50).toFixed(0) + 'deg');
+    el.style.setProperty('--ry', rand(-60, 60).toFixed(0) + 'deg');
+    el.style.setProperty('--rz', rand(-35, 35).toFixed(0) + 'deg');
+  }
   function popHeart(x, y) {
     var box = viewer.getBoundingClientRect();
     var left = x - box.left, top = y - box.top;
-    var big = heartAt(left, top, 'lp-live__heart', HEART_COLORS[Math.floor(Math.random() * 3)]);
-    big.style.setProperty('--tilt', (Math.random() * 40 - 20).toFixed(0) + 'deg');
-    for (var i = 0; i < 6; i++) {
-      var small = heartAt(left, top, 'lp-live__heart-mini', HEART_COLORS[Math.floor(Math.random() * HEART_COLORS.length)]);
-      var angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.4;
-      var dist = 50 + Math.random() * 60;
-      small.style.setProperty('--dx', (Math.cos(angle) * dist).toFixed(0) + 'px');
-      small.style.setProperty('--dy', (Math.sin(angle) * dist - 60).toFixed(0) + 'px');
-      small.style.setProperty('--size', (14 + Math.random() * 12).toFixed(0) + 'px');
-      small.style.setProperty('--tilt', (Math.random() * 60 - 30).toFixed(0) + 'deg');
-      small.style.animationDelay = (Math.random() * 0.08).toFixed(2) + 's';
+    // 2 or 3 stickers in a cluster around the finger
+    var count = 2 + Math.floor(Math.random() * 2);
+    for (var i = 0; i < count; i++) {
+      var s = sticker(left + rand(-28, 28), top + rand(-24, 16), 'lp-live__like', Math.round(rand(72, 100)));
+      tumble(s);
+      s.style.setProperty('--dx', rand(-40, 40).toFixed(0) + 'px');
+      s.style.setProperty('--dy', rand(-150, -90).toFixed(0) + 'px');
+      s.style.animationDelay = (i * 0.06).toFixed(2) + 's';
     }
+    for (var c = 0; c < 8; c++) confetti(left + rand(-10, 10), top + rand(-10, 10));
+    // and one small sticker floats up the right-hand side
+    var anchor = viewer.querySelector('.lp-live__product:not([hidden])') || viewer.querySelector('.lp-live__bar');
+    var from = anchor ? anchor.getBoundingClientRect().top - box.top - 20 : box.height - 160;
+    var r = sticker(box.width - rand(36, 56), from, 'lp-live__like-rise', Math.round(rand(38, 50)));
+    tumble(r);
+    r.style.setProperty('--sway', rand(-30, 10).toFixed(0) + 'px');
     addLike();
   }
   var lastTap = 0, tapTimer = null;

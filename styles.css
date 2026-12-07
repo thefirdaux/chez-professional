@@ -3835,3 +3835,30 @@ html.is-live-open { overflow: hidden; }
 .lp-live__likes.is-bump svg { animation: lp-live-like-bump .35s ease; }
 @keyframes lp-live-like-bump { 0% { transform: scale(1); } 40% { transform: scale(1.45); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .lp-live__heart-mini { display: none; } }
+
+/* Live viewer: TikTok-style 3D like stickers (replace the single heart) */
+.lp-live__hearts { perspective: 600px; }
+.lp-live__like, .lp-live__like-rise { position: absolute; width: var(--size); height: var(--size); margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2); overflow: visible; opacity: 0; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.28)); will-change: transform, opacity; }
+.lp-live__like { animation: lp-live-like 1.3s cubic-bezier(.2, .7, .3, 1) forwards; }
+@keyframes lp-live-like {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.2) rotateX(0) rotateY(0) rotateZ(0); }
+  14% { opacity: 1; transform: translate(0, -6px) scale(1.18) rotateX(calc(var(--rx) * 0.4)) rotateY(calc(var(--ry) * 0.4)) rotateZ(calc(var(--rz) * 0.4)); }
+  28% { transform: translate(0, -10px) scale(0.96) rotateX(calc(var(--rx) * 0.6)) rotateY(calc(var(--ry) * 0.6)) rotateZ(calc(var(--rz) * 0.6)); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.8) rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(var(--rz)); }
+}
+.lp-live__like-rise { animation: lp-live-like-rise 2.2s cubic-bezier(.3, .6, .4, 1) forwards; }
+@keyframes lp-live-like-rise {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.3); }
+  12% { opacity: 1; transform: translate(0, -20px) scale(1.1) rotateY(calc(var(--ry) * 0.3)); }
+  50% { transform: translate(var(--sway), -150px) scale(1) rotateX(calc(var(--rx) * 0.6)) rotateY(calc(var(--ry) * 0.6)) rotateZ(calc(var(--rz) * 0.5)); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(var(--sway) * -0.5), -300px) scale(0.85) rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(var(--rz)); }
+}
+.lp-live__like-dot { position: absolute; width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); border-radius: 50%; opacity: 0; animation: lp-live-like-dot .9s cubic-bezier(.2, .7, .3, 1) forwards; }
+@keyframes lp-live-like-dot {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) { .lp-live__like-dot, .lp-live__like-rise { display: none; } .lp-live__like { animation-duration: .7s; } }
