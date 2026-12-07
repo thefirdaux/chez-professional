@@ -981,6 +981,51 @@ var linkedSection = (function () {
     if (reviews.length) reviewAt = (reviewAt + 1) % reviews.length;
   }
 
+  // Viewer questions that rise up the video like TikTok Live comments, timed to what the host shows
+  var CHAT = [
+    [1, 'nurul.ain', 'Assalamualaikum Chez! Baru join 👋'],
+    [4, 'aisyah_92', 'Ni set penuh ke? Shampoo, mask dengan tonic?'],
+    [9, 'farah.hanim', 'Botol pink tu keratin spray kan?'],
+    [13, 'mira_zul', 'Spray ni kena bilas tak lepas pakai?'],
+    [18, 'syaz.rina', 'Rambut saya kering & kembang lepas rebonding, sesuai tak?'],
+    [23, 'hafiz.k', 'Boleh pakai hari-hari ke?'],
+    [28, 'dayana_', 'Spray masa rambut basah ke kering?'],
+    [34, 'qis.rahman', 'Sebelum blow dry kena spray dulu kan? 🔥'],
+    [40, 'liyana.m', 'Satu botol tahan berapa lama?'],
+    [46, 'amir.danial', 'Lelaki boleh guna juga?'],
+    [52, 'ain_sofea', 'Bau dia wangi tak?'],
+    [59, 'iza.hani', 'Oh spray kat batang rambut, bukan kat scalp 👍'],
+    [65, 'nadia.rs', 'Berapa kali pam sekali pakai?'],
+    [71, 'ekin.ahmad', 'Rambut berwarna boleh pakai?'],
+    [77, 'sya_irah', 'Ada combo spray dengan tonic tak?'],
+    [83, 'fatin.z', 'Live esok pukul berapa Chez? 😍']
+  ];
+  var CHAT_COLORS = ['#f6a36b', '#8fc7ff', '#b9e48c', '#ffb3c7', '#d3b3ff', '#ffd66b'];
+  var chatList = viewer.querySelector('[data-live-chat]');
+  var chatShown = -1;
+  function mk(tag, cls, text) { var n = document.createElement(tag); n.className = cls; if (text) n.textContent = text; return n; }
+  function chatItem(c, i) {
+    var li = mk('li', 'lp-live__chat-item');
+    var dot = mk('span', 'lp-live__chat-avatar', c[1].charAt(0).toUpperCase());
+    dot.style.background = CHAT_COLORS[i % CHAT_COLORS.length];
+    var body = mk('span', 'lp-live__chat-body');
+    body.appendChild(mk('b', 'lp-live__chat-name', c[1]));
+    body.appendChild(mk('span', 'lp-live__chat-text', c[2]));
+    li.appendChild(dot); li.appendChild(body);
+    return li;
+  }
+  function syncChat() {
+    if (!chatList) return;
+    var t = video.currentTime || 0, upTo = -1;
+    for (var i = 0; i < CHAT.length; i++) if (CHAT[i][0] <= t) upTo = i;
+    if (upTo === chatShown) return;
+    if (upTo < chatShown) { chatList.textContent = ''; chatShown = -1; } // video looped back to the start
+    for (var k = chatShown + 1; k <= upTo; k++) chatList.appendChild(chatItem(CHAT[k], k));
+    while (chatList.children.length > 4) chatList.removeChild(chatList.firstChild);
+    chatShown = upTo;
+  }
+  if (chatList) video.addEventListener('timeupdate', syncChat);
+
   function open() {
     if (viewer.open) return;
     if (!isNaN(pipVideo.currentTime) && pipVideo.currentTime > 0) video.currentTime = pipVideo.currentTime;

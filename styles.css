@@ -3757,3 +3757,12 @@ html.is-live-open { overflow: hidden; }
 .page--home .lp-review { height: auto; min-height: 313px; }
 .page--home .lp-review--photo { padding-top: 16px; }
 .lp-review__name { margin-left: auto; min-width: 0; overflow: hidden; color: #757575; font-size: 12px; line-height: 16px; font-weight: 500; white-space: nowrap; text-overflow: ellipsis; }
+
+/* Live comments: viewer questions rise above the product box, newest at the bottom */
+.lp-live__chat { display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; max-width: 78%; height: 170px; margin: 0 0 10px; padding: 0; overflow: hidden; list-style: none; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 40px); mask-image: linear-gradient(to bottom, transparent 0, #000 40px); pointer-events: none; }
+.lp-live__chat-item { display: flex; align-items: flex-start; gap: 6px; align-self: flex-start; max-width: 100%; padding: 5px 10px 5px 5px; border-radius: 14px; background: rgba(0, 0, 0, 0.32); color: #fff; animation: lp-chat-in .35s ease-out both; }
+.lp-live__chat-avatar { flex: none; display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; color: #3a2a20; font-size: 11px; font-weight: 700; }
+.lp-live__chat-body { min-width: 0; font-size: 13px; line-height: 17px; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
+.lp-live__chat-name { display: block; font-size: 11px; line-height: 14px; font-weight: 600; color: rgba(255, 255, 255, 0.75); }
+@keyframes lp-chat-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .lp-live__chat-item { animation: none; } }
