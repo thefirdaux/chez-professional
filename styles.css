@@ -3750,3 +3750,9 @@ html.is-live-open { overflow: hidden; }
 
 /* Live top bar: Visit Shop removed; host pill on the left, close button on the same line at the right */
 .lp-live .lp-live__pills .lp-live__close { margin-left: auto; }
+
+/* Customer stories: cards with the customer's own TikTok Shop photo on top */
+.lp-review__photo { display: block; width: 100%; height: 150px; margin-bottom: 14px; border-radius: 10px; object-fit: cover; background: #e8e8e8; }
+.lp-review--photo .lp-review__text { margin-top: 10px; }
+.page--home .lp-review { height: auto; min-height: 313px; }
+.page--home .lp-review--photo { padding-top: 16px; }
