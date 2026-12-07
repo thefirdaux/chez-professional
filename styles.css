@@ -3653,3 +3653,63 @@ html.is-live-open { overflow: hidden; }
 @media (max-height: 760px) { .lp-live__zoom-track { top: calc(50% - 201px); } .lp-live__zoom-cap { bottom: 24px; } }
 .lp-live__opt-zoom { cursor: zoom-in; }
 .lp-live__opt-zoom::after { content: none; }
+
+/* ---------- Live page shop list, opened from the shopping bag (Figma 248:472) ---------- */
+.lp-live__store-backdrop { position: absolute; inset: 0; z-index: 3; background: rgba(0, 0, 0, 0); transition: background .3s ease; }
+.lp-live.is-shop-open .lp-live__store-backdrop { background: rgba(0, 0, 0, 0.35); }
+.lp-live__store { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; display: flex; flex-direction: column; height: 618px; border-radius: 16px 16px 0 0; background: #fff; color: #000; transform: translateY(100%); transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
+.lp-live.is-shop-open .lp-live__store { transform: none; }
+.lp-live__store[hidden], .lp-live__store-backdrop[hidden] { display: none; }
+@media (min-width: 768px) { .lp-live__store { left: 50%; right: auto; width: 402px; margin-left: -201px; } }
+.lp-live__store-head { flex: none; padding: 16px 16px 0; }
+.lp-live__store-top { display: flex; align-items: flex-start; justify-content: space-between; }
+.lp-live__store-name { margin: 0; font-size: 17px; line-height: 21px; letter-spacing: -0.374px; font-weight: 600; }
+.lp-live__store-meta { display: flex; align-items: center; margin: 4px 0 0; font-size: 13px; line-height: 19px; letter-spacing: -0.208px; }
+.lp-live__store-meta > span { padding: 0 6px; }
+.lp-live__store-meta > .lp-live__store-rate { display: flex; align-items: center; gap: 4px; padding: 0 6px 0 0; border-right: 1px solid #000; }
+.lp-live__store-rate img { width: 16px; height: 16px; }
+.lp-live__store-icons { display: flex; align-items: center; gap: 16px; }
+.lp-live__store-icons > * { display: flex; padding: 0; border: 0; background: none; cursor: pointer; }
+.lp-live__store-icons img { display: block; width: 24px; height: 24px; }
+.lp-live__store-find { display: block; margin-top: 12px; }
+.lp-live__store-find[hidden] { display: none; }
+.lp-live__store-find input { width: 100%; height: 36px; padding: 0 14px; border: 1px solid #d9d9d9; border-radius: 99px; background: #f5f5f7; color: #000; font: inherit; font-size: 14px; }
+.lp-live__store-find input:focus { outline: none; border-color: #d06534; }
+.lp-live__voucher { display: flex; align-items: center; justify-content: space-between; width: 263px; margin-top: 24px; padding: 8px 12px; border-radius: 8px; background: #f8d2d0; }
+.lp-live__voucher p { margin: 0; font-size: 13px; line-height: 19px; letter-spacing: -0.208px; }
+.lp-live__voucher p + p { margin-top: 2px; }
+.lp-live__voucher .lp-live__voucher-title { font-size: 14px; line-height: 20px; letter-spacing: -0.224px; font-weight: 600; }
+.lp-live__voucher .lp-live__voucher-time { color: #a81318; font-variant-numeric: tabular-nums; }
+.lp-live__voucher-claim { flex: none; width: 68px; height: 24px; padding: 2px 8px; border: 0; border-radius: 4px; background: #d03434; color: #fff; font: inherit; font-size: 13px; line-height: 19px; letter-spacing: -0.208px; cursor: pointer; }
+.lp-live__voucher-claim:disabled { background: #86868b; cursor: default; }
+.lp-live__chips { display: flex; gap: 8px; margin-top: 24px; }
+.lp-live__chips button { height: 26px; padding: 3px 12px; border: 0; border-radius: 99px; background: #f5f5f7; color: #000; font: inherit; font-size: 13px; line-height: 19px; letter-spacing: -0.208px; font-weight: 500; cursor: pointer; }
+.lp-live__chips button[aria-pressed="true"] { background: #f5ebe1; }
+.lp-live__store-list { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 12px; margin: 36px 0 0; padding: 0 15.5px calc(16px + env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; list-style: none; -webkit-overflow-scrolling: touch; }
+.lp-live__store-item { display: flex; align-items: center; gap: 4px; }
+.lp-live__store-item[hidden] { display: none; }
+.lp-live__store-thumb { position: relative; flex: none; width: 110px; height: 110px; overflow: hidden; border-radius: 8px; background: #fcece0; }
+.lp-live__store-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.lp-live__store-thumb.is-contain img { padding: 12px; object-fit: contain; }
+.lp-live__store-pin { position: absolute; top: 0; left: 0; display: flex; align-items: center; justify-content: center; width: 24px; height: 20px; border-radius: 8px 0 8px 0; background: rgba(110, 110, 115, 0.5); color: #fff; font-size: 14px; line-height: 20px; letter-spacing: -0.224px; }
+.lp-live__store-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.lp-live__store-text { display: flex; flex-direction: column; gap: 4px; }
+.lp-live__store-title { overflow: hidden; margin: 0; font-size: 15px; line-height: 19px; letter-spacing: -0.33px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
+.lp-live__store-sold { margin: 0; color: #d06534; font-size: 12px; line-height: 15px; }
+.lp-live__store-was { color: #d9d9d9; font-size: 12px; line-height: 15px; }
+.lp-live__store-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
+.lp-live__store-deal { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.lp-live__store-graph { flex: none; width: 30px; height: 39px; }
+.lp-live__store-pricebox { display: flex; flex-direction: column; }
+.lp-live__store-off { color: #d06534; font-size: 12px; line-height: 15px; font-weight: 500; }
+.lp-live .lp-live__store-price b { margin-left: 3px; font-size: 17px; line-height: 21px; letter-spacing: -0.374px; }
+.lp-live__store-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.lp-live__store-add { position: relative; display: flex; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.lp-live__store-add img { display: block; width: 32px; height: 32px; }
+.lp-live__store-add.is-added { animation: lp-live-added .5s ease; }
+.lp-live__store-add.is-added::after { content: "✓"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #d06534; color: #fff; font-size: 16px; font-weight: 700; }
+@keyframes lp-live-added { 0% { transform: scale(1); } 40% { transform: scale(1.18); } 100% { transform: scale(1); } }
+.lp-live__store-buy { width: 78px; height: 32px; padding: 5px 12px; border: 0; border-radius: 99px; background: #d06534; color: #fff; font: inherit; font-size: 17px; line-height: 21px; letter-spacing: -0.374px; cursor: pointer; }
+.lp-live__store-buy:hover { background: #b9552a; }
+.lp-live__store-empty { margin: 24px 16px; color: #86868b; font-size: 14px; text-align: center; }
+.lp-live__store-empty[hidden] { display: none; }

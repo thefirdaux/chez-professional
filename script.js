@@ -953,12 +953,6 @@ var linkedSection = (function () {
   viewer.querySelector('[data-live-hide]').addEventListener('click', function () {
     productBox.classList.add('is-hidden');
   });
-  viewer.querySelector('.lp-live__bag').addEventListener('click', function (event) {
-    if (!productBox.classList.contains('is-hidden')) return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    productBox.classList.remove('is-hidden');
-  }, true);
 
   // Corner preview: shows a moment after the page opens. ✕ shrinks it to a small "Live" pill
   // (remembered for this visit); tapping the pill brings the preview back.
@@ -1173,4 +1167,198 @@ var linkedSection = (function () {
     if (window.chezPixel) window.chezPixel('AddToCart', { content_ids: [chosen], content_name: p.name + ' (' + p.size + ')', content_type: 'product', contents: [{ id: chosen, quantity: 1 }], value: p.price / 100, currency: 'MYR' });
     location.href = 'checkout.html';
   });
+
+  // Shopping bag opens the shop list from the bottom (Figma 248:472): every product, with real prices
+  var shop = viewer.querySelector('[data-live-shop]');
+  var shopBackdrop = viewer.querySelector('[data-live-shop-close]');
+  var shopList = viewer.querySelector('[data-live-shop-list]');
+  var shopEmpty = viewer.querySelector('[data-live-shop-empty]');
+  var SHOP_ITEMS = [
+    { id: 'spray-1', cat: 'ala', title: '[Ala Carte] Leave In Keratin Spray', img: 'spray.jpg', live: true },
+    { id: 'shampoo-1', cat: 'ala', title: '[Ala Carte] Keratin Treatment Shampoo', img: 'shampoo.jpg' },
+    { id: 'mask-1', cat: 'ala', title: '[Ala Carte] Keratin Treatment Mask', img: 'mask.jpg' },
+    { id: 'tonic-1', cat: 'ala', title: '[Ala Carte] Root Booster Hair Tonic', img: 'tonic.jpg' },
+    { id: 'aqua-1', cat: 'ala', title: '[Ala Carte] Aqua Base Styling Hydration', src: 'assets/products/aqua-1.png', contain: true },
+    { id: 'keratin-set', cat: 'combo', title: '[Combo 1] Keratin Treatment Combo', img: 'keratin-set.jpg' },
+    { id: 'scalp-set', cat: 'combo', title: '[Combo 2] Scalp Treatment Combo', img: 'scalp-set.jpg' },
+    { id: 'full-set', cat: 'combo', title: '[Combo 3] Routine Treatment Combo', img: 'full-set.jpg' }
+  ];
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function graphFor(off) {
+    var steps = [25, 32, 33, 35];
+    var best = steps.reduce(function (a, b) { return Math.abs(b - off) < Math.abs(a - off) ? b : a; });
+    return 'assets/home/live/shop/g' + best + '.svg';
+  }
+  function addToCart(id) {
+    var p = CHEZ.products[id];
+    CHEZ.cart.add(id, 1);
+    if (window.chezPixel) window.chezPixel('AddToCart', { content_ids: [id], content_name: p.name + ' (' + p.size + ')', content_type: 'product', contents: [{ id: id, quantity: 1 }], value: p.price / 100, currency: 'MYR' });
+  }
+  var shopBuilt = false;
+  function buildShop() {
+    if (shopBuilt || !CHEZ.products || !CHEZ.formatRM) return;
+    shopBuilt = true;
+    SHOP_ITEMS.forEach(function (item, i) {
+      var p = CHEZ.products[item.id];
+      if (!p) return;
+      var li = el('li', 'lp-live__store-item');
+      li.dataset.cat = item.cat;
+      li.dataset.name = item.title.toLowerCase();
+      var thumb = el('div', 'lp-live__store-thumb' + (item.contain ? ' is-contain' : ''));
+      var img = el('img');
+      img.src = item.src || ('assets/home/live/shop/' + item.img);
+      img.alt = '';
+      img.width = 110; img.height = 110;
+      img.loading = 'lazy'; img.decoding = 'async';
+      thumb.appendChild(img);
+      thumb.appendChild(el('span', 'lp-live__store-pin', String(i + 1)));
+      if (item.live) {
+        var live = el('span', 'lp-live__sheet-live');
+        var bars = el('i', 'lp-live__bars');
+        bars.appendChild(el('b')); bars.appendChild(el('b')); bars.appendChild(el('b'));
+        live.appendChild(bars);
+        live.appendChild(document.createTextNode('LIVE now'));
+        thumb.appendChild(live);
+      }
+      li.appendChild(thumb);
+
+      var info = el('div', 'lp-live__store-info');
+      var top = el('div', 'lp-live__store-text');
+      top.appendChild(el('p', 'lp-live__store-title', item.title));
+      if (p.sold) top.appendChild(el('p', 'lp-live__store-sold', p.sold + ' sold'));
+      var hasWas = p.was && p.was > p.price;
+      if (hasWas) top.appendChild(el('s', 'lp-live__store-was', CHEZ.formatRM(p.was).replace(/\s/g, '')));
+      info.appendChild(top);
+
+      var row = el('div', 'lp-live__store-row');
+      var deal = el('div', 'lp-live__store-deal');
+      var off = hasWas ? Math.round((1 - p.price / p.was) * 100) : 0;
+      if (off) {
+        var g = el('img', 'lp-live__store-graph');
+        g.src = graphFor(off); g.alt = ''; g.width = 30; g.height = 39;
+        deal.appendChild(g);
+      }
+      var priceBox = el('div', 'lp-live__store-pricebox');
+      if (off) priceBox.appendChild(el('span', 'lp-live__store-off', '-' + off + '%'));
+      var price = el('p', 'lp-live__price lp-live__store-price');
+      rmParts(price, p.price);
+      priceBox.appendChild(price);
+      deal.appendChild(priceBox);
+      row.appendChild(deal);
+
+      var actions = el('div', 'lp-live__store-actions');
+      var add = el('button', 'lp-live__store-add');
+      add.type = 'button';
+      add.setAttribute('aria-label', 'Tambah ' + item.title.replace(/^\[[^\]]+\]\s*/, '') + ' ke troli');
+      var addImg = el('img'); addImg.src = 'assets/home/live/shop/addcart.svg'; addImg.alt = ''; addImg.width = 32; addImg.height = 32;
+      add.appendChild(addImg);
+      add.addEventListener('click', function () {
+        addToCart(item.id);
+        add.classList.remove('is-added'); void add.offsetWidth; add.classList.add('is-added');
+        setTimeout(function () { add.classList.remove('is-added'); }, 1200);
+      });
+      var buy = el('button', 'lp-live__store-buy', 'Buy');
+      buy.type = 'button';
+      buy.addEventListener('click', function () {
+        if (item.id === 'spray-1') { closeShop(); openSheet(); return; }
+        addToCart(item.id);
+        location.href = 'checkout.html';
+      });
+      actions.appendChild(add);
+      actions.appendChild(buy);
+      row.appendChild(actions);
+      info.appendChild(row);
+      li.appendChild(info);
+      shopList.appendChild(li);
+    });
+  }
+
+  var shopFilter = 'all';
+  var shopQuery = viewer.querySelector('[data-live-shop-query]');
+  function applyShopFilter() {
+    var q = shopQuery.value.trim().toLowerCase();
+    var shown = 0;
+    Array.prototype.forEach.call(shopList.children, function (li) {
+      var ok = (shopFilter === 'all' || li.dataset.cat === shopFilter) && (!q || li.dataset.name.indexOf(q) !== -1);
+      li.hidden = !ok;
+      if (ok) shown++;
+    });
+    shopEmpty.hidden = shown > 0;
+  }
+  viewer.querySelectorAll('[data-live-shop-filter]').forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      shopFilter = chip.dataset.liveShopFilter;
+      viewer.querySelectorAll('[data-live-shop-filter]').forEach(function (c) { c.setAttribute('aria-pressed', c === chip ? 'true' : 'false'); });
+      applyShopFilter();
+    });
+  });
+  var findRow = viewer.querySelector('[data-live-shop-find]');
+  var searchBtn = viewer.querySelector('[data-live-shop-search]');
+  searchBtn.addEventListener('click', function () {
+    var open = findRow.hidden;
+    findRow.hidden = !open;
+    searchBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) shopQuery.focus();
+    else { shopQuery.value = ''; applyShopFilter(); }
+  });
+  shopQuery.addEventListener('input', applyShopFilter);
+  viewer.querySelector('[data-live-shop-more]').addEventListener('click', function () {
+    var shareBtn = viewer.querySelector('[data-live-share]');
+    if (shareBtn) shareBtn.click();
+  });
+
+  // Voucher: HELLOCHEZ (RM3 off, products.js) is applied at checkout once claimed; the timer counts to midnight
+  var VOUCHER = 'HELLOCHEZ';
+  var claimBtn = viewer.querySelector('[data-live-voucher-claim]');
+  var voucherTime = viewer.querySelector('[data-live-voucher-time]');
+  function showClaimed() {
+    var claimed = false;
+    try { claimed = sessionStorage.getItem('chez-voucher') === VOUCHER; } catch (e) { /* ignore */ }
+    claimBtn.textContent = claimed ? 'Claimed' : 'Claim';
+    claimBtn.disabled = claimed;
+  }
+  claimBtn.addEventListener('click', function () {
+    try { sessionStorage.setItem('chez-voucher', VOUCHER); } catch (e) { /* ignore */ }
+    showClaimed();
+  });
+  var voucherTimer = null;
+  function tickVoucher() {
+    var now = new Date();
+    var end = new Date(now); end.setHours(24, 0, 0, 0);
+    var left = Math.max(0, Math.floor((end - now) / 1000));
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    voucherTime.textContent = pad(Math.floor(left / 3600)) + ':' + pad(Math.floor(left % 3600 / 60)) + ':' + pad(left % 60);
+  }
+
+  function openShop() {
+    buildShop();
+    showClaimed();
+    tickVoucher();
+    clearInterval(voucherTimer);
+    voucherTimer = setInterval(tickVoucher, 1000);
+    var pills = viewer.querySelector('.lp-live__pills');
+    if (pills) {
+      var room = viewer.getBoundingClientRect().bottom - pills.getBoundingClientRect().bottom - 12;
+      shop.style.maxHeight = Math.max(room, 320) + 'px';
+    }
+    shop.hidden = shopBackdrop.hidden = false;
+    requestAnimationFrame(function () { viewer.classList.add('is-shop-open'); });
+  }
+  function closeShop() {
+    viewer.classList.remove('is-shop-open');
+    clearInterval(voucherTimer);
+    setTimeout(function () { if (!viewer.classList.contains('is-shop-open')) shop.hidden = shopBackdrop.hidden = true; }, 300);
+  }
+  viewer.querySelector('.lp-live__bag').addEventListener('click', function (event) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    openShop();
+  }, true);
+  shopBackdrop.addEventListener('click', closeShop);
+  viewer.addEventListener('close', function () { viewer.classList.remove('is-shop-open'); clearInterval(voucherTimer); shop.hidden = shopBackdrop.hidden = true; });
 })();

@@ -1,0 +1,18 @@
+<svg overflow="visible" width="30.25" height="39" viewBox="0 0 30.25 39" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Graf harga turun (Live)">
+<path id="Vector" d="M1.25 3.71429C10.25 3.71429 16.25 12.4893 23.25 28.7857V34.3571H1.25V3.71429Z" fill="url(#paint0_linear_0_191)"/>
+<path id="Vector_2" d="M23.25 0.928571V2.3757M23.25 38.0714V36.6243M23.25 4.78757V7.68182M23.25 10.0937V12.9879M23.25 15.3998V18.2941M23.25 20.7059V23.6002M23.25 26.0121V28.9063M23.25 31.3182V34.2124" stroke-linecap="round" stroke="#EDB497"/>
+<path id="Vector_3" d="M1.25 3.71429C10.25 3.71429 16.25 12.4893 23.25 28.7857" stroke-width="2.5" stroke-linecap="round" stroke="url(#paint1_linear_0_191)"/>
+<path id="Vector_4" d="M23.25 32.0357C25.183 32.0357 26.75 30.5806 26.75 28.7857C26.75 26.9908 25.183 25.5357 23.25 25.5357C21.317 25.5357 19.75 26.9908 19.75 28.7857C19.75 30.5806 21.317 32.0357 23.25 32.0357Z" fill="#D06534" stroke="white"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_191" x1="0.25" y1="3.71429" x2="0.25" y2="34.3571" gradientUnits="userSpaceOnUse">
+<stop stop-color="#D06534" stop-opacity="0.22"/>
+<stop offset="1" stop-color="#D06534" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_191" x1="1.25" y1="-1.0691e-07" x2="23.25" y2="-1.0691e-07" gradientUnits="userSpaceOnUse">
+<stop stop-color="#D06534" stop-opacity="0.35"/>
+<stop offset="1" stop-color="#D06534"/>
+</linearGradient>
+</defs>
+</svg>

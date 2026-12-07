@@ -69,7 +69,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=6d7be0fd">
+  <link rel="stylesheet" href="styles.css?v=e178cf2e">
 </head>
 <body>
   <div class="page page--home">
@@ -801,6 +801,38 @@
       </div>
       <button class="lp-live__sheet-buy" type="button" data-live-sheet-buy>Buy Now</button>
     </div>
+    <div class="lp-live__store-backdrop" data-live-shop-close hidden></div>
+    <div class="lp-live__store" data-live-shop role="group" aria-label="Semua produk Chez Professional" hidden>
+      <div class="lp-live__store-head">
+        <div class="lp-live__store-top">
+          <div>
+            <p class="lp-live__store-name">Chez Professional</p>
+            <p class="lp-live__store-meta"><span class="lp-live__store-rate"><img src="assets/home/live/shop/star.svg" alt="" width="16" height="16">4.8</span><span>12.0K terjual</span></p>
+          </div>
+          <div class="lp-live__store-icons">
+            <button type="button" data-live-shop-search aria-label="Cari produk" aria-expanded="false"><img src="assets/home/live/shop/search.svg" alt="" width="24" height="24"></button>
+            <a href="checkout.html" aria-label="Troli"><img src="assets/home/live/shop/cart.svg" alt="" width="24" height="24"></a>
+            <button type="button" data-live-shop-more aria-label="Kongsi"><img src="assets/home/live/shop/more.svg" alt="" width="24" height="24"></button>
+          </div>
+        </div>
+        <label class="lp-live__store-find" data-live-shop-find hidden><span class="visually-hidden">Cari produk</span><input type="search" placeholder="Cari produk" data-live-shop-query autocomplete="off"></label>
+        <div class="lp-live__voucher">
+          <div>
+            <p>Limited Offer</p>
+            <p class="lp-live__voucher-title">RM3 Off Voucher</p>
+            <p class="lp-live__voucher-time">Tamat dalam <span data-live-voucher-time>00:59:37</span></p>
+          </div>
+          <button type="button" class="lp-live__voucher-claim" data-live-voucher-claim>Claim</button>
+        </div>
+        <div class="lp-live__chips" role="group" aria-label="Tapis produk">
+          <button type="button" aria-pressed="true" data-live-shop-filter="all">All</button>
+          <button type="button" aria-pressed="false" data-live-shop-filter="ala">Ala Carte</button>
+          <button type="button" aria-pressed="false" data-live-shop-filter="combo">Combo Set</button>
+        </div>
+      </div>
+      <ol class="lp-live__store-list" data-live-shop-list></ol>
+      <p class="lp-live__store-empty" data-live-shop-empty hidden>Tiada produk dijumpai.</p>
+    </div>
     <div class="lp-live__zoom" data-live-zoom role="group" aria-label="Gambar produk" hidden>
       <button type="button" class="lp-live__zoom-x" data-live-zoom-x aria-label="Tutup gambar"><img src="assets/home/live/zoom-close.svg" alt="" width="14" height="14"></button>
       <p class="lp-live__zoom-count" data-live-zoom-count>1/3</p>
@@ -897,7 +929,7 @@
   <script src="assets/pixel.js?v=80a0e52f" defer></script>
   <script type="module" src="products.js?v=fe797e94"></script>
   <script type="module" src="cart.js?v=ace76160"></script>
-  <script type="module" src="script.js?v=dac6acc3"></script>
+  <script type="module" src="script.js?v=eeeeb735"></script>
   <script src="assets/track.js?v=8b8cd4fc" defer></script>
 </body>
 </html>

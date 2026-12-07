@@ -364,6 +364,15 @@
     }
   });
 
+  // A voucher claimed on the Live page (sessionStorage 'chez-voucher') is filled in and applied here
+  try {
+    var claimed = sessionStorage.getItem('chez-voucher');
+    if (claimed && !voucherInput.value && cart.subtotal() > 0) {
+      voucherInput.value = claimed;
+      applyVoucher();
+    }
+  } catch (e) { /* ignore */ }
+
   /* --- Validation --- */
   function normalizePhone(value) {
     return value.replace(/[\s()-]/g, '');
