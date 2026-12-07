@@ -1699,7 +1699,7 @@ var linkedSection = (function () {
 
   function greet() {
     if (log.children.length) return;
-    bubble('bot', 'Hai! 👋 Saya Chez Professional AI. Tanya apa saja tentang Keratin Spray, shampoo, mask, hair tonic, harga atau penghantaran.');
+    bubble('bot', 'Hai! 👋 Saya pembantu AI Chez Professional. Tanya apa saja tentang Keratin Spray, shampoo, mask, hair tonic, harga atau penghantaran.');
   }
   function open() {
     var pills = viewer.querySelector('.lp-live__pills');
