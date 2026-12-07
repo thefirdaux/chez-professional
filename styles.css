@@ -3756,3 +3756,4 @@ html.is-live-open { overflow: hidden; }
 .lp-review--photo .lp-review__text { margin-top: 10px; }
 .page--home .lp-review { height: auto; min-height: 313px; }
 .page--home .lp-review--photo { padding-top: 16px; }
+.lp-review__name { margin-left: auto; min-width: 0; overflow: hidden; color: #757575; font-size: 12px; line-height: 16px; font-weight: 500; white-space: nowrap; text-overflow: ellipsis; }
