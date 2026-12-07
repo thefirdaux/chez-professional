@@ -1273,7 +1273,9 @@ var linkedSection = (function () {
 
       var info = el('div', 'lp-live__store-info');
       var top = el('div', 'lp-live__store-text');
-      top.appendChild(el('p', 'lp-live__store-title', item.title));
+      var titleEl = el('p', 'lp-live__store-title', item.title);
+      titleEl.dataset.title = item.title;
+      top.appendChild(titleEl);
       if (p.sold) top.appendChild(el('p', 'lp-live__store-sold', p.sold + ' sold'));
       var hasWas = p.was && p.was > p.price;
       if (hasWas) top.appendChild(el('s', 'lp-live__store-was', CHEZ.formatRM(p.was).replace(/\s/g, '')));
@@ -1327,13 +1329,37 @@ var linkedSection = (function () {
 
   var shopFilter = 'all';
   var shopQuery = viewer.querySelector('[data-live-shop-query]');
+  // Mark the typed words inside a product name (safe: builds text nodes, never HTML strings)
+  function highlightTitle(node, words) {
+    if (!node) return;
+    var text = node.dataset.title;
+    node.textContent = '';
+    if (!words.length) { node.textContent = text; return; }
+    var lower = text.toLowerCase();
+    var hit = new Array(text.length + 1).join('0').split('');
+    words.forEach(function (w) {
+      var at = lower.indexOf(w);
+      while (at !== -1) { for (var k = at; k < at + w.length; k++) hit[k] = '1'; at = lower.indexOf(w, at + w.length); }
+    });
+    var i = 0;
+    while (i < text.length) {
+      var j = i;
+      while (j < text.length && hit[j] === hit[i]) j++;
+      var part = text.slice(i, j);
+      if (hit[i] === '1') node.appendChild(el('mark', 'lp-live__store-hit', part));
+      else node.appendChild(document.createTextNode(part));
+      i = j;
+    }
+  }
   function applyShopFilter() {
-    var q = shopQuery.value.trim().toLowerCase();
+    var words = shopQuery.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
     var shown = 0;
     Array.prototype.forEach.call(shopList.children, function (li) {
-      var ok = (shopFilter === 'all' || li.dataset.cat === shopFilter) && (!q || li.dataset.name.indexOf(q) !== -1);
+      var ok = (shopFilter === 'all' || li.dataset.cat === shopFilter) &&
+        words.every(function (w) { return li.dataset.name.indexOf(w) !== -1; });
       li.hidden = !ok;
       if (ok) shown++;
+      highlightTitle(li.querySelector('.lp-live__store-title'), words);
     });
     shopEmpty.hidden = shown > 0;
   }
