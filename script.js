@@ -1119,6 +1119,12 @@ var linkedSection = (function () {
   sheetOpts.forEach(function (b) { b.addEventListener('click', function () { choose(b.dataset.liveOption); }); });
   function openSheet() {
     choose(chosen);
+    // keep the grey X (36px above the popup) clear of the host / Visit Shop pills
+    var pills = viewer.querySelector('.lp-live__pills');
+    if (pills) {
+      var room = viewer.getBoundingClientRect().bottom - pills.getBoundingClientRect().bottom - 12 - 36;
+      sheet.style.maxHeight = Math.max(room, 300) + 'px';
+    }
     sheet.hidden = sheetBackdrop.hidden = false;
     requestAnimationFrame(function () { viewer.classList.add('is-sheet-open'); });
   }
