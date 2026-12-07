@@ -982,23 +982,31 @@ var linkedSection = (function () {
   }
 
   // Viewer questions that rise up the video like TikTok Live comments, timed to what the host shows
+  // Questions are sample viewers; rows marked 'review' are real 5-star TikTok Shop reviews (masked names as on TikTok)
   var CHAT = [
     [1.5, 'nurul.ain', 'Rambut saya memang kering & kembang 😭'],
     [5, 'aisyah_92', 'Macam mana nak pakai spray ni Chez?'],
     [9.5, 'farah.hanim', 'Oh kena shake dulu baru spray 👌'],
     [12, 'mira_zul', 'Kalau terkena kulit kepala okay ke?'],
     [18.5, 'syaz.rina', 'Saya blow kejap je, lepas tu kembang balik 😩'],
+    [22.5, 'G**i ♊** N**t', 'Kali ke-2 beli. Rambut lebih lembut & terlindung walaupun kerap guna hair dryer.', 'review'],
     [28.5, 'hafiz.k', 'Boleh spray sebelum iron rambut?'],
+    [32, 'y**🦋', 'Guna sebelum & lepas straightener, rambut memang jadi lembut.', 'review'],
     [35, 'qis.rahman', 'Jadi ni heat protector sekali la? 🔥'],
     [41.5, 'liyana.m', 'Ada protein sekali, best!'],
     [45, 'dayana_', 'Spray ni berminyak tak?'],
+    [50, '🐻**ི', 'Keratin spray ni best sangat, wangi macam dekat hair salon!', 'review'],
     [54, 'amir.danial', 'Water base, patut cepat serap 👍'],
     [59, 'ain_sofea', 'Rambut nipis pun dapat volume ke?'],
+    [62, 'i**.', 'Baru 2 hari pakai, rambut dah mula lembut walaupun selalu blow.', 'review'],
     [65, 'iza.hani', 'Magic product 😍'],
     [68, 'nadia.rs', 'Rutin Chez macam mana? Shampoo dulu ke?'],
+    [72, 'M**a', 'Lepas guna shampoo ni rambut lembut, senang diurus, rasa ringan.', 'review'],
     [76, 'ekin.ahmad', 'Mask terus, tak payah conditioner? Noted 📝'],
-    [80.5, 'sya_irah', 'Mask lagi bagus dari conditioner? Nak try!'],
-    [84, 'fatin.z', 'Combo mask dengan keratin spray ada lagi tak?']
+    [79, '💕**💕', 'Mask ni buat rambut keriting & kembang saya lembut dan senang urus.', 'review'],
+    [82.5, 'sya_irah', 'Mask lagi bagus dari conditioner? Nak try!'],
+    [85, 'fatin.z', 'Combo mask dengan keratin spray ada lagi tak?'],
+    [88, '𝐒**𝐨 ♏**', 'Dah habis 4 botol, memang best keratin spray ni.', 'review']
   ];
   var CHAT_COLORS = ['#f6a36b', '#8fc7ff', '#b9e48c', '#ffb3c7', '#d3b3ff', '#ffd66b'];
   var chatList = viewer.querySelector('[data-live-chat]');
@@ -1009,7 +1017,12 @@ var linkedSection = (function () {
     var dot = mk('span', 'lp-live__chat-avatar', c[1].charAt(0).toUpperCase());
     dot.style.background = CHAT_COLORS[i % CHAT_COLORS.length];
     var body = mk('span', 'lp-live__chat-body');
-    body.appendChild(mk('b', 'lp-live__chat-name', c[1]));
+    var name = mk('b', 'lp-live__chat-name', c[1]);
+    if (c[3] === 'review') {
+      li.className += ' is-review';
+      name.appendChild(mk('span', 'lp-live__chat-badge', '★★★★★ Pembeli TikTok Shop'));
+    }
+    body.appendChild(name);
     body.appendChild(mk('span', 'lp-live__chat-text', c[2]));
     li.appendChild(dot); li.appendChild(body);
     return li;
