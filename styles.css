@@ -3682,10 +3682,10 @@ html.is-live-open { overflow: hidden; }
 .lp-live__voucher .lp-live__voucher-time { color: #a81318; font-variant-numeric: tabular-nums; }
 .lp-live__voucher-claim { flex: none; width: 68px; height: 24px; padding: 2px 8px; border: 0; border-radius: 4px; background: #d03434; color: #fff; font: inherit; font-size: 13px; line-height: 19px; letter-spacing: -0.208px; cursor: pointer; }
 .lp-live__voucher-claim:disabled { background: #86868b; cursor: default; }
-.lp-live__chips { display: flex; gap: 8px; margin-top: 24px; }
-.lp-live__chips button { height: 26px; padding: 3px 12px; border: 0; border-radius: 99px; background: #f5f5f7; color: #000; font: inherit; font-size: 13px; line-height: 19px; letter-spacing: -0.208px; font-weight: 500; cursor: pointer; }
+.lp-live__chips { display: flex; gap: 10px; margin-top: 24px; }
+.lp-live__chips button { height: 34px; padding: 6px 16px; border: 0; border-radius: 99px; background: #f5f5f7; color: #000; font: inherit; font-size: 15px; line-height: 22px; letter-spacing: -0.24px; font-weight: 500; cursor: pointer; }
 .lp-live__chips button[aria-pressed="true"] { background: #f5ebe1; }
-.lp-live__store-list { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 12px; margin: 36px 0 0; padding: 0 15.5px calc(16px + env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; list-style: none; -webkit-overflow-scrolling: touch; }
+.lp-live__store-list { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 12px; margin: 28px 0 0; padding: 0 15.5px calc(16px + env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; list-style: none; -webkit-overflow-scrolling: touch; }
 .lp-live__store-item { display: flex; align-items: center; gap: 4px; }
 .lp-live__store-item[hidden] { display: none; }
 .lp-live__store-thumb { position: relative; flex: none; width: 110px; height: 110px; overflow: hidden; border-radius: 8px; background: #fcece0; }
