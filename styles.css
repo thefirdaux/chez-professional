@@ -3724,3 +3724,8 @@ html.is-live-open { overflow: hidden; }
 .lp-live__sheet.is-cart .lp-live__sheet-buy { background: #f5ebe1; color: #000; }
 .lp-live__sheet.is-cart .lp-live__sheet-buy:hover { background: #ecdccb; }
 .lp-live__sheet-buy:disabled { cursor: default; }
+
+/* Live product box: 78px thumb with pin number + LIVE now (Figma 300:940) */
+.lp-live .lp-live__thumb-box { width: 78px; height: 78px; }
+.lp-live .lp-live__thumb-box .lp-live__sheet-live { padding: 2px 4px; font-size: 10px; line-height: 14px; gap: 3px; }
+.lp-live .lp-live__thumb-box .lp-live__sheet-pin { width: 20px; height: 18px; font-size: 12px; line-height: 18px; }
