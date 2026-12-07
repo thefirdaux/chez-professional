@@ -3820,3 +3820,18 @@ html.is-live-open { overflow: hidden; }
 .lp-live__ai-note { margin: 0; padding: 2px 16px 10px; text-align: center; font-size: 11px; color: rgba(22, 24, 35, 0.45); }
 .lp-live__ai-note a { color: inherit; text-decoration: underline; }
 .lp-live__ai-avatar img { box-shadow: 0 0 0 1px rgba(22, 24, 35, 0.08); }
+
+/* Live viewer: TikTok-style likes (burst of small hearts + like count under the host pill) */
+.lp-live .lp-live__heart { width: 84px; height: 84px; margin: -42px 0 0 -42px; filter: drop-shadow(0 4px 12px rgba(254, 44, 85, 0.35)); }
+.lp-live__heart-mini { position: absolute; width: var(--size); height: var(--size); margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2); opacity: 0; animation: lp-live-heart-mini 1s cubic-bezier(.2, .7, .3, 1) forwards; }
+@keyframes lp-live-heart-mini {
+  0% { opacity: 0; transform: translate(0, 0) rotate(var(--tilt)) scale(0.3); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--tilt)) scale(1); }
+}
+.lp-live__likes { align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 10px 0 8px; border-radius: 99px; background: rgba(110, 110, 115, 0.54); color: #fff; font-size: 12px; font-weight: 500; line-height: 1; white-space: nowrap; }
+.lp-live__likes svg { fill: #fe2c55; }
+.lp-live__likes b { font-weight: 700; font-variant-numeric: tabular-nums; }
+.lp-live__likes.is-bump svg { animation: lp-live-like-bump .35s ease; }
+@keyframes lp-live-like-bump { 0% { transform: scale(1); } 40% { transform: scale(1.45); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .lp-live__heart-mini { display: none; } }

@@ -1083,17 +1083,56 @@ var linkedSection = (function () {
   // where the finger was, like TikTok, and leaves the video playing
   var hearts = viewer.querySelector('[data-live-hearts]');
   var HEART = '<path d="M12 21.2s-8.6-5.3-8.6-11.6A4.9 4.9 0 0 1 12 6.7a4.9 4.9 0 0 1 8.6 2.9c0 6.3-8.6 11.6-8.6 11.6z"/>';
-  function popHeart(x, y) {
-    var box = viewer.getBoundingClientRect();
+  // TikTok LIVE style: a big heart pops where the finger was, small hearts burst out and float up,
+  // and the like count at the top goes up. The viewer's own likes are kept on this device.
+  var HEART_COLORS = ['#fe2c55', '#ff4f7b', '#ff7aa2', '#ff9a3c', '#d06534', '#ff3b5c'];
+  var likesBox = viewer.querySelector('[data-live-likes]');
+  var likesCount = viewer.querySelector('[data-live-likes-count]');
+  var LIKES_BASE = 15236;
+  var myLikes = 0;
+  try { myLikes = parseInt(localStorage.getItem('chez-live-likes'), 10) || 0; } catch (e) {}
+  function showLikes() {
+    if (likesCount) likesCount.textContent = (LIKES_BASE + myLikes).toLocaleString('en-US');
+  }
+  showLikes();
+  function addLike() {
+    myLikes++;
+    try { localStorage.setItem('chez-live-likes', String(myLikes)); } catch (e) {}
+    showLikes();
+    if (likesBox) {
+      likesBox.classList.remove('is-bump');
+      void likesBox.offsetWidth; // restart the bump animation
+      likesBox.classList.add('is-bump');
+    }
+  }
+  function heartAt(left, top, cls, color) {
     var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('viewBox', '0 0 24 24');
-    svg.setAttribute('class', 'lp-live__heart');
+    svg.setAttribute('class', cls);
     svg.innerHTML = HEART;
-    svg.style.left = (x - box.left) + 'px';
-    svg.style.top = (y - box.top) + 'px';
-    svg.style.setProperty('--tilt', (Math.random() * 40 - 20).toFixed(0) + 'deg');
+    svg.style.left = left + 'px';
+    svg.style.top = top + 'px';
+    svg.style.fill = color;
     hearts.appendChild(svg);
     svg.addEventListener('animationend', function () { svg.remove(); });
+    return svg;
+  }
+  function popHeart(x, y) {
+    var box = viewer.getBoundingClientRect();
+    var left = x - box.left, top = y - box.top;
+    var big = heartAt(left, top, 'lp-live__heart', HEART_COLORS[Math.floor(Math.random() * 3)]);
+    big.style.setProperty('--tilt', (Math.random() * 40 - 20).toFixed(0) + 'deg');
+    for (var i = 0; i < 6; i++) {
+      var small = heartAt(left, top, 'lp-live__heart-mini', HEART_COLORS[Math.floor(Math.random() * HEART_COLORS.length)]);
+      var angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.4;
+      var dist = 50 + Math.random() * 60;
+      small.style.setProperty('--dx', (Math.cos(angle) * dist).toFixed(0) + 'px');
+      small.style.setProperty('--dy', (Math.sin(angle) * dist - 60).toFixed(0) + 'px');
+      small.style.setProperty('--size', (14 + Math.random() * 12).toFixed(0) + 'px');
+      small.style.setProperty('--tilt', (Math.random() * 60 - 30).toFixed(0) + 'deg');
+      small.style.animationDelay = (Math.random() * 0.08).toFixed(2) + 's';
+    }
+    addLike();
   }
   var lastTap = 0, tapTimer = null;
   video.addEventListener('click', function (event) {
