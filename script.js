@@ -1082,26 +1082,46 @@ var linkedSection = (function () {
   // Tap on the video: one tap pauses or plays; a quick second tap (double tap) sends a heart
   // where the finger was, like TikTok, and leaves the video playing
   var hearts = viewer.querySelector('[data-live-hearts]');
-  // TikTok LIVE style: a big heart pops where the finger was, small hearts burst out and float up,
-  // and the like count at the top goes up. The viewer's own likes are kept on this device.
+  // Love bar in the host pill: every like that lands fills the bar a little; at 10 it pulses and
+  // starts again. The count shows TikTok style (15.2K). The viewer's own likes are kept on this device.
   var likesBox = viewer.querySelector('[data-live-likes]');
   var likesCount = viewer.querySelector('[data-live-likes-count]');
+  var meterHeart = viewer.querySelector('[data-live-meter-heart]');
+  var meterFill = viewer.querySelector('[data-live-meter-fill]');
   var LIKES_BASE = 15236;
-  var myLikes = 0;
+  var myLikes = 0, combo = 0;
   try { myLikes = parseInt(localStorage.getItem('chez-live-likes'), 10) || 0; } catch (e) {}
+  function compact(n) {
+    if (n < 1000) return String(n);
+    if (n < 1000000) return (Math.floor(n / 100) / 10).toFixed(1).replace(/\.0$/, '') + 'K';
+    return (Math.floor(n / 100000) / 10).toFixed(1).replace(/\.0$/, '') + 'M';
+  }
   function showLikes() {
-    if (likesCount) likesCount.textContent = (LIKES_BASE + myLikes).toLocaleString('en-US');
+    var total = LIKES_BASE + myLikes;
+    if (likesCount) likesCount.textContent = compact(total);
+    if (likesBox) likesBox.setAttribute('aria-label', total.toLocaleString('en-US') + ' suka');
   }
   showLikes();
+  function restart(el, cls) {
+    if (!el) return;
+    el.classList.remove(cls);
+    void el.offsetWidth; // restart the animation
+    el.classList.add(cls);
+  }
   function addLike() {
     myLikes++;
     try { localStorage.setItem('chez-live-likes', String(myLikes)); } catch (e) {}
     showLikes();
-    if (likesBox) {
-      likesBox.classList.remove('is-bump');
-      void likesBox.offsetWidth; // restart the bump animation
-      likesBox.classList.add('is-bump');
-    }
+    combo = (combo % 10) + 1;
+    if (meterFill) meterFill.style.width = (combo * 10) + '%';
+    restart(meterHeart, combo === 10 ? 'is-full' : 'is-bump');
+    if (combo === 10) setTimeout(function () { if (combo === 10 && meterFill) { combo = 0; meterFill.style.width = '0%'; } }, 600);
+  }
+  // Where the love bar's heart is, relative to the viewer
+  function meterPoint(box) {
+    if (!meterHeart) return { x: 40, y: 40 };
+    var r = meterHeart.getBoundingClientRect();
+    return { x: r.left + r.width / 2 - box.left, y: r.top + r.height / 2 - box.top };
   }
   // TikTok LIVE style likes: chunky 3D stickers (a tile, a gem, a smile and a heart, our own designs)
   // tumble out where the finger was with a burst of confetti, and one more sticker floats up
@@ -1165,13 +1185,18 @@ var linkedSection = (function () {
     var box = viewer.getBoundingClientRect();
     var left = x - box.left, top = y - box.top;
     // 2 or 3 stickers in a cluster around the finger
+    // ...then shrink and fly up into the love bar's heart
+    var target = meterPoint(box);
     var count = 2 + Math.floor(Math.random() * 2);
     for (var i = 0; i < count; i++) {
-      var s = sticker(left + rand(-28, 28), top + rand(-24, 16), 'lp-live__like', Math.round(rand(72, 100)));
+      var sx = left + rand(-28, 28), sy = top + rand(-24, 16);
+      var s = sticker(sx, sy, 'lp-live__like', Math.round(rand(72, 100)));
       tumble(s);
-      s.style.setProperty('--dx', rand(-40, 40).toFixed(0) + 'px');
-      s.style.setProperty('--dy', rand(-150, -90).toFixed(0) + 'px');
-      s.style.animationDelay = (i * 0.06).toFixed(2) + 's';
+      s.style.setProperty('--px', rand(-30, 30).toFixed(0) + 'px');
+      s.style.setProperty('--py', rand(-50, -20).toFixed(0) + 'px');
+      s.style.setProperty('--tx', (target.x - sx).toFixed(0) + 'px');
+      s.style.setProperty('--ty', (target.y - sy).toFixed(0) + 'px');
+      s.style.animationDelay = (i * 0.07).toFixed(2) + 's';
     }
     for (var c = 0; c < 8; c++) confetti(left + rand(-10, 10), top + rand(-10, 10));
     // and one small sticker floats up the right-hand side
@@ -1180,7 +1205,8 @@ var linkedSection = (function () {
     var r = sticker(box.width - rand(36, 56), from, 'lp-live__like-rise', Math.round(rand(38, 50)));
     tumble(r);
     r.style.setProperty('--sway', rand(-30, 10).toFixed(0) + 'px');
-    addLike();
+    // the like counts when the first sticker reaches the bar
+    setTimeout(addLike, 1050);
   }
   var lastTap = 0, tapTimer = null;
   video.addEventListener('click', function (event) {

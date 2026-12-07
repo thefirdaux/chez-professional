@@ -3829,23 +3829,18 @@ html.is-live-open { overflow: hidden; }
   20% { opacity: 1; }
   100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--tilt)) scale(1); }
 }
-.lp-live__likes { align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 10px 0 8px; border-radius: 99px; background: rgba(110, 110, 115, 0.54); color: #fff; font-size: 12px; font-weight: 500; line-height: 1; white-space: nowrap; }
-.lp-live__likes svg { fill: #fe2c55; }
-.lp-live__likes b { font-weight: 700; font-variant-numeric: tabular-nums; }
-.lp-live__likes.is-bump svg { animation: lp-live-like-bump .35s ease; }
-@keyframes lp-live-like-bump { 0% { transform: scale(1); } 40% { transform: scale(1.45); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .lp-live__heart-mini { display: none; } }
 
 /* Live viewer: TikTok-style 3D like stickers (replace the single heart) */
 .lp-live__hearts { perspective: 600px; }
 .lp-live__like, .lp-live__like-rise { position: absolute; width: var(--size); height: var(--size); margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2); overflow: visible; opacity: 0; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.28)); will-change: transform, opacity; }
-.lp-live__like { animation: lp-live-like 1.3s cubic-bezier(.2, .7, .3, 1) forwards; }
+.lp-live__like { animation: lp-live-like 1.1s linear forwards; }
 @keyframes lp-live-like {
-  0% { opacity: 0; transform: translate(0, 0) scale(0.2) rotateX(0) rotateY(0) rotateZ(0); }
-  14% { opacity: 1; transform: translate(0, -6px) scale(1.18) rotateX(calc(var(--rx) * 0.4)) rotateY(calc(var(--ry) * 0.4)) rotateZ(calc(var(--rz) * 0.4)); }
-  28% { transform: translate(0, -10px) scale(0.96) rotateX(calc(var(--rx) * 0.6)) rotateY(calc(var(--ry) * 0.6)) rotateZ(calc(var(--rz) * 0.6)); }
-  70% { opacity: 1; }
-  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.8) rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(var(--rz)); }
+  0% { opacity: 0; transform: translate(0, 0) scale(0.2) rotateX(0) rotateY(0) rotateZ(0); animation-timing-function: cubic-bezier(.2, .8, .3, 1); }
+  18% { opacity: 1; transform: translate(var(--px), var(--py)) scale(1.18) rotateX(calc(var(--rx) * 0.4)) rotateY(calc(var(--ry) * 0.4)) rotateZ(calc(var(--rz) * 0.4)); }
+  38% { transform: translate(var(--px), var(--py)) scale(1) rotateX(calc(var(--rx) * 0.6)) rotateY(calc(var(--ry) * 0.6)) rotateZ(calc(var(--rz) * 0.6)); animation-timing-function: cubic-bezier(.55, 0, .75, .4); }
+  92% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0.12) rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(var(--rz)); }
 }
 .lp-live__like-rise { animation: lp-live-like-rise 2.2s cubic-bezier(.3, .6, .4, 1) forwards; }
 @keyframes lp-live-like-rise {
@@ -3862,3 +3857,15 @@ html.is-live-open { overflow: hidden; }
   100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1); }
 }
 @media (prefers-reduced-motion: reduce) { .lp-live__like-dot, .lp-live__like-rise { display: none; } .lp-live__like { animation-duration: .7s; } }
+
+/* Love bar in the host pill (Chez.hamdan): heart over the photo's edge, a bar that fills, the like count */
+.lp-live .lp-live__meter { display: flex; align-items: center; gap: 5px; height: 15px; }
+.lp-live__meter-heart { position: relative; z-index: 1; flex: none; display: grid; place-items: center; width: 20px; height: 20px; margin-left: -19px; }
+.lp-live__meter-heart svg { width: 18px; height: 18px; fill: #fe2c55; stroke: #fff; stroke-width: 1.4px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3)); }
+.lp-live__meter-heart.is-bump { animation: lp-live-meter-bump .3s ease; }
+.lp-live__meter-heart.is-full { animation: lp-live-meter-full .6s ease; }
+@keyframes lp-live-meter-bump { 0% { transform: scale(1); } 45% { transform: scale(1.35); } 100% { transform: scale(1); } }
+@keyframes lp-live-meter-full { 0% { transform: scale(1); } 30% { transform: scale(1.7) rotate(-10deg); } 60% { transform: scale(1.2) rotate(6deg); } 100% { transform: scale(1); } }
+.lp-live__meter-bar { flex: none; width: 56px; height: 5px; border-radius: 99px; background: rgba(255, 255, 255, 0.28); overflow: hidden; }
+.lp-live__meter-bar b { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ff7aa2, #fe2c55); transition: width .25s ease; }
+.lp-live__meter-count { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
