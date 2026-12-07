@@ -1337,7 +1337,7 @@ var linkedSection = (function () {
     voucherTimer = setInterval(tickVoucher, 1000);
     var pills = viewer.querySelector('.lp-live__pills');
     if (pills) {
-      var room = viewer.getBoundingClientRect().bottom - pills.getBoundingClientRect().bottom - 12;
+      var room = viewer.getBoundingClientRect().bottom - pills.getBoundingClientRect().bottom - 12 - 36;
       shop.style.maxHeight = Math.max(room, 320) + 'px';
     }
     shop.hidden = shopBackdrop.hidden = false;
@@ -1354,5 +1354,6 @@ var linkedSection = (function () {
     openShop();
   }, true);
   shopBackdrop.addEventListener('click', closeShop);
+  viewer.querySelector('[data-live-shop-x]').addEventListener('click', closeShop);
   viewer.addEventListener('close', function () { viewer.classList.remove('is-shop-open'); clearInterval(voucherTimer); shop.hidden = shopBackdrop.hidden = true; });
 })();

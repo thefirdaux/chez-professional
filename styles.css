@@ -3657,7 +3657,7 @@ html.is-live-open { overflow: hidden; }
 /* ---------- Live page shop list, opened from the shopping bag (Figma 248:472) ---------- */
 .lp-live__store-backdrop { position: absolute; inset: 0; z-index: 3; background: rgba(0, 0, 0, 0); transition: background .3s ease; }
 .lp-live.is-shop-open .lp-live__store-backdrop { background: rgba(0, 0, 0, 0.35); }
-.lp-live__store { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; display: flex; flex-direction: column; height: 618px; border-radius: 16px 16px 0 0; background: #fff; color: #000; transform: translateY(100%); transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
+.lp-live__store { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; display: flex; flex-direction: column; height: 560px; border-radius: 16px 16px 0 0; background: #fff; color: #000; transform: translateY(100%); transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
 .lp-live.is-shop-open .lp-live__store { transform: none; }
 .lp-live__store[hidden], .lp-live__store-backdrop[hidden] { display: none; }
 @media (min-width: 768px) { .lp-live__store { left: 50%; right: auto; width: 402px; margin-left: -201px; } }
@@ -3713,3 +3713,6 @@ html.is-live-open { overflow: hidden; }
 .lp-live__store-buy:hover { background: #b9552a; }
 .lp-live__store-empty { margin: 24px 16px; color: #86868b; font-size: 14px; text-align: center; }
 .lp-live__store-empty[hidden] { display: none; }
+
+/* Shop list: a little lower, with the same black close circle above it as the Buy popup */
+.lp-live__store > .lp-live__sheet-x { z-index: 1; }
