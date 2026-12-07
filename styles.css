@@ -3560,7 +3560,6 @@ html.is-live-open { overflow: hidden; }
 .lp-live .lp-live__drop { position: static; flex: none; width: 68px; height: 41px; }
 .lp-live .lp-live__now { flex: none; width: 105px; padding: 0; }
 .lp-live .lp-live__sold { display: flex; align-items: center; gap: 4px; margin: 0; color: #d06534; font-size: 12px; line-height: 16px; font-weight: 400; white-space: nowrap; }
-.lp-live .lp-live__sold img { flex: none; width: 31px; height: 16px; }
 .lp-live .lp-live__price { display: flex; align-items: flex-end; margin: 0; color: #000; font-size: 14px; line-height: 20px; letter-spacing: -0.224px; font-weight: 400; white-space: nowrap; }
 .lp-live .lp-live__price b { margin-left: 3px; font-size: 21px; line-height: 25px; letter-spacing: 0.231px; font-weight: 600; }
 .lp-live .lp-live__price i { font-style: normal; font-size: 17px; line-height: 21px; letter-spacing: -0.374px; font-weight: 600; }
