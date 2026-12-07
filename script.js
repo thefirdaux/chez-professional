@@ -920,23 +920,32 @@ var linkedSection = (function () {
     var parts = /^RM(\d[\d,]*)(\.\d\d)?$/.exec(priceText);
     var priceNode = viewer.querySelector('[data-live-price]');
     if (parts) {
+      // Figma 243:191: RM 14 · ringgit 21 bold · dot 17 bold · sen 14
       priceNode.textContent = 'RM';
       var big = document.createElement('b');
       big.textContent = parts[1];
       priceNode.appendChild(big);
-      priceNode.appendChild(document.createTextNode(parts[2] || ''));
+      var dot = document.createElement('i');
+      dot.textContent = '.';
+      priceNode.appendChild(dot);
+      var sen = document.createElement('span');
+      sen.textContent = (parts[2] || '.00').slice(1);
+      priceNode.appendChild(sen);
     } else {
       priceNode.textContent = priceText;
     }
     var was = viewer.querySelector('[data-live-was]');
-    var off = viewer.querySelector('[data-live-off]');
-    if (product.was && product.was > product.price) {
-      was.textContent = CHEZ.formatRM(product.was).replace(/\s/g, '');
-      off.textContent = '-' + Math.round((1 - product.price / product.was) * 100) + '%';
-    } else {
-      was.remove();
-      off.remove();
-    }
+    if (product.was && product.was > product.price) was.textContent = CHEZ.formatRM(product.was).replace(/\s/g, '');
+    else was.remove();
+  }
+
+  // "8 products": one per product in the catalogue (1, 2 and 3 bottle options count once)
+  if (CHEZ.products) {
+    var families = {};
+    Object.keys(CHEZ.products).forEach(function (id) { families[id.replace(/-\d+$/, '')] = true; });
+    var nProducts = Object.keys(families).length;
+    viewer.querySelector('[data-live-products]').textContent = nProducts + ' products';
+    viewer.querySelector('[data-live-products-count]').textContent = nProducts;
   }
 
   // ✕ on the checkout box hides it; the bag button at the bottom brings it back
@@ -983,7 +992,7 @@ var linkedSection = (function () {
   var reviewAt = 0, reviewTimer = null;
   function showReview() {
     reviews.forEach(function (li, i) { li.classList.toggle('is-on', i === reviewAt); });
-    reviewAt = (reviewAt + 1) % reviews.length;
+    if (reviews.length) reviewAt = (reviewAt + 1) % reviews.length;
   }
 
   function open() {
@@ -1067,9 +1076,9 @@ var linkedSection = (function () {
       navigator.share({ title: 'Chez Professional Keratin Spray', url: url }).catch(function () {});
     } else if (navigator.clipboard) {
       navigator.clipboard.writeText(url).then(function () {
-        var label = share.lastChild;
-        label.textContent = ' Disalin';
-        setTimeout(function () { label.textContent = ' Kongsi'; }, 1600);
+        share.setAttribute('aria-label', 'Pautan disalin');
+        share.classList.add('is-copied');
+        setTimeout(function () { share.classList.remove('is-copied'); share.setAttribute('aria-label', 'Kongsi'); }, 1600);
       });
     }
   });
@@ -1081,7 +1090,7 @@ var linkedSection = (function () {
     CHEZ.cart.add(PRODUCT_ID, 1);
     if (window.chezPixel && product) window.chezPixel('AddToCart', { content_ids: [PRODUCT_ID], content_name: product.name + ' (' + product.size + ')', content_type: 'product', contents: [{ id: PRODUCT_ID, quantity: 1 }], value: product.price / 100, currency: 'MYR' });
     buyBtn.classList.add('is-added');
-    buyBtn.textContent = 'Ditambah ✓';
+    buyBtn.textContent = 'Added ✓';
     setTimeout(function () { buyBtn.textContent = 'Checkout'; }, 1400);
   });
 })();
