@@ -1306,7 +1306,7 @@ var linkedSection = (function () {
     if (shareBtn) shareBtn.click();
   });
 
-  // Voucher: HELLOCHEZ (RM3 off, products.js) is applied at checkout once claimed; the timer counts to midnight
+  // Voucher: HELLOCHEZ (RM3 off, products.js) is applied at checkout once claimed; a daily offer, the timer counts to midnight Malaysia time
   var VOUCHER = 'HELLOCHEZ';
   var claimBtn = viewer.querySelector('[data-live-voucher-claim]');
   var voucherTime = viewer.querySelector('[data-live-voucher-time]');
@@ -1322,9 +1322,10 @@ var linkedSection = (function () {
   });
   var voucherTimer = null;
   function tickVoucher() {
-    var now = new Date();
-    var end = new Date(now); end.setHours(24, 0, 0, 0);
-    var left = Math.max(0, Math.floor((end - now) / 1000));
+    // Counts to midnight Malaysia time (UTC+8) whatever the phone's time zone; the voucher starts again each day
+    var DAY = 86400;
+    var myNow = Math.floor(Date.now() / 1000) + 8 * 3600;
+    var left = DAY - (myNow % DAY);
     var pad = function (n) { return (n < 10 ? '0' : '') + n; };
     voucherTime.textContent = pad(Math.floor(left / 3600)) + ':' + pad(Math.floor(left % 3600 / 60)) + ':' + pad(left % 60);
   }
