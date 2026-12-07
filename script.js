@@ -1635,20 +1635,12 @@ var linkedSection = (function () {
   viewer.addEventListener('close', function () { viewer.classList.remove('is-shop-open'); clearInterval(voucherTimer); shop.hidden = shopBackdrop.hidden = true; });
 })();
 
-// Live viewer: "Tanya kami tentang produk" opens a TikTok-style chat with Chez Professional AI.
+// Chez Professional AI chat, TikTok style. It opens from "Tanya kami tentang produk" in the live viewer,
+// and from the round chat button under the floating live video on the page (same chat, its own window).
 // No paid AI service: each question is matched against the answer library below, in the browser.
 (function () {
   var viewer = document.getElementById('live-viewer');
   if (!viewer) return;
-  var ask = viewer.querySelector('[data-live-ask]');
-  var panel = viewer.querySelector('[data-live-ai]');
-  var backdrop = viewer.querySelector('[data-live-ai-close]');
-  if (!ask || !panel || !backdrop) return;
-  var log = panel.querySelector('[data-live-ai-log]');
-  var chips = panel.querySelector('[data-live-ai-chips]');
-  var form = panel.querySelector('[data-live-ai-form]');
-  var input = panel.querySelector('[data-live-ai-input]');
-  var send = form.querySelector('.lp-live__ai-send');
   var WHATSAPP = 'https://wa.me/601159500464';
 
   // Price of a product from products.js, e.g. 'RM39' (or 'RM39.90')
@@ -1785,90 +1777,128 @@ var linkedSection = (function () {
     return typeof best.a === 'function' ? best.a() : best.a;
   }
 
-  // Text with web links made tappable
-  function fill(node, text) {
-    node.textContent = '';
-    String(text).split(/(https?:\/\/[^\s)]+)/).forEach(function (part, i) {
-      if (i % 2) {
-        var a = document.createElement('a');
-        a.href = part; a.target = '_blank'; a.rel = 'noopener';
-        a.textContent = /wa\.me/.test(part) ? 'WhatsApp kami' : part;
-        node.appendChild(a);
-      } else if (part) node.appendChild(document.createTextNode(part));
+  // One chat window: `host` is the dialog it lives in, `trigger` the button that opens it.
+  // `own` = the dialog belongs to the chat alone (the page chat), so opening/closing the chat opens/closes it.
+  function mount(host, trigger, own) {
+    var panel = host.querySelector('[data-live-ai]');
+    var backdrop = host.querySelector('[data-live-ai-close]');
+    if (!trigger || !panel || !backdrop) return;
+    var log = panel.querySelector('[data-live-ai-log]');
+    var chips = panel.querySelector('[data-live-ai-chips]');
+    var form = panel.querySelector('[data-live-ai-form]');
+    var input = panel.querySelector('[data-live-ai-input]');
+    var send = form.querySelector('.lp-live__ai-send');
+
+    // Text with web links made tappable
+    function fill(node, text) {
+      node.textContent = '';
+      String(text).split(/(https?:\/\/[^\s)]+)/).forEach(function (part, i) {
+        if (i % 2) {
+          var a = document.createElement('a');
+          a.href = part; a.target = '_blank'; a.rel = 'noopener';
+          a.textContent = /wa\.me/.test(part) ? 'WhatsApp kami' : part;
+          node.appendChild(a);
+        } else if (part) node.appendChild(document.createTextNode(part));
+      });
+    }
+    function bubble(role, text) {
+      var li = document.createElement('li');
+      li.className = 'lp-live__ai-msg lp-live__ai-msg--' + (role === 'user' ? 'me' : 'bot');
+      var p = document.createElement('p');
+      li.appendChild(p);
+      if (text != null) fill(p, text);
+      log.appendChild(li);
+      log.scrollTop = log.scrollHeight;
+      return p;
+    }
+
+    var busy = false;
+    function askBot(text) {
+      text = String(text || '').trim();
+      if (!text || busy) return;
+      busy = true;
+      send.disabled = true;
+      chips.hidden = true;
+      bubble('user', text);
+      var p = bubble('bot', null);
+      p.className = 'lp-live__ai-typing';
+      p.innerHTML = '<i></i><i></i><i></i>';
+      p.setAttribute('aria-label', 'Sedang menaip');
+      // A short "typing" pause, like a person answering
+      setTimeout(function () {
+        p.className = '';
+        p.removeAttribute('aria-label');
+        fill(p, answerFor(text));
+        busy = false;
+        send.disabled = !input.value.trim();
+        chips.hidden = false;
+        log.scrollTop = log.scrollHeight;
+      }, 700 + Math.random() * 500);
+    }
+
+    function greet() {
+      if (log.children.length) return;
+      bubble('bot', 'Hai! 👋 Saya pembantu AI Chez Professional. Tanya apa saja tentang Keratin Spray, shampoo, mask, hair tonic, harga atau penghantaran.');
+    }
+    function open() {
+      var pills = host.querySelector('.lp-live__pills');
+      if (pills) {
+        var room = host.getBoundingClientRect().bottom - pills.getBoundingClientRect().bottom - 12;
+        panel.style.maxHeight = Math.max(room, 360) + 'px';
+      }
+      greet();
+      if (own && !host.open) host.showModal();
+      panel.hidden = backdrop.hidden = false;
+      requestAnimationFrame(function () { host.classList.add('is-ai-open'); });
+    }
+    function close() {
+      host.classList.remove('is-ai-open');
+      input.blur();
+      setTimeout(function () {
+        if (host.classList.contains('is-ai-open')) return;
+        panel.hidden = backdrop.hidden = true;
+        if (own && host.open) host.close();
+      }, 300);
+    }
+
+    trigger.addEventListener('click', function (event) {
+      event.preventDefault();
+      open();
+    });
+    backdrop.addEventListener('click', close);
+    panel.querySelector('[data-live-ai-x]').addEventListener('click', close);
+    host.addEventListener('close', function () { host.classList.remove('is-ai-open'); panel.hidden = backdrop.hidden = true; });
+    chips.addEventListener('click', function (event) {
+      var b = event.target.closest('button');
+      if (b) askBot(b.textContent);
+    });
+    input.addEventListener('input', function () { send.disabled = busy || !input.value.trim(); });
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var text = input.value;
+      input.value = '';
+      send.disabled = true;
+      askBot(text);
     });
   }
-  function bubble(role, text) {
-    var li = document.createElement('li');
-    li.className = 'lp-live__ai-msg lp-live__ai-msg--' + (role === 'user' ? 'me' : 'bot');
-    var p = document.createElement('p');
-    li.appendChild(p);
-    if (text != null) fill(p, text);
-    log.appendChild(li);
-    log.scrollTop = log.scrollHeight;
-    return p;
-  }
 
-  var busy = false;
-  function askBot(text) {
-    text = String(text || '').trim();
-    if (!text || busy) return;
-    busy = true;
-    send.disabled = true;
-    chips.hidden = true;
-    bubble('user', text);
-    var p = bubble('bot', null);
-    p.className = 'lp-live__ai-typing';
-    p.innerHTML = '<i></i><i></i><i></i>';
-    p.setAttribute('aria-label', 'Sedang menaip');
-    // A short "typing" pause, like a person answering
-    setTimeout(function () {
-      p.className = '';
-      p.removeAttribute('aria-label');
-      fill(p, answerFor(text));
-      busy = false;
-      send.disabled = !input.value.trim();
-      chips.hidden = false;
-      log.scrollTop = log.scrollHeight;
-    }, 700 + Math.random() * 500);
-  }
+  mount(viewer, viewer.querySelector('[data-live-ask]'), false);
 
-  function greet() {
-    if (log.children.length) return;
-    bubble('bot', 'Hai! 👋 Saya pembantu AI Chez Professional. Tanya apa saja tentang Keratin Spray, shampoo, mask, hair tonic, harga atau penghantaran.');
+  // Page chat: a copy of the same chat window in its own dialog, opened by the button under the floating live video
+  var pageChat = document.getElementById('page-chat');
+  var chatBtn = document.querySelector('[data-chat-open]');
+  var srcPanel = viewer.querySelector('[data-live-ai]');
+  var srcBackdrop = viewer.querySelector('[data-live-ai-close]');
+  if (pageChat && chatBtn && srcPanel && srcBackdrop && typeof pageChat.showModal === 'function') {
+    pageChat.appendChild(srcBackdrop.cloneNode(true));
+    pageChat.appendChild(srcPanel.cloneNode(true));
+    // Esc closes the dialog straight away; the chat slides away with it
+    pageChat.addEventListener('cancel', function (event) {
+      event.preventDefault();
+      pageChat.querySelector('[data-live-ai-x]').click();
+    });
+    mount(pageChat, chatBtn, true);
+  } else if (chatBtn) {
+    chatBtn.hidden = true;
   }
-  function open() {
-    var pills = viewer.querySelector('.lp-live__pills');
-    if (pills) {
-      var room = viewer.getBoundingClientRect().bottom - pills.getBoundingClientRect().bottom - 12;
-      panel.style.maxHeight = Math.max(room, 360) + 'px';
-    }
-    greet();
-    panel.hidden = backdrop.hidden = false;
-    requestAnimationFrame(function () { viewer.classList.add('is-ai-open'); });
-  }
-  function close() {
-    viewer.classList.remove('is-ai-open');
-    input.blur();
-    setTimeout(function () { if (!viewer.classList.contains('is-ai-open')) panel.hidden = backdrop.hidden = true; }, 300);
-  }
-
-  ask.addEventListener('click', function (event) {
-    event.preventDefault();
-    open();
-  });
-  backdrop.addEventListener('click', close);
-  panel.querySelector('[data-live-ai-x]').addEventListener('click', close);
-  viewer.addEventListener('close', function () { viewer.classList.remove('is-ai-open'); panel.hidden = backdrop.hidden = true; });
-  chips.addEventListener('click', function (event) {
-    var b = event.target.closest('button');
-    if (b) askBot(b.textContent);
-  });
-  input.addEventListener('input', function () { send.disabled = busy || !input.value.trim(); });
-  form.addEventListener('submit', function (event) {
-    event.preventDefault();
-    var text = input.value;
-    input.value = '';
-    send.disabled = true;
-    askBot(text);
-  });
 })();

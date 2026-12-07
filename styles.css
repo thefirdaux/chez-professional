@@ -3879,3 +3879,16 @@ html.is-live-open { overflow: hidden; }
 .lp-livepip__open { width: 80px; height: 125px; border-radius: 12px; }
 .lp-livepip__watch { padding: 14px 0 5px; font-size: 11px; line-height: 14px; }
 .lp-livepip__open .lp-live-badge { top: 18px; left: 4px; gap: 3px; padding: 2px 5px 2px 4px; font-size: 8px; letter-spacing: -0.1px; }
+
+/* ---------- Page chat: round button under the floating live video + the chat window on its own ---------- */
+.lp-livepip__chat { position: relative; display: grid; place-items: center; width: 48px; height: 48px; margin: 10px auto 0; padding: 0; border: 2px solid #fff; border-radius: 50%; background: #fe2c55; box-shadow: 0 6px 18px rgba(254, 44, 85, 0.35); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.lp-livepip__chat svg { fill: #fff; }
+.lp-livepip__chat svg circle { fill: #fe2c55; }
+.lp-livepip__chat::after { content: ''; position: absolute; inset: -6px; }
+.lp-livepip__chat:focus-visible { outline: 2px solid #0071e3; outline-offset: 2px; }
+.lp-livepip__chat[hidden] { display: none; }
+.lp-livepip__chat-dot { position: absolute; top: 1px; right: 1px; width: 11px; height: 11px; border: 2px solid #fff; border-radius: 50%; background: #20d5a0; }
+.lp-livepip.is-mini .lp-livepip__chat { margin-right: 0; }
+.lp-live--chat { background: transparent; color: #161823; }
+.lp-live--chat::backdrop { background: transparent; }
+.lp-live--chat .lp-live__ai { max-height: calc(100% - 40px); }
