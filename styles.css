@@ -3776,3 +3776,4 @@ html.is-live-open { overflow: hidden; }
 .lp-live__rec-icon::after { content: ""; position: absolute; inset: 2px; border-radius: 50%; background: #ff3b30; animation: lp-rec-blink 1.4s ease-in-out infinite; }
 @keyframes lp-rec-blink { 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .lp-live__rec-icon::after { animation: none; } }
+.lp-live .lp-live__ask { font-size: 14px; letter-spacing: -0.15px; }
