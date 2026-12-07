@@ -1089,7 +1089,8 @@ var linkedSection = (function () {
   var meterHeart = viewer.querySelector('[data-live-meter-heart]');
   var meterFill = viewer.querySelector('[data-live-meter-fill]');
   var LIKES_BASE = 15236;
-  var myLikes = 0, combo = 0;
+  var myLikes = 0;
+  var METER_FULL = 500; // likes to fill the love bar once; then it starts again
   try { myLikes = parseInt(localStorage.getItem('chez-live-likes'), 10) || 0; } catch (e) {}
   function compact(n) {
     if (n < 1000) return String(n);
@@ -1102,6 +1103,13 @@ var linkedSection = (function () {
     if (likesBox) likesBox.setAttribute('aria-label', total.toLocaleString('en-US') + ' suka');
   }
   showLikes();
+  // How full the love bar is: this viewer's likes towards the next 500 (a full bar stays full for a moment)
+  function showFill() {
+    if (!meterFill) return;
+    var part = myLikes % METER_FULL;
+    meterFill.style.width = (part === 0 && myLikes > 0 ? 100 : part / METER_FULL * 100) + '%';
+  }
+  showFill();
   function restart(el, cls) {
     if (!el) return;
     el.classList.remove(cls);
@@ -1112,21 +1120,22 @@ var linkedSection = (function () {
     myLikes++;
     try { localStorage.setItem('chez-live-likes', String(myLikes)); } catch (e) {}
     showLikes();
-    combo = (combo % 10) + 1;
-    if (meterFill) meterFill.style.width = (combo * 10) + '%';
-    restart(meterHeart, combo === 10 ? 'is-full' : 'is-bump');
-    if (combo === 10) setTimeout(function () { if (combo === 10 && meterFill) { combo = 0; meterFill.style.width = '0%'; } }, 600);
+    showFill();
+    var full = myLikes % METER_FULL === 0;
+    restart(meterHeart, full ? 'is-full' : 'is-bump');
   }
-  // The love bar shows only while the viewer is sending likes, and hides 2.5 seconds after the last one
+  // While the viewer sends likes the love bar takes the place of the '4.8 · 12.0k sold' line,
+  // and the line comes back 2.5 seconds after the last like lands
   var meterTimer = null;
   function showMeter() {
     if (!likesBox) return;
     likesBox.classList.add('is-on');
+    likesBox.parentNode.classList.add('is-liking');
     clearTimeout(meterTimer);
     meterTimer = setTimeout(function () {
       likesBox.classList.remove('is-on');
-      combo = 0;
-      if (meterFill) meterFill.style.width = '0%';
+      likesBox.parentNode.classList.remove('is-liking');
+      if (myLikes % METER_FULL === 0 && meterFill) meterFill.style.width = '0%';
     }, 3600);
   }
   // Where the love bar's heart is, relative to the viewer

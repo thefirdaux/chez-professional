@@ -3869,9 +3869,8 @@ html.is-live-open { overflow: hidden; }
 .lp-live__meter-bar { flex: none; width: 56px; height: 5px; border-radius: 99px; background: rgba(255, 255, 255, 0.28); overflow: hidden; }
 .lp-live__meter-bar b { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ff7aa2, #fe2c55); transition: width .25s ease; }
 .lp-live__meter-count { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
-/* Host pill with three lines: name, rating, love bar */
-.lp-live .lp-live__host-text { gap: 2px; padding: 4px 0; }
 /* The love bar appears only while likes are being sent */
 .lp-live .lp-live__meter:not(.is-on) { display: none; }
 .lp-live .lp-live__meter.is-on { animation: lp-live-meter-in .25s ease; }
 @keyframes lp-live-meter-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.lp-live .lp-live__host-text.is-liking small:not(.lp-live__meter) { display: none; }
