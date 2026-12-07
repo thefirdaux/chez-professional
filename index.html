@@ -69,7 +69,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=b27333a2">
+  <link rel="stylesheet" href="styles.css?v=3b28880b">
 </head>
 <body>
   <div class="page page--home">
@@ -865,7 +865,7 @@
           <img src="assets/home/live/bag.svg" alt="" width="36" height="36">
           <span class="lp-live__badge" data-live-products-count>7</span>
         </a>
-        <a class="lp-live__ask" href="https://wa.me/601159500464?text=Hai%2C%20saya%20nak%20tanya%20tentang%20Keratin%20Spray" target="_blank" rel="noopener">Tanya kami tentang produk</a>
+        <a class="lp-live__ask" href="https://wa.me/601159500464?text=Hai%2C%20saya%20nak%20tanya%20tentang%20Keratin%20Spray" target="_blank" rel="noopener" data-live-ask>Tanya kami tentang produk</a>
         <a class="lp-live__cart" href="checkout.html" aria-label="Checkout">
           <img src="assets/home/live/cart.svg" alt="" width="36" height="36">
           <span class="lp-live__badge" data-cart-count hidden>0</span>
@@ -953,6 +953,32 @@
       </div>
       <p class="lp-live__zoom-cap">Chez Professional <span data-live-zoom-name>Leave In Keratin Spray</span><br><span data-live-zoom-cap>135ml · 1 bottle</span></p>
     </div>
+
+    <!-- "Tanya kami tentang produk": chat with Chez Professional AI, TikTok style (script.js, /api/chat) -->
+    <div class="lp-live__ai-backdrop" data-live-ai-close hidden></div>
+    <section class="lp-live__ai" data-live-ai role="dialog" aria-label="Chat dengan Chez Professional AI" hidden>
+      <header class="lp-live__ai-head">
+        <span class="lp-live__ai-avatar"><img src="assets/home/avatar-hamdan.jpg" alt="" width="40" height="40"><i aria-hidden="true">AI</i></span>
+        <span class="lp-live__ai-who">
+          <strong>Chez Professional AI</strong>
+          <small><i class="lp-live__ai-dot" aria-hidden="true"></i>Dalam talian · jawab serta-merta</small>
+        </span>
+        <button type="button" class="lp-live__sheet-x lp-live__ai-x" data-live-ai-x aria-label="Tutup chat"><img src="assets/home/live/sheet-close.svg?v=2" alt="" width="32" height="32"></button>
+      </header>
+      <ol class="lp-live__ai-log" data-live-ai-log aria-live="polite"></ol>
+      <div class="lp-live__ai-chips" data-live-ai-chips role="group" aria-label="Cadangan soalan">
+        <button type="button">Rambut saya kering & kembang, sesuai guna apa?</button>
+        <button type="button">Cara guna Keratin Spray?</button>
+        <button type="button">Beza shampoo dan mask?</button>
+        <button type="button">Hair tonic untuk rambut gugur?</button>
+        <button type="button">Berapa kos pos ke Sabah?</button>
+      </div>
+      <form class="lp-live__ai-form" data-live-ai-form>
+        <label class="lp-live__ai-field"><span class="visually-hidden">Soalan anda</span><input type="text" data-live-ai-input placeholder="Tanya apa-apa tentang produk…" autocomplete="off" maxlength="800" enterkeyhint="send"></label>
+        <button type="submit" class="lp-live__ai-send" aria-label="Hantar" disabled><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>
+      </form>
+      <p class="lp-live__ai-note">Jawapan AI mungkin tidak tepat. <a href="https://wa.me/601159500464" target="_blank" rel="noopener">Chat dengan pasukan kami</a></p>
+    </section>
   </dialog>
 
   <!-- Product bottom sheet: filled in by script.js from the tapped card -->
@@ -1039,7 +1065,7 @@
   <script src="assets/pixel.js?v=80a0e52f" defer></script>
   <script type="module" src="products.js?v=fe797e94"></script>
   <script type="module" src="cart.js?v=ace76160"></script>
-  <script type="module" src="script.js?v=a9dea48b"></script>
+  <script type="module" src="script.js?v=d2a4dc5c"></script>
   <script src="assets/track.js?v=8b8cd4fc" defer></script>
 </body>
 </html>

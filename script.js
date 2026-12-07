@@ -1499,3 +1499,133 @@ var linkedSection = (function () {
   viewer.querySelector('[data-live-shop-x]').addEventListener('click', closeShop);
   viewer.addEventListener('close', function () { viewer.classList.remove('is-shop-open'); clearInterval(voucherTimer); shop.hidden = shopBackdrop.hidden = true; });
 })();
+
+// Live viewer: "Tanya kami tentang produk" opens a TikTok-style chat with Chez Professional AI.
+// Answers stream from /api/chat; if it can't be reached, the chat points to WhatsApp instead.
+(function () {
+  var viewer = document.getElementById('live-viewer');
+  if (!viewer) return;
+  var ask = viewer.querySelector('[data-live-ask]');
+  var panel = viewer.querySelector('[data-live-ai]');
+  var backdrop = viewer.querySelector('[data-live-ai-close]');
+  if (!ask || !panel || !backdrop) return;
+  var log = panel.querySelector('[data-live-ai-log]');
+  var chips = panel.querySelector('[data-live-ai-chips]');
+  var form = panel.querySelector('[data-live-ai-form]');
+  var input = panel.querySelector('[data-live-ai-input]');
+  var send = form.querySelector('.lp-live__ai-send');
+  var WHATSAPP = 'https://wa.me/601159500464';
+  var history = [];   // { role, content } sent to /api/chat
+  var busy = false;
+
+  // Text with web links made tappable; **bold** markers dropped
+  function fill(node, text) {
+    node.textContent = '';
+    String(text).replace(/\*\*/g, '').split(/(https?:\/\/[^\s)]+)/).forEach(function (part, i) {
+      if (i % 2) {
+        var a = document.createElement('a');
+        a.href = part; a.target = '_blank'; a.rel = 'noopener';
+        a.textContent = /wa\.me/.test(part) ? 'WhatsApp kami' : part;
+        node.appendChild(a);
+      } else if (part) node.appendChild(document.createTextNode(part));
+    });
+  }
+  function bubble(role, text) {
+    var li = document.createElement('li');
+    li.className = 'lp-live__ai-msg lp-live__ai-msg--' + (role === 'user' ? 'me' : 'bot');
+    var p = document.createElement('p');
+    li.appendChild(p);
+    if (text != null) fill(p, text);
+    log.appendChild(li);
+    log.scrollTop = log.scrollHeight;
+    return p;
+  }
+  function typing(p) {
+    p.className = 'lp-live__ai-typing';
+    p.innerHTML = '<i></i><i></i><i></i>';
+    p.setAttribute('aria-label', 'Sedang menaip');
+  }
+
+  function greet() {
+    if (log.children.length) return;
+    bubble('bot', 'Hai! 👋 Saya Chez Professional AI. Tanya apa saja tentang Keratin Spray, shampoo, mask, hair tonic, harga atau penghantaran.');
+  }
+
+  function askAI(text) {
+    text = String(text || '').trim();
+    if (!text || busy) return;
+    busy = true;
+    send.disabled = true;
+    chips.hidden = true;
+    bubble('user', text);
+    history.push({ role: 'user', content: text });
+    var p = bubble('bot', null);
+    typing(p);
+    var answer = '';
+    function show() { p.className = ''; p.removeAttribute('aria-label'); fill(p, answer); log.scrollTop = log.scrollHeight; }
+    fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: history }) })
+      .then(function (res) {
+        if (!res.ok || !res.body) throw new Error('chat ' + res.status);
+        var reader = res.body.getReader();
+        var decoder = new TextDecoder();
+        function next() {
+          return reader.read().then(function (r) {
+            if (r.done) return;
+            answer += decoder.decode(r.value, { stream: true });
+            if (answer.trim()) show();
+            return next();
+          });
+        }
+        return next();
+      })
+      .then(function () {
+        if (!answer.trim()) throw new Error('empty');
+        history.push({ role: 'assistant', content: answer });
+      })
+      .catch(function () {
+        history.pop();
+        answer = 'Maaf, saya tak dapat jawab sekarang. Pasukan kami sedia membantu di ' + WHATSAPP + '?text=' + encodeURIComponent(text);
+        show();
+      })
+      .then(function () {
+        busy = false;
+        send.disabled = !input.value.trim();
+      });
+  }
+
+  function open() {
+    var pills = viewer.querySelector('.lp-live__pills');
+    if (pills) {
+      var room = viewer.getBoundingClientRect().bottom - pills.getBoundingClientRect().bottom - 12;
+      panel.style.maxHeight = Math.max(room, 360) + 'px';
+    }
+    greet();
+    panel.hidden = backdrop.hidden = false;
+    requestAnimationFrame(function () { viewer.classList.add('is-ai-open'); });
+  }
+  function close() {
+    viewer.classList.remove('is-ai-open');
+    input.blur();
+    setTimeout(function () { if (!viewer.classList.contains('is-ai-open')) panel.hidden = backdrop.hidden = true; }, 300);
+  }
+
+  ask.addEventListener('click', function (event) {
+    event.preventDefault();
+    open();
+  });
+  backdrop.addEventListener('click', close);
+  panel.querySelector('[data-live-ai-x]').addEventListener('click', close);
+  viewer.addEventListener('close', function () { viewer.classList.remove('is-ai-open'); panel.hidden = backdrop.hidden = true; });
+  chips.addEventListener('click', function (event) {
+    var b = event.target.closest('button');
+    if (b) askAI(b.textContent);
+  });
+  input.addEventListener('input', function () { send.disabled = busy || !input.value.trim(); });
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    var text = input.value;
+    input.value = '';
+    send.disabled = true;
+    askAI(text);
+  });
+})();
