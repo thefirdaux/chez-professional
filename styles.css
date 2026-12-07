@@ -3582,3 +3582,6 @@ html.is-live-open { overflow: hidden; }
 @media (min-width: 768px) { .lp-live .lp-live__top, .lp-live .lp-live__bottom { left: 50%; right: auto; width: 402px; padding: 0 16px; translate: -50% 0; } }
 .lp-live .lp-live__product img { border-radius: 0; background: none; object-fit: contain; }
 .lp-live .lp-live__product img.lp-live__thumb { border-radius: 8px; object-fit: cover; }
+/* Safari focuses the X when the live page opens; no square ring around it */
+.lp-live .lp-live__close:focus { outline: none; }
+.lp-live .lp-live__close:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.6); outline-offset: 2px; border-radius: 50%; }
