@@ -1117,8 +1117,21 @@ var linkedSection = (function () {
     restart(meterHeart, combo === 10 ? 'is-full' : 'is-bump');
     if (combo === 10) setTimeout(function () { if (combo === 10 && meterFill) { combo = 0; meterFill.style.width = '0%'; } }, 600);
   }
+  // The love bar shows only while the viewer is sending likes, and hides 2.5 seconds after the last one
+  var meterTimer = null;
+  function showMeter() {
+    if (!likesBox) return;
+    likesBox.classList.add('is-on');
+    clearTimeout(meterTimer);
+    meterTimer = setTimeout(function () {
+      likesBox.classList.remove('is-on');
+      combo = 0;
+      if (meterFill) meterFill.style.width = '0%';
+    }, 3600);
+  }
   // Where the love bar's heart is, relative to the viewer
   function meterPoint(box) {
+    showMeter();
     if (!meterHeart) return { x: 40, y: 40 };
     var r = meterHeart.getBoundingClientRect();
     return { x: r.left + r.width / 2 - box.left, y: r.top + r.height / 2 - box.top };

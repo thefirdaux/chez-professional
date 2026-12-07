@@ -3871,3 +3871,7 @@ html.is-live-open { overflow: hidden; }
 .lp-live__meter-count { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
 /* Host pill with three lines: name, rating, love bar */
 .lp-live .lp-live__host-text { gap: 2px; padding: 4px 0; }
+/* The love bar appears only while likes are being sent */
+.lp-live .lp-live__meter:not(.is-on) { display: none; }
+.lp-live .lp-live__meter.is-on { animation: lp-live-meter-in .25s ease; }
+@keyframes lp-live-meter-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
