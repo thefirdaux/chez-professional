@@ -3744,3 +3744,6 @@ html.is-live-open { overflow: hidden; }
 .lp-bio__name { margin: 0; font-size: 30px; line-height: 36px; font-weight: 600; letter-spacing: 0.12px; color: #fff; }
 .lp-bio__role { margin: 0; font-size: 10px; line-height: 12px; font-weight: 500; letter-spacing: -0.22px; color: #d2d2d7; }
 .lp-bio__story { margin: 0; font-size: 13px; line-height: 18px; letter-spacing: -0.208px; color: #fff; }
+
+/* Instant result: 2-second silent loop of the spray in place of the still photo */
+.lp-instant__video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; background: #fff; }
