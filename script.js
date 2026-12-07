@@ -1084,14 +1084,56 @@ var linkedSection = (function () {
     }
   });
 
-  // Checkout box: first tap puts one Keratin Spray in the cart, then the button takes them to checkout
-  buyBtn.addEventListener('click', function () {
-    if (buyBtn.classList.contains('is-added')) { location.href = 'checkout.html'; return; }
-    if (!CHEZ.cart) return;
-    CHEZ.cart.add(PRODUCT_ID, 1);
-    if (window.chezPixel && product) window.chezPixel('AddToCart', { content_ids: [PRODUCT_ID], content_name: product.name + ' (' + product.size + ')', content_type: 'product', contents: [{ id: PRODUCT_ID, quantity: 1 }], value: product.price / 100, currency: 'MYR' });
-    buyBtn.classList.add('is-added');
-    buyBtn.textContent = 'Added ✓';
-    setTimeout(function () { buyBtn.textContent = 'Checkout'; }, 1400);
+  // Buy opens the bottom popup (Figma 260:1192): pick 1, 2 or 3 bottles, then Buy Now goes to checkout
+  var sheet = viewer.querySelector('[data-live-sheet]');
+  var sheetBackdrop = viewer.querySelector('[data-live-sheet-close]');
+  var sheetOpts = viewer.querySelectorAll('[data-live-option]');
+  var chosen = 'spray-1';
+  function rmParts(node, sen) {
+    var text = CHEZ.formatRM(sen).replace(/\s/g, '');
+    var m = /^RM(\d[\d,]*)(\.\d\d)?$/.exec(text);
+    node.textContent = 'RM';
+    if (!m) { node.textContent = text; return; }
+    var big = document.createElement('b'); big.textContent = m[1]; node.appendChild(big);
+    var dot = document.createElement('i'); dot.textContent = '.'; node.appendChild(dot);
+    var cents = document.createElement('span'); cents.textContent = (m[2] || '.00').slice(1); node.appendChild(cents);
+  }
+  function choose(id) {
+    var p = CHEZ.products && CHEZ.products[id];
+    if (!p || !CHEZ.formatRM) return;
+    chosen = id;
+    sheetOpts.forEach(function (b) { b.setAttribute('aria-checked', b.dataset.liveOption === id ? 'true' : 'false'); });
+    viewer.querySelector('[data-live-sheet-img]').src = 'assets/home/live/' + id + '.jpg';
+    rmParts(viewer.querySelector('[data-live-sheet-price]'), p.price);
+    var off = viewer.querySelector('[data-live-sheet-off]');
+    var was = viewer.querySelector('[data-live-sheet-was]');
+    var save = viewer.querySelector('[data-live-sheet-save]');
+    var hasWas = p.was && p.was > p.price;
+    off.hidden = was.hidden = save.hidden = !hasWas;
+    if (hasWas) {
+      off.textContent = '-' + Math.round((1 - p.price / p.was) * 100) + '%';
+      was.textContent = CHEZ.formatRM(p.was).replace(/\s/g, '');
+      save.textContent = CHEZ.formatRM(p.was - p.price).replace(/\s/g, '').replace(/\.00$/, '') + ' OFF';
+    }
+  }
+  sheetOpts.forEach(function (b) { b.addEventListener('click', function () { choose(b.dataset.liveOption); }); });
+  function openSheet() {
+    choose(chosen);
+    sheet.hidden = sheetBackdrop.hidden = false;
+    requestAnimationFrame(function () { viewer.classList.add('is-sheet-open'); });
+  }
+  function closeSheet() {
+    viewer.classList.remove('is-sheet-open');
+    setTimeout(function () { if (!viewer.classList.contains('is-sheet-open')) sheet.hidden = sheetBackdrop.hidden = true; }, 300);
+  }
+  buyBtn.addEventListener('click', openSheet);
+  sheetBackdrop.addEventListener('click', closeSheet);
+  viewer.addEventListener('close', function () { viewer.classList.remove('is-sheet-open'); sheet.hidden = sheetBackdrop.hidden = true; });
+  viewer.querySelector('[data-live-sheet-buy]').addEventListener('click', function () {
+    var p = CHEZ.products && CHEZ.products[chosen];
+    if (!CHEZ.cart || !p) return;
+    CHEZ.cart.add(chosen, 1);
+    if (window.chezPixel) window.chezPixel('AddToCart', { content_ids: [chosen], content_name: p.name + ' (' + p.size + ')', content_type: 'product', contents: [{ id: chosen, quantity: 1 }], value: p.price / 100, currency: 'MYR' });
+    location.href = 'checkout.html';
   });
 })();

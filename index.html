@@ -69,7 +69,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=15f10aa8">
+  <link rel="stylesheet" href="styles.css?v=f515a308">
 </head>
 <body>
   <div class="page page--home">
@@ -764,6 +764,42 @@
         <button class="lp-live__share" type="button" data-live-share aria-label="Kongsi"><img src="assets/home/live/share.svg" alt="" width="36" height="36"></button>
       </div>
     </div>
+
+    <!-- Buy popup (Figma 260:1192): choose 1, 2 or 3 bottles, then Buy Now goes to checkout -->
+    <div class="lp-live__sheet-backdrop" data-live-sheet-close hidden></div>
+    <div class="lp-live__sheet" data-live-sheet role="group" aria-label="Pilih Keratin Spray" hidden>
+      <div class="lp-live__sheet-head">
+        <div class="lp-live__sheet-thumb">
+          <img src="assets/home/live/spray-1.jpg" alt="" width="100" height="100" data-live-sheet-img>
+          <span class="lp-live__sheet-pin">1</span>
+          <span class="lp-live__sheet-live"><i class="lp-live__bars" aria-hidden="true"><b></b><b></b><b></b></i>LIVE now</span>
+        </div>
+        <div class="lp-live__sheet-info">
+          <div class="lp-live__sheet-row"><span class="lp-live__sheet-off" data-live-sheet-off>-25%</span><p class="lp-live__price lp-live__sheet-price" data-live-sheet-price>RM<b>39</b><i>.</i><span>00</span></p></div>
+          <s class="lp-live__sheet-was" data-live-sheet-was>RM52.00</s>
+          <span class="lp-live__sheet-save" data-live-sheet-save>RM13 OFF</span>
+          <p class="lp-live__sheet-name">Leave In Keratin Spray · 135ml</p>
+        </div>
+      </div>
+      <div class="lp-live__opts" role="radiogroup" aria-label="Bilangan botol">
+        <button class="lp-live__opt" type="button" role="radio" aria-checked="true" data-live-option="spray-1">
+          <img src="assets/home/live/spray-1.jpg" alt="" width="111" height="111">
+          <img class="lp-live__opt-zoom" src="assets/home/live/expand.svg" alt="" width="20" height="20">
+          <span>135 ml<br>1 botol</span>
+        </button>
+        <button class="lp-live__opt" type="button" role="radio" aria-checked="false" data-live-option="spray-2">
+          <img src="assets/home/live/spray-2.jpg" alt="" width="111" height="111">
+          <img class="lp-live__opt-zoom" src="assets/home/live/expand.svg" alt="" width="20" height="20">
+          <span>135 ml<br>2 botol</span>
+        </button>
+        <button class="lp-live__opt" type="button" role="radio" aria-checked="false" data-live-option="spray-3">
+          <img src="assets/home/live/spray-3.jpg" alt="" width="111" height="111">
+          <img class="lp-live__opt-zoom" src="assets/home/live/expand.svg" alt="" width="20" height="20">
+          <span>135 ml<br>3 botol</span>
+        </button>
+      </div>
+      <button class="lp-live__sheet-buy" type="button" data-live-sheet-buy>Buy Now</button>
+    </div>
   </dialog>
 
   <!-- Product bottom sheet: filled in by script.js from the tapped card -->
@@ -850,7 +886,7 @@
   <script src="assets/pixel.js?v=80a0e52f" defer></script>
   <script type="module" src="products.js?v=fe797e94"></script>
   <script type="module" src="cart.js?v=ace76160"></script>
-  <script type="module" src="script.js?v=b8a1de91"></script>
+  <script type="module" src="script.js?v=425aa2a0"></script>
   <script src="assets/track.js?v=8b8cd4fc" defer></script>
 </body>
 </html>
