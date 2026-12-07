@@ -3771,3 +3771,8 @@ html.is-live-open { overflow: hidden; }
 
 /* "Rakaman Live" label beside the host pill, same grey glass as the pill */
 .lp-live__tag-rec { flex: none; display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 99px; background: rgba(110, 110, 115, 0.54); color: #fff; font-size: 12px; line-height: 16px; font-weight: 600; white-space: nowrap; }
+.lp-live__tag-rec { gap: 6px; padding-left: 9px; }
+.lp-live__rec-icon { position: relative; flex: none; width: 12px; height: 12px; border: 1.5px solid #fff; border-radius: 50%; }
+.lp-live__rec-icon::after { content: ""; position: absolute; inset: 2px; border-radius: 50%; background: #ff3b30; animation: lp-rec-blink 1.4s ease-in-out infinite; }
+@keyframes lp-rec-blink { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .lp-live__rec-icon::after { animation: none; } }
