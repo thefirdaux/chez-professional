@@ -3768,3 +3768,6 @@ html.is-live-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .lp-live__chat-item { animation: none; } }
 .lp-live__chat-item.is-review { background: rgba(208, 101, 52, 0.55); }
 .lp-live__chat-badge { margin-left: 6px; color: #ffd66b; font-size: 10px; font-weight: 600; letter-spacing: 0; }
+
+/* "Rakaman Live" label beside the host pill, same grey glass as the pill */
+.lp-live__tag-rec { flex: none; display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 99px; background: rgba(110, 110, 115, 0.54); color: #fff; font-size: 12px; line-height: 16px; font-weight: 600; white-space: nowrap; }

@@ -1109,7 +1109,10 @@ var linkedSection = (function () {
     lastTap = now;
     tapTimer = setTimeout(function () {
       tapTimer = null;
-      if (video.paused) video.play().catch(function () {}); else video.pause();
+      // A single tap mutes or unmutes; the live keeps playing
+      video.muted = !video.muted;
+      soundBtn.hidden = !video.muted;
+      if (video.paused) video.play().catch(function () {});
     }, 300);
   });
   video.addEventListener('dblclick', function (event) { event.preventDefault(); });
