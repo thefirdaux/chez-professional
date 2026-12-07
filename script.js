@@ -939,14 +939,6 @@ var linkedSection = (function () {
     else was.remove();
   }
 
-  // "8 products": one per product in the catalogue (1, 2 and 3 bottle options count once)
-  if (CHEZ.products) {
-    var families = {};
-    Object.keys(CHEZ.products).forEach(function (id) { families[id.replace(/-\d+$/, '')] = true; });
-    var nProducts = Object.keys(families).length;
-    viewer.querySelector('[data-live-products]').textContent = nProducts + ' products';
-    viewer.querySelector('[data-live-products-count]').textContent = nProducts;
-  }
 
   // ✕ on the checkout box hides it; the bag button at the bottom brings it back
   var productBox = viewer.querySelector('[data-live-product]');
@@ -1178,11 +1170,13 @@ var linkedSection = (function () {
     { id: 'shampoo-1', cat: 'ala', title: '[Ala Carte] Keratin Treatment Shampoo', img: 'shampoo.jpg' },
     { id: 'mask-1', cat: 'ala', title: '[Ala Carte] Keratin Treatment Mask', img: 'mask.jpg' },
     { id: 'tonic-1', cat: 'ala', title: '[Ala Carte] Root Booster Hair Tonic', img: 'tonic.jpg' },
-    { id: 'aqua-1', cat: 'ala', title: '[Ala Carte] Aqua Base Styling Hydration', src: 'assets/products/aqua-1.png', contain: true },
     { id: 'keratin-set', cat: 'combo', title: '[Combo 1] Keratin Treatment Combo', img: 'keratin-set.jpg' },
     { id: 'scalp-set', cat: 'combo', title: '[Combo 2] Scalp Treatment Combo', img: 'scalp-set.jpg' },
     { id: 'full-set', cat: 'combo', title: '[Combo 3] Routine Treatment Combo', img: 'full-set.jpg' }
   ];
+  // "N products" on Visit Shop and the bag badge: the products in this shop list
+  viewer.querySelector('[data-live-products]').textContent = SHOP_ITEMS.length + ' products';
+  viewer.querySelector('[data-live-products-count]').textContent = SHOP_ITEMS.length;
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
