@@ -94,7 +94,7 @@ var shops = {
 // The shop books `courier` through EasyParcel; if it can't take a parcel, the cheapest other courier.
 // Abroad the buyer pays EasyParcel's rate, and if EasyParcel can't be reached is asked to try again.
 var shipping = {
-  flat: { west: 800, east: 1500 },
+  flat: { west: 600, east: 1500 },
   courier: 'J&T Express'
 };
 

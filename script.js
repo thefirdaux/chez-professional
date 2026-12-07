@@ -1747,7 +1747,7 @@ var linkedSection = (function () {
     { q: [W.ship, W.east], a: 'Pos ke Sabah, Sarawak dan Labuan: RM15 satu pesanan, sampai dalam 3 hingga 7 hari bekerja 📦' },
     { q: [W.east], a: 'Ya, kami hantar ke Sabah, Sarawak dan Labuan. Pos RM15 satu pesanan, 3 hingga 7 hari bekerja.' },
     { q: [W.abroad], a: 'Buat masa ini kami hanya hantar dalam Malaysia. Singapura dan Brunei akan dibuka tidak lama lagi.' },
-    { q: [W.ship], a: 'Kos pos satu kadar setiap pesanan:\n• Semenanjung: RM8 (1 hingga 3 hari bekerja)\n• Sabah, Sarawak, Labuan: RM15 (3 hingga 7 hari bekerja)\nPesanan dipos dalam 1 hingga 2 hari bekerja selepas bayaran disahkan, melalui J&T Express.' },
+    { q: [W.ship], a: 'Kos pos satu kadar setiap pesanan:\n• Semenanjung: RM6 (1 hingga 3 hari bekerja)\n• Sabah, Sarawak, Labuan: RM15 (3 hingga 7 hari bekerja)\nPesanan dipos dalam 1 hingga 2 hari bekerja selepas bayaran disahkan, melalui J&T Express.' },
     { q: [W.pay], a: 'Bayaran online melalui FPX (online banking) atau DuitNow QR, diproses oleh CHIP. Caj pemprosesan RM1 setiap pesanan. Buat masa ini tiada COD.' },
     { q: [W.voucher], a: 'Guna kod HELLOCHEZ semasa checkout untuk potongan RM3 🎉' },
     { q: [W.track], a: 'Pesanan dipos dalam 1 hingga 2 hari bekerja selepas bayaran disahkan. Untuk semak status pesanan, WhatsApp pasukan kami dengan nombor pesanan anda: ' + WHATSAPP },
