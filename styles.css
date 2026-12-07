@@ -3874,3 +3874,7 @@ html.is-live-open { overflow: hidden; }
 .lp-live .lp-live__meter.is-on { animation: lp-live-meter-in .25s ease; }
 @keyframes lp-live-meter-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 .lp-live .lp-live__host-text.is-liking small:not(.lp-live__meter) { display: none; }
+/* Floating live video: a little smaller (was 96 x 150) */
+.lp-livepip:not(.is-mini) { width: 80px; }
+.lp-livepip__open { width: 80px; height: 125px; border-radius: 12px; }
+.lp-livepip__watch { padding: 14px 0 5px; font-size: 11px; line-height: 14px; }
