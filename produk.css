@@ -246,10 +246,12 @@
 /* Sheet: orange discount label (as in the Figma), quantity stepper */
 .pd-sheet .kd-off { padding: 2px 8px; border-radius: 8px; background: var(--kd-orange); color: #fff; font-size: 12px; line-height: 15px; font-weight: 700; }
 .pd-sheet .pd-choices { margin-top: 32px; }
-.pd-stepper-row { display: flex; align-items: center; justify-content: space-between; margin-top: 24px; }
-.pd-stepper-row__label { font-size: 14px; line-height: 20px; letter-spacing: -0.224px; }
-.pd-stepper { display: flex; align-items: center; height: 36px; padding: 2px; border-radius: 99px; background: #f5ebe1; }
-.pd-stepper button { position: relative; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #fff; color: #000; }
-.pd-stepper button::after { content: ""; position: absolute; inset: -6px; }
-.pd-stepper button:disabled { background: transparent; color: #b8b0a8; cursor: default; }
-.pd-stepper output { min-width: 40px; font-size: 16px; line-height: 20px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
+.pd-stepper-row { display: flex; align-items: center; justify-content: space-between; margin-top: 20px; }
+.pd-stepper-row__label { font-size: 14px; line-height: 20px; font-weight: 700; letter-spacing: -0.224px; }
+/* TikTok Shop stepper: 112x36 box, 5pt corners, bare 16pt icons, 48pt number between two thin lines */
+.pd-stepper { display: flex; align-items: center; gap: 8px; height: 36px; padding: 8px; border-radius: 5px; background: #f5ebe1; }
+.pd-stepper button { position: relative; display: grid; place-items: center; width: 16px; height: 16px; padding: 0; background: none; color: #000; }
+.pd-stepper button svg { width: 16px; height: 16px; }
+.pd-stepper button::after { content: ""; position: absolute; inset: -10px; }
+.pd-stepper button:disabled { color: rgba(0, 0, 0, 0.3); cursor: default; }
+.pd-stepper output { width: 48px; border-left: 1px solid #fff; border-right: 1px solid #fff; font-size: 15px; line-height: 20px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
