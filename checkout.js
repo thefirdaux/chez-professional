@@ -779,16 +779,47 @@
       li.appendChild(row);
       return li;
     }
-    var label = el('label', 'co-methods__opt');
+    // Card and GrabPay look like TikTok Shop: "Tambah Kad Kredit/Debit ›" and "GrabPay  Link ›".
+    // Card details and the GrabPay account are entered on CHIP's secure page, so a tap here just picks them.
+    var isCard = option.key === 'card';
+    var go = isCard ? 'card' : option.key === 'grabpay' ? 'link' : '';
+    var label = el('label', 'co-methods__opt' + (go ? ' has-go' : ''));
     var main2 = el('span', 'co-methods__main');
-    main2.appendChild(logoBox('co-methods__logo', option.logos, option.name));
-    main2.appendChild(el('span', 'co-methods__name', option.name));
+    if (isCard) {
+      var cardIcon = el('span', 'co-methods__logo co-methods__logo--card');
+      cardIcon.innerHTML = '<svg viewBox="0 0 24 16" width="22" height="15" aria-hidden="true"><rect x="0.75" y="0.75" width="22.5" height="14.5" rx="3" fill="#000"/><rect x="0.75" y="4" width="22.5" height="3" fill="#fff"/><rect x="14" y="10" width="6" height="2" rx="1" fill="#fff"/></svg>';
+      main2.appendChild(cardIcon);
+      var cardText = el('span', 'co-methods__text');
+      cardText.appendChild(el('span', 'co-methods__name', 'Tambah Kad Kredit/Debit'));
+      var brands = el('span', 'co-methods__brands');
+      option.logos.forEach(function (src) {
+        var img = el('img');
+        img.src = src;
+        img.alt = '';
+        img.loading = 'lazy';
+        img.addEventListener('error', function () { img.parentNode.removeChild(img); });
+        brands.appendChild(img);
+      });
+      cardText.appendChild(brands);
+      cardText.appendChild(el('span', 'co-methods__sub co-methods__when-picked', 'Butiran kad diisi di halaman pembayaran CHIP yang selamat'));
+      main2.appendChild(cardText);
+    } else {
+      main2.appendChild(logoBox('co-methods__logo', option.logos, option.name));
+      main2.appendChild(el('span', 'co-methods__name', option.name));
+    }
     label.appendChild(main2);
+    if (go) {
+      var goMark = el('span', 'co-methods__go', go === 'link' ? 'Link' : '');
+      goMark.setAttribute('aria-hidden', 'true');
+      goMark.insertAdjacentHTML('beforeend', '<svg class="co-methods__chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 12L10 8L6 4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+      label.appendChild(goMark);
+    }
     var radio = el('input', 'co-radio');
     radio.type = 'radio';
     radio.name = group;
     radio.value = option.key;
     radio.checked = option.key === method;
+    if (isCard) radio.setAttribute('aria-label', 'Kad Kredit/Debit');
     radio.addEventListener('change', function () {
       pickMethod(option.key);
       if (group === 'pay-method-all') {
