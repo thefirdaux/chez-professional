@@ -15,8 +15,10 @@ a { color: inherit; }
   --kd-bg: #f7f7f8;
 }
 
+/* Cream behind the page too: iPhone Safari takes the status bar colour from it */
+html { background-color: #fdedde; }
 .kd {
-  background: #efeff1;
+  background: #fdedde;
   color: #000;
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
   font-size: 14px;
