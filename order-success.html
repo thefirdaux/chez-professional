@@ -130,7 +130,13 @@
               var status = result && result.status;
               if (status === 'paid') {
                 show('paid');
-                try { localStorage.setItem('chez-cart', '[]'); } catch (e) { /* ignore */ }
+                // drop what was paid for; items unticked on the cart page stay in the cart
+                try {
+                  var skipIds = JSON.parse(localStorage.getItem('chez-cart-skip')) || [];
+                  var rest = (JSON.parse(localStorage.getItem('chez-cart')) || []).filter(function (item) { return skipIds.indexOf(item.id) !== -1; });
+                  localStorage.setItem('chez-cart', JSON.stringify(rest));
+                  localStorage.setItem('chez-cart-skip', '[]');
+                } catch (e) { /* ignore */ }
                 // Meta Pixel (assets/pixel.js): one Purchase per order, only once CHIP has confirmed
                 // the payment, for the total paid in MYR. The order number lets Meta drop a repeat.
                 if (window.chezPixel) {

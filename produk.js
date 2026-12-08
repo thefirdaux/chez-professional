@@ -397,7 +397,7 @@
     if (!sheet.hidden) { state.id = pend.id; state.qty = pend.qty; draw(); }  // the bar then shows the chosen option x quantity
   }
   // TikTok-style: a round picture of the chosen option flies in an arc from the sheet to the cart at the top, then the cart bumps
-  var topCart = $('.pd-top a[href="checkout.html"]');
+  var topCart = $('.pd-top a[href="troli.html"]');
   function bumpCart() {
     if (topCart.animate) topCart.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 350, easing: 'ease-out' });
   }

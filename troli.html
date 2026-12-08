@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="noindex">
+  <meta name="format-detection" content="telephone=no">
+  <title>Troli | Kedai Rasmi Chez Professional</title>
+  <link rel="icon" href="/favicon.ico?v=4249fffb" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=cb1b552d">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=1056d844">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=9d50453a">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="kedai.css?v=9">
+  <link rel="stylesheet" href="troli.css?v=c619de73">
+</head>
+<body class="kd tr">
+  <!-- Cart page (Figma KBER3ux7m14QvOIiLf3U9D, node 348:796). Filled by troli.js from cart.js, products.js and shop-data.js. -->
+  <div class="kd-page tr-page">
+    <header class="tr-top">
+      <a class="tr-top__btn" href="/kedai" data-back aria-label="Kembali">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 18L9 12L15 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <h1 class="tr-title">Troli <span data-title-count></span></h1>
+      <button class="tr-top__btn" type="button" data-delete aria-label="Buang item yang ditanda">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 21H18V7H6V21ZM19 4H15.5L14.5 3H9.5L8.5 4H5V6H19V4Z" fill="currentColor"/></svg>
+      </button>
+    </header>
+
+    <main>
+      <ul class="tr-list" data-list aria-label="Item dalam troli"></ul>
+
+      <div class="tr-empty" data-empty hidden>
+        <p class="tr-empty__title">Troli anda kosong</p>
+        <p class="tr-empty__text">Pilih produk penjagaan rambut kegemaran anda di Kedai Rasmi.</p>
+        <a class="tr-empty__btn" href="/kedai">Beli-belah sekarang</a>
+      </div>
+    </main>
+
+    <div class="tr-foot" data-foot>
+      <p class="tr-save" data-save hidden>
+        <svg viewBox="0 0 15.3 11.49" width="16" height="12" aria-hidden="true"><path d="M14.65.65v10.19H.65V7.65a1.91 1.91 0 0 0 0-3.81V.65h14Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="square"/><path d="M5.1 3.2h1.28M5.1 5.74h1.28M5.1 8.29h1.28" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+        <span data-save-text></span>
+      </p>
+      <div class="tr-bar">
+        <label class="tr-all">
+          <input class="tr-check" type="checkbox" data-all>
+          <span>Semua</span>
+        </label>
+        <div class="tr-sum">
+          <p class="tr-sum__total" data-total></p>
+          <p class="tr-sum__ship">Tidak termasuk penghantaran</p>
+          <p class="tr-sum__off" data-off></p>
+        </div>
+        <a class="tr-go" href="checkout.html" data-go>Checkout</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="kd-toast tr-toast" role="status" aria-live="polite" data-toast hidden></div>
+
+  <script src="assets/pixel.js?v=80a0e52f" defer></script>
+  <script type="module" src="products.js?v=b959bd25"></script>
+  <script type="module" src="cart.js?v=fc6884e9"></script>
+  <script type="module" src="shop-data.js?v=fed50855"></script>
+  <script type="module" src="troli.js?v=b03247f3"></script>
+  <script src="assets/track.js?v=8b8cd4fc" defer></script>
+</body>
+</html>

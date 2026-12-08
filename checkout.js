@@ -7,7 +7,15 @@
  */
 (function () {
   var CHEZ = window.CHEZ;
-  var cart = CHEZ.cart;
+  // Checkout works on the items ticked on the cart page (troli.html); unticked ones stay in the cart
+  var allCart = CHEZ.cart;
+  var cart = {
+    items: allCart.picked,
+    count: function () { return allCart.picked().reduce(function (n, item) { return n + item.qty; }, 0); },
+    subtotal: allCart.pickedSubtotal,
+    renderList: function (list) { allCart.renderList(list, true); },
+    clear: allCart.clearPicked
+  };
   var rm = CHEZ.formatRM;
   var SAVED_KEY = 'chez-customer';
   var demo = true;

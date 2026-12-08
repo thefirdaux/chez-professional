@@ -4,6 +4,8 @@
  */
 (function () {
   var KEY = 'chez-cart';
+  // Items the buyer unticked on the cart page (troli.html): they stay in the cart but are not paid for at checkout
+  var SKIP_KEY = 'chez-cart-skip';
   var MAX_QTY = 20;
   var products = window.CHEZ.products;
 
@@ -28,6 +30,36 @@
 
   var memory = read();
 
+  function readSkip() {
+    try { return JSON.parse(localStorage.getItem(SKIP_KEY)) || []; } catch (e) { return []; }
+  }
+  var skip = readSkip();
+  function writeSkip(list) {
+    skip = list;
+    try { localStorage.setItem(SKIP_KEY, JSON.stringify(list)); } catch (e) { /* storage blocked */ }
+  }
+  function isPicked(id) { return skip.indexOf(id) === -1; }
+  // tick or untick one item (or every item with id '*')
+  function setPicked(id, on) {
+    var ids = id === '*' ? memory.map(function (item) { return item.id; }) : [id];
+    var list = skip.filter(function (s) { return ids.indexOf(s) === -1; });
+    if (!on) list = list.concat(ids);
+    writeSkip(list);
+    document.dispatchEvent(new CustomEvent('cart:change', { detail: { items: items() } }));
+  }
+  function picked() {
+    return memory.filter(function (item) { return isPicked(item.id); });
+  }
+  function pickedSubtotal() {
+    return picked().reduce(function (sum, item) { return sum + products[item.id].price * item.qty; }, 0);
+  }
+  // after paying: drop what was bought, keep the unticked items
+  function clearPicked() {
+    var rest = memory.filter(function (item) { return !isPicked(item.id); });
+    writeSkip([]);
+    write(rest);
+  }
+
   function items() {
     return memory.slice();
   }
@@ -38,6 +70,7 @@
 
   function add(id, qty) {
     if (!products[id]) return;
+    if (!isPicked(id)) writeSkip(skip.filter(function (s) { return s !== id; }));
     var list = items();
     var existing = list.filter(function (item) { return item.id === id; })[0];
     if (existing) existing.qty = clampQty(existing.qty + (qty || 1));
@@ -69,8 +102,9 @@
 
   // Keep tabs in sync when the cart changes in another tab
   window.addEventListener('storage', function (event) {
-    if (event.key !== KEY) return;
+    if (event.key !== KEY && event.key !== SKIP_KEY) return;
     memory = read();
+    skip = readSkip();
     document.dispatchEvent(new CustomEvent('cart:change', { detail: { items: items() } }));
   });
 
@@ -82,10 +116,10 @@
   }
 
   // Cart rows with quantity controls, used by the cart sheet and the checkout page
-  function renderList(list) {
+  function renderList(list, onlyPicked) {
     var formatRM = window.CHEZ.formatRM;
     list.textContent = '';
-    items().forEach(function (item) {
+    (onlyPicked ? picked() : items()).forEach(function (item) {
       var product = products[item.id];
       var row = el('li', 'cart-item');
       var img = el('img', 'cart-item__image');
@@ -144,5 +178,6 @@
   document.addEventListener('DOMContentLoaded', updateBadges);
   if (document.readyState !== 'loading') updateBadges();
 
-  window.CHEZ.cart = { items: items, add: add, setQty: setQty, remove: remove, clear: clear, count: count, subtotal: subtotal, renderList: renderList, MAX_QTY: MAX_QTY };
+  window.CHEZ.cart = { items: items, add: add, setQty: setQty, remove: remove, clear: clear, count: count, subtotal: subtotal, renderList: renderList, MAX_QTY: MAX_QTY,
+    isPicked: isPicked, setPicked: setPicked, picked: picked, pickedSubtotal: pickedSubtotal, clearPicked: clearPicked };
 })();
