@@ -94,6 +94,7 @@
 .co-methods__list li:last-child .co-methods__opt { border-bottom: 0; }
 .co-methods__list li[hidden] { display: none; }
 .co-methods__logo { flex: none; display: flex; align-items: center; justify-content: center; gap: 2px; width: 40px; height: 28px; padding: 3px; border: 1px solid #ebebeb; border-radius: 4px; background: #fff; }
+.co-methods__logo { color: #3c4043; font-size: 10px; line-height: 1; font-weight: 600; text-align: center; white-space: nowrap; }
 .co-methods__logo img { width: auto; max-width: 100%; height: 100%; object-fit: contain; }
 .co-methods__logo.is-two img { max-width: 50%; }
 .co-methods__text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }

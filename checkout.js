@@ -716,7 +716,11 @@
         img.src = src;
         img.alt = '';
         img.loading = 'lazy';
-        img.addEventListener('error', function () { img.remove(); });
+        img.addEventListener('error', function () {
+          img.parentNode.removeChild(img);
+          // no logo at all: a short name instead of an empty box
+          if (!logo.querySelector('img') && !logo.textContent) logo.textContent = option.name.replace('Google ', 'G ').replace('Apple ', '').split(' (')[0];
+        });
         logo.appendChild(img);
       });
       label.appendChild(logo);
