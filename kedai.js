@@ -139,8 +139,8 @@
     add.type = 'button';
     add.setAttribute('aria-label', 'Pilih pilihan ' + item.name);
     add.innerHTML = CART_SVG;
-    // like TikTok Shop: the cart button takes the buyer to the product page to pick option and quantity
-    add.addEventListener('click', function () { window.location.href = SHOP.url(item); });
+    // like TikTok Shop: the cart button opens the product page with the add-to-cart sheet up, to pick option and quantity
+    add.addEventListener('click', function () { window.location.href = SHOP.url(item) + '#troli'; });
     foot.appendChild(add);
     body.appendChild(foot);
     li.appendChild(body);

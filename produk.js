@@ -234,15 +234,10 @@
     foot.appendChild(price);
     var addBtn = el('button', 'kd-add');
     addBtn.type = 'button';
-    addBtn.setAttribute('aria-label', 'Tambah ' + i.name + ' ke troli');
+    addBtn.setAttribute('aria-label', 'Pilih pilihan ' + i.name);
     addBtn.innerHTML = CART_SVG;
-    addBtn.addEventListener('click', function () {
-      cart.add(i.id, 1);
-      if (window.chezPixel) window.chezPixel('AddToCart', { content_ids: [i.id], content_name: p.name + ' (' + p.size + ')', content_type: 'product', contents: [{ id: i.id, quantity: 1 }], value: p.price / 100, currency: 'MYR' });
-      addBtn.classList.add('is-added');
-      setTimeout(function () { addBtn.classList.remove('is-added'); }, 900);
-      showToast(cleanName(i.name) + ' ditambah ke troli', true);
-    });
+    // like the Kedai page: open that product with its add-to-cart sheet already up
+    addBtn.addEventListener('click', function () { window.location.href = SHOP.url(i) + '#troli'; });
     foot.appendChild(addBtn);
     body.appendChild(foot);
     li.appendChild(body);
@@ -524,4 +519,10 @@
 
   draw();
   pixel('ViewContent', state);
+
+  // Arrived from a card's cart button (/produk?p=…#troli): open the add-to-cart sheet straight away
+  if (location.hash === '#troli') {
+    history.replaceState(null, '', location.pathname + location.search);
+    openSheet('cart');
+  }
 })();
