@@ -521,8 +521,10 @@
   pixel('ViewContent', state);
 
   // Arrived from a card's cart button (/produk?p=…#troli): open the add-to-cart sheet straight away
-  if (location.hash === '#troli') {
+  // ...or from a "Beli Sekarang" button (#beli): open the sheet with only Beli sekarang
+  if (location.hash === '#troli' || location.hash === '#beli') {
+    var mode = location.hash === '#beli' ? 'buy' : 'cart';
     history.replaceState(null, '', location.pathname + location.search);
-    openSheet('cart');
+    openSheet(mode);
   }
 })();

@@ -48,19 +48,13 @@
     if (p) node.textContent = 'RM' + Math.round(p.price / 100);
   });
 
-  function pixelAdd(id) {
-    var p = products[id];
-    if (window.chezPixel) window.chezPixel('AddToCart', { content_ids: [id], content_name: p.name + ' (' + p.size + ')', content_type: 'product', contents: [{ id: id, quantity: 1 }], value: p.price / 100, currency: 'MYR' });
-  }
-
-  // "Beli Sekarang" buttons: add the product, then go straight to checkout
+  // "Beli Sekarang" buttons: open that product with the Beli sekarang sheet up (pick option and quantity, then checkout)
   document.querySelectorAll('[data-buy]').forEach(function (button) {
     button.addEventListener('click', function () {
       var id = button.getAttribute('data-buy');
-      if (!products[id]) return;
-      cart.add(id, 1);
-      pixelAdd(id);
-      window.location.href = 'checkout.html';
+      var item = ITEMS.filter(function (i) { return i.variants.indexOf(id) !== -1; })[0];
+      if (!item) return;
+      window.location.href = SHOP.url(item) + '#beli';
     });
   });
 
