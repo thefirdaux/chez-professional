@@ -51,50 +51,33 @@
   if (item.variants.length > 1) {
     item.variants.slice(1).forEach(function (id) { shots.push({ src: SHOP.variantImg(item, id), alt: title + ', ' + optLabel(id) }); });
   }
-  var productCount = shots.length;
-  reviews.forEach(function (r) { shots.push({ src: r.src, alt: 'Foto pembeli ' + r.name, buyer: true }); });
+  // the lifestyle photo (square) joins the gallery; wide or tall pictures stay in the description
+  (item.pics || []).filter(function (src) { return /card-/.test(src); }).slice(0, 1).forEach(function (src) { shots.push({ src: src, alt: title }); });
   shots.forEach(function (s, i) {
-    var fig = el('figure', 'pd-shot' + (s.buyer ? ' pd-shot--buyer' : ''));
+    var fig = el('figure', 'pd-shot');
     var img = el('img');
     img.src = s.src;
     img.alt = s.alt;
     img.width = 600; img.height = 600;
     if (i > 0) img.loading = 'lazy';
     fig.appendChild(img);
-    if (s.buyer) fig.appendChild(el('figcaption', '', 'Foto pembeli'));
     gallery.appendChild(fig);
   });
   var count = $('[data-gal-count]');
-  var buyerBtn = $('[data-gal-buyer-btn]');
-  if (reviews.length) buyerBtn.textContent = 'Foto pembeli (' + reviews.length + ')';
-  else buyerBtn.parentNode.hidden = true;
-
-  function galIndex() { return Math.round(gallery.scrollLeft / gallery.clientWidth); }
   function galUpdate() {
-    var i = galIndex();
-    count.textContent = (i + 1) + '/' + shots.length;
-    $$('[data-gal-jump]').forEach(function (b) {
-      var onBuyer = i >= productCount;
-      b.setAttribute('aria-pressed', String((b.getAttribute('data-gal-jump') === 'buyer') === onBuyer));
-    });
+    count.textContent = (Math.round(gallery.scrollLeft / gallery.clientWidth) + 1) + '/' + shots.length;
   }
   gallery.addEventListener('scroll', function () { window.requestAnimationFrame(galUpdate); }, { passive: true });
-  $$('[data-gal-jump]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      var to = b.getAttribute('data-gal-jump') === 'buyer' ? productCount : 0;
-      gallery.scrollTo({ left: to * gallery.clientWidth, behavior: 'smooth' });
-    });
-  });
   galUpdate();
 
   // ---------- Name, rating, promo ----------
   $('[data-name]').textContent = title;
   var meta = $('[data-meta]');
   var bits = [];
-  if (item.rating) bits.push('<span class="pd-star">★</span> ' + item.rating);
+  if (item.rating) bits.push('<b>' + item.rating + '</b> <span class="pd-star">★</span>');
+  if (reviews.length) bits.push('<a href="#ulasan">' + reviews.length + ' ulasan</a>');
   if (base.sold) bits.push(base.sold + ' terjual');
-  if (reviews.length) bits.push('<a href="#pd-rev-title">' + reviews.length + ' ulasan</a>');
-  meta.innerHTML = 'Kedai rasmi' + (bits.length ? ' · ' + bits.join(' · ') : '');
+  meta.innerHTML = bits.join('<i class="pd-sep"></i>');
 
   var promo = $('[data-promo]');
   if (item.variants.length > 1) {
@@ -141,43 +124,117 @@
   });
 
   // ---------- Reviews ----------
+  var CAT_NAME = { spray: 'Leave In Keratin Spray', shampoo: 'Keratin Treatment Shampoo', mask: 'Keratin Treatment Mask', tonic: 'Root Booster Hair Tonic' };
   if (reviews.length) {
     $('[data-reviews]').hidden = false;
-    $('[data-rev-title]').textContent = 'Ulasan pembeli (' + reviews.length + ')';
+    $('[data-score]').innerHTML = (item.rating ? '<b>' + item.rating + '</b> <span class="pd-star">★</span> · ' : '') + reviews.length + ' ulasan bergambar';
+    var picRow = $('[data-rev-pics]');
     var list = $('[data-rev-list]');
-    reviews.forEach(function (r) {
+    reviews.forEach(function (r, i) {
+      var pic = el('li');
+      var pb = el('button', 'pd-rev-pic');
+      pb.type = 'button';
+      pb.setAttribute('aria-label', 'Lihat ulasan ' + r.name);
+      var pimg = el('img');
+      pimg.src = r.src; pimg.alt = ''; pimg.width = 88; pimg.height = 88; pimg.loading = 'lazy';
+      pb.appendChild(pimg);
+      pic.appendChild(pb);
+      picRow.appendChild(pic);
+
       var li = el('li', 'pd-rev');
-      var head = el('p', 'pd-rev__who');
-      head.appendChild(el('b', '', r.name));
-      head.appendChild(document.createTextNode(' · Disahkan · TikTok Shop'));
+      if (i >= 3) li.hidden = true;
+      var head = el('div', 'pd-rev__head');
+      head.appendChild(el('span', 'pd-rev__avatar', Array.from(r.name)[0]));
+      var who = el('p', 'pd-rev__who');
+      who.appendChild(el('b', '', r.name));
+      who.appendChild(document.createTextNode(' · Pembelian disahkan'));
+      head.appendChild(who);
       li.appendChild(head);
       li.appendChild(el('p', 'pd-rev__stars', '★★★★★'));
-      li.appendChild(el('p', 'pd-rev__text', r.text));
+      var body = el('div', 'pd-rev__body');
+      var txt = el('div');
+      txt.appendChild(el('p', 'pd-rev__text', r.text));
+      if (item.cat === 'set') txt.appendChild(el('p', 'pd-rev__item', 'Item: ' + CAT_NAME[r.cat]));
+      txt.appendChild(el('p', 'pd-rev__item', 'TikTok Shop · MY'));
+      body.appendChild(txt);
       var img = el('img', 'pd-rev__img');
-      img.src = r.src; img.alt = 'Gambar daripada ' + r.name; img.width = 120; img.height = 160; img.loading = 'lazy';
-      li.appendChild(img);
+      img.src = r.src; img.alt = 'Gambar daripada ' + r.name; img.width = 72; img.height = 72; img.loading = 'lazy';
+      body.appendChild(img);
+      li.appendChild(body);
       list.appendChild(li);
+
+      pb.addEventListener('click', function () {
+        li.hidden = false;
+        li.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        li.classList.add('is-flash');
+        setTimeout(function () { li.classList.remove('is-flash'); }, 1200);
+      });
     });
+    var revMore = $('[data-rev-more]');
+    if (reviews.length > 3) {
+      revMore.hidden = false;
+      revMore.addEventListener('click', function () {
+        $$('.pd-rev', list).forEach(function (li) { li.hidden = false; });
+        revMore.hidden = true;
+      });
+    }
   }
 
-  // ---------- Anda mungkin suka ----------
+  // Description pictures, stacked like a TikTok Shop description
+  var descPics = $('[data-desc-pics]');
+  (item.pics || []).forEach(function (src) {
+    var img = el('img');
+    img.src = src; img.alt = ''; img.loading = 'lazy';
+    descPics.appendChild(img);
+  });
+
+  // ---------- Lagi dari Chez Professional (same cards as the Kedai page) ----------
+  var CART_SVG = '<svg viewBox="0 0 17 17" width="17" height="17" aria-hidden="true"><path d="M1.56 2.55h1.91l1.7 8h7.93l1.42-5.38" fill="none" stroke="currentColor" stroke-width="1.42" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.92 3.19v4.25M7.79 5.31h4.25" fill="none" stroke="currentColor" stroke-width="1.42" stroke-linecap="round"/><circle cx="6.38" cy="13.88" r="1.2" fill="currentColor"/><circle cx="12.04" cy="13.88" r="1.2" fill="currentColor"/></svg>';
   var like = $('[data-like]');
   SHOP.items.filter(function (i) { return i !== item; }).forEach(function (i) {
     var p = products[i.id];
-    var li = el('li', 'pd-like-item');
-    var a = el('a');
-    a.href = SHOP.url(i);
-    var pic = el('div', 'pd-like__pic');
-    var img = el('img');
-    img.src = 'assets/shop/' + i.img + '.jpg?v=1'; img.alt = ''; img.width = 150; img.height = 150; img.loading = 'lazy';
-    pic.appendChild(img);
-    if (p.was) pic.appendChild(el('span', 'kd-set__off', '-' + offPct(p) + '%'));
-    a.appendChild(pic);
-    a.appendChild(el('p', 'kd-set__name', i.name));
-    var price = el('p', 'kd-set__price');
+    var li = el('li', 'kd-item');
+    var link = el('a', 'kd-item__link');
+    link.href = SHOP.url(i);
+    var img = el('img', 'kd-item__img');
+    img.src = 'assets/shop/' + i.img + '.jpg?v=1'; img.alt = i.name; img.width = 189; img.height = 189; img.loading = 'lazy';
+    link.appendChild(img);
+    li.appendChild(link);
+    var body = el('div', 'kd-item__body');
+    var name = el('a', 'kd-item__name', i.name);
+    name.href = SHOP.url(i);
+    name.style.textDecoration = 'none';
+    body.appendChild(name);
+    var tags = el('div', 'kd-tags');
+    if (p.was) tags.appendChild(el('span', 'kd-tag kd-tag--off', '-' + offPct(p) + '%'));
+    if (i.isNew) tags.appendChild(el('span', 'kd-tag kd-tag--new', 'Baru'));
+    tags.appendChild(el('span', 'kd-tag kd-tag--post', 'Pos RM6'));
+    body.appendChild(tags);
+    if (i.rating || p.sold) {
+      var bits2 = [];
+      if (i.rating) bits2.push('★ ' + i.rating);
+      if (p.sold) bits2.push(p.sold + ' terjual');
+      body.appendChild(el('p', 'kd-rate', bits2.join(' · ')));
+    }
+    var foot = el('div', 'kd-item__foot');
+    var price = el('p', 'kd-item__price');
     price.appendChild(priceNode(p.price));
-    a.appendChild(price);
-    li.appendChild(a);
+    if (p.was) price.appendChild(el('s', '', rm(p.was)));
+    foot.appendChild(price);
+    var addBtn = el('button', 'kd-add');
+    addBtn.type = 'button';
+    addBtn.setAttribute('aria-label', 'Tambah ' + i.name + ' ke troli');
+    addBtn.innerHTML = CART_SVG;
+    addBtn.addEventListener('click', function () {
+      cart.add(i.id, 1);
+      if (window.chezPixel) window.chezPixel('AddToCart', { content_ids: [i.id], content_name: p.name + ' (' + p.size + ')', content_type: 'product', contents: [{ id: i.id, quantity: 1 }], value: p.price / 100, currency: 'MYR' });
+      addBtn.classList.add('is-added');
+      setTimeout(function () { addBtn.classList.remove('is-added'); }, 900);
+      showToast(cleanName(i.name) + ' ditambah ke troli', true);
+    });
+    foot.appendChild(addBtn);
+    body.appendChild(foot);
+    li.appendChild(body);
     like.appendChild(li);
   });
 
@@ -208,7 +265,7 @@
     img.src = SHOP.variantImg(item, id); img.alt = ''; img.width = 32; img.height = 32;
     pics.appendChild(img);
   });
-  $('[data-opt-count]').textContent = item.variants.length > 1 ? item.variants.length + ' pilihan' : 'Kuantiti';
+  $('[data-opt-count]').textContent = item.variants.length > 1 ? 'Pilih pilihan' : 'Kuantiti';
 
   function draw() {
     var p = products[state.id];
@@ -220,7 +277,7 @@
     $('[data-was]').textContent = p.was ? rm(p.was) : '';
     $('[data-off]').textContent = off ? '-' + off + '%' : '';
     sizeCell.textContent = p.size;
-    $('[data-opt-current]').textContent = (item.variants.length > 1 ? optLabel(state.id) : p.size) + (state.qty > 1 ? ' · x' + state.qty : '');
+    $('[data-opt-current]').textContent = (item.variants.length > 1 ? optLabel(state.id) : 'x1') + (state.qty > 1 ? ' · x' + state.qty : '');
     // sheet
     $('[data-sheet-img]').src = SHOP.variantImg(item, state.id);
     var sp = $('[data-sheet-price]');
@@ -314,7 +371,7 @@
 
   var top = $('[data-top]');
   var mini = $('[data-mini]');
-  var buybox = $('[data-buybox]');
+  var buybox = $('.pd-name');
   function onScroll() {
     var past = buybox.getBoundingClientRect().bottom < top.offsetHeight;
     mini.hidden = !past;

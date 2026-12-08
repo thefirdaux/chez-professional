@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="kedai.css?v=9">
-  <link rel="stylesheet" href="produk.css?v=80b91f56">
+  <link rel="stylesheet" href="produk.css?v=340c2459">
 </head>
 <body class="kd pd">
   <!-- Product page, in the Kedai Rasmi style. Filled by produk.js from products.js and shop-data.js (?p=spray). -->
@@ -61,36 +61,44 @@
     </header>
 
     <main>
-      <!-- Photo gallery: product photos first, then buyers' photos -->
+      <!-- Photo gallery: swipe; buyers' photos are in the reviews -->
       <section class="pd-gallery" aria-label="Gambar produk">
         <div class="pd-gallery__track" data-gallery tabindex="0"></div>
-        <div class="pd-gallery__tabs" role="group" aria-label="Jenis gambar">
-          <button type="button" data-gal-jump="product" aria-pressed="true">Produk</button>
-          <button type="button" data-gal-jump="buyer" aria-pressed="false" data-gal-buyer-btn>Foto pembeli</button>
-        </div>
         <span class="pd-gallery__count" data-gal-count>1/1</span>
       </section>
 
-      <!-- Price, promo, name and rating -->
-      <section class="pd-card pd-buy" data-buybox>
-        <p class="pd-price-row">
+      <!-- Deal bar: price on the orange strip, TikTok Shop style -->
+      <section class="pd-deal" aria-label="Harga">
+        <p class="pd-deal__price">
           <span class="kd-off" data-off></span>
           <span class="pd-price" data-price></span>
           <s class="pd-was" data-was></s>
         </p>
+        <p class="pd-deal__tag">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Kedai Rasmi
+        </p>
+      </section>
+
+      <!-- Name, seller, rating, postage -->
+      <section class="pd-card pd-buy" data-buybox>
+        <h1 class="pd-name"><span class="pd-badge">Rasmi</span> <span data-name></span></h1>
+        <p class="pd-seller">Dijual oleh <a href="/kedai">Chez Professional</a></p>
+        <div class="pd-stats">
+          <p class="pd-meta" data-meta></p>
+          <p class="pd-ship">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 6h11v9H3zM14 9h4l3 3v3h-7M7.5 18.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm10 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            Pos RM6
+          </p>
+        </div>
         <p class="pd-promo" data-promo hidden></p>
-        <h1 class="pd-name" data-name></h1>
-        <p class="pd-meta" data-meta></p>
       </section>
 
       <!-- Options row: opens the options sheet -->
       <button class="pd-card pd-row pd-opts" type="button" data-open-sheet>
+        <span class="pd-row__title" data-opt-count>Pilih pilihan</span>
         <span class="pd-opts__pics" data-opt-pics></span>
-        <span class="pd-row__body">
-          <span class="pd-row__title" data-opt-count></span>
-          <span class="pd-row__sub" data-opt-current></span>
-        </span>
-        <span class="pd-row__go">Pilih <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="pd-row__go"><span data-opt-current></span> <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </button>
 
       <!-- Postage and buyer protection -->
@@ -113,43 +121,44 @@
         </a>
       </section>
 
-      <!-- Shop -->
-      <section class="pd-card pd-shop" aria-label="Kedai">
-        <img class="pd-shop__logo" src="assets/logo.png?v=ad0f70bf" alt="" width="44" height="44">
-        <span class="pd-row__body">
-          <span class="pd-shop__name">Chez Professional</span>
-          <span class="pd-row__sub">Kedai rasmi · 8 produk · ★ 4.8</span>
-        </span>
-        <a class="pd-shop__visit" href="/kedai">Lawat</a>
+      <!-- Customer reviews -->
+      <section class="pd-card pd-reviews" id="ulasan" aria-labelledby="pd-rev-title" data-reviews hidden>
+        <h2 class="kd-h2" id="pd-rev-title">Ulasan pelanggan</h2>
+        <p class="pd-score" data-score></p>
+        <p class="pd-sub-h">Foto daripada ulasan</p>
+        <ul class="pd-rev-pics" data-rev-pics></ul>
+        <ul class="pd-rev-list" data-rev-list></ul>
+        <button class="pd-more" type="button" data-rev-more hidden>Lihat lagi <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <p class="pd-info__note">Ulasan dan gambar sebenar pelanggan di TikTok Shop. Hasil berbeza mengikut individu.</p>
       </section>
 
-      <!-- Details -->
+      <!-- About this product -->
       <section class="pd-card pd-info" aria-labelledby="pd-info-title">
-        <h2 class="kd-h2" id="pd-info-title">Butiran produk</h2>
+        <h2 class="kd-h2" id="pd-info-title">Tentang produk ini</h2>
         <div class="pd-info__body" data-info>
           <dl class="pd-spec" data-spec></dl>
+          <h3 class="pd-info__h">Penerangan produk</h3>
           <p class="pd-info__text" data-desc></p>
           <h3 class="pd-info__h">Cara guna</h3>
           <p class="pd-info__text" data-how></p>
+          <div class="pd-info__pics" data-desc-pics></div>
           <p class="pd-info__note">Gambar produk untuk rujukan. Rupa sebenar mungkin sedikit berbeza. Hasil penggunaan berbeza mengikut individu.</p>
         </div>
         <button class="pd-more" type="button" data-info-more aria-expanded="false">Lihat lagi <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </section>
 
-      <!-- Reviews -->
-      <section class="pd-card pd-reviews" aria-labelledby="pd-rev-title" data-reviews hidden>
-        <div class="pd-head">
-          <h2 class="kd-h2" id="pd-rev-title" data-rev-title>Ulasan pembeli</h2>
-          <a class="pd-head__link" href="/#ulasan">Lihat semua ›</a>
+      <!-- More from the shop -->
+      <section class="pd-card pd-shopmore" aria-labelledby="pd-like-title">
+        <div class="pd-shop">
+          <img class="pd-shop__logo" src="assets/logo.png?v=ad0f70bf" alt="" width="44" height="44">
+          <span class="pd-row__body">
+            <span class="pd-shop__name">Chez Professional</span>
+            <span class="pd-row__sub">8 produk · ★ 4.8 · 12.1k terjual</span>
+          </span>
+          <a class="pd-shop__visit" href="/kedai">Lawat</a>
         </div>
-        <ul class="pd-rev-row" data-rev-list></ul>
-        <p class="pd-info__note">Ulasan dan gambar sebenar pelanggan di TikTok Shop. Hasil berbeza mengikut individu.</p>
-      </section>
-
-      <!-- More products -->
-      <section class="pd-card pd-like" aria-labelledby="pd-like-title">
-        <h2 class="kd-h2" id="pd-like-title">Anda mungkin suka</h2>
-        <ul class="pd-like-row" data-like></ul>
+        <h2 class="kd-h2 pd-shopmore__title" id="pd-like-title">Lagi dari Chez Professional</h2>
+        <ul class="kd-grid pd-grid" data-like></ul>
       </section>
     </main>
   </div>
@@ -205,8 +214,8 @@
   <script src="assets/pixel.js?v=80a0e52f" defer></script>
   <script type="module" src="products.js?v=b959bd25"></script>
   <script type="module" src="cart.js?v=ace76160"></script>
-  <script type="module" src="shop-data.js?v=6383d32e"></script>
-  <script type="module" src="produk.js?v=f4c034d5"></script>
+  <script type="module" src="shop-data.js?v=fed50855"></script>
+  <script type="module" src="produk.js?v=f4ba6448"></script>
   <script src="assets/track.js?v=8b8cd4fc" defer></script>
 </body>
 </html>
