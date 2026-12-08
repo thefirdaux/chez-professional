@@ -336,6 +336,10 @@
     $('[data-qty-out]').textContent = pend.qty;
     $('[data-qty-minus]').disabled = pend.qty <= 1;
     $('[data-qty-plus]').disabled = pend.qty >= 10;
+    // the buttons show what the buyer will pay: option price x quantity
+    var sum = rm(p.price * pend.qty);
+    $('.pd-sheet__cart', sheet).textContent = 'Tambah ke troli · ' + sum;
+    $('.pd-sheet__buy', sheet).textContent = 'Beli sekarang · ' + sum;
   }
 
   function openSheet(mode) {
