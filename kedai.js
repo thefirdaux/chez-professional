@@ -7,18 +7,9 @@
   var products = CHEZ.products;
   var cart = CHEZ.cart;
 
-  // Shop items, in "Popular" order. `link` is the product's section on the home page.
-  // `added` orders "Terbaru" (newest first); `sold` is the TikTok Shop count, as a number for "Terlaris".
-  var ITEMS = [
-    { id: 'spray-1', cat: 'spray', name: 'Leave In Keratin Spray 135ml', img: 'spray', link: '/keratin-spray', rating: '4.9', added: 3 },
-    { id: 'shampoo-1', cat: 'shampoo', name: 'Keratin Treatment Shampoo 280ml', img: 'shampoo', link: '/keratin-shampoo-mask', rating: '4.9', added: 1 },
-    { id: 'mask-1', cat: 'mask', name: 'Keratin Treatment Mask 280ml', img: 'mask', link: '/keratin-shampoo-mask', rating: '4.9', added: 2 },
-    { id: 'tonic-1', cat: 'tonic', name: 'Root Booster Hair Tonic 135ml', img: 'tonic', link: '/hair-tonic', rating: '4.9', added: 4 },
-    { id: 'aqua-1', cat: 'aqua', name: 'Aqua Base Styling Hydration', img: 'aqua', link: '/aqua-base', added: 5, isNew: true },
-    { id: 'keratin-set', cat: 'set', name: '[Combo 1] Keratin Treatment Set', img: 'set-keratin', link: '/combos', added: 6 },
-    { id: 'scalp-set', cat: 'set', name: '[Combo 2] Scalp Treatment Set', img: 'set-scalp', link: '/combos', added: 7 },
-    { id: 'full-set', cat: 'set', name: '[Combo 3] 4 Routine Treatment Set', img: 'set-full', link: '/combos', added: 8 }
-  ];
+  // Shop items and their product page links come from shop-data.js
+  var SHOP = window.CHEZ_SHOP;
+  var ITEMS = SHOP.items;
   var IMG_V = '?v=1';
 
   function el(tag, className, text) {
@@ -105,7 +96,7 @@
     var p = products[item.id];
     var li = el('li', 'kd-set');
     var a = el('a');
-    a.href = item.link;
+    a.href = SHOP.url(item);
     var pic = el('div', 'kd-set__pic');
     var img = el('img');
     img.src = 'assets/shop/' + item.img + '.jpg' + IMG_V;
@@ -135,7 +126,7 @@
     var p = products[item.id];
     var li = el('li', 'kd-item');
     var link = el('a', 'kd-item__link');
-    link.href = item.link;
+    link.href = SHOP.url(item);
     var img = el('img', 'kd-item__img');
     img.src = 'assets/shop/' + item.img + '.jpg' + IMG_V;
     img.alt = item.name;
@@ -145,7 +136,7 @@
 
     var body = el('div', 'kd-item__body');
     var name = el('a', 'kd-item__name', item.name);
-    name.href = item.link;
+    name.href = SHOP.url(item);
     name.style.textDecoration = 'none';
     body.appendChild(name);
 

@@ -1,0 +1,147 @@
+/* Product page: builds on kedai.css (colours, header icons, tags, prices, toast) */
+
+.pd { padding-bottom: calc(env(safe-area-inset-bottom) + 72px); }
+.pd-page { background: var(--kd-bg); }
+.pd-locked, .pd-locked body { overflow: hidden; }
+
+/* ---------- Header ---------- */
+.pd-top { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: calc(env(safe-area-inset-top) + 12px) 16px 12px 6px; background: #fdedde; transition: box-shadow 0.2s ease; }
+.pd-top.is-stuck { box-shadow: 0 1px 0 rgba(0, 0, 0, 0.06), 0 6px 16px rgba(0, 0, 0, 0.05); }
+.pd-back { position: relative; flex: none; display: grid; place-items: center; width: 36px; height: 36px; color: #070708; }
+.pd-search { text-decoration: none; background: rgba(255, 255, 255, 0.6); font-size: 14px; }
+.pd-search span { flex: 1; color: #000; }
+.pd-top.is-mini .pd-search { display: none; }
+.pd-mini { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
+.pd-mini[hidden] { display: none; }
+.pd-mini__img { flex: none; width: 36px; height: 36px; border-radius: 8px; object-fit: cover; }
+.pd-mini__name { flex: 1; min-width: 0; overflow: hidden; font-size: 14px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
+.pd-mini__price { flex: none; color: var(--kd-orange); font-size: 14px; font-weight: 700; }
+.pd-mini__buy { flex: none; padding: 7px 14px; border-radius: 99px; background: var(--kd-orange); color: #fff; font-size: 13px; font-weight: 600; }
+.pd-top.is-mini .kd-icons { gap: 12px; }
+.pd-top.is-mini [data-share], .pd-top.is-mini .kd-more { display: none; }
+
+/* ---------- Gallery ---------- */
+.pd-gallery { position: relative; background: #fdedde; }
+.pd-gallery__track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; outline: none; }
+.pd-gallery__track::-webkit-scrollbar { display: none; }
+.pd-shot { position: relative; flex: none; width: 100%; aspect-ratio: 1; margin: 0; scroll-snap-align: start; background: #fdedde; }
+.pd-shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pd-shot--buyer { background: #1a1a1a; }
+.pd-shot--buyer img { object-fit: contain; }
+.pd-shot figcaption { position: absolute; top: 12px; left: 12px; padding: 4px 10px; border-radius: 99px; background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 12px; font-weight: 600; }
+.pd-gallery__tabs { position: absolute; left: 50%; bottom: 14px; display: flex; padding: 3px; border-radius: 99px; background: rgba(255, 255, 255, 0.85); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); transform: translateX(-50%); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.pd-gallery__tabs[hidden] { display: none; }
+.pd-gallery__tabs button { padding: 6px 14px; border-radius: 99px; color: #000; font-size: 13px; line-height: 16px; white-space: nowrap; }
+.pd-gallery__tabs button[aria-pressed="true"] { background: #000; color: #fff; font-weight: 600; }
+.pd-gallery__count { position: absolute; right: 12px; bottom: 18px; padding: 3px 9px; border-radius: 99px; background: rgba(0, 0, 0, 0.45); color: #fff; font-size: 12px; line-height: 15px; font-variant-numeric: tabular-nums; }
+
+/* ---------- White cards ---------- */
+.pd-card { display: block; width: 100%; margin-top: 8px; padding: 16px; background: #fff; text-align: left; }
+.pd-buy { margin-top: 0; border-radius: 0 0 20px 20px; }
+.pd-price-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+.pd-price-row .kd-off { align-self: center; }
+.pd-price .kd-price { font-size: 28px; line-height: 32px; }
+.pd-price .kd-price small { font-size: 15px; }
+.pd-was { color: var(--kd-grey); font-size: 14px; }
+.pd-promo { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: #fff3ea; color: #000; font-size: 13px; line-height: 19px; }
+.pd-promo b { color: var(--kd-orange); }
+.pd-name { margin-top: 12px; font-size: 18px; line-height: 25px; font-weight: 600; letter-spacing: -0.01em; }
+.pd-meta { margin-top: 8px; color: var(--kd-grey); font-size: 13px; line-height: 18px; }
+.pd-meta a { color: var(--kd-orange); font-weight: 600; text-decoration: none; }
+.pd-star { color: #ffb800; }
+
+/* Rows with an icon, a title and a line under it */
+.pd-row { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
+.pd-row__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pd-row__title { font-size: 14px; line-height: 19px; font-weight: 600; }
+.pd-row__title b { color: #00886e; }
+.pd-row__sub { color: var(--kd-grey); font-size: 12px; line-height: 16px; }
+.pd-row__icon { flex: none; color: var(--kd-orange); }
+.pd-row__chev { flex: none; color: #c5c6cb; }
+.pd-row__go { flex: none; display: flex; align-items: center; gap: 2px; color: var(--kd-grey); font-size: 13px; }
+.pd-opts__pics { flex: none; display: flex; gap: 4px; }
+.pd-opts__pics img { width: 32px; height: 32px; border-radius: 6px; object-fit: cover; background: #fdedde; }
+.pd-assure { padding: 4px 16px; }
+.pd-assure .pd-row { padding: 12px 0; }
+.pd-assure .pd-row + .pd-row { border-top: 1px solid #f0f0f2; }
+
+/* Shop */
+.pd-shop { display: flex; align-items: center; gap: 12px; }
+.pd-shop__logo { flex: none; width: 44px; height: 44px; border: 1px solid #eee; border-radius: 50%; object-fit: contain; background: #fff; }
+.pd-shop__name { font-size: 15px; line-height: 19px; font-weight: 600; }
+.pd-shop__visit { flex: none; padding: 7px 16px; border: 1.5px solid var(--kd-orange); border-radius: 99px; color: var(--kd-orange); font-size: 13px; font-weight: 600; text-decoration: none; }
+
+/* Details */
+.pd-info__body { position: relative; max-height: 260px; margin-top: 12px; overflow: hidden; }
+.pd-info__body::after { content: ""; position: absolute; inset: auto 0 0; height: 64px; background: linear-gradient(rgba(255, 255, 255, 0), #fff); pointer-events: none; }
+.pd-info__body.is-open { max-height: none; }
+.pd-info__body.is-open::after { display: none; }
+.pd-spec div { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f0f0f2; font-size: 14px; line-height: 20px; }
+.pd-spec dt { flex: none; width: 88px; color: var(--kd-grey); }
+.pd-spec dd { flex: 1; margin: 0; }
+.pd-spec ul { margin: 0; padding-left: 18px; list-style: disc; }
+.pd-info__h { margin-top: 16px; font-size: 14px; line-height: 20px; font-weight: 600; }
+.pd-info__text { margin-top: 8px; font-size: 14px; line-height: 21px; }
+.pd-info__note { margin-top: 12px; color: var(--kd-grey); font-size: 12px; line-height: 17px; }
+.pd-more { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; padding-top: 10px; color: var(--kd-orange); font-size: 14px; font-weight: 600; }
+.pd-more[aria-expanded="true"] svg { transform: rotate(180deg); }
+
+/* Reviews */
+.pd-reviews[hidden] { display: none; }
+.pd-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.pd-head__link { color: var(--kd-grey); font-size: 13px; text-decoration: none; }
+.pd-rev-row, .pd-like-row { display: flex; gap: 10px; margin: 12px -16px 0; padding: 0 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 16px; scrollbar-width: none; list-style: none; }
+.pd-rev-row::-webkit-scrollbar, .pd-like-row::-webkit-scrollbar { display: none; }
+.pd-rev { flex: none; width: 260px; padding: 12px; border: 1px solid #eee; border-radius: 14px; scroll-snap-align: start; }
+.pd-rev__who { overflow: hidden; color: var(--kd-grey); font-size: 12px; line-height: 16px; white-space: nowrap; text-overflow: ellipsis; }
+.pd-rev__who b { color: #000; font-weight: 600; }
+.pd-rev__stars { margin-top: 4px; color: #ffb800; font-size: 12px; letter-spacing: 1px; }
+.pd-rev__text { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 3; -webkit-box-orient: vertical; margin-top: 4px; font-size: 14px; line-height: 20px; }
+.pd-rev__img { width: 120px; height: 160px; margin-top: 10px; border-radius: 10px; object-fit: cover; background: #f5f5f6; }
+
+/* Anda mungkin suka: same look as the Set Jimat cards */
+.pd-like-item { flex: none; width: 140px; scroll-snap-align: start; }
+.pd-like-item a { display: block; color: inherit; text-decoration: none; }
+.pd-like__pic { position: relative; overflow: hidden; border-radius: 12px; background: #fdedde; }
+.pd-like__pic img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.pd-like-item .kd-set__name { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; margin-top: 8px; font-size: 13px; line-height: 18px; }
+.pd-like-item .kd-set__price { margin-top: 4px; }
+
+/* ---------- Bottom bar ---------- */
+.pd-bar { position: fixed; left: 50%; bottom: 0; z-index: 40; display: flex; align-items: center; gap: 8px; width: 100%; max-width: 480px; padding: 8px 12px calc(env(safe-area-inset-bottom) + 8px); background: #fff; box-shadow: 0 -1px 0 rgba(0, 0, 0, 0.06), 0 -6px 16px rgba(0, 0, 0, 0.04); transform: translateX(-50%); }
+.pd-bar__icon { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 44px; color: #070708; font-size: 11px; line-height: 13px; text-decoration: none; }
+.pd-bar__add, .pd-bar__buy { flex: 1; min-height: 48px; padding: 4px 10px; border-radius: 14px; font-size: 14px; font-weight: 600; line-height: 18px; }
+.pd-bar__add { border: 1.5px solid var(--kd-orange); color: var(--kd-orange); background: #fff; }
+.pd-bar__buy { display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--kd-orange); color: #fff; }
+.pd-bar__buy b { font-size: 15px; font-weight: 700; }
+.pd-bar__buy small { font-size: 11px; font-weight: 500; white-space: nowrap; opacity: 0.9; }
+.pd-bar .pd-bar__buy { flex: 1.25; }
+.pd-toast { bottom: calc(env(safe-area-inset-bottom) + 84px); }
+
+/* ---------- Options sheet ---------- */
+.pd-sheet-back { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0.45); opacity: 0; transition: opacity 0.25s ease; }
+.pd-sheet-back.is-open { opacity: 1; }
+.pd-sheet { position: fixed; left: 50%; bottom: 0; z-index: 61; width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto; padding: 20px 16px calc(env(safe-area-inset-bottom) + 12px); border-radius: 20px 20px 0 0; background: #fff; transform: translate(-50%, 100%); transition: transform 0.25s ease; }
+.pd-sheet.is-open { transform: translate(-50%, 0); }
+.pd-sheet-back[hidden], .pd-sheet[hidden] { display: none; }
+.pd-sheet__x { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: var(--kd-grey); }
+.pd-sheet__top { display: flex; gap: 12px; padding-right: 36px; }
+.pd-sheet__img { flex: none; width: 96px; height: 96px; border-radius: 12px; object-fit: cover; background: #fdedde; }
+.pd-sheet .pd-price .kd-price { font-size: 24px; line-height: 28px; }
+.pd-sheet__ship { display: inline-block; margin-top: 6px; padding: 2px 8px; border-radius: 6px; background: #e6f6f1; color: #00886e; font-size: 12px; font-weight: 600; }
+.pd-sheet__name { margin-top: 6px; color: #333; font-size: 13px; line-height: 18px; }
+.pd-sheet__label { margin-top: 18px; font-size: 14px; font-weight: 600; }
+.pd-choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.pd-choice { display: flex; flex-direction: column; overflow: hidden; border: 1.5px solid #eee; border-radius: 12px; background: #fff; font-size: 13px; line-height: 17px; text-align: center; }
+.pd-choice img { width: 100%; aspect-ratio: 1; object-fit: cover; background: #fdedde; }
+.pd-choice span { padding: 6px 4px 8px; }
+.pd-choice[aria-checked="true"] { border-color: var(--kd-orange); background: #fff3ea; font-weight: 600; }
+.pd-choices:has(.pd-choice:only-child) { grid-template-columns: 120px; }
+.pd-qty { display: inline-flex; align-items: center; margin-top: 8px; border: 1px solid #e3e3e6; border-radius: 12px; }
+.pd-qty button { width: 44px; height: 40px; font-size: 20px; }
+.pd-qty output { min-width: 32px; font-size: 16px; font-weight: 600; text-align: center; }
+.pd-sheet__btns { display: flex; gap: 8px; margin-top: 20px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pd-sheet, .pd-sheet-back { transition: none; }
+}
