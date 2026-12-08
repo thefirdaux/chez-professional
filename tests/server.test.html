@@ -146,7 +146,7 @@ window.fetch = async (url, init = {}) => {
   if (m) return new Response(JSON.stringify(fakePurchases[m[1]]), { status: 200 });
   // Payment methods for brand-1: FPX, DuitNow QR (CHIP's own and Razer's), cards, Touch 'n Go, and two never shown
   if (url.startsWith('https://gate.chip-in.asia/api/v1/payment_methods/?brand_id=brand-1')) {
-    return new Response(JSON.stringify({ available_payment_methods: ['fpx', 'fpx_b2b1', 'duitnow_qr', 'razer_duitnow', 'visa', 'mastercard', 'razer_tng', 'crypto_coin', 'mpgs_google_pay'],
+    return new Response(JSON.stringify({ available_payment_methods: ['fpx', 'fpx_b2b1', 'duitnow_qr', 'razer_duitnow', 'visa', 'mastercard', 'razer_tng', 'razer', 'crypto_coin', 'mpgs_google_pay'],
       logos: { mpgs_google_pay: ['/static/images/icon-gpay.svg', '/static/images/1x1transparent.gif'] } }));
   }
   return realFetch(url, init);
@@ -195,6 +195,7 @@ ok('chip phone from 60', chipPhone('60123456789') === '+60 123456789');
   const cfg = await (await config.onRequestGet({ env })).json();
   ok('config reports enabled + test mode', cfg.enabled === true && cfg.testMode === true, cfg);
   ok('config: payment options from CHIP, in order, B2B FPX and crypto left out', cfg.methods.map((o) => o.key).join() === 'fpx,duitnow,card,tng,googlepay', cfg.methods);
+  ok('config: general e-wallet option hidden when Touch n Go is listed', !cfg.methods.some((o) => o.key === 'ewallet'));
   ok('config: option logos are full CHIP addresses, no blank placeholder', cfg.methods[2].logos.length === 2 && cfg.methods[4].logos.join() === 'https://gate.chip-in.asia/static/images/icon-gpay.svg' && !('codes' in cfg.methods[0]), cfg.methods);
   const off = await (await config.onRequestGet({ env: {} })).json();
   ok('config disabled without keys', off.enabled === false, off);

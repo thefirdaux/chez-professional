@@ -57,5 +57,9 @@ export function optionsFor(chip) {
     const fromChip = codes.map((code) => (chip.logos[code] || [])[0]).filter(Boolean);
     const logos = option.logo ? [].concat(option.logo).map((path) => HOST + path) : fromChip;
     return { key: option.key, name: option.name, note: option.note || '', codes, logos };
-  }).filter(Boolean);
+  }).filter(Boolean).filter((option, index, all) => {
+    // CHIP's general e-wallet option only when no e-wallet is listed on its own
+    const WALLETS = ['tng', 'shopeepay', 'grabpay', 'maybankqr'];
+    return option.key !== 'ewallet' || !all.some((o) => WALLETS.includes(o.key));
+  });
 }
