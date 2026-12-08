@@ -153,7 +153,7 @@ const goodCustomer = { name: 'Test Buyer', phone: '012-345 6789', email: 'test@e
 /* ---------- priceOrder ---------- */
 {
   const o = priceOrder({ items: [{ id: 'shampoo-3', qty: 2, price: 1 }, { id: 'tonic-1', qty: 1 }], customer: goodCustomer });
-  ok('prices come from catalogue, browser price ignored', o.subtotal === 2 * 12500 + 3900, o);
+  ok('prices come from catalogue, browser price ignored', o.subtotal === 2 * 12000 + 3900, o);
   ok('RM1 fee applied, postage left to postage.js', o.fee === 100 && o.shipping === undefined && o.customer.country === 'MY', o);
   ok('phone normalised', o.customer.phone === '0123456789');
   const merged = priceOrder({ items: [{ id: 'spray-1', qty: 15 }, { id: 'spray-1', qty: 10 }], customer: { ...goodCustomer, state: 'Selangor' } });
@@ -201,13 +201,13 @@ ok('chip phone from 60', chipPhone('60123456789') === '+60 123456789');
   const res = await checkout.onRequestPost({ request: new Request('https://shop.test/api/checkout', { method: 'POST', body: JSON.stringify({ items: [{ id: 'shampoo-3', qty: 2, price: 1 }, { id: 'tonic-1', qty: 1 }], customer: goodCustomer }) }), env });
   const data = await res.json();
   ok('checkout returns CHIP url + order id', res.status === 200 && data.checkoutUrl.includes('gate.chip-in.asia') && /^CP\d{6}-/.test(data.orderId), data);
-  ok('checkout total uses estimated postage when EasyParcel is off (flat Sabah RM15)', data.total === 25000 + 3900 + 1500 + 100 && data.shipping === 1500, data);
+  ok('checkout total uses estimated postage when EasyParcel is off (flat Sabah RM15)', data.total === 24000 + 3900 + 1500 + 100 && data.shipping === 1500, data);
   const sent = chipRequests[chipRequests.length - 1];
   ok('CHIP auth header', sent.headers.Authorization === 'Bearer sk_test');
   const b = sent.body;
   ok('CHIP body: brand, reference, receipt', b.brand_id === 'brand-1' && b.reference === data.orderId && b.send_receipt === true, b);
   ok('CHIP body: callback + redirects use site origin', b.success_callback === 'https://shop.test/api/chip-callback' && b.success_redirect === 'https://shop.test/order-success?order=' + data.orderId && b.failure_redirect.startsWith('https://shop.test/checkout'), b);
-  ok('CHIP body: products priced from catalogue incl. shipping line', b.purchase.currency === 'MYR' && b.purchase.products.length === 4 && b.purchase.products[0].price === 12500 && b.purchase.products[0].quantity === '2' && b.purchase.products[2].price === 1500 && b.purchase.products[3].price === 100 && b.purchase.products[3].name === 'Payment processing fee', b.purchase);
+  ok('CHIP body: products priced from catalogue incl. shipping line', b.purchase.currency === 'MYR' && b.purchase.products.length === 4 && b.purchase.products[0].price === 12000 && b.purchase.products[0].quantity === '2' && b.purchase.products[2].price === 1500 && b.purchase.products[3].price === 100 && b.purchase.products[3].name === 'Payment processing fee', b.purchase);
   ok('CHIP body: client details', b.client.email === 'test@example.com' && b.client.phone === '+60 123456789' && b.client.shipping_zip_code === '88000' && b.client.country === 'MY', b.client);
   ok('CHIP body: no discount without a voucher', b.purchase.products.every((p) => !p.discount), b.purchase);
   const row = env.DB.rows.get(data.orderId);
@@ -228,7 +228,7 @@ ok('chip phone from 60', chipPhone('60123456789') === '+60 123456789');
   /* ---------- order status before payment ---------- */
   const st1 = await (await status.onRequestGet({ request: new Request('https://shop.test/api/order-status?order=' + data.orderId), env })).json();
   ok('status pending before payment', st1.status === 'pending', st1);
-  ok('status: items without personal details (for the Meta Pixel)', st1.items.length === 2 && st1.items[0].id === 'shampoo-3' && st1.items[0].quantity === 2 && st1.items[0].price === 12500 && !('name' in st1) && !('email' in st1) && st1.total === data.total, st1);
+  ok('status: items without personal details (for the Meta Pixel)', st1.items.length === 2 && st1.items[0].id === 'shampoo-3' && st1.items[0].quantity === 2 && st1.items[0].price === 12000 && !('name' in st1) && !('email' in st1) && st1.total === data.total, st1);
   const st404 = await status.onRequestGet({ request: new Request('https://shop.test/api/order-status?order=nope'), env });
   ok('status 404 for bad id', st404.status === 404);
 
@@ -588,7 +588,7 @@ ok('chip phone from 60', chipPhone('60123456789') === '+60 123456789');
   const set1 = await settingsApi.onRequestGet({ env: { ...eEnv, CHIP_BRAND_ID: 'b', CHIP_TEST_MODE: '1' }, request: { url: 'https://shop.test/api/admin/settings', method: 'GET', headers: new Headers({ Cookie: cookie }) } });
   const sd = await set1.json();
   ok('settings: CHIP mode, brand and payment methods', set1.status === 200 && sd.chip.testMode === true && sd.chip.brand === 'b' && sd.chip.methods.join() === 'FPX,DuitNow QR', sd.chip);
-  ok('settings: EasyParcel set up, collect address, postage rules', sd.easyparcel.configured === true && /53300 Kuala Lumpur/.test(sd.easyparcel.shipFrom) && sd.postage.flat.west === 800 && sd.postage.flat.east === 1500 && sd.postage.courier === 'J&T Express' && sd.postage.countries.join() === 'Malaysia,Singapore,Brunei', sd);
+  ok('settings: EasyParcel set up, collect address, postage rules', sd.easyparcel.configured === true && /53300 Kuala Lumpur/.test(sd.easyparcel.shipFrom) && sd.postage.flat.west === 600 && sd.postage.flat.east === 1500 && sd.postage.courier === 'J&T Express' && sd.postage.countries.join() === 'Malaysia,Singapore,Brunei', sd);
   const longBrand = await (await settingsApi.onRequestGet({ env: { ...eEnv, CHIP_BRAND_ID: '6a5b2f67-18f5-4bce-8a1b-fd86e1f7c764' }, request: { url: 'https://shop.test/api/admin/settings', method: 'GET', headers: new Headers({ Cookie: cookie }) } })).json();
   ok('settings: brand id shortened, methods unknown if CHIP refuses', longBrand.chip.brand === '6a5b2f67…c764' && longBrand.chip.methods === null && longBrand.chip.testMode === false, longBrand.chip);
   ok('settings: needs sign-in', (await settingsApi.onRequestGet({ env: eEnv, request: { url: 'https://shop.test/api/admin/settings', method: 'GET', headers: new Headers() } })).status === 401);
@@ -597,8 +597,12 @@ ok('chip phone from 60', chipPhone('60123456789') === '+60 123456789');
   const pixelPost = (body, withCookie = true) => settingsApi.onRequestPost({ env: eEnv, request: { url: 'https://shop.test/api/admin/settings', method: 'POST',
     headers: new Headers(Object.assign({ Origin: 'https://shop.test' }, withCookie ? { Cookie: cookie } : {})), json: async () => body } });
   ok('pixel: none at first', sd.meta && sd.meta.pixelId === null && (await (await siteConfig.onRequestGet({ env: eEnv })).json()).metaPixelId === null, sd.meta);
-  // Saving a Pixel ID is switched off until the client pays (META_PIXEL_ENABLED in settings.js)
-  ok('pixel: saving switched off for now', (await pixelPost({ action: 'metaPixel', pixelId: '123456789012345' })).status === 404 && (await (await siteConfig.onRequestGet({ env: eEnv })).json()).metaPixelId === null);
+  const servedPixel = async () => (await (await siteConfig.onRequestGet({ env: eEnv })).json()).metaPixelId;
+  ok('pixel: needs sign-in to save', (await pixelPost({ action: 'metaPixel', pixelId: '123456789012345' }, false)).status === 401 && await servedPixel() === null);
+  ok('pixel: wrong ID refused', (await pixelPost({ action: 'metaPixel', pixelId: '12345' })).status === 400 && await servedPixel() === null);
+  const savedPixel = await pixelPost({ action: 'metaPixel', pixelId: '1234 5678 9012 345' });
+  ok('pixel: saved from Settings and served to every page', savedPixel.status === 200 && await servedPixel() === '123456789012345');
+  ok('pixel: empty ID removes it', (await pixelPost({ action: 'metaPixel', pixelId: '' })).status === 200 && await servedPixel() === null);
   ok('pixel: site config without a database', (await (await siteConfig.onRequestGet({ env: {} })).json()).metaPixelId === null);
   window.fetch = prevFetch;
 }
