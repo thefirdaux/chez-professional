@@ -205,3 +205,17 @@
 .pd-bar .pd-bar__buy { flex: 1; min-height: 52px; margin-left: 2px; }
 .pd-bar .pd-bar__buy b { font-size: 17px; line-height: 21px; }
 .pd-bar .pd-bar__buy small { font-size: 12px; line-height: 15px; color: rgba(255, 255, 255, 0.8); opacity: 1; }
+
+/* Bottom bar sizes measured from the TikTok Shop product page (iPhone, 390pt wide):
+   bar padding 12 top / 8 right, 40pt icon columns (17pt icon, 10pt label), cart button 64x44,
+   Beli sekarang 44 tall with a 16pt title and an 11pt line, 8pt gap between the two buttons */
+.pd-bar { gap: 0; padding: 12px 8px calc(env(safe-area-inset-bottom) + 8px) 7px; }
+.pd-bar .pd-bar__icon { width: 40px; gap: 5px; font-size: 10px; line-height: 12px; }
+.pd-bar .pd-bar__icon svg { width: 18px; height: 18px; }
+.pd-bar .pd-bar__add--icon { width: 64px; height: 44px; min-height: 44px; margin-left: 11px; }
+.pd-bar .pd-bar__add--icon svg { width: 23px; height: 23px; }
+.pd-bar .pd-bar__buy { height: 44px; min-height: 44px; margin-left: 8px; padding: 0 12px; }
+.pd-bar .pd-bar__buy b { font-size: 16px; line-height: 19px; font-weight: 600; }
+.pd-bar .pd-bar__buy small { font-size: 11px; line-height: 13px; font-weight: 500; color: rgba(255, 255, 255, 0.72); }
+.pd { padding-bottom: calc(env(safe-area-inset-bottom) + 72px); }
+.pd-toast { bottom: calc(env(safe-area-inset-bottom) + 76px); }
