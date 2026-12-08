@@ -43,7 +43,7 @@ var linkedSection = (function () {
 })();
 
 (function () {
-  if (!window.history || !history.replaceState) return;
+  if (!SECTION_LINKS.length || !window.history || !history.replaceState) return;
   var sections = Array.prototype.slice.call(document.querySelectorAll('main > section'));
   if (!sections.length) return;
   var ticking = false;

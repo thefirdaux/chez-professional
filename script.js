@@ -2,7 +2,9 @@
 // Opening one of these addresses (a copied or shared link) goes straight to that section. While the
 // visitor scrolls, the address in the browser bar follows the product section on screen, and is / elsewhere.
 // _redirects serves the home page at each of these addresses.
-var SECTION_LINKS = ['keratin-shampoo-mask', 'keratin-spray', 'hair-tonic', 'aqua-base', 'combos'];
+// Switched off: this page lives at /keratin-spray and the old section links redirect to / (_redirects),
+// so the address no longer follows the section on screen.
+var SECTION_LINKS = [];
 var linkedSection = (function () {
   var name = location.pathname.replace(/^\/+|\/+$/g, '');
   if (SECTION_LINKS.indexOf(name) === -1) return null;
@@ -43,7 +45,7 @@ var linkedSection = (function () {
 })();
 
 (function () {
-  if (!window.history || !history.replaceState) return;
+  if (!SECTION_LINKS.length || !window.history || !history.replaceState) return;
   var sections = Array.prototype.slice.call(document.querySelectorAll('main > section'));
   if (!sections.length) return;
   var ticking = false;
