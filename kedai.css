@@ -15,10 +15,12 @@ a { color: inherit; }
   --kd-bg: #f7f7f8;
 }
 
-/* Cream behind the page too: iPhone Safari takes the status bar colour from it */
-html { background-color: #fdedde; }
+/* iPhone Safari (iOS 26) tints the status bar and the bottom toolbar with the page background,
+   unless a fixed element touches that edge. The page is grey (bottom toolbar), and a thin fixed
+   cream strip along the top edge makes the status bar cream to match the header. */
+html { background-color: #f7f7f8; }
 .kd {
-  background: #fdedde;
+  background: #f7f7f8;
   color: #000;
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
   font-size: 14px;
@@ -32,6 +34,7 @@ html { background-color: #fdedde; }
   background: linear-gradient(#fdedde, var(--kd-bg) 300px) var(--kd-bg);
   overflow: hidden;
 }
+.kd-statusfill { position: fixed; top: 0; left: 0; right: 0; z-index: 40; height: max(1px, env(safe-area-inset-top)); background: #fdedde; pointer-events: none; }
 :focus-visible { outline: 2px solid #0071e3; outline-offset: 2px; }
 
 /* ---------- Header: title, search, icons ---------- */
