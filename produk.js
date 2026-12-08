@@ -292,9 +292,6 @@
     $('[data-sheet-total]').textContent = total;
     $('[data-bar-price]').textContent = total + ' · Pos RM6';
     // compact header
-    $('[data-mini-img]').src = SHOP.variantImg(item, state.id);
-    $('[data-mini-name]').textContent = title;
-    $('[data-mini-price]').textContent = rm(p.price);
   }
 
   function openSheet() {
@@ -372,14 +369,45 @@
   });
 
   var top = $('[data-top]');
-  var mini = $('[data-mini]');
-  var buybox = $('.pd-name');
-  function onScroll() {
-    var past = buybox.getBoundingClientRect().bottom < top.offsetHeight;
-    mini.hidden = !past;
-    top.classList.toggle('is-mini', past);
-    top.classList.toggle('is-stuck', window.scrollY > 8);
+  var tabs = $('[data-tabs]');
+  var gal = $('.pd-gallery');
+  var tabBtns = $$('[data-tab]', tabs).filter(function (b) {
+    var sec = document.getElementById(b.getAttribute('data-tab'));
+    if (!sec || sec.hidden) { b.remove(); return false; }
+    return true;
+  });
+  var scrolling = false;
+  function setTab(id) {
+    tabBtns.forEach(function (b) {
+      if (b.getAttribute('data-tab') === id) b.setAttribute('aria-current', 'true');
+      else b.removeAttribute('aria-current');
+    });
   }
+  function onScroll() {
+    tabs.hidden = gal.getBoundingClientRect().bottom > top.offsetHeight + 1;
+    top.classList.toggle('is-stuck', window.scrollY > 8);
+    if (tabs.hidden || scrolling) return;
+    var line = top.getBoundingClientRect().bottom + 8;
+    var current = tabBtns[0].getAttribute('data-tab');
+    tabBtns.forEach(function (b) {
+      var sec = document.getElementById(b.getAttribute('data-tab'));
+      if (sec.getBoundingClientRect().top <= line) current = b.getAttribute('data-tab');
+    });
+    // at the very bottom, the last section is the one being read
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) current = tabBtns[tabBtns.length - 1].getAttribute('data-tab');
+    setTab(current);
+  }
+  tabBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var id = b.getAttribute('data-tab');
+      setTab(id);
+      var y = id === 'ringkasan' ? 0 : document.getElementById(id).getBoundingClientRect().top + window.scrollY - (top.offsetHeight + (tabs.hidden ? 42 : 0)) + 1;
+      scrolling = true;
+      window.scrollTo({ top: y, behavior: 'smooth' });
+      clearTimeout(b._t);
+      b._t = setTimeout(function () { scrolling = false; onScroll(); }, 700);
+    });
+  });
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 

@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="kedai.css?v=9">
-  <link rel="stylesheet" href="produk.css?v=4b0aa4d7">
+  <link rel="stylesheet" href="produk.css?v=a4998ff0">
 </head>
 <body class="kd pd">
   <!-- Product page, in the Kedai Rasmi style. Filled by produk.js from products.js and shop-data.js (?p=spray). -->
@@ -32,12 +32,6 @@
         <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M19 19l-4.35-4.35M17 9A8 8 0 1 1 1 9a8 8 0 0 1 16 0z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span>Cari produk</span>
       </a>
-      <div class="pd-mini" data-mini hidden>
-        <img class="pd-mini__img" src="" alt="" width="36" height="36" data-mini-img>
-        <span class="pd-mini__name" data-mini-name></span>
-        <span class="pd-mini__price" data-mini-price></span>
-        <button class="pd-mini__buy" type="button" data-buy-now>Beli</button>
-      </div>
       <div class="kd-icons">
         <button class="kd-icon" type="button" data-share aria-label="Kongsi produk">
           <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M20.79 13.02c.24-.21.37-.31.41-.44a.5.5 0 0 0 0-.34c-.04-.12-.17-.23-.41-.44L12.32 4.55c-.42-.36-.63-.54-.81-.55a.5.5 0 0 0-.4.18c-.11.14-.11.420-.11.97v4.3a10 10 0 0 0-8 9.52v.61a14.5 14.5 0 0 1 8-4.09v4.19c0 .55 0 .83.11.97a.5.5 0 0 0 .4.18c.18 0 .39-.18.81-.54l8.47-7.26z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -58,11 +52,18 @@
           </ul>
         </div>
       </div>
+      <!-- Section tabs: shown once the photos have scrolled away, as in TikTok Shop -->
+      <nav class="pd-tabs" aria-label="Bahagian halaman" data-tabs hidden>
+        <button type="button" data-tab="ringkasan" aria-current="true">Ringkasan</button>
+        <button type="button" data-tab="ulasan">Ulasan</button>
+        <button type="button" data-tab="penerangan">Penerangan</button>
+        <button type="button" data-tab="cadangan">Cadangan</button>
+      </nav>
     </header>
 
     <main>
       <!-- Photo gallery: swipe; buyers' photos are in the reviews -->
-      <section class="pd-gallery" aria-label="Gambar produk">
+      <section class="pd-gallery" id="ringkasan" aria-label="Gambar produk">
         <div class="pd-gallery__track" data-gallery tabindex="0"></div>
         <span class="pd-gallery__count" data-gal-count>1/1</span>
       </section>
@@ -133,7 +134,7 @@
       </section>
 
       <!-- About this product -->
-      <section class="pd-card pd-info" aria-labelledby="pd-info-title">
+      <section class="pd-card pd-info" id="penerangan" aria-labelledby="pd-info-title">
         <h2 class="kd-h2" id="pd-info-title">Tentang produk ini</h2>
         <div class="pd-info__body" data-info>
           <dl class="pd-spec" data-spec></dl>
@@ -148,7 +149,7 @@
       </section>
 
       <!-- More from the shop -->
-      <section class="pd-card pd-shopmore" aria-labelledby="pd-like-title">
+      <section class="pd-card pd-shopmore" id="cadangan" aria-labelledby="pd-like-title">
         <div class="pd-shop">
           <img class="pd-shop__logo" src="assets/logo.png?v=ad0f70bf" alt="" width="44" height="44">
           <span class="pd-row__body">
@@ -217,7 +218,7 @@
   <script type="module" src="products.js?v=b959bd25"></script>
   <script type="module" src="cart.js?v=ace76160"></script>
   <script type="module" src="shop-data.js?v=fed50855"></script>
-  <script type="module" src="produk.js?v=b0da32a7"></script>
+  <script type="module" src="produk.js?v=53219606"></script>
   <script src="assets/track.js?v=8b8cd4fc" defer></script>
 </body>
 </html>
