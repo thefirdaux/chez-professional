@@ -200,8 +200,8 @@
 .pd-bar { gap: 6px; padding: 10px 14px calc(env(safe-area-inset-bottom) + 10px); }
 .pd-bar__icon { width: 52px; gap: 4px; font-size: 13px; line-height: 15px; }
 .pd-bar__icon svg { width: 26px; height: 26px; }
-.pd-bar .pd-bar__add--icon { flex: none; display: grid; place-items: center; width: 76px; min-height: 52px; margin-left: 6px; padding: 0; border: 0; background: #ffe7dc; color: var(--kd-orange); }
+.pd-bar .pd-bar__add--icon { flex: none; display: grid; place-items: center; width: 60px; min-height: 48px; margin-left: 4px; padding: 0; border: 0; background: #ffe7dc; color: var(--kd-orange); }
 .pd-bar .pd-bar__add--icon.is-added { background: var(--kd-orange); color: #fff; }
-.pd-bar .pd-bar__buy { flex: 1; min-height: 52px; margin-left: 4px; }
+.pd-bar .pd-bar__buy { flex: 1; min-height: 52px; margin-left: 2px; }
 .pd-bar .pd-bar__buy b { font-size: 17px; line-height: 21px; }
 .pd-bar .pd-bar__buy small { font-size: 12px; line-height: 15px; color: rgba(255, 255, 255, 0.8); opacity: 1; }
