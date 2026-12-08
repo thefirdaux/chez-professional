@@ -401,10 +401,40 @@
     pixel('AddToCart', sel);
     if (!sheet.hidden) { state.id = pend.id; state.qty = pend.qty; draw(); }  // the bar then shows the chosen option x quantity
   }
+  // TikTok-style: a round picture of the chosen option flies in an arc from the sheet to the cart at the top, then the cart bumps
+  var topCart = $('.pd-top a[href="checkout.html"]');
+  function bumpCart() {
+    if (topCart.animate) topCart.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 350, easing: 'ease-out' });
+  }
+  function flyToCart(fromEl, src) {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || !fromEl || !document.body.animate) { bumpCart(); return; }
+    var a = fromEl.getBoundingClientRect();
+    var t = topCart.getBoundingClientRect();
+    var size = 56;
+    var dot = el('img', 'pd-fly');
+    dot.src = src; dot.alt = '';
+    var x0 = a.left + a.width / 2 - size / 2, y0 = a.top + a.height / 2 - size / 2;
+    var x1 = t.left + t.width / 2 - size / 2, y1 = t.top + t.height / 2 - size / 2;
+    var ym = Math.max(Math.min(y0, y1) - 40, 0);  // arc peak, kept on screen
+    document.body.appendChild(dot);
+    var anim = dot.animate([
+      { transform: 'translate(' + x0 + 'px,' + y0 + 'px) scale(1)', opacity: 1 },
+      { transform: 'translate(' + (x0 + (x1 - x0) * 0.5) + 'px,' + (y0 + (ym - y0) * 0.85) + 'px) scale(0.85)', opacity: 1, offset: 0.35 },
+      { transform: 'translate(' + (x0 + (x1 - x0) * 0.8) + 'px,' + ym + 'px) scale(0.55)', opacity: 1, offset: 0.7 },
+      { transform: 'translate(' + x1 + 'px,' + y1 + 'px) scale(0.2)', opacity: 0.6 }
+    ], { duration: 750, easing: 'cubic-bezier(.5,0,.6,1)' });
+    anim.onfinish = function () { dot.parentNode.removeChild(dot); bumpCart(); };
+  }
+
   $$('[data-add]').forEach(function (b) {
     b.addEventListener('click', function () {
+      var fromSheet = !sheet.hidden;
+      var flySrc = SHOP.variantImg(item, fromSheet ? pend.id : state.id);
+      var flyFrom = fromSheet ? $('[data-sheet-img]') : b;
       add();
       if (!sheet.hidden) closeSheet();
+      flyToCart(flyFrom, flySrc);
       var flash = $('[data-open-cart]');
       flash.classList.add('is-added');
       setTimeout(function () { flash.classList.remove('is-added'); }, 900);

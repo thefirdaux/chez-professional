@@ -255,3 +255,6 @@
 .pd-stepper button::after { content: ""; position: absolute; inset: -10px; }
 .pd-stepper button:disabled { color: rgba(0, 0, 0, 0.3); cursor: default; }
 .pd-stepper output { width: 48px; border-left: 1px solid #fff; border-right: 1px solid #fff; font-size: 15px; line-height: 20px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
+
+/* Picture flying to the cart after "Tambah ke troli" */
+.pd-fly { position: fixed; top: 0; left: 0; z-index: 80; width: 56px; height: 56px; border-radius: 50%; object-fit: cover; background: #fdedde; border: 2px solid #fff; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18); pointer-events: none; will-change: transform; }
