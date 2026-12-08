@@ -142,7 +142,9 @@ const LATER_COLUMNS = [
   'ep_order_no TEXT', 'ep_courier TEXT', 'ep_price INTEGER', 'ep_paid_at TEXT',
   'ep_awb TEXT', 'ep_awb_link TEXT', 'ep_tracking_url TEXT', 'ep_status TEXT', 'ep_lock INTEGER',
   // From the checkout page: notes for the seller and the referral code
-  'note TEXT', 'referral TEXT'
+  'note TEXT', 'referral TEXT',
+  // Removed from the admin list (test orders, own bookings). Kept in the database so a mistake can be undone.
+  'deleted_at TEXT'
 ];
 
 /** Creates the orders table on first use, so no separate migration step is needed. */

@@ -1,6 +1,7 @@
 /*
  * GET  /api/admin/orders?status=paid|pending|shipped|all   list orders (newest first)
- * POST /api/admin/orders  { id, action: 'printed' | 'shipped' | 'unshipped' }
+ * POST /api/admin/orders  { id, action: 'printed' | 'shipped' | 'unshipped' | 'delete' }
+ *   delete hides the order from every list and from the sales numbers (deleted_at); the row itself stays.
  * Both require a signed-in admin (see _lib/access.js and login.js).
  */
 import { ensureSchema, isConfigured } from '../../_lib/orders.js';
@@ -9,10 +10,10 @@ import { json } from '../../_lib/http.js';
 import { easyParcelReady, isDemo } from '../../_lib/easyparcel.js';
 
 const VIEWS = {
-  paid: "status = 'paid' AND shipped_at IS NULL",
-  shipped: "status = 'paid' AND shipped_at IS NOT NULL",
-  pending: "status = 'pending'",
-  all: '1 = 1'
+  paid: "status = 'paid' AND shipped_at IS NULL AND deleted_at IS NULL",
+  shipped: "status = 'paid' AND shipped_at IS NOT NULL AND deleted_at IS NULL",
+  pending: "status = 'pending' AND deleted_at IS NULL",
+  all: 'deleted_at IS NULL'
 };
 
 async function guard(request, env) {
@@ -50,7 +51,8 @@ export async function onRequestPost({ request, env }) {
   const updates = {
     printed: ['UPDATE orders SET printed_at = ? WHERE id = ?', now],
     shipped: ['UPDATE orders SET shipped_at = ? WHERE id = ?', now],
-    unshipped: ['UPDATE orders SET shipped_at = ? WHERE id = ?', null]
+    unshipped: ['UPDATE orders SET shipped_at = ? WHERE id = ?', null],
+    delete: ['UPDATE orders SET deleted_at = ? WHERE id = ?', now]
   };
   const update = updates[body && body.action];
   if (!update || typeof body.id !== 'string') return json({ error: 'Invalid request.' }, 400);

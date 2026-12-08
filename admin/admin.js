@@ -204,9 +204,6 @@
       var side = el('div', 'order__side');
       side.appendChild(el('p', 'order__total', 'RM' + (order.total / 100).toFixed(2)));
       if (order.discount) side.appendChild(el('p', 'order__voucher', 'Voucher ' + order.voucher + ' \u2212' + rm(order.discount)));
-      if (order.referral) side.appendChild(el('p', 'order__voucher', 'Referral ' + order.referral));
-      // The buyer's notes for the seller, one line per product
-      if (order.note) products.appendChild(el('li', 'order__note', 'Note: ' + order.note));
       var actions = el('div', 'order__actions');
       var shipBox = el('div', 'ship');
       if (order.status === 'paid') {
@@ -225,6 +222,14 @@
           awb.href = order.ep_awb_link;
           awb.target = '_blank';
           awb.rel = 'noopener';
+          if (!order.shipped_at) {
+            awb.addEventListener('click', function () {
+              api('POST', { id: order.id, action: 'shipped' }).then(function () {
+                delete selected[order.id];
+                load('AWB opened for ' + order.id + '. The order moved to Shipped.');
+              }, handleError);
+            });
+          }
           actions.appendChild(awb);
         } else if (!order.ep_order_no && easyparcel.enabled && !order.shipped_at) {
           var book = button('Book Courier', true);
@@ -265,13 +270,13 @@
 
   document.querySelector('[data-export]').addEventListener('click', function () {
     var rows = [['Order', 'Date', 'Status', 'Name', 'Phone', 'Email', 'Address', 'Postcode', 'City', 'State', 'Country',
-      'Items', 'Subtotal (RM)', 'Voucher', 'Discount (RM)', 'Shipping (RM)', 'Fee (RM)', 'Total (RM)', 'Courier', 'AWB', 'Note', 'Referral']];
+      'Items', 'Subtotal (RM)', 'Voucher', 'Discount (RM)', 'Shipping (RM)', 'Fee (RM)', 'Total (RM)', 'Courier', 'AWB']];
     visibleOrders().forEach(function (order) {
       rows.push([order.id, formatDate(order.created_at), statusOf(order).chip + (order.is_test ? ' (test)' : ''),
         order.name, order.phone, order.email, [order.address1, order.address2].filter(Boolean).join(', '),
         order.postcode, order.city, order.state, order.country || 'MY', order.items.map(itemText).join('; '),
         ringgit(order.subtotal), order.voucher || '', ringgit(order.discount || 0), ringgit(order.shipping), ringgit(order.fee), ringgit(order.total),
-        order.ep_courier || '', order.ep_awb || '', order.note || '', order.referral || '']);
+        order.ep_courier || '', order.ep_awb || '']);
     });
     var csv = '\ufeff' + rows.map(function (row) { return row.map(csvCell).join(','); }).join('\r\n');
     var link = document.createElement('a');
@@ -520,25 +525,31 @@
   var bulkBook = document.querySelector('[data-bulk-book]');
   var bulkPrint = document.querySelector('[data-bulk-print]');
   var bulkShipped = document.querySelector('[data-bulk-shipped]');
+  var bulkDelete = document.querySelector('[data-bulk-delete]');
   var bulkDialog = document.querySelector('[data-bulk-dialog]');
   var bulkBusy = false;
 
   // Paid orders still waiting to be shipped can be ticked
+  // Any order can be ticked (to delete it); booking, printing and Mark Shipped only use the ones still to ship
   function isSelectable(order) {
+    return Boolean(order);
+  }
+
+  function isToShip(order) {
     return order.status === 'paid' && !order.shipped_at;
   }
 
   function canBook(order) {
-    return easyparcel.enabled && !order.ep_order_no && (!order.is_test || easyparcel.demo);
+    return isToShip(order) && easyparcel.enabled && !order.ep_order_no && (!order.is_test || easyparcel.demo);
   }
 
   // Booked, with an AWB link already or one EasyParcel can be asked for
   function canPrint(order) {
-    return Boolean(order.ep_awb_link || (easyparcel.enabled && order.ep_order_no && order.ep_order_no !== 'booked'));
+    return isToShip(order) && Boolean(order.ep_awb_link || (easyparcel.enabled && order.ep_order_no && order.ep_order_no !== 'booked'));
   }
 
   function selectableShown() {
-    return view === 'paid' ? visibleOrders().filter(isSelectable) : [];
+    return visibleOrders().filter(isSelectable);
   }
 
   function selectedShown() {
@@ -552,20 +563,25 @@
   function renderBulk() {
     var shown = selectableShown();
     var picked = selectedShown();
-    bulkBar.hidden = shown.length < 2;
+    bulkBar.hidden = shown.length < 1;
     bulkAll.checked = shown.length > 0 && picked.length === shown.length;
     bulkAll.indeterminate = picked.length > 0 && picked.length < shown.length;
     bulkCount.textContent = picked.length ? picked.length + ' of ' + shown.length + ' selected' : 'Select all (' + shown.length + ')';
 
     var toBook = picked.filter(canBook).length;
     var toPrint = picked.filter(canPrint).length;
-    bulkBook.hidden = !easyparcel.enabled;
+    var shipping = view === 'paid';
+    var toShip = picked.filter(isToShip).length;
+    bulkBook.hidden = !easyparcel.enabled || !shipping;
+    bulkPrint.hidden = bulkShipped.hidden = !shipping;
     bulkBook.disabled = bulkBusy || !toBook;
     bulkBook.textContent = 'Book Courier' + (toBook ? ' (' + toBook + ')' : '');
     bulkPrint.disabled = bulkBusy || !toPrint;
     bulkPrint.textContent = 'Print AWB' + (toPrint ? ' (' + toPrint + ')' : '');
-    bulkShipped.disabled = bulkBusy || !picked.length;
-    bulkShipped.textContent = 'Mark Shipped' + (picked.length ? ' (' + picked.length + ')' : '');
+    bulkShipped.disabled = bulkBusy || !toShip;
+    bulkShipped.textContent = 'Mark Shipped' + (toShip ? ' (' + toShip + ')' : '');
+    bulkDelete.disabled = bulkBusy || !picked.length;
+    bulkDelete.textContent = 'Delete' + (picked.length ? ' (' + picked.length + ')' : '');
   }
 
   bulkAll.addEventListener('change', function () {
@@ -842,11 +858,33 @@
     });
   }
 
-  function fetchPdf(url) {
-    return fetch(url, { credentials: 'omit', cache: 'no-store' }).then(function (res) {
-      if (!res.ok) throw new Error('EasyParcel didn\u2019t send the AWB (' + res.status + ')');
-      return res.arrayBuffer();
+  // Through our server: the browser isn't allowed to read EasyParcel's PDF directly (no CORS)
+  function fetchPdf(order) {
+    return fetch('/api/admin/awb', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: order.id }),
+      credentials: 'same-origin',
+      cache: 'no-store'
+    }).then(function (res) {
+      if (res.ok) return res.arrayBuffer();
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        var error = new Error(data.error || 'EasyParcel didn\u2019t send the AWB (' + res.status + ')');
+        error.status = res.status;
+        throw error;
+      });
     });
+  }
+
+  // Printing the AWB means the parcel is going out: move those orders to Shipped
+  function markShipped(orders) {
+    var failed = [];
+    return eachLimited(orders, 3, function (order) {
+      return api('POST', { id: order.id, action: 'shipped' }).then(null, function (error) {
+        if (error.status === 401) throw error;
+        failed.push(order.id);
+      });
+    }).then(function () { return failed; });
   }
 
   bulkPrint.addEventListener('click', function () {
@@ -862,7 +900,7 @@
     var files = [];
     var skipped = [];
     eachLimited(targets, 3, function (order) {
-      return awbLink(order).then(fetchPdf).then(function (bytes) {
+      return awbLink(order).then(function () { return fetchPdf(order); }).then(function (bytes) {
         files.push({ order: order, bytes: bytes });
       }, function (error) {
         if (error.status === 401) throw error;
@@ -893,8 +931,10 @@
     }).then(function (bytes) {
       var url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
       var printed = targets.length - skipped.length;
-      if (tab && !tab.closed) tab.location.href = url;
-      else {
+      if (tab && !tab.closed) {
+        tab.location.href = url;
+        tab = null; // the labels are open: keep that tab even if marking shipped fails
+      } else {
         var link = document.createElement('a');
         link.href = url;
         link.download = 'AWB-' + malaysiaToday() + '.pdf';
@@ -903,10 +943,17 @@
         link.remove();
       }
       setTimeout(function () { URL.revokeObjectURL(url); }, 60 * 1000);
-      bulkBusy = false;
-      render();
-      showMessage(plural(printed, 'AWB') + ' opened in a new tab: print from there on the A6 label printer.' +
-        (skipped.length ? ' Not included: ' + skipped.join('; ') + '.' : ''));
+      var printedOrders = files.filter(function (file) {
+        return !skipped.some(function (note) { return note.indexOf(file.order.id + ':') === 0; });
+      }).map(function (file) { return file.order; });
+      return markShipped(printedOrders).then(function (failed) {
+        bulkBusy = false;
+        selected = {};
+        load(plural(printed, 'AWB') + ' opened in a new tab: print from there on the A6 label printer. ' +
+          plural(printedOrders.length - failed.length, 'order') + ' moved to Shipped.' +
+          (failed.length ? ' Not moved: ' + failed.join(', ') + '.' : '') +
+          (skipped.length ? ' Not included: ' + skipped.join('; ') + '.' : ''));
+      });
     }).catch(function (error) {
       if (tab) tab.close();
       bulkBusy = false;
@@ -915,8 +962,34 @@
     });
   });
 
-  bulkShipped.addEventListener('click', function () {
+  /* Delete: take test orders and own bookings off the list. They stay in the database, so a mistake can be undone. */
+  bulkDelete.addEventListener('click', function () {
     var targets = selectedShown();
+    if (!targets.length) return;
+    var real = targets.filter(function (order) { return order.status === 'paid' && !order.is_test; }).length;
+    if (!window.confirm('Delete ' + plural(targets.length, 'order') + ' from the list?' +
+      (real ? ' ' + real + ' of them ' + (real === 1 ? 'is a paid order' : 'are paid orders') + ', so ' + (real === 1 ? 'it' : 'they') + ' will also leave the sales numbers.' : '') +
+      ' This does not cancel any courier booking or refund a payment.')) return;
+    bulkBusy = true;
+    renderBulk();
+    var failed = [];
+    eachLimited(targets, 3, function (order) {
+      return api('POST', { id: order.id, action: 'delete' }).then(null, function (error) {
+        if (error.status === 401) throw error;
+        failed.push(order.id);
+      });
+    }).then(function () {
+      bulkBusy = false;
+      selected = {};
+      load(plural(targets.length - failed.length, 'order') + ' deleted.' + (failed.length ? ' Not deleted: ' + failed.join(', ') + '.' : ''));
+    }, function (error) {
+      bulkBusy = false;
+      handleError(error);
+    });
+  });
+
+  bulkShipped.addEventListener('click', function () {
+    var targets = selectedShown().filter(isToShip);
     if (!targets.length) return;
     var unbooked = targets.filter(function (order) { return !order.ep_order_no; }).length;
     if (!window.confirm('Mark ' + plural(targets.length, 'order') + ' as shipped?' +
