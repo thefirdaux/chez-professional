@@ -130,7 +130,7 @@ html { background-color: #f7f7f8; }
 .kd-set__price s, .kd-item__price s { color: var(--kd-grey); font-size: 12px; line-height: 15px; }
 
 /* Semua produk */
-.kd-all { margin-top: 8px; padding: 16px 8px 8px; background: linear-gradient(#fff 8.7%, #f5f5f6 11.5%); }
+.kd-all { margin-top: 8px; padding: 16px 8px 8px; background: linear-gradient(#fff 97px, #f5f5f6 128px) #f5f5f6; } /* fixed stops so the fade sits under the sort tabs whatever the list length */
 .kd-all .kd-h2 { padding: 0 7px; }
 .kd-chips { display: flex; gap: 8px; margin: 16px -8px 0; padding: 0 15px; overflow-x: auto; scrollbar-width: none; }
 .kd-chips::-webkit-scrollbar { display: none; }
