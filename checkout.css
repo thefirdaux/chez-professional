@@ -101,6 +101,10 @@ button.co-sum__head > span:last-child { font-size: 13px; letter-spacing: -0.208p
 .co-methods__name { color: #000; font-size: 14px; line-height: normal; letter-spacing: -0.224px; }
 .co-methods .co-radio { border-color: #d9d9d9; }
 .co-methods.is-invalid .co-methods__title { color: #fe2c55; }
+.co-secure-note { display: flex; align-items: flex-start; gap: 4px; margin-bottom: 12px; padding: 10px 8px; border-radius: 16px; background: #e0faf8; color: #000; font-size: 12px; line-height: normal; }
+.co-secure-note svg { flex: none; margin-top: 1px; }
+.co-secure-note div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.co-secure-note__title { color: #00a3a6; font-size: 14px; font-weight: 600; }
 .co-foot__total b { font-weight: inherit; }
 
 /* Banks under online banking: 3 shown, "Lihat lagi" for the rest */

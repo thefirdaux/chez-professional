@@ -17,7 +17,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="kedai.css?v=9">
   <link rel="stylesheet" href="troli.css?v=16797cc4">
-  <link rel="stylesheet" href="checkout.css?v=3fe0132a">
+  <link rel="stylesheet" href="checkout.css?v=ec83e0c2">
 </head>
 <body class="kd tr co">
   <!-- Checkout page (Figma KBER3ux7m14QvOIiLf3U9D, node 353:980). Filled by checkout.js from cart.js, products.js and shop-data.js. -->
@@ -123,6 +123,13 @@
            Online banking opens a list of banks; the rest of the options sit behind "Lihat semua pilihan". -->
       <section class="co-card co-methods" aria-labelledby="co-methods-title" data-methods-box hidden>
         <h2 class="co-methods__title" id="co-methods-title">Kaedah Pembayaran</h2>
+        <div class="co-secure-note">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M7.33667 1.33333L12.202 2.85333C12.3377 2.89569 12.4563 2.98032 12.5405 3.09486C12.6247 3.2094 12.6701 3.34785 12.67 3.49V4.66667H14.0033C14.1801 4.66667 14.3497 4.7369 14.4747 4.86193C14.5998 4.98695 14.67 5.15652 14.67 5.33333V10.6667C14.67 10.8435 14.5998 11.013 14.4747 11.1381C14.3497 11.2631 14.1801 11.3333 14.0033 11.3333L11.8567 11.334C11.5987 11.674 11.2853 11.974 10.9233 12.2207L7.33667 14.6667L3.75 12.2213C3.21168 11.8543 2.77117 11.3613 2.46676 10.7853C2.16235 10.2092 2.00327 9.56753 2.00333 8.916V3.49C2.00341 3.34796 2.04886 3.20966 2.13304 3.09526C2.21723 2.98085 2.33575 2.89633 2.47133 2.854L7.33667 1.33333ZM7.33667 2.72933L3.33667 3.98V8.916C3.33657 9.32415 3.43017 9.72688 3.61024 10.0932C3.79032 10.4594 4.05207 10.7795 4.37533 11.0287L4.50133 11.1193L7.33667 13.0527L9.858 11.3333H6.67C6.49319 11.3333 6.32362 11.2631 6.1986 11.1381C6.07357 11.013 6.00333 10.8435 6.00333 10.6667V5.33333C6.00333 5.15652 6.07357 4.98695 6.1986 4.86193C6.32362 4.7369 6.49319 4.66667 6.67 4.66667H11.3367V3.98L7.33667 2.72933ZM7.33667 8V10H13.3367V8H7.33667ZM7.33667 6.66667H13.3367V6H7.33667V6.66667Z" fill="#14BFC0"/></svg>
+          <div>
+            <p class="co-secure-note__title">Pembayaran Selamat</p>
+            <p>Maklumat pembayaran anda dihantar melalui sambungan selamat dan diproses oleh CHIP Payment</p>
+          </div>
+        </div>
         <ul class="co-methods__list" data-methods></ul>
         <button class="co-methods__all" type="button" data-methods-more hidden>
           <span class="co-methods__mini" data-methods-mini aria-hidden="true"></span>
