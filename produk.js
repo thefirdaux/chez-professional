@@ -406,9 +406,9 @@
   function bumpCart() {
     if (topCart.animate) topCart.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 350, easing: 'ease-out' });
   }
-  function flyToCart(fromEl, src) {
+  function flyToCart(fromEl, src, done) {
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce || !fromEl || !document.body.animate) { bumpCart(); return; }
+    if (reduce || !fromEl || !document.body.animate) { done(); bumpCart(); return; }
     var a = fromEl.getBoundingClientRect();
     var t = topCart.getBoundingClientRect();
     var size = 56;
@@ -424,7 +424,7 @@
       { transform: 'translate(' + (x0 + (x1 - x0) * 0.8) + 'px,' + ym + 'px) scale(0.55)', opacity: 1, offset: 0.7 },
       { transform: 'translate(' + x1 + 'px,' + y1 + 'px) scale(0.2)', opacity: 0.6 }
     ], { duration: 750, easing: 'cubic-bezier(.5,0,.6,1)' });
-    anim.onfinish = function () { dot.parentNode.removeChild(dot); bumpCart(); };
+    anim.onfinish = function () { dot.parentNode.removeChild(dot); done(); bumpCart(); };
   }
 
   $$('[data-add]').forEach(function (b) {
@@ -432,9 +432,15 @@
       var fromSheet = !sheet.hidden;
       var flySrc = SHOP.variantImg(item, fromSheet ? pend.id : state.id);
       var flyFrom = fromSheet ? $('[data-sheet-img]') : b;
+      // the cart count goes up only when the picture reaches the cart
+      var badges = $$('[data-cart-count]').map(function (bd) { return { el: bd, text: bd.textContent, hidden: bd.hidden }; });
       add();
+      var after = badges.map(function (o) { return { text: o.el.textContent, hidden: o.el.hidden }; });
+      badges.forEach(function (o) { o.el.textContent = o.text; o.el.hidden = o.hidden; });
       if (!sheet.hidden) closeSheet();
-      flyToCart(flyFrom, flySrc);
+      flyToCart(flyFrom, flySrc, function () {
+        badges.forEach(function (o, i) { o.el.textContent = after[i].text; o.el.hidden = after[i].hidden; });
+      });
       var flash = $('[data-open-cart]');
       flash.classList.add('is-added');
       setTimeout(function () { flash.classList.remove('is-added'); }, 900);
