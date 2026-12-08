@@ -2930,7 +2930,7 @@ main > .lp-perks, main > .lp-struggle, main > .lp-cost, main > .lp-instant, main
 .lp-package__was { margin-top: 4px; color: #757575; font-size: 13px; line-height: 17px; letter-spacing: -0.01em; }
 .lp-package__was s { color: #a65d3f; }
 .lp-package__ctas { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 16px; }
-.lp-package__buy, .lp-package__more { display: inline-flex; align-items: center; justify-content: center; padding: 10px 16px; border: 0; border-radius: 99px; font: inherit; font-size: 13px; line-height: 19px; letter-spacing: -0.016em; font-weight: 500; cursor: default; }
+.lp-package__buy, .lp-package__more { display: inline-flex; align-items: center; justify-content: center; padding: 10px 16px; border: 0; border-radius: 99px; font: inherit; font-size: 13px; line-height: 19px; letter-spacing: -0.016em; font-weight: 500; text-decoration: none; cursor: pointer; }
 .lp-package__buy { min-width: 73px; background: #d06534; color: #fff; } /* Figma 118:947: orange Beli and Lihat isi pakej */
 .lp-package__more { gap: 10px; background: none; color: #d06534; }
 .lp-package__buy:focus-visible, .lp-package__more:focus-visible { outline: 2px solid #d06534; outline-offset: 2px; }
