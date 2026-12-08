@@ -1,6 +1,6 @@
 /*
  * POST /api/checkout
- * Body: { items: [{ id, qty }], customer: { name, phone, email, address1, address2, postcode, city, state, country }, voucher? }
+ * Body: { items: [{ id, qty }], customer: { name, phone, email, address1, address2, postcode, city, state, country }, voucher?, notes?: { id: text }, referral? }
  * Prices the order from products.js and postage from EasyParcel (_lib/postage.js), stores it,
  * creates a CHIP purchase and returns its payment page.
  */
@@ -59,12 +59,12 @@ export async function onRequestPost({ request, env }) {
   const id = newOrderId();
   await env.DB.prepare(
     `INSERT INTO orders (id, created_at, status, items, subtotal, voucher, discount, shipping, fee, total,
-       name, phone, email, address1, address2, postcode, city, state, country, ship_cost, ship_service, ship_courier)
-     VALUES (?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+       name, phone, email, address1, address2, postcode, city, state, country, ship_cost, ship_service, ship_courier, note, referral)
+     VALUES (?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
   )
     .bind(id, new Date().toISOString(), JSON.stringify(order.items), order.subtotal, order.voucher || null, order.discount, postage.fee, order.fee, order.total,
       c.name, c.phone, c.email, c.address1, c.address2, c.postcode, c.city, c.state,
-      c.country, postage.cost, postage.serviceId, postage.courier)
+      c.country, postage.cost, postage.serviceId, postage.courier, order.note || null, order.referral || null)
     .run();
 
   const origin = new URL(request.url).origin;

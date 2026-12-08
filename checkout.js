@@ -1,47 +1,67 @@
 /*
- * Checkout page: order summary, contact and address form, shipping fee and totals.
- * The shipping fee comes from /api/shipping-quote (EasyParcel's cheapest courier, less what
- * the shop covers); /api/checkout works it out again when the buyer pays.
+ * Checkout page (checkout.html, Figma node 353:980): delivery address (in a sheet), the ticked cart
+ * items with a note for the seller each, delivery option, voucher, referral code, order summary and Pay.
+ * The shipping fee comes from /api/shipping-quote (flat fee per region within Malaysia); /api/checkout
+ * works everything out again when the buyer pays.
  * Runs in demo mode (nothing is charged) until the order server reports that CHIP payment
  * is switched on; see functions/api/checkout-config.js.
  */
 (function () {
   var CHEZ = window.CHEZ;
+  var SHOP = window.CHEZ_SHOP;
   // Checkout works on the items ticked on the cart page (troli.html); unticked ones stay in the cart
   var allCart = CHEZ.cart;
   var cart = {
     items: allCart.picked,
     count: function () { return allCart.picked().reduce(function (n, item) { return n + item.qty; }, 0); },
     subtotal: allCart.pickedSubtotal,
-    renderList: function (list) { allCart.renderList(list, true); },
     clear: allCart.clearPicked
   };
-  var rm = CHEZ.formatRM;
+  var products = CHEZ.products;
   var SAVED_KEY = 'chez-customer';
+  var NOTES_KEY = 'chez-notes';
   var demo = true;
   var testMode = false;
   // 'checking' until the order server answers, 'unreachable' if it can't be reached
   var configState = 'checking';
 
-  var form = document.querySelector('[data-checkout-form]');
-  var stateSelect = form.querySelector('[data-state-select]');
-  var countrySelect = form.querySelector('[data-country-select]');
-  var payButton = form.querySelector('[data-pay-button]');
-  var formError = form.querySelector('[data-form-error]');
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function rm(sen) { return 'RM' + (sen / 100).toFixed(2); }
+  // "RM 39.00" with a bigger ringgit figure, as in the design
+  function bigPrice(node, sen) {
+    var parts = (sen / 100).toFixed(2).split('.');
+    node.textContent = '';
+    node.appendChild(el('small', '', 'RM'));
+    node.appendChild(el('b', '', parts[0] + '.'));
+    node.appendChild(el('small', '', parts[1]));
+  }
+  function shopItem(id) {
+    return SHOP ? SHOP.items.filter(function (i) { return i.variants.indexOf(id) !== -1; })[0] || null : null;
+  }
 
-  var demoNotice = document.querySelector('[data-demo-notice]');
-  var testNotice = document.querySelector('[data-test-notice]');
-  var paymentNotice = document.querySelector('[data-payment-notice]');
-  var voucherInput = document.querySelector('[data-voucher-input]');
-  var voucherNote = document.querySelector('[data-voucher-note]');
-  var voucher = ''; // the code the buyer applied
+  var form = $('[data-checkout-form]');
+  var stateSelect = $('[data-state-select]');
+  var countrySelect = $('[data-country-select]');
+  var payButton = $('[data-pay-button]');
+  var formError = $('[data-form-error]');
+  var postcodeInput = form.elements.postcode;
+  var cityInput = form.elements.city;
+  var referralInput = $('[data-referral]');
+  var voucher = ''; // the code the buyer chose
 
   // Coming back from CHIP without paying
   var payment = new URLSearchParams(window.location.search).get('payment');
   if (payment === 'failed' || payment === 'cancelled') {
+    var paymentNotice = $('[data-payment-notice]');
     paymentNotice.textContent = payment === 'failed'
-      ? 'Your payment was not completed. Your cart is still here, so you can try again.'
-      : 'Payment cancelled. Your cart is still here whenever you are ready.';
+      ? 'Pembayaran anda tidak berjaya. Item anda masih di sini, jadi anda boleh cuba lagi.'
+      : 'Pembayaran dibatalkan. Item anda masih di sini bila-bila anda bersedia.';
     paymentNotice.hidden = false;
   }
 
@@ -55,18 +75,18 @@
   var openCountries = CHEZ.countries.filter(function (country) { return country[3]; });
   openCountries.forEach(function (country) { addOption(countrySelect, country[0], country[1]); });
   // With only Malaysia open there is nothing to choose
-  countrySelect.closest('.field').hidden = openCountries.length < 2;
+  countrySelect.closest('.co-field').hidden = openCountries.length < 2;
 
   /* --- Address rules for each country --- */
   var COUNTRY = {
-    MY: { postcode: /^\d{5}$/, postcodeLength: 5, postcodeMode: 'numeric', postcodeHint: '', postcodeError: '5 digits.',
-      phone: '012-345 6789', phoneError: 'Please enter a valid Malaysian mobile number.',
-      places: CHEZ.states.map(function (s) { return s[0]; }), placeLabel: 'State' },
-    SG: { postcode: /^\d{6}$/, postcodeLength: 6, postcodeMode: 'numeric', postcodeHint: '', postcodeError: '6 digits.',
-      phone: '9123 4567', phoneError: 'Please enter a valid Singapore phone number (8 digits).', places: null },
-    BN: { postcode: /^[A-Z]{2}\d{4}$/, postcodeLength: 6, postcodeMode: 'text', postcodeHint: 'BS8811', postcodeError: 'Like BS8811.',
-      phone: '712 3456', phoneError: 'Please enter a valid Brunei phone number (7 digits).',
-      places: CHEZ.districts, placeLabel: 'District' }
+    MY: { postcode: /^\d{5}$/, postcodeLength: 5, postcodeMode: 'numeric', postcodeHint: '', postcodeError: '5 digit.',
+      phone: '012-345 6789', phoneError: 'Sila masukkan nombor telefon bimbit Malaysia yang sah.',
+      places: CHEZ.states.map(function (s) { return s[0]; }), placeLabel: 'Negeri' },
+    SG: { postcode: /^\d{6}$/, postcodeLength: 6, postcodeMode: 'numeric', postcodeHint: '', postcodeError: '6 digit.',
+      phone: '9123 4567', phoneError: 'Sila masukkan nombor telefon Singapura yang sah (8 digit).', places: null },
+    BN: { postcode: /^[A-Z]{2}\d{4}$/, postcodeLength: 6, postcodeMode: 'text', postcodeHint: 'BS8811', postcodeError: 'Seperti BS8811.',
+      phone: '712 3456', phoneError: 'Sila masukkan nombor telefon Brunei yang sah (7 digit).',
+      places: CHEZ.districts, placeLabel: 'Daerah' }
   };
   var PHONE_CODES = { MY: '60', SG: '65', BN: '673' };
 
@@ -76,24 +96,23 @@
 
   function applyCountry() {
     var r = rules();
-    var postcode = form.elements.postcode;
-    postcode.maxLength = r.postcodeLength;
-    postcode.inputMode = r.postcodeMode;
-    postcode.placeholder = r.postcodeHint;
-    postcode.style.textTransform = r.postcodeMode === 'text' ? 'uppercase' : '';
-    form.querySelector('[data-postcode-error]').textContent = r.postcodeError;
+    postcodeInput.maxLength = r.postcodeLength;
+    postcodeInput.inputMode = r.postcodeMode;
+    postcodeInput.placeholder = r.postcodeHint;
+    postcodeInput.style.textTransform = r.postcodeMode === 'text' ? 'uppercase' : '';
+    $('[data-postcode-error]').textContent = r.postcodeError;
     form.elements.phone.placeholder = r.phone;
-    form.querySelector('[data-phone-error]').textContent = r.phoneError;
+    $('[data-phone-error]').textContent = r.phoneError;
 
     // State (Malaysia), district (Brunei) or nothing (Singapore)
     var keep = stateSelect.value;
     stateSelect.textContent = '';
-    form.querySelector('[data-state-field]').hidden = !r.places;
+    $('[data-state-field]').hidden = !r.places;
     stateSelect.required = Boolean(r.places);
     if (r.places) {
-      form.querySelector('[data-state-label]').textContent = r.placeLabel;
-      form.querySelector('[data-state-error]').textContent = 'Please select your ' + r.placeLabel.toLowerCase() + '.';
-      addOption(stateSelect, '', 'Select ' + r.placeLabel.toLowerCase());
+      $('[data-state-label]').textContent = r.placeLabel;
+      $('[data-state-error]').textContent = 'Sila pilih ' + r.placeLabel.toLowerCase() + '.';
+      addOption(stateSelect, '', 'Pilih ' + r.placeLabel.toLowerCase());
       r.places.forEach(function (place) { addOption(stateSelect, place, place); });
       if (r.places.indexOf(keep) !== -1) stateSelect.value = keep;
     }
@@ -102,7 +121,6 @@
 
   /* --- Saved details (this device only) --- */
   var FIELDS = ['name', 'phone', 'email', 'address1', 'address2', 'postcode', 'city', 'country', 'state'];
-  var cityInput = form.elements.city;
   try {
     var saved = JSON.parse(localStorage.getItem(SAVED_KEY));
     if (saved) {
@@ -117,7 +135,6 @@
   applyCountry();
 
   /* --- Postcode lookup: fills in city and state once five digits are typed --- */
-  var postcodeInput = form.elements.postcode;
   var cityTypedByBuyer = false;
   var postcodeTable = null;
 
@@ -151,12 +168,11 @@
       // Never overwrite a city the buyer typed on this page (saved or auto-filled ones are fine)
       if (!cityTypedByBuyer || !cityInput.value.trim()) {
         cityInput.value = match[0];
-        if (cityInput.closest('.field').classList.contains('is-invalid')) checkField(cityInput);
+        if (cityInput.closest('.co-field').classList.contains('is-invalid')) checkField(cityInput);
       }
       if (stateSelect.value !== match[1]) {
         stateSelect.value = match[1];
-        stateSelect.dispatchEvent(new Event('change', { bubbles: true }));
-        if (stateSelect.closest('.field').classList.contains('is-invalid')) checkField(stateSelect);
+        if (stateSelect.closest('.co-field').classList.contains('is-invalid')) checkField(stateSelect);
       }
     });
   }
@@ -165,13 +181,308 @@
   postcodeInput.addEventListener('input', fillFromPostcode);
   cityInput.addEventListener('input', function () { cityTypedByBuyer = true; });
 
+  /* --- Validation --- */
+  function normalizePhone(value) {
+    return value.replace(/[\s()-]/g, '');
+  }
+
+  function phoneValid(value) {
+    var country = countrySelect.value;
+    var digits = normalizePhone(value).replace(/^\+/, '');
+    var code = PHONE_CODES[country];
+    if (digits.indexOf(code) === 0 && digits.length > code.length + 6) digits = digits.slice(code.length);
+    if (country === 'MY') return /^0?1\d{8,9}$/.test(digits);
+    return country === 'SG' ? /^[3689]\d{7}$/.test(digits) : /^[2-8]\d{6}$/.test(digits);
+  }
+
+  function fieldValid(input) {
+    var value = input.value.trim();
+    var valid = input.checkValidity();
+    if (input.name === 'phone') valid = phoneValid(value);
+    if (input.name === 'postcode') valid = rules().postcode.test(value.toUpperCase().replace(/\s/g, ''));
+    if (input.required && !value) valid = false;
+    return valid;
+  }
+
+  function checkField(input) {
+    var valid = fieldValid(input);
+    input.closest('.co-field').classList.toggle('is-invalid', !valid);
+    input.setAttribute('aria-invalid', String(!valid));
+    return valid;
+  }
+
+  var addressInputs = Array.prototype.slice.call(form.querySelectorAll('.co-field__input')).filter(function (input) {
+    return !input.closest('.co-field').hidden;
+  });
+
+  addressInputs.forEach(function (input) {
+    // Only start flagging a field once the buyer has left it, then update live
+    input.addEventListener('blur', function () { if (input.value) checkField(input); });
+    input.addEventListener('input', function () {
+      if (input.closest('.co-field').classList.contains('is-invalid')) checkField(input);
+    });
+  });
+
+  function addressComplete() {
+    return addressInputs.every(function (input) { return input.closest('.co-field').hidden || fieldValid(input); });
+  }
+
+  function collect() {
+    var data = {};
+    FIELDS.forEach(function (name) { data[name] = form.elements[name].value.trim(); });
+    data.phone = normalizePhone(data.phone);
+    data.postcode = data.postcode.toUpperCase().replace(/\s/g, '');
+    if (!rules().places) data.state = '';
+    return data;
+  }
+
+  /* --- Address card and sheet --- */
+  var addrDone = addressComplete(); // the buyer saved a full address (or had one saved on this device)
+  var sheet = $('[data-addr-sheet]');
+  var sheetBack = $('[data-addr-back]');
+  var addrSection = $('.co-addr');
+  var lastOpener = null;
+
+  function drawAddress() {
+    $('[data-addr-empty]').hidden = addrDone;
+    $('[data-addr-filled]').hidden = !addrDone;
+    if (!addrDone) return;
+    var d = collect();
+    $('[data-addr-who]').textContent = d.name + ' · ' + form.elements.phone.value.trim();
+    $('[data-addr-where]').textContent = [d.address1, d.address2, [d.postcode, d.city].join(' '), d.state].filter(Boolean).join(', ');
+  }
+
+  function openSheet() {
+    lastOpener = document.activeElement;
+    sheet.hidden = false;
+    sheetBack.hidden = false;
+    document.body.style.overflow = 'hidden';
+    requestAnimationFrame(function () {
+      sheet.classList.add('is-open');
+      sheetBack.classList.add('is-open');
+    });
+    var first = addressInputs.filter(function (input) { return !fieldValid(input); })[0] || addressInputs[0];
+    setTimeout(function () { first.focus({ preventScroll: true }); }, 260);
+  }
+
+  function closeSheet() {
+    sheet.classList.remove('is-open');
+    sheetBack.classList.remove('is-open');
+    document.body.style.overflow = '';
+    setTimeout(function () {
+      sheet.hidden = true;
+      sheetBack.hidden = true;
+    }, 250);
+    if (lastOpener && lastOpener.focus) lastOpener.focus({ preventScroll: true });
+  }
+
+  form.querySelectorAll('[data-addr-open]').forEach(function (button) { button.addEventListener('click', openSheet); });
+  $('[data-addr-close]').addEventListener('click', closeSheet);
+  sheetBack.addEventListener('click', closeSheet);
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && !sheet.hidden) closeSheet();
+  });
+  // Enter in a field moves on instead of sending the whole form
+  sheet.addEventListener('keydown', function (event) {
+    if (event.key === 'Enter' && event.target.tagName === 'INPUT' && event.target.type !== 'checkbox') {
+      event.preventDefault();
+      saveAddress();
+    }
+  });
+
+  function saveAddress() {
+    var firstInvalid = null;
+    addressInputs.forEach(function (input) {
+      if (!checkField(input) && !firstInvalid) firstInvalid = input;
+    });
+    if (firstInvalid) {
+      firstInvalid.focus();
+      return;
+    }
+    addrDone = true;
+    addrSection.classList.remove('is-invalid');
+    $('[data-addr-error]').hidden = true;
+    rememberDetails();
+    drawAddress();
+    closeSheet();
+    updateQuote();
+  }
+  $('[data-addr-save]').addEventListener('click', saveAddress);
+
+  function rememberDetails() {
+    try {
+      if (form.elements.remember.checked) localStorage.setItem(SAVED_KEY, JSON.stringify(collect()));
+      else localStorage.removeItem(SAVED_KEY);
+    } catch (e) { /* storage blocked */ }
+  }
+
+  /* --- Items, each with a note for the seller --- */
+  var notes = {};
+  try { notes = JSON.parse(sessionStorage.getItem(NOTES_KEY)) || {}; } catch (e) { notes = {}; }
+  function saveNotes() {
+    try { sessionStorage.setItem(NOTES_KEY, JSON.stringify(notes)); } catch (e) { /* ignore */ }
+  }
+
+  var MINUS = '<svg viewBox="0 0 48 48" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="6" y="22" width="36" height="4" rx="1"/></svg>';
+  var PLUS = '<svg viewBox="0 0 48 48" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="6" y="22" width="36" height="4" rx="1"/><rect x="22" y="6" width="4" height="36" rx="1"/></svg>';
+  var itemList = $('[data-items]');
+
+  function row(item) {
+    var p = products[item.id];
+    var shop = shopItem(item.id);
+    var href = shop ? SHOP.url(shop) : '/kedai';
+    var li = el('li', 'co-item');
+    var top = el('div', 'co-item__row');
+
+    var pic = el('a', 'tr-item__pic');
+    pic.href = href;
+    pic.tabIndex = -1;
+    pic.setAttribute('aria-hidden', 'true');
+    var img = el('img');
+    img.src = shop ? SHOP.variantImg(shop, item.id) : 'assets/products/' + item.id + '.png';
+    img.alt = ''; img.width = 98; img.height = 98; img.loading = 'lazy';
+    pic.appendChild(img);
+    top.appendChild(pic);
+
+    var info = el('div', 'tr-item__info');
+    var name = el('a', 'co-item__name', p.name);
+    name.href = href;
+    name.appendChild(el('br'));
+    name.appendChild(el('span', '', p.size));
+    info.appendChild(name);
+
+    var foot = el('div', 'tr-item__foot');
+    var prices = el('div', 'tr-item__prices');
+    var now = el('p', 'tr-item__price');
+    var big = el('span');
+    bigPrice(big, p.price);
+    now.appendChild(big);
+    prices.appendChild(now);
+    if (p.was) {
+      var was = el('p', 'tr-item__was');
+      was.appendChild(el('s', '', rm(p.was)));
+      was.appendChild(el('span', 'tr-off', '-' + Math.round((1 - p.price / p.was) * 100) + '%'));
+      prices.appendChild(was);
+    }
+    foot.appendChild(prices);
+
+    // quantity: minus at 1 asks to remove the item from the cart
+    var step = el('div', 'tr-step');
+    step.setAttribute('role', 'group');
+    step.setAttribute('aria-label', 'Kuantiti ' + p.name);
+    var minus = el('button');
+    minus.type = 'button';
+    minus.innerHTML = MINUS;
+    minus.setAttribute('aria-label', item.qty <= 1 ? 'Buang ' + p.name : 'Kurangkan kuantiti');
+    minus.addEventListener('click', function () {
+      if (item.qty > 1) allCart.setQty(item.id, item.qty - 1);
+      else if (window.confirm('Buang ' + p.name + ' (' + p.size + ') dari troli?')) allCart.remove(item.id);
+    });
+    var out = el('output', '', String(item.qty));
+    var plus = el('button');
+    plus.type = 'button';
+    plus.innerHTML = PLUS;
+    plus.setAttribute('aria-label', 'Tambah kuantiti');
+    plus.disabled = item.qty >= allCart.MAX_QTY;
+    plus.addEventListener('click', function () { allCart.setQty(item.id, item.qty + 1); });
+    step.appendChild(minus);
+    step.appendChild(out);
+    step.appendChild(plus);
+    foot.appendChild(step);
+    info.appendChild(foot);
+    top.appendChild(info);
+    li.appendChild(top);
+
+    var note = el('textarea', 'co-note');
+    note.maxLength = 200;
+    note.rows = 2;
+    note.placeholder = 'Nota untuk penjual (pilihan)\nContoh : Hadiah, Tinggalkan di receptionist';
+    note.setAttribute('aria-label', 'Nota untuk penjual tentang ' + p.name + ' (pilihan)');
+    note.value = notes[item.id] || '';
+    note.addEventListener('input', function () {
+      notes[item.id] = note.value;
+      saveNotes();
+    });
+    li.appendChild(note);
+    return li;
+  }
+
+  function renderItems() {
+    // keep keyboard focus on the same control after a redraw
+    var active = document.activeElement;
+    var activeRow = active && active.closest ? active.closest('.co-item') : null;
+    var rowIndex = activeRow ? Array.prototype.indexOf.call(itemList.children, activeRow) : -1;
+    var controls = activeRow ? Array.prototype.slice.call(activeRow.querySelectorAll('button, textarea')) : [];
+    var controlIndex = controls.indexOf(active);
+    itemList.textContent = '';
+    cart.items().forEach(function (item) { itemList.appendChild(row(item)); });
+    var sameRow = itemList.children[Math.min(rowIndex, itemList.children.length - 1)];
+    if (rowIndex > -1 && sameRow) {
+      var again = sameRow.querySelectorAll('button, textarea')[controlIndex];
+      if (again) again.focus({ preventScroll: true });
+    }
+  }
+
+  /* --- Delivery options: one flat fee per region; the address decides which applies --- */
+  var REGIONS = [
+    { key: 'west', name: 'Penghantaran standard (Semenanjung)', short: 'Semenanjung', days: [2, 5] },
+    { key: 'east', name: 'Penghantaran standard (Sabah, Sarawak, Labuan)', short: 'Sabah, Sarawak, Labuan', days: [4, 9] }
+  ];
+  var DAYS = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
+  var MONTHS = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'];
+
+  // n working days (Monday to Friday) from today: 1–2 days to pack plus the courier's time (shipping policy)
+  function workingDaysFromNow(n) {
+    var d = new Date();
+    while (n > 0) {
+      d.setDate(d.getDate() + 1);
+      if (d.getDay() !== 0 && d.getDay() !== 6) n -= 1;
+    }
+    return d;
+  }
+  function dayText(d) {
+    return DAYS[d.getDay()] + ', ' + d.getDate() + ' ' + MONTHS[d.getMonth()];
+  }
+
+  function regionOf(stateName) {
+    var state = CHEZ.states.filter(function (s) { return s[0] === stateName; })[0];
+    return state ? state[1] : '';
+  }
+
+  var shipBox = $('[data-ship]');
+  function renderShipOptions(chosen, fee) {
+    shipBox.textContent = '';
+    shipBox.hidden = countrySelect.value !== 'MY';
+    REGIONS.forEach(function (region) {
+      var opt = el('label', 'co-ship__opt');
+      var main = el('span', 'co-ship__main');
+      var radio = el('input', 'co-radio');
+      radio.type = 'radio';
+      radio.name = 'ship-region';
+      radio.value = region.key;
+      radio.checked = region.key === chosen;
+      radio.disabled = region.key !== chosen;
+      opt.classList.toggle('is-off', Boolean(chosen) && region.key !== chosen);
+      main.appendChild(radio);
+      var textBox = el('span', 'co-ship__text');
+      textBox.appendChild(el('span', 'co-ship__name', region.name));
+      textBox.appendChild(el('span', 'co-ship__when', 'Terima pada ' + dayText(workingDaysFromNow(region.days[0])) + ' - ' + dayText(workingDaysFromNow(region.days[1]))));
+      main.appendChild(textBox);
+      opt.appendChild(main);
+      var price = region.key === chosen && typeof fee === 'number' ? fee : CHEZ.shipping.flat[region.key];
+      opt.appendChild(el('span', 'co-ship__price', price === 0 ? 'Percuma' : rm(price)));
+      shipBox.appendChild(opt);
+    });
+  }
+
   /* --- Shipping fee --- */
-  var quote = null;        // { fee, label } for the address below
+  var quote = null;        // { fee, label } for the address
   var quoteKey = '';
   var quoteReady = Promise.resolve();
   var quoteTimer;
 
   function destination() {
+    if (!addrDone) return null;
     var postcode = postcodeInput.value.trim().toUpperCase().replace(/\s/g, '');
     var r = rules();
     if (!r.postcode.test(postcode) || (r.places && !stateSelect.value)) return null;
@@ -181,11 +492,9 @@
   // Flat postage within Malaysia when the order server can't be asked; abroad there is no estimate
   function estimate(where) {
     if (where.country !== 'MY') {
-      return { error: 'We can\'t work out the shipping fee to ' + countrySelect.selectedOptions[0].textContent + ' right now. Please try again in a few minutes.' };
+      return { error: 'Kos penghantaran ke ' + countrySelect.selectedOptions[0].textContent + ' tidak dapat dikira sekarang. Sila cuba lagi dalam beberapa minit.' };
     }
-    var state = CHEZ.states.filter(function (s) { return s[0] === where.state; })[0];
-    var fee = CHEZ.shipping.flat[state && state[1] === 'east' ? 'east' : 'west'];
-    return { fee: fee, label: 'Delivery to ' + where.state + ' by ' + CHEZ.shipping.courier };
+    return { fee: CHEZ.shipping.flat[regionOf(where.state) === 'east' ? 'east' : 'west'], label: 'Delivery to ' + where.state };
   }
 
   function updateQuote() {
@@ -224,55 +533,116 @@
     });
   }
 
-  /* --- Summary and totals --- */
-  function shippingText(fee) {
-    return fee === 0 ? 'Free' : rm(fee);
+  /* --- Vouchers (products.js): tap to use, tap again to remove --- */
+  var voucherList = $('[data-vouchers]');
+  function voucherOff() {
+    return voucher ? CHEZ.voucherDiscount(voucher, cart.subtotal()) : 0;
   }
+  function renderVouchers() {
+    voucherList.textContent = '';
+    Object.keys(CHEZ.vouchers || {}).forEach(function (code) {
+      var amount = CHEZ.vouchers[code];
+      var li = el('li');
+      var opt = el('label', 'co-voucher__opt');
+      var main = el('span', 'co-ship__main');
+      var tick = el('input', 'co-radio');
+      tick.type = 'checkbox';
+      tick.checked = voucher === code;
+      tick.setAttribute('aria-label', 'Guna baucar ' + code);
+      tick.addEventListener('change', function () {
+        voucher = tick.checked ? code : '';
+        try {
+          if (voucher) sessionStorage.setItem('chez-voucher', voucher);
+          else sessionStorage.removeItem('chez-voucher');
+        } catch (e) { /* ignore */ }
+        renderVouchers();
+        render();
+      });
+      main.appendChild(tick);
+      var textBox = el('span', 'co-ship__text');
+      textBox.appendChild(el('span', 'co-ship__name', 'Baucar ' + code));
+      textBox.appendChild(el('span', 'co-ship__when', 'Diskaun ' + rm(amount).replace('.00', '') + ' daripada jumlah pembelian sempena pembelian di website kedai rasmi Chez Professional.'));
+      main.appendChild(textBox);
+      opt.appendChild(main);
+      opt.appendChild(el('span', '', rm(amount)));
+      li.appendChild(opt);
+      voucherList.appendChild(li);
+    });
+  }
+  // A voucher claimed on the Live page, or chosen earlier, stays chosen
+  try {
+    var claimed = (sessionStorage.getItem('chez-voucher') || '').toUpperCase();
+    if (claimed && CHEZ.voucherDiscount(claimed, 1)) voucher = claimed;
+  } catch (e) { /* ignore */ }
+  renderVouchers();
+
+  // Referral code: kept for the shop, gives no discount
+  try { referralInput.value = sessionStorage.getItem('chez-referral') || ''; } catch (e) { /* ignore */ }
+  referralInput.addEventListener('input', function () {
+    try { sessionStorage.setItem('chez-referral', referralInput.value.trim().toUpperCase()); } catch (e) { /* ignore */ }
+  });
+
+  /* --- Summary and totals --- */
+  form.querySelectorAll('[data-sum-toggle]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var open = button.getAttribute('aria-expanded') !== 'true';
+      button.setAttribute('aria-expanded', String(open));
+      document.getElementById(button.getAttribute('aria-controls')).hidden = !open;
+    });
+  });
 
   function render() {
-    var empty = cart.count() === 0;
+    var items = cart.items();
+    var empty = items.length === 0;
     form.hidden = empty;
-    document.querySelector('[data-checkout-empty]').hidden = !empty;
+    $('[data-checkout-empty]').hidden = !empty;
     if (empty) return;
 
-    cart.renderList(form.querySelector('[data-cart-items]'));
-
     var subtotal = cart.subtotal();
-    var priced = quote && !quote.error;
+    var was = items.reduce(function (s, i) { var p = products[i.id]; return s + (p.was || p.price) * i.qty; }, 0);
     var discount = voucherOff();
-    var total = subtotal - discount + (priced ? quote.fee : 0) + CHEZ.paymentFee.fee;
-    form.querySelector('[data-discount-row]').hidden = !discount;
-    form.querySelector('[data-discount-label]').textContent = 'Voucher (' + voucher + ')';
-    form.querySelector('[data-discount]').textContent = '\u2212' + rm(discount);
+    var priced = quote && !quote.error;
     var waiting = !quote && destination();
-    form.querySelector('[data-subtotal]').textContent = rm(subtotal);
-    form.querySelector('[data-shipping]').textContent = priced ? shippingText(quote.fee) : waiting ? 'Calculating…' : '—';
-    form.querySelector('[data-fee]').textContent = rm(CHEZ.paymentFee.fee);
-    form.querySelector('[data-total]').textContent = rm(total);
-    var abroad = countrySelect.value !== 'MY'
-      ? ' Any import duty or tax is paid by you when the parcel arrives. Prices are in Malaysian Ringgit (RM); your card issuer converts the amount to your currency.'
-      : '';
-    form.querySelector('[data-shipping-info]').textContent = quote && quote.error ? quote.error
-      : priced ? quote.label + ': ' + shippingText(quote.fee) + '.' + abroad
-      : waiting ? 'Working out the shipping fee…'
-        : 'Enter your ' + (rules().places ? 'postcode and ' + rules().placeLabel.toLowerCase() : 'postal code') + ' to see the shipping fee.';
+    var fee = CHEZ.paymentFee.fee;
+    var total = subtotal - discount + (priced ? quote.fee : 0) + fee;
+    var region = addrDone && countrySelect.value === 'MY' ? regionOf(stateSelect.value) : '';
+
+    renderShipOptions(region, priced ? quote.fee : null);
+    $('[data-shipping-info]').textContent = quote && quote.error ? quote.error
+      : waiting ? 'Mengira kos penghantaran…'
+        : !addrDone ? 'Tambah alamat penghantaran untuk melihat kos penghantaran.' : '';
+
+    $('[data-sum-products]').textContent = rm(subtotal - discount);
+    $('[data-sum-was]').textContent = rm(was);
+    $('[data-sum-off-row]').hidden = was === subtotal;
+    $('[data-sum-off]').textContent = '-' + rm(was - subtotal);
+    $('[data-sum-voucher-row]').hidden = !discount;
+    $('[data-sum-voucher]').textContent = '-' + rm(discount);
+    var shipText = priced ? (quote.fee === 0 ? 'Percuma' : rm(quote.fee)) : waiting ? 'Mengira…' : '—';
+    $('[data-sum-ship]').textContent = shipText;
+    $('[data-sum-ship-fee]').textContent = shipText;
+    var regionInfo = REGIONS.filter(function (r) { return r.key === region; })[0];
+    $('[data-sum-ship-label]').textContent = 'Caj Penghantaran' + (regionInfo ? ' (' + regionInfo.short + ')' : '');
+    $('[data-fee]').textContent = rm(fee);
+    $('[data-total]').textContent = rm(total);
+    bigPrice($('[data-foot-total]'), total);
+
     var showDemo = demo && configState === 'demo';
-    payButton.textContent = (showDemo ? 'Place demo order · ' : 'Pay ') + rm(total);
-    demoNotice.hidden = !showDemo;
-    testNotice.hidden = demo || !testMode;
+    if (!payButton.disabled) payButton.textContent = showDemo ? 'Pesanan Demo' : 'Buat Pesanan';
+    $('[data-demo-notice]').hidden = !showDemo;
+    $('[data-test-notice]').hidden = demo || !testMode;
   }
 
-  document.addEventListener('cart:change', function () { render(); updateQuote(); });
-  stateSelect.addEventListener('change', updateQuote);
-  postcodeInput.addEventListener('input', updateQuote);
-  countrySelect.addEventListener('change', function () {
-    // A city filled in from a Malaysian postcode doesn't belong to the new country
-    if (!cityTypedByBuyer) cityInput.value = '';
-    applyCountry();
-    form.querySelectorAll('.field.is-invalid .field__input').forEach(checkField);
-    updateQuote();
-  });
+  document.addEventListener('cart:change', function () { renderItems(); render(); updateQuote(); });
+  drawAddress();
+  renderItems();
   render();
+
+  // Back: to the previous page of this site, otherwise to the cart
+  $('[data-back]').addEventListener('click', function (e) {
+    var fromHere = document.referrer && document.referrer.indexOf(location.origin) === 0;
+    if (fromHere && history.length > 1) { e.preventDefault(); history.back(); }
+  });
 
   // Meta Pixel (assets/pixel.js): the buyer has started checkout with these products
   (function () {
@@ -317,113 +687,12 @@
       updateQuote();
     });
 
-  /* --- Voucher: the server checks the code again and works out the discount itself --- */
-  function voucherOff() {
-    return voucher ? CHEZ.voucherDiscount(voucher, cart.subtotal()) : 0;
-  }
-
-  function showVoucherNote(text, isError) {
-    voucherNote.textContent = '';
-    voucherNote.classList.toggle('is-error', Boolean(isError));
-    voucherNote.hidden = !text;
-    if (!text) return;
-    voucherNote.appendChild(document.createTextNode(text));
-    if (!isError) {
-      var remove = document.createElement('button');
-      remove.type = 'button';
-      remove.className = 'voucher__remove';
-      remove.textContent = 'Remove';
-      remove.addEventListener('click', function () {
-        voucher = '';
-        voucherInput.value = '';
-        showVoucherNote('');
-        render();
-        voucherInput.focus();
-      });
-      voucherNote.appendChild(document.createTextNode(' '));
-      voucherNote.appendChild(remove);
-    }
-  }
-
-  function applyVoucher() {
-    var code = voucherInput.value.trim().toUpperCase();
-    if (!code) {
-      showVoucherNote('Please enter a voucher code.', true);
-      return;
-    }
-    if (!CHEZ.voucherDiscount(code, cart.subtotal())) {
-      voucher = '';
-      showVoucherNote('This voucher code is not valid.', true);
-      render();
-      return;
-    }
-    voucher = code;
-    voucherInput.value = code;
-    showVoucherNote('Voucher ' + code + ' applied: ' + rm(voucherOff()) + ' off.');
-    render();
-  }
-
-  document.querySelector('[data-voucher-apply]').addEventListener('click', applyVoucher);
-  voucherInput.addEventListener('keydown', function (event) {
-    // Enter applies the code instead of sending the whole form
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      applyVoucher();
-    }
-  });
-
-  // A voucher claimed on the Live page (sessionStorage 'chez-voucher') is filled in and applied here
-  try {
-    var claimed = sessionStorage.getItem('chez-voucher');
-    if (claimed && !voucherInput.value && cart.subtotal() > 0) {
-      voucherInput.value = claimed;
-      applyVoucher();
-    }
-  } catch (e) { /* ignore */ }
-
-  /* --- Validation --- */
-  function normalizePhone(value) {
-    return value.replace(/[\s()-]/g, '');
-  }
-
-  function phoneValid(value) {
-    var country = countrySelect.value;
-    var digits = normalizePhone(value).replace(/^\+/, '');
-    var code = PHONE_CODES[country];
-    if (digits.indexOf(code) === 0 && digits.length > code.length + 6) digits = digits.slice(code.length);
-    if (country === 'MY') return /^0?1\d{8,9}$/.test(digits);
-    return country === 'SG' ? /^[3689]\d{7}$/.test(digits) : /^[2-8]\d{6}$/.test(digits);
-  }
-
-  function checkField(input) {
-    var value = input.value.trim();
-    var valid = input.checkValidity();
-    if (input.name === 'phone') valid = phoneValid(value);
-    if (input.name === 'postcode') valid = rules().postcode.test(value.toUpperCase().replace(/\s/g, ''));
-    if (input.required && !value) valid = false;
-    input.closest('.field').classList.toggle('is-invalid', !valid);
-    input.setAttribute('aria-invalid', String(!valid));
-    return valid;
-  }
-
-  form.querySelectorAll('.field__input').forEach(function (input) {
-    // Only start flagging a field once the buyer has left it, then update live
-    input.addEventListener('blur', function () { if (input.value) checkField(input); });
-    input.addEventListener('input', function () {
-      if (input.closest('.field').classList.contains('is-invalid')) checkField(input);
-    });
-  });
-
-  function collect() {
-    var data = {};
-    FIELDS.forEach(function (name) { data[name] = form.elements[name].value.trim(); });
-    data.phone = normalizePhone(data.phone);
-    data.postcode = data.postcode.toUpperCase().replace(/\s/g, '');
-    if (!rules().places) data.state = '';
-    return data;
-  }
-
   /* --- Submit --- */
+  function showError(text) {
+    formError.textContent = text;
+    formError.hidden = false;
+  }
+
   form.addEventListener('submit', function (event) {
     event.preventDefault();
     formError.hidden = true;
@@ -432,45 +701,47 @@
 
   function submit() {
     if (configState === 'unreachable') {
-      formError.textContent = 'We couldn\u2019t connect to the payment system. Please check your internet connection, refresh the page and try again.';
-      formError.hidden = false;
+      showError('Tidak dapat menyambung ke sistem pembayaran. Sila semak sambungan internet, muat semula halaman dan cuba lagi.');
       return;
     }
 
-    var firstInvalid = null;
-    form.querySelectorAll('.field__input').forEach(function (input) {
-      if (!checkField(input) && !firstInvalid) firstInvalid = input;
-    });
-    if (firstInvalid) {
-      firstInvalid.focus();
+    if (!addrDone || !addressComplete()) {
+      addrDone = false;
+      drawAddress();
+      addrSection.classList.add('is-invalid');
+      $('[data-addr-error]').hidden = false;
+      addrSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      addressInputs.forEach(function (input) { if (input.value) checkField(input); });
+      openSheet();
       return;
     }
 
     if (quote && quote.error) {
-      formError.textContent = quote.error;
-      formError.hidden = false;
+      showError(quote.error);
       quoteKey = ''; // ask again when the buyer next changes the address or presses Pay
       updateQuote();
       return;
     }
 
     var details = collect();
-    try {
-      if (form.elements.remember.checked) localStorage.setItem(SAVED_KEY, JSON.stringify(details));
-      else localStorage.removeItem(SAVED_KEY);
-    } catch (e) { /* storage blocked */ }
+    rememberDetails();
 
     var items = cart.items();
     var shipping = quote || estimate(destination());
     if (shipping.error) {
-      formError.textContent = shipping.error;
-      formError.hidden = false;
+      showError(shipping.error);
       return;
     }
+    var itemNotes = {};
+    items.forEach(function (item) {
+      var said = (notes[item.id] || '').trim();
+      if (said) itemNotes[item.id] = said;
+    });
+    var referral = referralInput.value.trim().toUpperCase();
     var order = {
       number: 'DEMO-' + String(Date.now()).slice(-6),
       items: items.map(function (item) {
-        var p = CHEZ.products[item.id];
+        var p = products[item.id];
         return { name: p.name, size: p.size, qty: item.qty, price: p.price };
       }),
       subtotal: cart.subtotal(),
@@ -485,10 +756,17 @@
     function remember(summary) {
       try { sessionStorage.setItem('chez-last-order', JSON.stringify(summary)); } catch (e) { /* ignore */ }
     }
+    function forgetExtras() {
+      try {
+        sessionStorage.removeItem(NOTES_KEY);
+        sessionStorage.removeItem('chez-referral');
+      } catch (e) { /* ignore */ }
+    }
 
     if (demo) {
       remember(order);
       cart.clear();
+      forgetExtras();
       window.location.href = 'order-success.html?demo=1';
       return;
     }
@@ -496,11 +774,11 @@
     // Live: the order server recalculates prices and shipping, creates the CHIP payment
     // and returns the CHIP checkout page to send the buyer to.
     payButton.disabled = true;
-    payButton.textContent = 'Processing…';
+    payButton.textContent = 'Memproses…';
     fetch(CHEZ.config.orderApi + '/checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ items: items, customer: details, voucher: voucher })
+      body: JSON.stringify({ items: items, customer: details, voucher: voucher, notes: itemNotes, referral: referral })
     })
       .then(function (res) { return res.json().then(function (body) { return { ok: res.ok, body: body }; }); })
       .then(function (result) {
@@ -518,8 +796,7 @@
         window.location.href = result.body.checkoutUrl;
       })
       .catch(function (error) {
-        formError.textContent = (error.fromServer && error.message) || 'Sorry, we could not start the payment. Please try again in a moment.';
-        formError.hidden = false;
+        showError((error.fromServer && error.message) || 'Maaf, pembayaran tidak dapat dimulakan. Sila cuba lagi sebentar lagi.');
         payButton.disabled = false;
         render();
       });

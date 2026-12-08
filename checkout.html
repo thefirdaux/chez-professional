@@ -1,11 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="ms">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f5ebe1">
+  <!-- maximum-scale stops iPhone zooming in on the small note and code fields; pinch zoom still works -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
   <meta name="robots" content="noindex">
-  <title>Checkout — Chez Professional</title>
+  <meta name="format-detection" content="telephone=no">
+  <title>Checkout | Kedai Rasmi Chez Professional</title>
   <link rel="icon" href="/favicon.ico?v=4249fffb" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=cb1b552d">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=1056d844">
@@ -13,175 +15,196 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=d2c66271">
+  <link rel="stylesheet" href="kedai.css?v=9">
+  <link rel="stylesheet" href="troli.css?v=16797cc4">
+  <link rel="stylesheet" href="checkout.css?v=1c64e815">
 </head>
-<body>
-  <div class="page page--wide">
-    <header class="site-header">
-      <a class="site-header__logo" href="index.html" aria-label="Chez Professional home">
-        <img src="assets/logo.png?v=ad0f70bf" alt="Chez Professional" width="85" height="40">
+<body class="kd tr co">
+  <!-- Checkout page (Figma KBER3ux7m14QvOIiLf3U9D, node 353:980). Filled by checkout.js from cart.js, products.js and shop-data.js. -->
+  <div class="kd-page tr-page co-page">
+    <header class="tr-top">
+      <a class="tr-top__btn" href="/troli" data-back aria-label="Kembali">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 18L9 12L15 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </a>
+      <h1 class="tr-title">Checkout</h1>
+      <span class="tr-top__btn" aria-hidden="true"></span>
     </header>
 
-    <main class="checkout section--beige">
-      <a class="checkout__back text-subheadline" href="index.html#shop-keratin">&lsaquo; Continue shopping</a>
-      <h1 class="text-title1 checkout__title">Checkout</h1>
+    <p class="co-notice co-notice--alert" data-payment-notice role="alert" hidden></p>
+    <p class="co-notice" data-test-notice hidden><strong>Mod ujian.</strong> Pembayaran ke sistem ujian CHIP. Tiada wang sebenar dicaj.</p>
+    <p class="co-notice" data-demo-notice hidden><strong>Mod demo.</strong> Pembayaran online belum disambung, jadi tiada bayaran diambil.</p>
 
-      <p class="checkout__notice" data-payment-notice role="alert" hidden></p>
-      <p class="checkout__demo" data-test-notice hidden>
-        <strong>Test mode.</strong> Payments go to CHIP's test system. No real money is charged.
-      </p>
-      <p class="checkout__demo" data-demo-notice hidden>
-        <strong>Demo mode.</strong> Online payment is not connected yet, so no payment will be taken.
-      </p>
+    <div class="tr-empty" data-checkout-empty hidden>
+      <p class="tr-empty__title">Tiada item untuk checkout</p>
+      <p class="tr-empty__text">Tanda item di troli, atau pilih produk di Kedai Rasmi.</p>
+      <a class="tr-empty__btn" href="/kedai">Beli-belah sekarang</a>
+    </div>
 
-      <div class="checkout__empty" data-checkout-empty hidden>
-        <p class="text-subheadline">Your cart is empty.</p>
-        <a class="cart__checkout" href="index.html#shop-keratin">Shop products</a>
-      </div>
+    <form class="co-form" data-checkout-form novalidate>
+      <!-- Delivery address: "Tambah alamat" until filled in, then the address (tap to change) -->
+      <section class="co-card co-addr" aria-label="Alamat penghantaran">
+        <button class="co-addr__add" type="button" data-addr-open data-addr-empty>
+          <span class="co-addr__add-title">
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12.75 11.25V6H11.25V11.25H6V12.75H11.25V18H12.75V12.75H18V11.25H12.75Z" fill="currentColor"/></svg>
+            Tambah alamat penghantaran
+          </span>
+          <span class="co-addr__add-text">Tambah nama, telefon dan alamat untuk J&amp;T</span>
+        </button>
+        <button class="co-addr__card" type="button" data-addr-open data-addr-filled hidden>
+          <svg class="co-addr__pin" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          <span class="co-addr__text">
+            <span class="co-addr__who" data-addr-who></span>
+            <span class="co-addr__where" data-addr-where></span>
+          </span>
+          <svg class="co-addr__go" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 6L15 12L9 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <p class="co-addr__error" data-addr-error hidden>Sila tambah alamat penghantaran.</p>
+      </section>
 
-      <form class="checkout__form" data-checkout-form novalidate>
-        <!-- On phones both columns dissolve and the parts follow the order set in styles.css -->
-        <div class="checkout__main">
-        <section class="checkout__section checkout__section--contact">
-          <h2 class="text-headline">Contact</h2>
-          <label class="field">
-            <span class="field__label">Full name</span>
-            <input class="field__input" name="name" autocomplete="name" required maxlength="80">
-            <span class="field__error">Please enter your full name.</span>
-          </label>
-          <label class="field">
-            <span class="field__label">Phone number</span>
-            <input class="field__input" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="012-345 6789" required maxlength="20">
-            <span class="field__error" data-phone-error>Please enter a valid Malaysian mobile number.</span>
-          </label>
-          <label class="field">
-            <span class="field__label">Email</span>
-            <input class="field__input" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="120">
-            <span class="field__error">Please enter a valid email for your receipt.</span>
-          </label>
-        </section>
+      <!-- Products, a note for the seller each, and the delivery option -->
+      <section class="co-card co-shop">
+        <h2 class="co-shop__name">Kedai Rasmi Chez Professional</h2>
+        <ul class="co-items" data-items aria-label="Item untuk dibayar"></ul>
+        <div class="co-ship" role="radiogroup" aria-label="Penghantaran" data-ship></div>
+        <p class="co-ship__info" data-shipping-info></p>
+      </section>
 
-        <section class="checkout__section checkout__section--address">
-          <h2 class="text-headline">Shipping address</h2>
-          <label class="field">
-            <span class="field__label">Country</span>
-            <select class="field__input" name="country" autocomplete="country" data-country-select></select>
-          </label>
-          <label class="field">
-            <span class="field__label">Address</span>
-            <input class="field__input" name="address1" autocomplete="address-line1" placeholder="House number, street" required maxlength="120">
-            <span class="field__error">Please enter your address.</span>
-          </label>
-          <label class="field">
-            <span class="field__label">Address line 2 <span class="field__optional">(optional)</span></span>
-            <input class="field__input" name="address2" autocomplete="address-line2" placeholder="Taman, apartment, unit" maxlength="120">
-          </label>
-          <div class="field-row">
-            <label class="field">
-              <span class="field__label">Postcode</span>
-              <input class="field__input" name="postcode" autocomplete="postal-code" inputmode="numeric" maxlength="5" required>
-              <span class="field__error" data-postcode-error>5 digits.</span>
-            </label>
-            <label class="field">
-              <span class="field__label">City</span>
-              <input class="field__input" name="city" autocomplete="address-level2" required maxlength="60">
-              <span class="field__error">Please enter your city.</span>
-            </label>
+      <section class="co-card co-voucher">
+        <h2 class="co-head">
+          <svg viewBox="0 0 20 24" width="20" height="24" aria-hidden="true"><path d="M19.25 4.36V19.64H1.75V14.86C2.38 14.86 2.99 14.56 3.44 14.02C3.88 13.49 4.13 12.76 4.13 12C4.13 11.24 3.88 10.51 3.44 9.98C2.99 9.44 2.38 9.14 1.75 9.14V4.36H19.25Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="square"/><path d="M7.32 8.18H8.91M7.32 12H8.91M7.32 15.82H8.91" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          Baucar
+        </h2>
+        <ul class="co-vouchers" data-vouchers></ul>
+      </section>
+
+      <section class="co-card co-ref">
+        <h2 class="co-head">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5.93 6.94L7.21 11.19M12.81 16.79L17.06 18.07M11.68 12.32L17.44 6.56M4 5.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0ZM17 5.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0ZM17 18.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0ZM4 15.5a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Kod Rujukan
+        </h2>
+        <label class="co-ref__box">
+          <span class="visually-hidden">Kod rujukan (pilihan)</span>
+          <input class="co-ref__input" name="referral" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30" placeholder="KOD RUJUKAN ANDA" data-referral>
+          <span class="co-ref__amount" aria-hidden="true">RM0.00</span>
+        </label>
+      </section>
+
+      <section class="co-card co-sum" aria-labelledby="co-sum-title">
+        <h2 class="co-sum__title" id="co-sum-title">Ringkasan Pesanan</h2>
+        <div class="co-sum__body">
+          <div class="co-sum__groups">
+            <div class="co-sum__group">
+              <button class="co-sum__head" type="button" aria-expanded="true" aria-controls="co-sum-products" data-sum-toggle>
+                <span>Jumlah Kecil Produk <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M12 10L8 6L4 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <span data-sum-products></span>
+              </button>
+              <div class="co-sum__rows" id="co-sum-products">
+                <p class="co-sum__row"><span>Harga asal</span><span data-sum-was></span></p>
+                <p class="co-sum__row" data-sum-off-row><span>Diskaun produk</span><span class="is-minus" data-sum-off></span></p>
+                <p class="co-sum__row" data-sum-voucher-row hidden><span>Baucar</span><span class="is-minus" data-sum-voucher></span></p>
+              </div>
+            </div>
+            <div class="co-sum__group">
+              <button class="co-sum__head" type="button" aria-expanded="true" aria-controls="co-sum-ship" data-sum-toggle>
+                <span>Jumlah Kecil Penghantaran <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M12 10L8 6L4 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <span data-sum-ship></span>
+              </button>
+              <div class="co-sum__rows" id="co-sum-ship">
+                <p class="co-sum__row"><span data-sum-ship-label>Caj Penghantaran</span><span data-sum-ship-fee></span></p>
+              </div>
+            </div>
+            <p class="co-sum__head co-sum__head--plain"><span>Caj Pemprosesan Pembayaran</span><span data-fee></span></p>
           </div>
-          <label class="field" data-state-field>
-            <span class="field__label" data-state-label>State</span>
-            <select class="field__input" name="state" autocomplete="address-level1" required data-state-select>
-              <option value="">Select state</option>
-            </select>
-            <span class="field__error" data-state-error>Please select your state.</span>
-          </label>
-          <label class="checkbox">
-            <input type="checkbox" name="remember" checked>
-            <span>Save my details on this device for next time</span>
-          </label>
-        </section>
-
-        <section class="checkout__section checkout__section--shipping">
-          <h2 class="text-headline">Shipping</h2>
-          <p class="checkout__shipping text-subheadline" data-shipping-info>Enter your postcode and state to see the shipping fee.</p>
-        </section>
+          <p class="co-sum__head co-sum__head--plain"><span>Jumlah Pembayaran</span><span data-total></span></p>
         </div>
+      </section>
 
-        <aside class="checkout__aside" aria-label="Order summary">
-        <section class="checkout__section checkout__section--summary">
-          <h2 class="text-headline">Order summary</h2>
-          <ul class="cart__items" data-cart-items></ul>
-        </section>
+      <p class="co-secure">Pembayaran selamat oleh CHIP · FPX, DuitNow QR &amp; e-dompet</p>
 
-        <section class="checkout__section checkout__voucher">
-          <label class="field__label" for="voucher-code">Voucher code</label>
-          <div class="voucher">
-            <input class="voucher__input" id="voucher-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30" placeholder="Enter code" data-voucher-input>
-            <button class="voucher__apply" type="button" data-voucher-apply>Apply</button>
+      <!-- Bottom bar: total and pay -->
+      <div class="tr-foot co-foot">
+        <p class="co-foot__error" data-form-error role="alert" hidden></p>
+        <div class="tr-bar">
+          <div class="co-foot__sum">
+            <span class="co-foot__label">Jumlah</span>
+            <p class="tr-sum__total" data-foot-total></p>
           </div>
-          <p class="voucher__note" data-voucher-note role="status" hidden></p>
-        </section>
-
-        <section class="checkout__section checkout__totals">
-          <div class="cart__row"><span>Subtotal</span><span data-subtotal></span></div>
-          <div class="cart__row cart__row--discount" data-discount-row hidden><span data-discount-label>Voucher</span><span data-discount></span></div>
-          <div class="cart__row"><span>Shipping</span><span data-shipping>—</span></div>
-          <div class="cart__row"><span>Payment processing fee</span><span data-fee></span></div>
-          <div class="cart__row cart__row--total"><span>Total</span><span data-total></span></div>
-        </section>
-
-        <p class="checkout__error" data-form-error role="alert" hidden></p>
-        <button class="checkout__pay" type="submit" data-pay-button>Pay Now</button>
-        <p class="sheet__secure">Secure checkout by CHIP · FPX online banking &amp; DuitNow QR</p>
-        </aside>
-      </form>
-    </main>
-
-    <footer class="site-footer">
-      <div class="site-footer__payments">
-        <h2 class="site-footer__label">Payment methods</h2>
-        <!-- The payment methods Chez offers, with CHIP's logos (footer.js shows the name if a logo fails to load) -->
-        <ul class="site-footer__methods" aria-label="Payment methods">
-          <li class="site-footer__method" title="FPX"><img src="https://gate.chip-in.asia/static/images/logo-fpx.svg" alt="FPX" height="24" loading="lazy"></li>
-          <li class="site-footer__method" title="DuitNow QR"><img src="https://gate.chip-in.asia/static/images/icon-duitnow_qr.svg" alt="DuitNow QR" height="24" loading="lazy"></li>
-          <li class="site-footer__method" title="Mastercard"><img src="https://gate.chip-in.asia/static/images/icon-mastercard.svg" alt="Mastercard" height="24" loading="lazy"></li>
-          <li class="site-footer__method" title="Visa"><img src="https://gate.chip-in.asia/static/images/icon-visa.svg" alt="Visa" height="24" loading="lazy"></li>
-          <li class="site-footer__method" title="Atome"><img src="https://gate.chip-in.asia/static/images/icon-razer_atome.svg" alt="Atome" height="24" loading="lazy"></li>
-          <li class="site-footer__method" title="ShopeePay"><img src="https://gate.chip-in.asia/static/images/icon-razer_shopeepay.svg" alt="ShopeePay" height="24" loading="lazy"></li>
-          <li class="site-footer__method" title="Maybank QRPay"><img src="https://gate.chip-in.asia/static/images/icon-razer_maybankqr.svg" alt="Maybank QRPay" height="24" loading="lazy"></li>
-          <li class="site-footer__method" title="Touch 'n Go eWallet"><img src="https://gate.chip-in.asia/static/images/icon-razer_tng.svg" alt="Touch 'n Go eWallet" height="24" loading="lazy"></li>
-          <li class="site-footer__method">SPayLater</li>
-        </ul>
-        <p class="site-footer__secure">Secure checkout by CHIP</p>
+          <button class="tr-go co-pay" type="submit" data-pay-button>Buat Pesanan</button>
+        </div>
       </div>
-      <nav class="site-footer__shop" aria-labelledby="footer-help-title">
-        <h2 class="site-footer__label" id="footer-help-title">Help</h2>
-        <ul>
-          <li><a href="/shipping-policy">Shipping Policy</a></li>
-          <li><a href="/refund-policy">Refund &amp; Return Policy</a></li>
-          <li><a href="/privacy-policy">Privacy Policy</a></li>
-          <li><a href="/terms">Terms &amp; Conditions</a></li>
-        </ul>
-      </nav>
-      <div class="site-footer__company">
-        <img src="assets/logo-756.png?v=e301074f" alt="Chez Professional" width="102" height="48" loading="lazy">
-        <p><strong>CHEZ H.H ENTERPRISE</strong><br>202003104948 (RA0057637-W)</p>
-        <ul class="site-footer__social" aria-label="Follow us">
-          <li><a href="https://www.instagram.com/chezhairstudio/" target="_blank" rel="noopener"><span class="site-footer__icon" style="--icon: url('assets/icon-instagram.svg?v=6e1541a8')" aria-hidden="true"></span>@chezhairstudio<span class="visually-hidden"> on Instagram</span></a></li>
-          <li><a href="https://www.tiktok.com/@chezhamdan" target="_blank" rel="noopener"><span class="site-footer__icon" style="--icon: url('assets/icon-tiktok.svg?v=2c7d9041')" aria-hidden="true"></span>@chezhamdan<span class="visually-hidden"> on TikTok</span></a></li>
-        </ul>
-        <p>&copy; <span data-year>2026</span> Chez Professional. All rights reserved.</p>
-        <p class="site-footer__credit">Designed and developed by thefirdaux</p>
+
+      <!-- Address sheet -->
+      <div class="co-sheet-back" data-addr-back hidden></div>
+      <div class="co-sheet" role="dialog" aria-modal="true" aria-labelledby="co-addr-title" data-addr-sheet hidden>
+        <div class="co-sheet__top">
+          <h2 class="co-sheet__title" id="co-addr-title">Alamat penghantaran</h2>
+          <button class="co-sheet__close" type="button" data-addr-close aria-label="Tutup">
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <div class="co-sheet__body">
+          <label class="co-field">
+            <span class="co-field__label">Nama penuh</span>
+            <input class="co-field__input" name="name" autocomplete="name" required maxlength="80">
+            <span class="co-field__error">Sila masukkan nama penuh anda.</span>
+          </label>
+          <label class="co-field">
+            <span class="co-field__label">Nombor telefon</span>
+            <input class="co-field__input" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="012-345 6789" required maxlength="20">
+            <span class="co-field__error" data-phone-error>Sila masukkan nombor telefon bimbit Malaysia yang sah.</span>
+          </label>
+          <label class="co-field">
+            <span class="co-field__label">E-mel <span class="co-field__opt">(untuk resit)</span></span>
+            <input class="co-field__input" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="120">
+            <span class="co-field__error">Sila masukkan e-mel yang sah untuk resit anda.</span>
+          </label>
+          <label class="co-field" hidden>
+            <span class="co-field__label">Negara</span>
+            <select class="co-field__input" name="country" autocomplete="country" data-country-select></select>
+          </label>
+          <label class="co-field">
+            <span class="co-field__label">Alamat</span>
+            <input class="co-field__input" name="address1" autocomplete="address-line1" placeholder="No. rumah, jalan" required maxlength="120">
+            <span class="co-field__error">Sila masukkan alamat anda.</span>
+          </label>
+          <label class="co-field">
+            <span class="co-field__label">Alamat baris 2 <span class="co-field__opt">(pilihan)</span></span>
+            <input class="co-field__input" name="address2" autocomplete="address-line2" placeholder="Taman, apartmen, unit" maxlength="120">
+          </label>
+          <div class="co-field-row">
+            <label class="co-field">
+              <span class="co-field__label">Poskod</span>
+              <input class="co-field__input" name="postcode" autocomplete="postal-code" inputmode="numeric" maxlength="5" required>
+              <span class="co-field__error" data-postcode-error>5 digit.</span>
+            </label>
+            <label class="co-field">
+              <span class="co-field__label">Bandar</span>
+              <input class="co-field__input" name="city" autocomplete="address-level2" required maxlength="60">
+              <span class="co-field__error">Sila masukkan bandar.</span>
+            </label>
+          </div>
+          <label class="co-field" data-state-field>
+            <span class="co-field__label" data-state-label>Negeri</span>
+            <select class="co-field__input" name="state" autocomplete="address-level1" required data-state-select>
+              <option value="">Pilih negeri</option>
+            </select>
+            <span class="co-field__error" data-state-error>Sila pilih negeri.</span>
+          </label>
+          <label class="co-remember">
+            <input type="checkbox" name="remember" checked>
+            <span>Simpan butiran pada peranti ini</span>
+          </label>
+        </div>
+        <button class="co-sheet__save" type="button" data-addr-save>Simpan alamat</button>
       </div>
-    </footer>
+    </form>
   </div>
 
   <script src="assets/pixel.js?v=80a0e52f" defer></script>
-  <script type="module" src="products.js?v=b959bd25"></script>
+  <script type="module" src="products.js?v=7046dd59"></script>
   <script type="module" src="cart.js?v=fc6884e9"></script>
-  <script type="module" src="checkout.js?v=b5f217e9"></script>
+  <script type="module" src="shop-data.js?v=fed50855"></script>
+  <script type="module" src="checkout.js?v=48b06473"></script>
   <script src="assets/track.js?v=8b8cd4fc" defer></script>
-  <script src="assets/footer.js?v=47b5aed7" defer></script>
 </body>
 </html>

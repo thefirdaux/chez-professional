@@ -156,5 +156,5 @@ function formatRM(sen) {
 export { products, shops, shipping, paymentFee, states, countries, districts, config, formatRM, parcels, voucherDiscount };
 
 if (typeof window !== 'undefined') {
-  window.CHEZ = { products: products, shops: shops, shipping: shipping, paymentFee: paymentFee, states: states, countries: countries, districts: districts, config: config, formatRM: formatRM, voucherDiscount: voucherDiscount };
+  window.CHEZ = { products: products, shops: shops, shipping: shipping, paymentFee: paymentFee, states: states, countries: countries, districts: districts, config: config, formatRM: formatRM, voucherDiscount: voucherDiscount, vouchers: vouchers };
 }

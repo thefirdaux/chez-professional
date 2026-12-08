@@ -67,8 +67,17 @@ export function priceOrder(input) {
   const discount = voucher ? Math.min(voucherDiscount(voucher, subtotal), Math.max(...items.map((item) => item.price))) : 0;
   if (voucher && !discount) throw new InputError('This voucher code is not valid.');
 
+  // Notes for the seller, one per product on the checkout page ({ id: text }), kept as one text
+  const notes = input && input.notes && typeof input.notes === 'object' ? input.notes : {};
+  const note = items.map((item) => {
+    const said = text(notes[item.id], 200).replace(/\s+/g, ' ');
+    return said ? item.name + ' (' + item.size + '): ' + said : '';
+  }).filter(Boolean).join('\n').slice(0, 1000);
+  // Who referred the buyer (letters, digits and dashes only); gives no discount
+  const referral = text(input && input.referral, 30).toUpperCase().replace(/[^A-Z0-9-]/g, '');
+
   // Postage is added by the caller (see _lib/postage.js), because it comes from EasyParcel
-  return { items, customer, subtotal, voucher: discount ? voucher : '', discount, fee: paymentFee.fee, feeLabel: paymentFee.label };
+  return { items, customer, subtotal, voucher: discount ? voucher : '', discount, fee: paymentFee.fee, feeLabel: paymentFee.label, note, referral };
 }
 
 /** Checks the delivery address only (used to quote postage before the rest is filled in). */
@@ -131,7 +140,9 @@ const LATER_COLUMNS = [
   'country TEXT', 'ship_cost INTEGER', 'ship_service TEXT', 'ship_courier TEXT',
   // EasyParcel shipment (see _lib/easyparcel.js)
   'ep_order_no TEXT', 'ep_courier TEXT', 'ep_price INTEGER', 'ep_paid_at TEXT',
-  'ep_awb TEXT', 'ep_awb_link TEXT', 'ep_tracking_url TEXT', 'ep_status TEXT', 'ep_lock INTEGER'
+  'ep_awb TEXT', 'ep_awb_link TEXT', 'ep_tracking_url TEXT', 'ep_status TEXT', 'ep_lock INTEGER',
+  // From the checkout page: notes for the seller and the referral code
+  'note TEXT', 'referral TEXT'
 ];
 
 /** Creates the orders table on first use, so no separate migration step is needed. */

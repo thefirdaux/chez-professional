@@ -49,7 +49,7 @@ function makeDB() {
   const failures = [];
   const views = [];
   const settings = new Map();
-  const COLS = ['id','created_at','status','items','subtotal','voucher','discount','shipping','fee','total','name','phone','email','address1','address2','postcode','city','state','country','ship_cost','ship_service','ship_courier'];
+  const COLS = ['id','created_at','status','items','subtotal','voucher','discount','shipping','fee','total','name','phone','email','address1','address2','postcode','city','state','country','ship_cost','ship_service','ship_courier','note','referral'];
   function stmt(sql) {
     let args = [];
     const s = {
@@ -162,6 +162,9 @@ const goodCustomer = { name: 'Test Buyer', phone: '012-345 6789', email: 'test@e
   ok('unknown product rejected', await throwsInput(() => priceOrder({ items: [{ id: 'free-stuff', qty: 1 }], customer: goodCustomer })));
   const v = priceOrder({ items: [{ id: 'spray-1', qty: 1 }], customer: goodCustomer, voucher: ' hellochez ' });
   ok('voucher: code in any case gives RM3 off the products', v.voucher === 'HELLOCHEZ' && v.discount === 300 && v.subtotal === 3900, v);
+  const n = priceOrder({ items: [{ id: 'spray-1', qty: 1 }, { id: 'tonic-1', qty: 1 }], customer: goodCustomer, notes: { 'spray-1': '  Hadiah  untuk ibu ', 'free-stuff': 'x' }, referral: ' ali-12 !' });
+  ok('notes: kept per product with its name, unknown ids ignored', n.note === n.items[0].name + ' (' + n.items[0].size + '): Hadiah untuk ibu' && !/x$/.test(n.note), n.note);
+  ok('referral: upper case, only letters, digits and dashes', n.referral === 'ALI-12', n.referral);
   ok('voucher: none means no discount', priceOrder({ items: [{ id: 'spray-1', qty: 1 }], customer: goodCustomer }).discount === 0);
   ok('voucher: unknown code rejected', await throwsInput(() => priceOrder({ items: [{ id: 'spray-1', qty: 1 }], customer: goodCustomer, voucher: 'FREE100' })));
   ok('voucher: object keys are not codes', await throwsInput(() => priceOrder({ items: [{ id: 'spray-1', qty: 1 }], customer: goodCustomer, voucher: 'CONSTRUCTOR' })));
