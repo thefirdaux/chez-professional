@@ -108,7 +108,7 @@ button.co-sum__head > span:last-child { font-size: 13px; letter-spacing: -0.208p
 .co-foot__total b { font-weight: inherit; }
 
 /* Banks under online banking: 3 shown, "Lihat lagi" for the rest */
-.co-banks { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-left: 40px; }
+.co-banks { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-left: 57px; }
 .co-banks[hidden] { display: none; }
 .co-banks__list { display: flex; flex-direction: column; gap: 4px; width: 100%; }
 .co-bank { display: flex; align-items: center; gap: 6px; padding: 4px; border: 1px solid #d9d9d9; color: #000; font-size: 12px; line-height: normal; letter-spacing: -0.192px; cursor: pointer; }
@@ -133,7 +133,7 @@ button.co-sum__head > span:last-child { font-size: 13px; letter-spacing: -0.208p
 /* Terms under the summary */
 .co-terms { padding: 4px 16px; color: #6e6e73; font-size: 12px; line-height: 17px; letter-spacing: -0.192px; }
 .co-terms a, .co-terms b { color: #000; font-weight: 600; text-decoration: none; }
-.co-terms a.co-terms__soft { color: inherit; font-weight: 400; text-decoration: underline; }
+.co-terms a.co-terms__soft { color: inherit; font-weight: 400; text-decoration: none; }
 
 /* Bottom: saving strip, total and Buat Pesanan */
 .co-foot { position: fixed; left: 50%; bottom: 0; z-index: 30; width: min(100%, 480px); transform: translateX(-50%); }
