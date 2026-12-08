@@ -330,7 +330,7 @@
   function row(item) {
     var p = products[item.id];
     var shop = shopItem(item.id);
-    var href = shop ? SHOP.url(shop) : '/kedai';
+    var href = shop ? SHOP.url(shop) : '/shop';
     var li = el('li', 'co-item');
     var top = el('div', 'co-item__row');
 

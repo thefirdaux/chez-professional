@@ -4,7 +4,7 @@
  */
 (function () {
   var KEY = 'chez-cart';
-  // Items the buyer unticked on the cart page (troli.html): they stay in the cart but are not paid for at checkout
+  // Items the buyer unticked on the cart page (/cart): they stay in the cart but are not paid for at checkout
   var SKIP_KEY = 'chez-cart-skip';
   var MAX_QTY = 20;
   var products = window.CHEZ.products;
@@ -123,7 +123,7 @@
       var product = products[item.id];
       var row = el('li', 'cart-item');
       var img = el('img', 'cart-item__image');
-      img.src = 'assets/products/' + item.id + '.png';
+      img.src = '/assets/products/' + item.id + '.png';
       img.alt = '';
 
       var info = el('div', 'cart-item__info');

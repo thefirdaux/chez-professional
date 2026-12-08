@@ -1,22 +1,40 @@
-# Short links for TikTok and Instagram bios, ads and WhatsApp, e.g. www.chezprofessional.com/aqua-base.
-# Each one serves the home page. script.js (SECTION_LINKS) opens the five product addresses at their
-# section, and changes the address to the product section on screen while the visitor scrolls.
+# Site addresses
+#   /                  home page (index.html)
+#   /keratin-spray     Keratin Spray landing page (keratin-spray.html)
+#   /shop              Kedai Rasmi (shop.html)
+#   /shop/<name>       product page (shop-product.html), e.g. /shop/keratin-spray
+#   /cart              cart (cart.html)
+#   /checkout          checkout (checkout.html)
 
-# A trailing slash would break the page's relative links, so it is dropped first
-/keratin/               /keratin               301
-/keratin-shampoo-mask/  /keratin-shampoo-mask  301
-/keratin-spray/         /keratin-spray         301
-/hair-tonic/            /hair-tonic            301
-/aqua-base/             /aqua-base             301
-/combos/                /combos                301
-/sponsor/               /sponsor               301
-/about/                 /about                 301
+# A trailing slash would break the pages' relative links, so it is dropped first
+/keratin-spray/   /keratin-spray   301
+/shop/            /shop            301
+/cart/            /cart            301
 
-/keratin                /  200
-/keratin-shampoo-mask   /  200
-/keratin-spray          /  200
-/hair-tonic             /  200
-/aqua-base              /  200
-/combos                 /  200
-/sponsor                /  200
-/about                  /  200
+# Product pages
+/shop/:name/      /shop/:name      301
+/shop/:name       /shop-product    200
+
+# Old addresses
+/kedai            /shop            301
+/kedai/           /shop            301
+/official-store   /shop            301
+/official-store/  /shop            301
+/troli            /cart            301
+/troli/           /cart            301
+
+# Old home page section links (bios, old ads): the home page now has one address
+/keratin                /   301
+/keratin/               /   301
+/keratin-shampoo-mask   /   301
+/keratin-shampoo-mask/  /   301
+/hair-tonic             /   301
+/hair-tonic/            /   301
+/aqua-base              /   301
+/aqua-base/             /   301
+/combos                 /   301
+/combos/                /   301
+/sponsor                /   301
+/sponsor/               /   301
+/about                  /   301
+/about/                 /   301

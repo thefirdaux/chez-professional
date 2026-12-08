@@ -41,7 +41,7 @@
   function row(item) {
     var p = products[item.id];
     var shop = shopItem(item.id);
-    var href = shop ? SHOP.url(shop) : '/kedai';
+    var href = shop ? SHOP.url(shop) : '/shop';
     var li = el('li', 'tr-item');
 
     var tick = el('input', 'tr-check');

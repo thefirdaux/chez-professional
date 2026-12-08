@@ -4,55 +4,55 @@
  * Prices, names and descriptions stay in products.js.
  */
 (function () {
-  var LIVE = 'assets/home/live/';
+  var LIVE = '/assets/home/live/';
 
-  // `slug` is the product page address (/produk?p=spray). `variants` are the products.js ids a buyer can pick.
+  // `slug` is the product page address (/shop/keratin-spray). `variants` are the products.js ids a buyer can pick.
   // `pics` are the description pictures (the first two also join the photo gallery). `added` orders "Terbaru" (newest first). `reviews` lists which review groups below belong to the item.
   var items = [
     {
-      slug: 'spray', pics: ['assets/home/card-spray.jpg', 'assets/keratin-spray-hero-1024.webp', 'assets/benefit-heat.png'], id: 'spray-1', cat: 'spray', name: 'Leave In Keratin Spray 135ml', img: 'spray', rating: '4.9', added: 3,
+      slug: 'keratin-spray', pics: ['/assets/home/card-spray.jpg', '/assets/keratin-spray-hero-1024.webp', '/assets/benefit-heat.png'], id: 'spray-1', cat: 'spray', name: 'Leave In Keratin Spray 135ml', img: 'spray', rating: '4.9', added: 3,
       variants: ['spray-1', 'spray-2', 'spray-3'], reviews: ['spray'],
       step: 'Langkah 4. Tak perlu bilas, terus gayakan.',
       how: 'Sembur pada rambut (paling sesuai pada rambut yang masih lembap), sikat supaya rata, kemudian blow dry atau gayakan seperti biasa. Tak perlu bilas.'
     },
     {
-      slug: 'shampoo', pics: ['assets/home/card-shampoo.jpg', 'assets/keratin-shampoo-mask-1024.webp'], id: 'shampoo-1', cat: 'shampoo', name: 'Keratin Treatment Shampoo 280ml', img: 'shampoo', rating: '4.9', added: 1,
+      slug: 'keratin-shampoo', pics: ['/assets/home/card-shampoo.jpg', '/assets/keratin-shampoo-mask-1024.webp'], id: 'shampoo-1', cat: 'shampoo', name: 'Keratin Treatment Shampoo 280ml', img: 'shampoo', rating: '4.9', added: 1,
       variants: ['shampoo-1', 'shampoo-2', 'shampoo-3'], reviews: ['shampoo'],
       step: 'Langkah 1. Membersih dan melembapkan rambut.',
       how: 'Basahkan rambut, sapu dan urut perlahan pada rambut dan kulit kepala, kemudian bilas. Ikuti dengan Keratin Treatment Mask.'
     },
     {
-      slug: 'mask', pics: ['assets/home/card-mask.jpg', 'assets/keratin-shampoo-mask-1024.webp'], id: 'mask-1', cat: 'mask', name: 'Keratin Treatment Mask 280ml', img: 'mask', rating: '4.9', added: 2,
+      slug: 'keratin-mask', pics: ['/assets/home/card-mask.jpg', '/assets/keratin-shampoo-mask-1024.webp'], id: 'mask-1', cat: 'mask', name: 'Keratin Treatment Mask 280ml', img: 'mask', rating: '4.9', added: 2,
       variants: ['mask-1', 'mask-2', 'mask-3'], reviews: ['mask'],
       step: 'Langkah 2. Membaiki rambut rosak akibat haba dan pewarna.',
       how: 'Selepas shampoo, sapu dari batang hingga hujung rambut, biarkan seketika, kemudian bilas.'
     },
     {
-      slug: 'tonic', pics: ['assets/home/card-tonic.jpg', 'assets/hair-tonic-product-1024.webp'], id: 'tonic-1', cat: 'tonic', name: 'Root Booster Hair Tonic 135ml', img: 'tonic', rating: '4.9', added: 4,
+      slug: 'hair-tonic', pics: ['/assets/home/card-tonic.jpg', '/assets/hair-tonic-product-1024.webp'], id: 'tonic-1', cat: 'tonic', name: 'Root Booster Hair Tonic 135ml', img: 'tonic', rating: '4.9', added: 4,
       variants: ['tonic-1', 'tonic-2', 'tonic-3'], reviews: ['tonic'],
       step: 'Langkah 3. Menyegarkan kulit kepala dan menyuburkan akar rambut.',
       how: 'Sapukan pada kulit kepala dan urut perlahan supaya meresap. Tak perlu bilas.'
     },
     {
-      slug: 'aqua', pics: ['assets/aqua-base-hero.webp'], id: 'aqua-1', cat: 'aqua', name: 'Aqua Base Styling Hydration', img: 'aqua', added: 5, isNew: true,
+      slug: 'aqua-base', pics: ['/assets/aqua-base-hero.webp'], id: 'aqua-1', cat: 'aqua', name: 'Aqua Base Styling Hydration', img: 'aqua', added: 5, isNew: true,
       variants: ['aqua-1', 'aqua-2', 'aqua-3'], reviews: [],
       step: 'Penggayaan harian dengan pegangan kuat.',
       how: 'Ambil sedikit, ratakan pada rambut dan bentukkan gaya. Berasaskan air, jadi mudah dicuci dengan air sahaja.'
     },
     {
-      slug: 'set-keratin', pics: ['assets/home/package-keratin.png', 'assets/home/card-shampoo.jpg', 'assets/home/card-mask.jpg', 'assets/home/card-spray.jpg'], id: 'keratin-set', cat: 'set', name: '[Combo 1] Keratin Treatment Set', img: 'set-keratin', added: 6,
+      slug: 'combo-keratin', pics: ['/assets/home/package-keratin.png', '/assets/home/card-shampoo.jpg', '/assets/home/card-mask.jpg', '/assets/home/card-spray.jpg'], id: 'keratin-set', cat: 'set', name: '[Combo 1] Keratin Treatment Set', img: 'set-keratin', added: 6,
       variants: ['keratin-set'], reviews: ['shampoo', 'mask', 'spray'],
       step: 'Rutin keratin lengkap: Langkah 1, 2 dan 4.',
       how: 'Cuci rambut dengan Keratin Treatment Shampoo, kemudian sapu Keratin Treatment Mask dan bilas. Selepas itu sembur Keratin Spray Leave In dan gayakan seperti biasa.'
     },
     {
-      slug: 'set-scalp', pics: ['assets/home/package-scalp.png', 'assets/home/card-shampoo.jpg', 'assets/home/card-mask.jpg', 'assets/home/card-tonic.jpg'], id: 'scalp-set', cat: 'set', name: '[Combo 2] Scalp Treatment Set', img: 'set-scalp', added: 7,
+      slug: 'combo-scalp', pics: ['/assets/home/package-scalp.png', '/assets/home/card-shampoo.jpg', '/assets/home/card-mask.jpg', '/assets/home/card-tonic.jpg'], id: 'scalp-set', cat: 'set', name: '[Combo 2] Scalp Treatment Set', img: 'set-scalp', added: 7,
       variants: ['scalp-set'], reviews: ['shampoo', 'mask', 'tonic'],
       step: 'Rambut dan kulit kepala: Langkah 1, 2 dan 3.',
       how: 'Cuci rambut dengan Keratin Treatment Shampoo, kemudian sapu Keratin Treatment Mask dan bilas. Selepas itu sapu Root Booster Hair Tonic pada kulit kepala dan urut perlahan.'
     },
     {
-      slug: 'set-full', pics: ['assets/home/package-full.png', 'assets/home/card-shampoo.jpg', 'assets/home/card-mask.jpg', 'assets/home/card-tonic.jpg', 'assets/home/card-spray.jpg'], id: 'full-set', cat: 'set', name: '[Combo 3] 4 Routine Treatment Set', img: 'set-full', added: 8,
+      slug: 'combo-full', pics: ['/assets/home/package-full.png', '/assets/home/card-shampoo.jpg', '/assets/home/card-mask.jpg', '/assets/home/card-tonic.jpg', '/assets/home/card-spray.jpg'], id: 'full-set', cat: 'set', name: '[Combo 3] 4 Routine Treatment Set', img: 'set-full', added: 8,
       variants: ['full-set'], reviews: ['shampoo', 'mask', 'tonic', 'spray'],
       step: 'Keempat-empat langkah rutin salon.',
       how: 'Langkah 1: Keratin Treatment Shampoo. Langkah 2: Keratin Treatment Mask, kemudian bilas. Langkah 3: Root Booster Hair Tonic pada kulit kepala. Langkah 4: Keratin Spray Leave In, terus gayakan.'
@@ -62,7 +62,7 @@
   // Picture of one option: the 1/2/3 bottle shots where they exist, otherwise the shop photo
   function variantImg(item, id) {
     if (/^(spray|shampoo|mask|tonic)-[123]$/.test(id)) return LIVE + id + '-large.jpg';
-    return 'assets/shop/' + item.img + '.jpg?v=1';
+    return '/assets/shop/' + item.img + '.jpg?v=1';
   }
 
   // TikTok Shop reviews (the same ones as on the home page), with the buyer's photo
@@ -86,13 +86,13 @@
     { cat: 'shampoo', img: 'shampoo-4', name: 'H**e', text: 'Bau wangi dan membantu hilangkan kelemumur. Saya pakai setiap hari, okay saja.' },
     { cat: 'mask', img: 'mask-4', name: 's**i l**y', text: 'Rambut jadi sangat lembut bila pakai Keratin Treatment Mask ni.' }
   ];
-  reviews.forEach(function (r) { r.src = 'assets/home/reviews/' + r.img + '.jpg'; });
+  reviews.forEach(function (r) { r.src = '/assets/home/reviews/' + r.img + '.jpg'; });
 
   window.CHEZ_SHOP = {
     items: items,
     reviews: reviews,
     variantImg: variantImg,
     bySlug: function (slug) { return items.filter(function (i) { return i.slug === slug; })[0] || null; },
-    url: function (item) { return '/produk?p=' + item.slug; }
+    url: function (item) { return '/shop/' + item.slug; }
   };
 })();

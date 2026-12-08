@@ -1,5 +1,5 @@
 /*
- * Product page (/produk?p=spray): gallery, price, options sheet, details, reviews, "Anda mungkin suka",
+ * Product page (/shop/keratin-spray): gallery, price, options sheet, details, reviews, "Anda mungkin suka",
  * and the bottom bar (add to cart / buy now). Data from products.js and shop-data.js.
  */
 (function () {
@@ -8,9 +8,9 @@
   var cart = CHEZ.cart;
   var SHOP = window.CHEZ_SHOP;
 
-  var slug = new URLSearchParams(location.search).get('p');
+  var slug = decodeURIComponent((location.pathname.match(/^\/shop\/([^\/]+)/) || [])[1] || '');
   var item = SHOP.bySlug(slug);
-  if (!item) { location.replace('/kedai'); return; }
+  if (!item) { location.replace('/shop'); return; }
 
   var state = { id: item.variants[0], qty: 1 };
   // what the open sheet shows; the page behind keeps `state` until the buyer adds or buys
@@ -49,7 +49,7 @@
   // ---------- Gallery ----------
   var reviews = SHOP.reviews.filter(function (r) { return item.reviews.indexOf(r.cat) !== -1; });
   var gallery = $('[data-gallery]');
-  var shots = [{ src: 'assets/shop/' + item.img + '.jpg?v=1', alt: title }];
+  var shots = [{ src: '/assets/shop/' + item.img + '.jpg?v=1', alt: title }];
   if (item.variants.length > 1) {
     item.variants.slice(1).forEach(function (id) { shots.push({ src: SHOP.variantImg(item, id), alt: title + ', ' + optLabel(id) }); });
   }
@@ -208,7 +208,7 @@
     var link = el('a', 'kd-item__link');
     link.href = SHOP.url(i);
     var img = el('img', 'kd-item__img');
-    img.src = 'assets/shop/' + i.img + '.jpg?v=1'; img.alt = i.name; img.width = 189; img.height = 189; img.loading = 'lazy';
+    img.src = '/assets/shop/' + i.img + '.jpg?v=1'; img.alt = i.name; img.width = 189; img.height = 189; img.loading = 'lazy';
     link.appendChild(img);
     li.appendChild(link);
     var body = el('div', 'kd-item__body');
@@ -271,7 +271,7 @@
     var ex = el('button', 'pd-choice__zoom');
     ex.type = 'button';
     ex.setAttribute('aria-label', 'Besarkan gambar');
-    ex.innerHTML = '<img src="assets/shop/expand.svg?v=1" alt="" width="20" height="20">';
+    ex.innerHTML = '<img src="/assets/shop/expand.svg?v=1" alt="" width="20" height="20">';
     ex.addEventListener('click', function (e) {
       e.stopPropagation();
       $('[data-zoom-img]').src = SHOP.variantImg(item, id);
@@ -379,7 +379,7 @@
     toast.appendChild(el('span', '', text));
     if (withLink) {
       var go = el('a', '', 'Checkout');
-      go.href = 'checkout.html';
+      go.href = '/checkout';
       toast.appendChild(go);
     }
     toast.hidden = false;
@@ -397,7 +397,7 @@
     if (!sheet.hidden) { state.id = pend.id; state.qty = pend.qty; draw(); }  // the bar then shows the chosen option x quantity
   }
   // TikTok-style: a round picture of the chosen option flies in an arc from the sheet to the cart at the top, then the cart bumps
-  var topCart = $('.pd-top a[href="troli.html"]');
+  var topCart = $('.pd-top a[href="/cart"]');
   function bumpCart() {
     if (topCart.animate) topCart.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 350, easing: 'ease-out' });
   }
@@ -445,7 +445,7 @@
   $$('[data-buy-now]').forEach(function (b) {
     b.addEventListener('click', function () {
       add();
-      window.location.href = 'checkout.html';
+      window.location.href = '/checkout';
     });
   });
 
@@ -502,7 +502,7 @@
   onScroll();
 
   $('[data-share]').addEventListener('click', function () {
-    var data = { title: title + ' | Chez Professional', url: location.origin + '/produk?p=' + item.slug };
+    var data = { title: title + ' | Chez Professional', url: location.origin + SHOP.url(item) };
     if (navigator.share) navigator.share(data).catch(function () {});
     else if (navigator.clipboard) navigator.clipboard.writeText(data.url).then(function () { showToast('Pautan produk disalin', false); });
   });
@@ -520,7 +520,7 @@
   draw();
   pixel('ViewContent', state);
 
-  // Arrived from a card's cart button (/produk?p=…#troli): open the add-to-cart sheet straight away
+  // Arrived from a card's cart button (/shop/<name>#troli): open the add-to-cart sheet straight away
   // ...or from a "Beli Sekarang" button (#beli): open the sheet with only Beli sekarang
   if (location.hash === '#troli' || location.hash === '#beli') {
     var mode = location.hash === '#beli' ? 'buy' : 'cart';

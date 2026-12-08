@@ -1,6 +1,6 @@
 /*
  * Live video (corner preview + full-screen TikTok Live style viewer) and the AI chat.
- * Shared by the home page (index.html) and the Kedai Rasmi page (kedai.html).
+ * Shared by the Keratin Spray landing page (keratin-spray.html) and the Kedai Rasmi page (shop.html).
  * Needs products.js and cart.js loaded first, and the live markup (#live-viewer, [data-livepip], #page-chat).
  */
 
@@ -202,8 +202,8 @@
   viewer.querySelectorAll('[data-live-close]').forEach(function (b) { b.addEventListener('click', close); });
   // The X in the viewer takes the visitor to the shop page (client request); on the shop page itself it just closes
   var closeX = viewer.querySelector('.lp-live__close');
-  if (closeX && !/^\/kedai(\.html)?\/?$/.test(location.pathname)) {
-    closeX.addEventListener('click', function () { window.location.href = '/kedai'; });
+  if (closeX && !/^\/shop(\.html)?\/?$/.test(location.pathname)) {
+    closeX.addEventListener('click', function () { window.location.href = '/shop'; });
   }
 
   soundBtn.addEventListener('click', function () {
@@ -417,7 +417,7 @@
     if (!p || !CHEZ.formatRM) return;
     chosen = id;
     sheetOpts.forEach(function (b) { b.setAttribute('aria-checked', b.dataset.liveOption === id ? 'true' : 'false'); });
-    viewer.querySelector('[data-live-sheet-img]').src = 'assets/home/live/' + id + '.jpg';
+    viewer.querySelector('[data-live-sheet-img]').src = '/assets/home/live/' + id + '.jpg';
     rmParts(viewer.querySelector('[data-live-sheet-price]'), p.price);
     var off = viewer.querySelector('[data-live-sheet-off]');
     var was = viewer.querySelector('[data-live-sheet-was]');
@@ -455,11 +455,11 @@
     sheetOpts.forEach(function (b, i) {
       var id = key + '-' + (i + 1);
       b.dataset.liveOption = id;
-      b.querySelector('img').src = 'assets/home/live/' + id + '.jpg';
+      b.querySelector('img').src = '/assets/home/live/' + id + '.jpg';
       b.querySelector('[data-live-opt-ml]').textContent = f.size.replace('ml', ' ml');
     });
     viewer.querySelectorAll('.lp-live__zoom-slide img').forEach(function (img, i) {
-      img.src = 'assets/home/live/' + key + '-' + (i + 1) + '-large.jpg?v=2';
+      img.src = '/assets/home/live/' + key + '-' + (i + 1) + '-large.jpg?v=2';
       img.alt = 'Chez Professional ' + f.name + ', ' + (i + 1) + ' botol';
     });
     viewer.querySelector('[data-live-zoom-name]').textContent = f.name;
@@ -528,7 +528,7 @@
     if (!CHEZ.cart || !p || sheetBuy.disabled) return;
     CHEZ.cart.add(chosen, 1);
     if (window.chezPixel) window.chezPixel('AddToCart', { content_ids: [chosen], content_name: p.name + ' (' + p.size + ')', content_type: 'product', contents: [{ id: chosen, quantity: 1 }], value: p.price / 100, currency: 'MYR' });
-    if (sheetMode !== 'cart') { location.href = 'checkout.html'; return; }
+    if (sheetMode !== 'cart') { location.href = '/checkout'; return; }
     // Add to Cart: stay on the Live page, say it was added, then go back to the shop list
     sheetBuy.textContent = 'Ditambah ke troli \u2713';
     sheetBuy.disabled = true;
@@ -565,7 +565,7 @@
   function graphFor(off) {
     var steps = [25, 32, 33, 35];
     var best = steps.reduce(function (a, b) { return Math.abs(b - off) < Math.abs(a - off) ? b : a; });
-    return 'assets/home/live/shop/g' + best + '.svg';
+    return '/assets/home/live/shop/g' + best + '.svg';
   }
   function addToCart(id) {
     var p = CHEZ.products[id];
@@ -584,7 +584,7 @@
       li.dataset.name = item.title.toLowerCase();
       var thumb = el('div', 'lp-live__store-thumb' + (item.contain ? ' is-contain' : ''));
       var img = el('img');
-      img.src = item.src || ('assets/home/live/shop/' + item.img);
+      img.src = item.src || ('/assets/home/live/shop/' + item.img);
       img.alt = '';
       img.width = 110; img.height = 110;
       img.loading = 'lazy'; img.decoding = 'async';
@@ -630,7 +630,7 @@
       var add = el('button', 'lp-live__store-add');
       add.type = 'button';
       add.setAttribute('aria-label', 'Tambah ' + item.title.replace(/^\[[^\]]+\]\s*/, '') + ' ke troli');
-      var addImg = el('img'); addImg.src = 'assets/home/live/shop/addcart.svg'; addImg.alt = ''; addImg.width = 32; addImg.height = 32;
+      var addImg = el('img'); addImg.src = '/assets/home/live/shop/addcart.svg'; addImg.alt = ''; addImg.width = 32; addImg.height = 32;
       add.appendChild(addImg);
       add.addEventListener('click', function () {
         var famKey = item.id.replace(/-\d+$/, '');
@@ -645,7 +645,7 @@
         var fam = item.id.replace(/-\d+$/, '');
         if (FAMILIES[fam]) { closeShop(); openSheet(fam); return; }
         addToCart(item.id);
-        location.href = 'checkout.html';
+        location.href = '/checkout';
       });
       actions.appendChild(add);
       actions.appendChild(buy);
