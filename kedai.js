@@ -151,7 +151,7 @@
 
     var tags = el('div', 'kd-tags');
     if (p.was) tags.appendChild(el('span', 'kd-tag kd-tag--off', '-' + offPct(p) + '%'));
-    if (item.isNew) tags.appendChild(el('span', 'kd-tag kd-tag--new', 'Baharu'));
+    if (item.isNew) tags.appendChild(el('span', 'kd-tag kd-tag--new', 'Baru'));
     tags.appendChild(el('span', 'kd-tag kd-tag--post', 'Pos RM6'));
     body.appendChild(tags);
 
