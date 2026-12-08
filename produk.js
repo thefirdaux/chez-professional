@@ -290,7 +290,7 @@
     qtyOut.textContent = state.qty;
     var total = rm(p.price * state.qty);
     $('[data-sheet-total]').textContent = total;
-    $('[data-bar-price]').textContent = total + ' · Pos RM6';
+    $('[data-bar-price]').textContent = 'Pos RM6 · Kedai Rasmi';
     // compact header
     $('[data-mini-img]').src = SHOP.variantImg(item, state.id);
     $('[data-mini-name]').textContent = title;
@@ -350,6 +350,8 @@
     b.addEventListener('click', function () {
       add();
       if (!sheet.hidden) closeSheet();
+      b.classList.add('is-added');
+      setTimeout(function () { b.classList.remove('is-added'); }, 900);
       showToast(title + ' ditambah ke troli', true);
     });
   });
