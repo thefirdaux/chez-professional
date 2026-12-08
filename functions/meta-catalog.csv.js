@@ -20,7 +20,8 @@ export function catalogRows() {
     page.ids.forEach((id) => {
       const p = product(id);
       if (!p) return;
-      const description = [p.description].concat((p.highlights || []).map((h) => '• ' + h)).join('\n');
+      // one line: some feed readers stumble on line breaks inside a cell
+      const description = [p.description].concat(p.highlights || []).join(' • ');
       rows.push({
         id,
         title: titleFor(page, id),

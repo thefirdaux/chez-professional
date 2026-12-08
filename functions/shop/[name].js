@@ -12,6 +12,7 @@ function attr(text) {
 
 export async function onRequestGet({ request, env, params }) {
   const url = new URL(request.url);
+  if (url.pathname.endsWith('/')) return Response.redirect(url.origin + url.pathname.replace(/\/+$/, '') + url.search, 301);
   const page = await env.ASSETS.fetch(new URL('/shop-product', url));
   const item = pageBySlug(String(params.name || ''));
   if (!item || !page.ok) return page; // unknown name: produk.js sends the visitor to /shop
