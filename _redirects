@@ -11,9 +11,8 @@
 /shop/            /shop            301
 /cart/            /cart            301
 
-# Product pages
+# Product pages: functions/shop/[name].js serves shop-product.html with the product's own share preview
 /shop/:name/      /shop/:name      301
-/shop/:name       /shop-product    200
 
 # Old addresses
 /kedai            /shop            301

@@ -12,6 +12,12 @@
   var item = SHOP.bySlug(slug);
   if (!item) { location.replace('/shop'); return; }
 
+  // Meta Pixel: the product looked at, with the same ids as the Meta catalogue (/meta-catalog.csv)
+  if (window.chezPixel) {
+    var viewed = CHEZ.products[item.variants[0]];
+    window.chezPixel('ViewContent', { content_ids: item.variants, content_name: item.name, content_type: 'product', value: viewed.price / 100, currency: 'MYR' });
+  }
+
   var state = { id: item.variants[0], qty: 1 };
   // what the open sheet shows; the page behind keeps `state` until the buyer adds or buys
   var pend = { id: state.id, qty: 1 };
