@@ -290,7 +290,7 @@
     qtyOut.textContent = state.qty;
     var total = rm(p.price * state.qty);
     $('[data-sheet-total]').textContent = total;
-    $('[data-bar-price]').textContent = 'Pos RM6 · Kedai Rasmi';
+    $('[data-bar-price]').textContent = total + ' · Pos RM6';
     // compact header
     $('[data-mini-img]').src = SHOP.variantImg(item, state.id);
     $('[data-mini-name]').textContent = title;
