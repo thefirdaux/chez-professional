@@ -341,6 +341,7 @@
   function openSheet(mode) {
     lastFocus = document.activeElement;
     sheet.classList.toggle('is-cart', mode === 'cart');
+    sheet.classList.toggle('is-buy', mode === 'buy');
     pend.id = state.id;
     pend.qty = 1;
     drawSheet();
@@ -359,6 +360,8 @@
   }
   $('[data-open-sheet]').addEventListener('click', function () { openSheet('pick'); });
   $('[data-open-cart]').addEventListener('click', function () { openSheet('cart'); });
+  // the bar's Beli sekarang also asks for option and quantity first, then the sheet's button goes to checkout
+  $('[data-open-buy]').addEventListener('click', function () { openSheet('buy'); });
   $('[data-sheet-close]').addEventListener('click', closeSheet);
   sheetBack.addEventListener('click', closeSheet);
   document.addEventListener('keydown', function (e) {
