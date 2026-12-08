@@ -243,6 +243,12 @@
 
   render();
 
+  // ---------- Sticky header: a shadow once the title has scrolled away ----------
+  var top = document.querySelector('.kd-top');
+  function stuck() { top.classList.toggle('is-stuck', window.scrollY > 60); }
+  window.addEventListener('scroll', stuck, { passive: true });
+  stuck();
+
   // ---------- Share and the "more" menu ----------
   var share = document.querySelector('[data-share]');
   share.addEventListener('click', function () {
