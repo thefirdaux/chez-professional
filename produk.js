@@ -347,7 +347,7 @@
     sheet.classList.toggle('is-cart', mode === 'cart');
     sheet.classList.toggle('is-buy', mode === 'buy');
     pend.id = state.id;
-    pend.qty = 1;
+    pend.qty = state.qty;
     drawSheet();
     sheet.hidden = sheetBack.hidden = false;
     document.documentElement.classList.add('pd-locked');
@@ -399,7 +399,7 @@
     var sel = sheet.hidden ? { id: state.id, qty: 1 } : pend;
     cart.add(sel.id, sel.qty);
     pixel('AddToCart', sel);
-    if (!sheet.hidden && state.id !== pend.id) { state.id = pend.id; draw(); }
+    if (!sheet.hidden) { state.id = pend.id; state.qty = pend.qty; draw(); }  // the bar then shows the chosen option x quantity
   }
   $$('[data-add]').forEach(function (b) {
     b.addEventListener('click', function () {
