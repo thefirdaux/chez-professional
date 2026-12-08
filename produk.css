@@ -206,7 +206,7 @@
 .pd-more[hidden] { display: none; }
 
 /* ---------- Add to cart sheet (Figma 304:1186): 402 wide, 32 top corners, 100 thumb, 111x175 option cards ---------- */
-.pd-sheet { display: flex; flex-direction: column; height: min(619px, 88vh); max-height: none; padding: 16px 16px max(51px, calc(env(safe-area-inset-bottom) + 17px)); border-radius: 32px 32px 0 0; }
+.pd-sheet { display: flex; flex-direction: column; height: min(580px, 86vh); max-height: none; padding: 16px 16px max(51px, calc(env(safe-area-inset-bottom) + 17px)); border-radius: 32px 32px 0 0; }
 .pd-sheet[hidden] { display: none; }
 .pd-sheet__top { display: flex; align-items: center; gap: 8px; padding-right: 0; }
 .pd-sheet__img { flex: none; width: 100px; height: 100px; border-radius: 8px; object-fit: cover; background: #fdedde; }
@@ -242,3 +242,14 @@
 .pd-zoom[hidden] { display: none; }
 .pd-zoom img { width: min(100%, 440px); border-radius: 16px; background: #fdedde; }
 .pd-zoom__x { position: absolute; top: calc(env(safe-area-inset-top) + 16px); right: 16px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: rgba(255, 255, 255, 0.15); color: #fff; }
+
+/* Sheet: orange discount label (as in the Figma), quantity stepper */
+.pd-sheet .kd-off { padding: 2px 8px; border-radius: 8px; background: var(--kd-orange); color: #fff; font-size: 12px; line-height: 15px; font-weight: 700; }
+.pd-sheet .pd-choices { margin-top: 32px; }
+.pd-stepper-row { display: flex; align-items: center; justify-content: space-between; margin-top: 24px; }
+.pd-stepper-row__label { font-size: 14px; line-height: 20px; letter-spacing: -0.224px; }
+.pd-stepper { display: flex; align-items: center; height: 36px; padding: 2px; border-radius: 99px; background: #f5ebe1; }
+.pd-stepper button { position: relative; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #fff; color: #000; }
+.pd-stepper button::after { content: ""; position: absolute; inset: -6px; }
+.pd-stepper button:disabled { background: transparent; color: #b8b0a8; cursor: default; }
+.pd-stepper output { min-width: 40px; font-size: 16px; line-height: 20px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }

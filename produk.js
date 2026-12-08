@@ -13,6 +13,8 @@
   if (!item) { location.replace('/kedai'); return; }
 
   var state = { id: item.variants[0], qty: 1 };
+  // what the open sheet shows; the page behind keeps `state` until the buyer adds or buys
+  var pend = { id: state.id, qty: 1 };
 
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
@@ -284,7 +286,7 @@
     var label = el('span', 'pd-choice__label');
     cardLines(id).forEach(function (t) { label.appendChild(el('span', '', t)); });
     b.appendChild(label);
-    function pick() { state.id = id; draw(); }
+    function pick() { pend.id = id; drawSheet(); }
     b.addEventListener('click', pick);
     b.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
     choices.appendChild(b);
@@ -311,8 +313,16 @@
     $('[data-off]').textContent = off ? '-' + off + '%' : '';
     sizeCell.textContent = p.size;
     $('[data-opt-current]').textContent = (item.variants.length > 1 ? optLabel(state.id) : 'x1') + (state.qty > 1 ? ' · x' + state.qty : '');
+    var total = rm(p.price * state.qty);
+    $('[data-bar-price]').textContent = total + ' · Pos RM6';
+    // compact header
+  }
+
+  function drawSheet() {
+    var p = products[pend.id];
+    var off = offPct(p);
     // sheet: "RM 42.00" with a bigger ringgit figure, as in the design
-    $('[data-sheet-img]').src = SHOP.variantImg(item, state.id);
+    $('[data-sheet-img]').src = SHOP.variantImg(item, pend.id);
     var sp = $('[data-sheet-price]');
     sp.textContent = '';
     sp.appendChild(el('small', '', 'RM '));
@@ -322,15 +332,18 @@
     $('[data-sheet-was]').textContent = p.was ? rm(p.was) : '';
     $('[data-sheet-off]').textContent = off ? '-' + off + '%' : '';
     $('[data-sheet-name]').textContent = p.name + ' · ' + p.size.replace(/\s*x\s*\d+\s*botol$/, '');
-    $$('[data-choice]').forEach(function (b) { b.setAttribute('aria-checked', String(b.getAttribute('data-choice') === state.id)); });
-    var total = rm(p.price * state.qty);
-    $('[data-bar-price]').textContent = total + ' · Pos RM6';
-    // compact header
+    $$('[data-choice]').forEach(function (b) { b.setAttribute('aria-checked', String(b.getAttribute('data-choice') === pend.id)); });
+    $('[data-qty-out]').textContent = pend.qty;
+    $('[data-qty-minus]').disabled = pend.qty <= 1;
+    $('[data-qty-plus]').disabled = pend.qty >= 10;
   }
 
   function openSheet(mode) {
     lastFocus = document.activeElement;
     sheet.classList.toggle('is-cart', mode === 'cart');
+    pend.id = state.id;
+    pend.qty = 1;
+    drawSheet();
     sheet.hidden = sheetBack.hidden = false;
     document.documentElement.classList.add('pd-locked');
     requestAnimationFrame(function () { sheet.classList.add('is-open'); sheetBack.classList.add('is-open'); });
@@ -353,6 +366,9 @@
     if (!zoom.hidden) zoom.hidden = true;
     else if (!sheet.hidden) closeSheet();
   });
+  $('[data-qty-minus]').addEventListener('click', function () { pend.qty = Math.max(1, pend.qty - 1); drawSheet(); });
+  $('[data-qty-plus]').addEventListener('click', function () { pend.qty = Math.min(10, pend.qty + 1); drawSheet(); });
+
   // ---------- Cart ----------
   var toast = $('[data-toast]');
   var toastTimer;
@@ -368,13 +384,15 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { toast.hidden = true; }, 3500);
   }
-  function pixel(event) {
-    var p = products[state.id];
-    if (window.chezPixel) window.chezPixel(event, { content_ids: [state.id], content_name: p.name + ' (' + p.size + ')', content_type: 'product', contents: [{ id: state.id, quantity: state.qty }], value: p.price * state.qty / 100, currency: 'MYR' });
+  function pixel(event, sel) {
+    var p = products[sel.id];
+    if (window.chezPixel) window.chezPixel(event, { content_ids: [sel.id], content_name: p.name + ' (' + p.size + ')', content_type: 'product', contents: [{ id: sel.id, quantity: sel.qty }], value: p.price * sel.qty / 100, currency: 'MYR' });
   }
   function add() {
-    cart.add(state.id, state.qty);
-    pixel('AddToCart');
+    var sel = sheet.hidden ? { id: state.id, qty: 1 } : pend;
+    cart.add(sel.id, sel.qty);
+    pixel('AddToCart', sel);
+    if (!sheet.hidden && state.id !== pend.id) { state.id = pend.id; draw(); }
   }
   $$('[data-add]').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -462,5 +480,5 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { setMenu(false); moreBtn.focus(); } });
 
   draw();
-  pixel('ViewContent');
+  pixel('ViewContent', state);
 })();
