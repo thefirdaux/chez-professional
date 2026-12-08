@@ -200,6 +200,11 @@
 
   document.querySelectorAll('[data-live-open]').forEach(function (b) { b.addEventListener('click', open); });
   viewer.querySelectorAll('[data-live-close]').forEach(function (b) { b.addEventListener('click', close); });
+  // The X in the viewer takes the visitor to the shop page (client request); on the shop page itself it just closes
+  var closeX = viewer.querySelector('.lp-live__close');
+  if (closeX && !/^\/kedai(\.html)?\/?$/.test(location.pathname)) {
+    closeX.addEventListener('click', function () { window.location.href = '/kedai'; });
+  }
 
   soundBtn.addEventListener('click', function () {
     video.muted = false;
