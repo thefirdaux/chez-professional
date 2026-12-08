@@ -173,9 +173,18 @@
     var revMore = $('[data-rev-more]');
     if (reviews.length > 3) {
       revMore.hidden = false;
+      revMore.setAttribute('aria-expanded', 'false');
+      // "Lihat lagi" shows every review; "Tutup" goes back to the first three
       revMore.addEventListener('click', function () {
-        $$('.pd-rev', list).forEach(function (li) { li.hidden = false; });
-        revMore.hidden = true;
+        var open = revMore.getAttribute('aria-expanded') !== 'true';
+        $$('.pd-rev', list).forEach(function (li, i) { li.hidden = !open && i >= 3; });
+        revMore.setAttribute('aria-expanded', String(open));
+        revMore.firstChild.textContent = open ? 'Tutup ' : 'Lihat lagi ';
+        if (!open) {
+          var sec = $('[data-reviews]');
+          var y = sec.getBoundingClientRect().top + window.scrollY - $('[data-top]').offsetHeight;
+          if (sec.getBoundingClientRect().top < 0) window.scrollTo({ top: y, behavior: 'smooth' });
+        }
       });
     }
   }
