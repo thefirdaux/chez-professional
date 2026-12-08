@@ -48,35 +48,9 @@
     if (p) node.textContent = 'RM' + Math.round(p.price / 100);
   });
 
-  // ---------- Toast after adding to the cart ----------
-  var toast = document.querySelector('[data-toast]');
-  var toastTimer;
-  function showToast(name) {
-    if (!toast) return;
-    toast.textContent = '';
-    toast.appendChild(el('span', '', name + ' ditambah ke troli'));
-    var go = el('a', '', 'Checkout');
-    go.href = 'checkout.html';
-    toast.appendChild(go);
-    toast.hidden = false;
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toast.hidden = true; }, 3500);
-  }
-
   function pixelAdd(id) {
     var p = products[id];
     if (window.chezPixel) window.chezPixel('AddToCart', { content_ids: [id], content_name: p.name + ' (' + p.size + ')', content_type: 'product', contents: [{ id: id, quantity: 1 }], value: p.price / 100, currency: 'MYR' });
-  }
-
-  function addToCart(id, button) {
-    cart.add(id, 1);
-    pixelAdd(id);
-    var item = ITEMS.filter(function (i) { return i.id === id; })[0];
-    showToast(item ? item.name.replace(/^\[[^\]]+\]\s*/, '') : products[id].name);
-    if (button) {
-      button.classList.add('is-added');
-      setTimeout(function () { button.classList.remove('is-added'); }, 900);
-    }
   }
 
   // "Beli Sekarang" buttons: add the product, then go straight to checkout
@@ -163,9 +137,10 @@
     foot.appendChild(price);
     var add = el('button', 'kd-add');
     add.type = 'button';
-    add.setAttribute('aria-label', 'Tambah ' + item.name + ' ke troli');
+    add.setAttribute('aria-label', 'Pilih pilihan ' + item.name);
     add.innerHTML = CART_SVG;
-    add.addEventListener('click', function () { addToCart(item.id, add); });
+    // like TikTok Shop: the cart button takes the buyer to the product page to pick option and quantity
+    add.addEventListener('click', function () { window.location.href = SHOP.url(item); });
     foot.appendChild(add);
     body.appendChild(foot);
     li.appendChild(body);
