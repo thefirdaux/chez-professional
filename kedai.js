@@ -126,7 +126,7 @@
   // ---------- Product grid ----------
   var grid = document.querySelector('[data-grid]');
   var empty = document.querySelector('[data-empty]');
-  var state = { cat: 'all', sort: 'popular', q: '' };
+  var state = { cat: 'all', sort: 'popular' };
 
   var CART_SVG = '<svg viewBox="0 0 17 17" width="17" height="17" aria-hidden="true"><path d="M1.56 2.55h1.91l1.7 8h7.93l1.42-5.38" fill="none" stroke="currentColor" stroke-width="1.42" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.92 3.19v4.25M7.79 5.31h4.25" fill="none" stroke="currentColor" stroke-width="1.42" stroke-linecap="round"/><circle cx="6.38" cy="13.88" r="1.2" fill="currentColor"/><circle cx="12.04" cy="13.88" r="1.2" fill="currentColor"/></svg>';
   var STAR_SVG = '<svg viewBox="0 0 12 11" width="12" height="12" aria-hidden="true"><path d="M5.7 0l1.35 4.15h4.36L7.89 6.7l1.34 4.15L5.7 8.3l-3.52 2.55L3.53 6.7 0 4.15h4.36z" fill="#ffb800"/></svg>';
@@ -189,15 +189,20 @@
     down: function (a, b) { return products[b.id].price - products[a.id].price; }
   };
 
+  function sorted(list, sort) { return list.slice().sort(SORTS[sort]); }
+
+  function fill(target, list) {
+    target.textContent = '';
+    list.forEach(function (item) { target.appendChild(card(item)); });
+  }
+
   function render() {
-    var q = state.q.trim().toLowerCase();
     var list = ITEMS.filter(function (item) {
-      if (q) return (item.name + ' ' + products[item.id].name).toLowerCase().indexOf(q) !== -1;
       if (state.cat === 'all') return item.cat !== 'set';
       return item.cat === state.cat;
-    }).sort(SORTS[state.sort]);
-    grid.textContent = '';
-    list.forEach(function (item) { grid.appendChild(card(item)); });
+    });
+    list = sorted(list, state.sort);
+    fill(grid, list);
     empty.hidden = list.length > 0;
   }
 
@@ -212,8 +217,6 @@
     var b = event.target.closest('[data-cat]');
     if (!b) return;
     state.cat = b.getAttribute('data-cat');
-    state.q = '';
-    searchInput.value = '';
     press(chips, 'data-cat', state.cat);
     render();
   });
@@ -227,19 +230,128 @@
     render();
   });
 
-  // Search: filters every product (sets included) as the visitor types
+  // ---------- Search screen ----------
+  // Tapping the header search box opens a full search screen (back button, search field,
+  // popular or recent searches, sort tabs and results that update as the visitor types).
+  var POPULAR = ['Keratin Spray', 'Hair Tonic', 'Shampoo', 'Mask', 'Set', 'Aqua Base'];
+  var RECENT_KEY = 'chez-kedai-recent';
+  var find = document.querySelector('[data-find]');
+  var findForm = find.querySelector('[data-find-form]');
+  var findInput = findForm.querySelector('input');
+  var findClear = find.querySelector('[data-find-clear]');
+  var findTips = find.querySelector('[data-find-tips]');
+  var findLabel = find.querySelector('[data-find-label]');
+  var findSort = find.querySelector('[data-find-sort]');
+  var findGrid = find.querySelector('[data-find-grid]');
+  var findEmpty = find.querySelector('[data-find-empty]');
+  var findCount = find.querySelector('[data-find-count]');
+  var findSortBy = 'popular';
+  var savedScroll = 0;
+
+  function getRecent() {
+    try { return JSON.parse(localStorage.getItem(RECENT_KEY)) || []; } catch (e) { return []; }
+  }
+  function saveRecent(q) {
+    q = q.trim();
+    if (q.length < 2) return;
+    var list = getRecent().filter(function (x) { return x.toLowerCase() !== q.toLowerCase(); });
+    list.unshift(q);
+    try { localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, 3))); } catch (e) {}
+  }
+
+  function drawTips() {
+    var recent = getRecent();
+    var tips = recent.length ? recent : POPULAR;
+    findLabel.textContent = recent.length ? 'Carian terkini' : 'Carian popular';
+    findTips.textContent = '';
+    tips.forEach(function (text) {
+      var b = el('button', 'kd-find__tip', text);
+      b.type = 'button';
+      b.addEventListener('click', function () {
+        findInput.value = text;
+        saveRecent(text);
+        drawFind();
+        findInput.blur();
+      });
+      findTips.appendChild(b);
+    });
+  }
+
+  function matches(item, words) {
+    var hay = (item.name + ' ' + products[item.id].name + ' ' + item.cat + (item.cat === 'set' ? ' combo jimat' : '')).toLowerCase();
+    return words.every(function (w) { return hay.indexOf(w) !== -1; });
+  }
+
+  function drawFind() {
+    var q = findInput.value.trim().toLowerCase();
+    var words = q.split(/\s+/).filter(Boolean);
+    findClear.hidden = !findInput.value;
+    var list = sorted(ITEMS.filter(function (item) { return matches(item, words); }), findSortBy);
+    fill(findGrid, list);
+    findEmpty.hidden = list.length > 0;
+    findCount.textContent = q && list.length ? list.length + ' produk dijumpai' : '';
+  }
+
+  function openFind(fromHistory) {
+    if (!find.hidden) return;
+    savedScroll = window.scrollY;
+    document.body.classList.add('is-finding');
+    find.hidden = false;
+    window.scrollTo(0, 0);
+    drawTips();
+    drawFind();
+    findInput.focus();
+    if (!fromHistory) history.pushState({ kdFind: true }, '', '#cari');
+  }
+
+  function closeFind(fromHistory) {
+    if (find.hidden) return;
+    if (!fromHistory && history.state && history.state.kdFind) { history.back(); return; }
+    find.hidden = true;
+    document.body.classList.remove('is-finding');
+    findInput.blur();
+    window.scrollTo(0, savedScroll);
+    if (location.hash === '#cari') history.replaceState(null, '', location.pathname + location.search);
+  }
+
+  // The header box only opens the search screen; the typing happens there
   var searchForm = document.querySelector('[data-search]');
   var searchInput = searchForm.querySelector('input');
-  searchInput.addEventListener('input', function () {
-    state.q = searchInput.value;
-    press(chips, 'data-cat', state.q ? '' : state.cat);
-    render();
-  });
-  searchForm.addEventListener('submit', function (event) {
+  searchInput.readOnly = true;
+  searchForm.addEventListener('click', function () { openFind(false); });
+  searchInput.addEventListener('focus', function () { openFind(false); });
+  searchForm.addEventListener('submit', function (event) { event.preventDefault(); });
+
+  findInput.addEventListener('input', drawFind);
+  findForm.addEventListener('submit', function (event) {
     event.preventDefault();
-    searchInput.blur();
-    document.getElementById('semua').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    saveRecent(findInput.value);
+    findInput.blur();
   });
+  findClear.addEventListener('click', function () {
+    findInput.value = '';
+    drawFind();
+    findInput.focus();
+  });
+  findSort.addEventListener('click', function (event) {
+    var b = event.target.closest('[data-sort-by]');
+    if (!b) return;
+    findSortBy = b.getAttribute('data-sort-by');
+    press(findSort, 'data-sort-by', findSortBy);
+    drawFind();
+  });
+  find.querySelector('[data-find-close]').addEventListener('click', function () { closeFind(false); });
+  window.addEventListener('popstate', function () {
+    if (history.state && history.state.kdFind) openFind(true); else closeFind(true);
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && !find.hidden) closeFind(false);
+  });
+  // Opened straight from a link such as /kedai#cari
+  if (location.hash === '#cari') {
+    history.replaceState({ kdFind: true }, '', '#cari');
+    openFind(true);
+  }
 
   render();
 
