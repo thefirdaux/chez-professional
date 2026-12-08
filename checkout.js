@@ -772,23 +772,38 @@
     return wrap;
   }
 
+  var payOptions = [];
+  var payBanks = null;
+
+  function pickMethod(key) {
+    method = key;
+    remember(METHOD_KEY, method);
+    methodsBox.classList.remove('is-invalid');
+    formError.hidden = true;
+  }
+
   function renderMethods(options, banks) {
     // Apple Pay only works in Safari on Apple devices
-    options = (options || []).filter(function (o) { return o.key !== 'applepay' || window.ApplePaySession; });
-    methodsBox.hidden = !options.length;
-    if (!options.length) return;
-    var keys = options.map(function (o) { return o.key; });
+    payOptions = (options || []).filter(function (o) { return o.key !== 'applepay' || window.ApplePaySession; });
+    payBanks = banks || null;
+    methodsBox.hidden = !payOptions.length;
+    if (!payOptions.length) return;
+    var keys = payOptions.map(function (o) { return o.key; });
     var last = remembered(METHOD_KEY);
     method = keys.indexOf(last) !== -1 ? last : '';
-    var onlineBanks = (banks || []).filter(function (b) { return b.online; }).map(function (b) { return b.code; });
+    var onlineBanks = (payBanks || []).filter(function (b) { return b.online; }).map(function (b) { return b.code; });
     var lastBank = remembered(BANK_KEY);
     bank = onlineBanks.indexOf(lastBank) !== -1 ? lastBank : '';
-    var showAll = keys.indexOf(method) >= SHOWN;
+    drawMethods();
+  }
+
+  // The first three options, plus the chosen one if it is further down the list
+  function drawMethods() {
+    var shown = payOptions.filter(function (option, index) { return index < SHOWN || option.key === method; });
     methodList.textContent = '';
     bankBox = null;
-    options.forEach(function (option, index) {
+    shown.forEach(function (option) {
       var li = el('li');
-      li.hidden = !showAll && index >= SHOWN;
       var label = el('label', 'co-methods__opt');
       var main = el('span', 'co-methods__main');
       main.appendChild(logoBox('co-methods__logo', option.logos, option.name));
@@ -800,26 +815,24 @@
       radio.value = option.key;
       radio.checked = option.key === method;
       radio.addEventListener('change', function () {
-        method = option.key;
-        remember(METHOD_KEY, method);
+        pickMethod(option.key);
         if (bankBox) bankBox.hidden = method !== 'fpx';
-        methodsBox.classList.remove('is-invalid');
-        formError.hidden = true;
       });
       label.appendChild(radio);
       li.appendChild(label);
-      if (option.key === 'fpx' && banks && banks.length) {
-        bankBox = bankList(banks);
+      if (option.key === 'fpx' && payBanks && payBanks.length) {
+        bankBox = bankList(payBanks);
         bankBox.hidden = method !== 'fpx';
         li.appendChild(bankBox);
       }
       methodList.appendChild(li);
     });
 
-    // Last row: small logos of the options not shown yet
+    // Last row: small logos of the options not shown, opening the full list
+    var rest = payOptions.filter(function (option) { return shown.indexOf(option) === -1; });
     var mini = $('[data-methods-mini]');
     mini.textContent = '';
-    options.slice(SHOWN, SHOWN + 4).forEach(function (option) {
+    rest.slice(0, 4).forEach(function (option) {
       if (!option.logos[0]) return;
       var img = el('img');
       img.src = option.logos[0];
@@ -828,12 +841,70 @@
       img.addEventListener('error', function () { img.parentNode.removeChild(img); });
       mini.appendChild(img);
     });
-    moreButton.hidden = showAll || options.length <= SHOWN;
+    moreButton.hidden = !rest.length;
   }
 
-  moreButton.addEventListener('click', function () {
-    methodList.querySelectorAll('li[hidden]').forEach(function (li) { li.hidden = false; });
-    moreButton.hidden = true;
+  /* All payment options in a sheet from the bottom ("Lihat semua pilihan") */
+  var paySheet = $('[data-pay-sheet]');
+  var payBack = $('[data-pay-back]');
+  var payAll = $('[data-pay-all]');
+
+  function openPaySheet() {
+    payAll.textContent = '';
+    payOptions.forEach(function (option) {
+      var li = el('li');
+      var label = el('label', 'co-methods__opt');
+      var main = el('span', 'co-methods__main');
+      main.appendChild(logoBox('co-methods__logo', option.logos, option.name));
+      main.appendChild(el('span', 'co-methods__name', option.name));
+      label.appendChild(main);
+      var radio = el('input', 'co-radio');
+      radio.type = 'radio';
+      radio.name = 'pay-method-all';
+      radio.value = option.key;
+      radio.checked = option.key === method;
+      // choosing one closes the sheet; it then shows in the list on the page
+      radio.addEventListener('change', function () {
+        pickMethod(option.key);
+        drawMethods();
+        closePaySheet();
+      });
+      label.appendChild(radio);
+      li.appendChild(label);
+      payAll.appendChild(li);
+    });
+    paySheet.hidden = false;
+    payBack.hidden = false;
+    document.body.style.overflow = 'hidden';
+    requestAnimationFrame(function () {
+      paySheet.classList.add('is-open');
+      payBack.classList.add('is-open');
+    });
+    setTimeout(function () {
+      var first = payAll.querySelector('input:checked') || payAll.querySelector('input');
+      if (first) first.focus({ preventScroll: true });
+    }, 260);
+  }
+
+  function closePaySheet() {
+    if (paySheet.hidden) return;
+    paySheet.classList.remove('is-open');
+    payBack.classList.remove('is-open');
+    document.body.style.overflow = '';
+    setTimeout(function () {
+      paySheet.hidden = true;
+      payBack.hidden = true;
+    }, 250);
+    // back to the chosen option on the page, or to the button that opened the sheet
+    var back = methodList.querySelector('input:checked');
+    (back || moreButton).focus({ preventScroll: true });
+  }
+
+  moreButton.addEventListener('click', openPaySheet);
+  $('[data-pay-close]').addEventListener('click', closePaySheet);
+  payBack.addEventListener('click', closePaySheet);
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') closePaySheet();
   });
 
   /* --- Submit --- */

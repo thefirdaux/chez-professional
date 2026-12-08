@@ -121,6 +121,7 @@
 .co-methods__all[hidden] { display: none; }
 .co-methods__mini { display: flex; align-items: center; gap: 2px; }
 .co-methods__mini img { width: 26px; height: 16px; padding: 1px; border-radius: 2px; box-shadow: inset 0 0 0 1px #ebebeb; object-fit: contain; }
+.co-sheet__body.co-paysheet__list { display: block; gap: 0; padding: 0 16px calc(env(safe-area-inset-bottom) + 16px); }
 .co-methods__all-text { display: flex; align-items: center; gap: 4px; font-size: 12px; line-height: normal; letter-spacing: -0.192px; }
 
 /* Terms under the summary */

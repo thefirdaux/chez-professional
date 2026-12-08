@@ -17,7 +17,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="kedai.css?v=9">
   <link rel="stylesheet" href="troli.css?v=16797cc4">
-  <link rel="stylesheet" href="checkout.css?v=fe7a2f75">
+  <link rel="stylesheet" href="checkout.css?v=48ca98c5">
 </head>
 <body class="kd tr co">
   <!-- Checkout page (Figma KBER3ux7m14QvOIiLf3U9D, node 353:980). Filled by checkout.js from cart.js, products.js and shop-data.js. -->
@@ -157,6 +157,18 @@
         </div>
       </div>
 
+      <!-- All payment options (opened by "Lihat semua pilihan") -->
+      <div class="co-sheet-back" data-pay-back hidden></div>
+      <div class="co-sheet co-paysheet" role="dialog" aria-modal="true" aria-labelledby="co-pay-title" data-pay-sheet hidden>
+        <div class="co-sheet__top">
+          <h2 class="co-sheet__title" id="co-pay-title">Kaedah Pembayaran</h2>
+          <button class="co-sheet__close" type="button" data-pay-close aria-label="Tutup">
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <ul class="co-sheet__body co-methods co-methods__list co-paysheet__list" data-pay-all></ul>
+      </div>
+
       <!-- Address sheet -->
       <div class="co-sheet-back" data-addr-back hidden></div>
       <div class="co-sheet" role="dialog" aria-modal="true" aria-labelledby="co-addr-title" data-addr-sheet hidden>
@@ -228,7 +240,7 @@
   <script type="module" src="products.js?v=7046dd59"></script>
   <script type="module" src="cart.js?v=fc6884e9"></script>
   <script type="module" src="shop-data.js?v=fed50855"></script>
-  <script type="module" src="checkout.js?v=c6dfb9f2"></script>
+  <script type="module" src="checkout.js?v=58bf762f"></script>
   <script src="assets/track.js?v=8b8cd4fc" defer></script>
 </body>
 </html>
