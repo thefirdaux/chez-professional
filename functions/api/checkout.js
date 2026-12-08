@@ -1,7 +1,8 @@
 /*
  * POST /api/checkout
  * Body: { items: [{ id, qty }], customer: { name, phone, email, address1, address2, postcode, city, state, country }, voucher?, notes?: { id: text }, referral?,
- *        method?: a payment option key from _lib/payment.js (CHIP then offers only that method) }
+ *        method?: a payment option key from _lib/payment.js (CHIP then offers only that method),
+ *        bank?: an FPX bank code when method is 'fpx' (the buyer goes straight to that bank) }
  * Prices the order from products.js and postage from EasyParcel (_lib/postage.js), stores it,
  * creates a CHIP purchase and returns its payment page.
  */
@@ -9,13 +10,13 @@ import { priceOrder, InputError, newOrderId, ensureSchema, isConfigured, chipPho
 import { createPurchase } from '../_lib/chip.js';
 import { json } from '../_lib/http.js';
 import { postageFor, PostageUnavailable } from '../_lib/postage.js';
-import { chipMethods, optionsFor } from '../_lib/payment.js';
+import { chipMethods, optionsFor, checkoutUrlFor, FPX_BANKS } from '../_lib/payment.js';
 
 /**
- * The CHIP codes for the payment option the buyer picked, or null to let CHIP offer every method
- * (no option sent, or CHIP's list couldn't be read). Throws InputError if that option isn't available.
+ * The payment option the buyer picked, or null to let CHIP offer every method (no option sent,
+ * or CHIP's list couldn't be read). Throws InputError if that option or bank isn't available.
  */
-async function whitelistFor(env, key) {
+async function paymentChoice(env, key, bank) {
   if (!key) return null;
   let options;
   try {
@@ -26,7 +27,8 @@ async function whitelistFor(env, key) {
   }
   const option = options.filter((o) => o.key === key)[0];
   if (!option) throw new InputError('Kaedah pembayaran ini tidak tersedia sekarang. Sila pilih kaedah lain.');
-  return option.codes;
+  if (bank && (key !== 'fpx' || !FPX_BANKS.some(([code]) => code === bank))) throw new InputError('Sila pilih bank anda sekali lagi.');
+  return { option, bank: key === 'fpx' ? bank : '' };
 }
 
 /**
@@ -58,10 +60,10 @@ export async function onRequestPost({ request, env }) {
   }
 
   let order;
-  let whitelist;
+  let choice;
   try {
     order = priceOrder(input);
-    whitelist = await whitelistFor(env, typeof input.method === 'string' ? input.method : '');
+    choice = await paymentChoice(env, typeof input.method === 'string' ? input.method : '', typeof input.bank === 'string' ? input.bank : '');
   } catch (error) {
     if (error instanceof InputError) return json({ error: error.message }, 400);
     throw error;
@@ -125,10 +127,11 @@ export async function onRequestPost({ request, env }) {
       failure_redirect: origin + '/checkout?payment=failed',
       cancel_redirect: origin + '/checkout?payment=cancelled',
       success_callback: origin + '/api/chip-callback',
-      ...(whitelist ? { payment_method_whitelist: whitelist } : {})
+      ...(choice ? { payment_method_whitelist: choice.option.codes } : {})
     });
     await env.DB.prepare('UPDATE orders SET chip_purchase_id = ? WHERE id = ?').bind(purchase.id, id).run();
-    return json({ orderId: id, checkoutUrl: purchase.checkout_url, total: order.total, shipping: postage.fee, discount: order.discount });
+    const checkoutUrl = choice ? checkoutUrlFor(purchase.checkout_url, choice.option, choice.bank) : purchase.checkout_url;
+    return json({ orderId: id, checkoutUrl, total: order.total, shipping: postage.fee, discount: order.discount });
   } catch (error) {
     console.error(error);
     await env.DB.prepare("UPDATE orders SET status = 'failed' WHERE id = ?").bind(id).run();

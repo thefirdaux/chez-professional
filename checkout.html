@@ -17,7 +17,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="kedai.css?v=9">
   <link rel="stylesheet" href="troli.css?v=16797cc4">
-  <link rel="stylesheet" href="checkout.css?v=51c82023">
+  <link rel="stylesheet" href="checkout.css?v=fe7a2f75">
 </head>
 <body class="kd tr co">
   <!-- Checkout page (Figma KBER3ux7m14QvOIiLf3U9D, node 353:980). Filled by checkout.js from cart.js, products.js and shop-data.js. -->
@@ -119,30 +119,41 @@
         </div>
       </section>
 
-      <!-- Payment method (TikTok Shop style): the options CHIP can take now, from /api/checkout-config -->
+      <!-- Kaedah Pembayaran (Figma node 357:1273): the options CHIP can take now, from /api/checkout-config.
+           Online banking opens a list of banks; the rest of the options sit behind "Lihat semua pilihan". -->
       <section class="co-card co-methods" aria-labelledby="co-methods-title" data-methods-box hidden>
-        <h2 class="co-sum__title" id="co-methods-title">Kaedah Pembayaran</h2>
-        <ul class="co-methods__list" role="radiogroup" aria-labelledby="co-methods-title" data-methods></ul>
-        <button class="co-methods__more" type="button" data-methods-more hidden>
-          Lihat semua kaedah pembayaran
-          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 6L8 10L12 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h2 class="co-methods__title" id="co-methods-title">Kaedah Pembayaran</h2>
+        <ul class="co-methods__list" data-methods></ul>
+        <button class="co-methods__all" type="button" data-methods-more hidden>
+          <span class="co-methods__mini" data-methods-mini aria-hidden="true"></span>
+          <span class="co-methods__all-text">
+            Lihat semua pilihan
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 12L10 8L6 4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
         </button>
       </section>
 
-      <p class="co-secure">
-        <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2M3.5 7h9v6.5h-9z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
-        Pembayaran selamat oleh CHIP
+      <p class="co-terms">
+        Dengan membuat pesanan, anda bersetuju dengan
+        <a href="/terms" target="_blank" rel="noopener">Terma &amp; Syarat</a>,
+        <a href="/refund-policy" target="_blank" rel="noopener">Polisi Pemulangan &amp; Bayaran Balik</a> dan
+        <a href="/shipping-policy" target="_blank" rel="noopener">Polisi Penghantaran</a> <b>Chez Professional</b>,
+        serta mengakui bahawa anda telah membaca <a class="co-terms__soft" href="/privacy-policy" target="_blank" rel="noopener">Dasar Privasi</a> kami.
       </p>
 
-      <!-- Bottom bar: total and pay -->
-      <div class="tr-foot co-foot">
+      <!-- Bottom: what the buyer saves, total and Buat Pesanan -->
+      <div class="co-foot">
         <p class="co-foot__error" data-form-error role="alert" hidden></p>
-        <div class="tr-bar">
-          <div class="co-foot__sum">
-            <span class="co-foot__label">Jumlah</span>
-            <p class="tr-sum__total" data-foot-total></p>
+        <p class="co-save" data-foot-save hidden>
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M5.33 9.33s1 1.34 2.67 1.34 2.67-1.34 2.67-1.34M10 6h.01M6 6h.01M14.67 8A6.67 6.67 0 1 1 1.33 8a6.67 6.67 0 0 1 13.34 0Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span data-foot-save-text></span>
+        </p>
+        <div class="co-foot__bar">
+          <div class="co-foot__row">
+            <p class="co-foot__label">Jumlah (<span data-foot-count>0</span> item)</p>
+            <p class="co-foot__total" data-foot-total></p>
           </div>
-          <button class="tr-go co-pay" type="submit" data-pay-button>Buat Pesanan</button>
+          <button class="co-pay" type="submit" data-pay-button>Buat Pesanan</button>
         </div>
       </div>
 
@@ -217,7 +228,7 @@
   <script type="module" src="products.js?v=7046dd59"></script>
   <script type="module" src="cart.js?v=fc6884e9"></script>
   <script type="module" src="shop-data.js?v=fed50855"></script>
-  <script type="module" src="checkout.js?v=ef055bc0"></script>
+  <script type="module" src="checkout.js?v=c6dfb9f2"></script>
   <script src="assets/track.js?v=8b8cd4fc" defer></script>
 </body>
 </html>

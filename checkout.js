@@ -626,6 +626,10 @@
     $('[data-fee]').textContent = rm(fee);
     $('[data-total]').textContent = rm(total);
     bigPrice($('[data-foot-total]'), total);
+    $('[data-foot-count]').textContent = cart.count();
+    var saved = was - subtotal + discount;
+    $('[data-foot-save]').hidden = !saved;
+    $('[data-foot-save-text]').textContent = 'Tahniah! Anda telah jimat ' + rm(saved) + ' untuk pesanan ini';
 
     var showDemo = demo && configState === 'demo';
     if (!payButton.disabled) payButton.textContent = showDemo ? 'Pesanan Demo' : 'Buat Pesanan';
@@ -675,7 +679,7 @@
         demo = false;
         testMode = Boolean(config.testMode);
         configState = 'live';
-        renderMethods(config.methods);
+        renderMethods(config.methods, config.banks);
       } else {
         configState = 'demo';
       }
@@ -688,46 +692,108 @@
       updateQuote();
     });
 
-  /* --- Payment method: the buyer's pick goes to CHIP, which then offers only that method --- */
+  /* --- Kaedah Pembayaran: the buyer's pick goes to CHIP, which then offers only that method
+     and sends the buyer straight to it (for online banking, to the bank picked here) --- */
   var METHOD_KEY = 'chez-pay-method';
-  var SHOWN = 4; // options shown before "Lihat semua"
+  var BANK_KEY = 'chez-pay-bank';
+  var SHOWN = 3;      // options shown before "Lihat semua pilihan"
+  var BANKS_SHOWN = 3; // banks shown before "Lihat lagi"
   var method = '';
+  var bank = '';
+  var methodsBox = $('[data-methods-box]');
   var methodList = $('[data-methods]');
   var moreButton = $('[data-methods-more]');
+  var bankBox = null;
 
-  function renderMethods(options) {
+  function remembered(key) {
+    try { return localStorage.getItem(key) || ''; } catch (e) { return ''; }
+  }
+  function remember(key, value) {
+    try { localStorage.setItem(key, value); } catch (e) { /* ignore */ }
+  }
+
+  // A logo box; if CHIP's picture doesn't load, a short name instead of an empty box
+  function logoBox(cls, srcs, name) {
+    var box = el('span', cls + (srcs.length > 1 ? ' is-two' : ''));
+    srcs.slice(0, 2).forEach(function (src) {
+      var img = el('img');
+      img.src = src;
+      img.alt = '';
+      img.loading = 'lazy';
+      img.addEventListener('error', function () {
+        img.parentNode.removeChild(img);
+        if (!box.querySelector('img') && !box.textContent) box.textContent = name.replace('Google ', 'G ').replace('Apple ', '').split(' (')[0];
+      });
+      box.appendChild(img);
+    });
+    return box;
+  }
+
+  function bankList(banks) {
+    var wrap = el('div', 'co-banks');
+    var list = el('div', 'co-banks__list');
+    list.setAttribute('role', 'radiogroup');
+    list.setAttribute('aria-label', 'Pilih bank');
+    var codes = banks.map(function (b) { return b.code; });
+    var showAll = codes.indexOf(bank) >= BANKS_SHOWN;
+    banks.forEach(function (b, index) {
+      var item = el('label', 'co-bank' + (b.online ? '' : ' is-offline'));
+      item.hidden = !showAll && index >= BANKS_SHOWN;
+      var radio = el('input');
+      radio.type = 'radio';
+      radio.name = 'pay-bank';
+      radio.value = b.code;
+      radio.disabled = !b.online;
+      radio.checked = b.online && b.code === bank;
+      radio.addEventListener('change', function () {
+        bank = b.code;
+        remember(BANK_KEY, bank);
+      });
+      item.appendChild(radio);
+      var img = el('img');
+      img.src = b.logo;
+      img.alt = '';
+      img.loading = 'lazy';
+      item.appendChild(img);
+      item.appendChild(el('span', '', b.online ? b.name : b.name + ' (Offline)'));
+      list.appendChild(item);
+    });
+    wrap.appendChild(list);
+    if (!showAll && banks.length > BANKS_SHOWN) {
+      var more = el('button', 'co-banks__more', 'Lihat lagi');
+      more.type = 'button';
+      more.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M4.5 9L7.5 6L4.5 3" fill="none" stroke="currentColor" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+      more.addEventListener('click', function () {
+        list.querySelectorAll('.co-bank[hidden]').forEach(function (item) { item.hidden = false; });
+        more.hidden = true;
+      });
+      wrap.appendChild(more);
+    }
+    return wrap;
+  }
+
+  function renderMethods(options, banks) {
     // Apple Pay only works in Safari on Apple devices
     options = (options || []).filter(function (o) { return o.key !== 'applepay' || window.ApplePaySession; });
-    $('[data-methods-box]').hidden = !options.length;
+    methodsBox.hidden = !options.length;
     if (!options.length) return;
     var keys = options.map(function (o) { return o.key; });
-    var last = '';
-    try { last = localStorage.getItem(METHOD_KEY) || ''; } catch (e) { /* ignore */ }
-    method = keys.indexOf(last) !== -1 ? last : keys[0];
+    var last = remembered(METHOD_KEY);
+    method = keys.indexOf(last) !== -1 ? last : '';
+    var onlineBanks = (banks || []).filter(function (b) { return b.online; }).map(function (b) { return b.code; });
+    var lastBank = remembered(BANK_KEY);
+    bank = onlineBanks.indexOf(lastBank) !== -1 ? lastBank : '';
     var showAll = keys.indexOf(method) >= SHOWN;
     methodList.textContent = '';
+    bankBox = null;
     options.forEach(function (option, index) {
       var li = el('li');
       li.hidden = !showAll && index >= SHOWN;
       var label = el('label', 'co-methods__opt');
-      var logo = el('span', 'co-methods__logo' + (option.logos.length > 1 ? ' is-two' : ''));
-      option.logos.slice(0, 2).forEach(function (src) {
-        var img = el('img');
-        img.src = src;
-        img.alt = '';
-        img.loading = 'lazy';
-        img.addEventListener('error', function () {
-          img.parentNode.removeChild(img);
-          // no logo at all: a short name instead of an empty box
-          if (!logo.querySelector('img') && !logo.textContent) logo.textContent = option.name.replace('Google ', 'G ').replace('Apple ', '').split(' (')[0];
-        });
-        logo.appendChild(img);
-      });
-      label.appendChild(logo);
-      var text = el('span', 'co-methods__text');
-      text.appendChild(el('span', 'co-methods__name', option.name));
-      if (option.note) text.appendChild(el('span', 'co-methods__note', option.note));
-      label.appendChild(text);
+      var main = el('span', 'co-methods__main');
+      main.appendChild(logoBox('co-methods__logo', option.logos, option.name));
+      main.appendChild(el('span', 'co-methods__name', option.name));
+      label.appendChild(main);
       var radio = el('input', 'co-radio');
       radio.type = 'radio';
       radio.name = 'pay-method';
@@ -735,11 +801,32 @@
       radio.checked = option.key === method;
       radio.addEventListener('change', function () {
         method = option.key;
-        try { localStorage.setItem(METHOD_KEY, method); } catch (e) { /* ignore */ }
+        remember(METHOD_KEY, method);
+        if (bankBox) bankBox.hidden = method !== 'fpx';
+        methodsBox.classList.remove('is-invalid');
+        formError.hidden = true;
       });
       label.appendChild(radio);
       li.appendChild(label);
+      if (option.key === 'fpx' && banks && banks.length) {
+        bankBox = bankList(banks);
+        bankBox.hidden = method !== 'fpx';
+        li.appendChild(bankBox);
+      }
       methodList.appendChild(li);
+    });
+
+    // Last row: small logos of the options not shown yet
+    var mini = $('[data-methods-mini]');
+    mini.textContent = '';
+    options.slice(SHOWN, SHOWN + 4).forEach(function (option) {
+      if (!option.logos[0]) return;
+      var img = el('img');
+      img.src = option.logos[0];
+      img.alt = '';
+      img.loading = 'lazy';
+      img.addEventListener('error', function () { img.parentNode.removeChild(img); });
+      mini.appendChild(img);
     });
     moreButton.hidden = showAll || options.length <= SHOWN;
   }
@@ -782,6 +869,13 @@
       showError(quote.error);
       quoteKey = ''; // ask again when the buyer next changes the address or presses Pay
       updateQuote();
+      return;
+    }
+
+    if (!demo && !methodsBox.hidden && !method) {
+      showError('Sila pilih kaedah pembayaran.');
+      methodsBox.classList.add('is-invalid');
+      methodsBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
 
@@ -840,7 +934,7 @@
     fetch(CHEZ.config.orderApi + '/checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ items: items, customer: details, voucher: voucher, notes: itemNotes, referral: referral, method: method })
+      body: JSON.stringify({ items: items, customer: details, voucher: voucher, notes: itemNotes, referral: referral, method: method, bank: method === 'fpx' ? bank : '' })
     })
       .then(function (res) { return res.json().then(function (body) { return { ok: res.ok, body: body }; }); })
       .then(function (result) {

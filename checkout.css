@@ -1,5 +1,5 @@
 /* Checkout page (Figma KBER3ux7m14QvOIiLf3U9D, node 353:980), on top of kedai.css and troli.css */
-.co-page { padding-bottom: calc(env(safe-area-inset-bottom) + 130px); }
+.co-page { padding-bottom: calc(env(safe-area-inset-bottom) + 190px); }
 .co-form { display: flex; flex-direction: column; gap: 10px; }
 .co-form[hidden] { display: none; }
 .co-card { padding: 16px; background: #fff; }
@@ -85,33 +85,62 @@
 .co-sum__row > span:first-child { color: #6e6e73; }
 .co-sum__row .is-minus { color: #fe2c55; }
 
-.co-secure { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 16px; color: #8a8b91; font-size: 11px; line-height: 15px; }
-
-/* Payment method list (TikTok Shop style): logo, name and note, round tick on the right */
+/* Kaedah Pembayaran (Figma node 357:1273) */
+.co-methods { padding-bottom: 6px; }
 .co-methods[hidden] { display: none; }
-.co-methods .co-sum__title { margin-bottom: 4px; }
-.co-methods__opt { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 0; border-bottom: 1px solid #f1f1f2; cursor: pointer; }
-.co-methods__list li:last-child .co-methods__opt { border-bottom: 0; }
-.co-methods__list li[hidden] { display: none; }
-.co-methods__logo { flex: none; display: flex; align-items: center; justify-content: center; gap: 2px; width: 40px; height: 28px; padding: 3px; border: 1px solid #ebebeb; border-radius: 4px; background: #fff; }
-.co-methods__logo { color: #3c4043; font-size: 10px; line-height: 1; font-weight: 600; text-align: center; white-space: nowrap; }
-.co-methods__logo img { width: auto; max-width: 100%; height: 100%; object-fit: contain; }
-.co-methods__logo.is-two img { max-width: 50%; }
-.co-methods__text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
-.co-methods__name { color: #000; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.224px; }
-.co-methods__note { color: #8a8b91; font-size: 11px; line-height: 14px; letter-spacing: -0.176px; }
-.co-methods .co-radio { width: 20px; height: 20px; }
-.co-methods .co-radio:checked { background: radial-gradient(#fff 0 4px, var(--kd-orange) 4.5px); }
-.co-methods__more { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; padding: 12px 0 2px; color: #6e6e73; font-size: 12px; line-height: 16px; }
-.co-methods__more[hidden] { display: none; }
+.co-methods__title { margin-bottom: 12px; font-size: 14px; line-height: 20px; font-weight: 600; letter-spacing: -0.224px; }
+.co-methods__list > li { display: flex; flex-direction: column; gap: 8px; padding: 10px 0; border-bottom: 1px solid #f5f5f5; }
+.co-methods__list > li[hidden] { display: none; }
+.co-methods__opt { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
+.co-methods__main { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.co-methods__logo { flex: none; display: flex; align-items: center; justify-content: center; gap: 1px; width: 32px; height: 20px; overflow: hidden; border-radius: 4px; background: #fff; box-shadow: inset 0 0 0 1px #ebebeb; color: #3c4043; font-size: 8px; line-height: 1; font-weight: 600; white-space: nowrap; }
+.co-methods__logo img { width: auto; max-width: 100%; height: 100%; padding: 2px; object-fit: contain; }
+.co-methods__logo.is-two img { max-width: 50%; padding: 2px 1px; }
+.co-methods__name { color: #000; font-size: 14px; line-height: normal; letter-spacing: -0.224px; }
+.co-methods .co-radio { border-color: #d9d9d9; }
+.co-methods.is-invalid .co-methods__title { color: #fe2c55; }
+.co-foot__total b { font-weight: inherit; }
 
-/* Bottom bar */
-.co-foot { background: #fff; box-shadow: 0 -1px 0 #f1f1f2; }
+/* Banks under online banking: 3 shown, "Lihat lagi" for the rest */
+.co-banks { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-left: 40px; }
+.co-banks[hidden] { display: none; }
+.co-banks__list { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+.co-bank { display: flex; align-items: center; gap: 6px; padding: 4px; border: 1px solid #d9d9d9; color: #000; font-size: 12px; line-height: normal; letter-spacing: -0.192px; cursor: pointer; }
+.co-bank[hidden] { display: none; }
+.co-bank input { position: absolute; opacity: 0; pointer-events: none; }
+.co-bank:has(input:checked) { border-color: var(--kd-orange); box-shadow: inset 0 0 0 1px var(--kd-orange); }
+.co-bank:has(input:focus-visible) { outline: 2px solid #0071e3; outline-offset: 2px; }
+.co-bank.is-offline { color: #b1afaf; cursor: default; }
+.co-bank.is-offline img { opacity: 0.4; }
+.co-bank img { flex: none; width: 32px; height: 20px; border-radius: 4px; object-fit: contain; }
+.co-banks__more { display: flex; align-items: center; gap: 4px; padding: 4px 12px; color: #b1afaf; font-size: 10px; line-height: normal; letter-spacing: -0.16px; }
+.co-banks__more[hidden] { display: none; }
+
+/* Last row: small logos of the other options and "Lihat semua pilihan" */
+.co-methods__all { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 10px 0; color: #000; }
+.co-methods__all[hidden] { display: none; }
+.co-methods__mini { display: flex; align-items: center; gap: 2px; }
+.co-methods__mini img { width: 26px; height: 16px; padding: 1px; border-radius: 2px; box-shadow: inset 0 0 0 1px #ebebeb; object-fit: contain; }
+.co-methods__all-text { display: flex; align-items: center; gap: 4px; font-size: 12px; line-height: normal; letter-spacing: -0.192px; }
+
+/* Terms under the summary */
+.co-terms { padding: 4px 16px; color: #6e6e73; font-size: 12px; line-height: 17px; letter-spacing: -0.192px; }
+.co-terms a, .co-terms b { color: #000; font-weight: 600; text-decoration: none; }
+.co-terms a.co-terms__soft { color: inherit; font-weight: 400; text-decoration: underline; }
+
+/* Bottom: saving strip, total and Buat Pesanan */
+.co-foot { position: fixed; left: 50%; bottom: 0; z-index: 30; width: min(100%, 480px); transform: translateX(-50%); }
 .co-foot__error { padding: 10px 16px; background: #ffe6ee; color: #a81318; font-size: 12px; line-height: 16px; }
 .co-foot__error[hidden] { display: none; }
-.co-foot__sum { display: flex; flex-direction: column; gap: 2px; min-width: 0; color: var(--kd-orange); }
-.co-foot__label { color: #000; font-size: 12px; line-height: 16px; }
-.co-pay { min-width: 160px; border: 0; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.co-save { display: flex; align-items: center; gap: 8px; padding: 10px 16px; background: #faeeee; color: #fe2c55; font-size: 12px; line-height: 17px; font-weight: 500; letter-spacing: -0.192px; }
+.co-save[hidden] { display: none; }
+.co-save svg { flex: none; }
+.co-foot__bar { display: flex; flex-direction: column; gap: 12px; padding: 24px 16px max(24px, calc(env(safe-area-inset-bottom) + 8px)); background: #fff; }
+.co-foot__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.co-foot__label { font-size: 17px; line-height: 21px; font-weight: 600; letter-spacing: -0.374px; }
+.co-foot__total { color: var(--kd-orange); font-size: 17px; line-height: 21px; font-weight: 600; letter-spacing: -0.374px; white-space: nowrap; }
+.co-foot__total small { font-size: 12px; letter-spacing: -0.264px; }
+.co-pay { width: 100%; padding: 10px 16px; border: 0; border-radius: 99px; background: var(--kd-orange); color: #fff; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.224px; cursor: pointer; }
 .co-pay:disabled { background: #e3b49e; cursor: default; }
 
 /* Address sheet */
