@@ -675,6 +675,7 @@
         demo = false;
         testMode = Boolean(config.testMode);
         configState = 'live';
+        renderMethods(config.methods);
       } else {
         configState = 'demo';
       }
@@ -686,6 +687,63 @@
       quoteKey = '';
       updateQuote();
     });
+
+  /* --- Payment method: the buyer's pick goes to CHIP, which then offers only that method --- */
+  var METHOD_KEY = 'chez-pay-method';
+  var SHOWN = 4; // options shown before "Lihat semua"
+  var method = '';
+  var methodList = $('[data-methods]');
+  var moreButton = $('[data-methods-more]');
+
+  function renderMethods(options) {
+    // Apple Pay only works in Safari on Apple devices
+    options = (options || []).filter(function (o) { return o.key !== 'applepay' || window.ApplePaySession; });
+    $('[data-methods-box]').hidden = !options.length;
+    if (!options.length) return;
+    var keys = options.map(function (o) { return o.key; });
+    var last = '';
+    try { last = localStorage.getItem(METHOD_KEY) || ''; } catch (e) { /* ignore */ }
+    method = keys.indexOf(last) !== -1 ? last : keys[0];
+    var showAll = keys.indexOf(method) >= SHOWN;
+    methodList.textContent = '';
+    options.forEach(function (option, index) {
+      var li = el('li');
+      li.hidden = !showAll && index >= SHOWN;
+      var label = el('label', 'co-methods__opt');
+      var logo = el('span', 'co-methods__logo' + (option.logos.length > 1 ? ' is-two' : ''));
+      option.logos.slice(0, 2).forEach(function (src) {
+        var img = el('img');
+        img.src = src;
+        img.alt = '';
+        img.loading = 'lazy';
+        img.addEventListener('error', function () { img.remove(); });
+        logo.appendChild(img);
+      });
+      label.appendChild(logo);
+      var text = el('span', 'co-methods__text');
+      text.appendChild(el('span', 'co-methods__name', option.name));
+      if (option.note) text.appendChild(el('span', 'co-methods__note', option.note));
+      label.appendChild(text);
+      var radio = el('input', 'co-radio');
+      radio.type = 'radio';
+      radio.name = 'pay-method';
+      radio.value = option.key;
+      radio.checked = option.key === method;
+      radio.addEventListener('change', function () {
+        method = option.key;
+        try { localStorage.setItem(METHOD_KEY, method); } catch (e) { /* ignore */ }
+      });
+      label.appendChild(radio);
+      li.appendChild(label);
+      methodList.appendChild(li);
+    });
+    moreButton.hidden = showAll || options.length <= SHOWN;
+  }
+
+  moreButton.addEventListener('click', function () {
+    methodList.querySelectorAll('li[hidden]').forEach(function (li) { li.hidden = false; });
+    moreButton.hidden = true;
+  });
 
   /* --- Submit --- */
   function showError(text) {
@@ -778,7 +836,7 @@
     fetch(CHEZ.config.orderApi + '/checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ items: items, customer: details, voucher: voucher, notes: itemNotes, referral: referral })
+      body: JSON.stringify({ items: items, customer: details, voucher: voucher, notes: itemNotes, referral: referral, method: method })
     })
       .then(function (res) { return res.json().then(function (body) { return { ok: res.ok, body: body }; }); })
       .then(function (result) {

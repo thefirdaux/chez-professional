@@ -85,7 +85,24 @@
 .co-sum__row > span:first-child { color: #6e6e73; }
 .co-sum__row .is-minus { color: #fe2c55; }
 
-.co-secure { padding: 0 16px; color: #8a8b91; font-size: 11px; line-height: 15px; text-align: center; }
+.co-secure { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 16px; color: #8a8b91; font-size: 11px; line-height: 15px; }
+
+/* Payment method list (TikTok Shop style): logo, name and note, round tick on the right */
+.co-methods[hidden] { display: none; }
+.co-methods .co-sum__title { margin-bottom: 4px; }
+.co-methods__opt { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 0; border-bottom: 1px solid #f1f1f2; cursor: pointer; }
+.co-methods__list li:last-child .co-methods__opt { border-bottom: 0; }
+.co-methods__list li[hidden] { display: none; }
+.co-methods__logo { flex: none; display: flex; align-items: center; justify-content: center; gap: 2px; width: 40px; height: 28px; padding: 3px; border: 1px solid #ebebeb; border-radius: 4px; background: #fff; }
+.co-methods__logo img { width: auto; max-width: 100%; height: 100%; object-fit: contain; }
+.co-methods__logo.is-two img { max-width: 50%; }
+.co-methods__text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.co-methods__name { color: #000; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.224px; }
+.co-methods__note { color: #8a8b91; font-size: 11px; line-height: 14px; letter-spacing: -0.176px; }
+.co-methods .co-radio { width: 20px; height: 20px; }
+.co-methods .co-radio:checked { background: radial-gradient(#fff 0 4px, var(--kd-orange) 4.5px); }
+.co-methods__more { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; padding: 12px 0 2px; color: #6e6e73; font-size: 12px; line-height: 16px; }
+.co-methods__more[hidden] { display: none; }
 
 /* Bottom bar */
 .co-foot { background: #fff; box-shadow: 0 -1px 0 #f1f1f2; }

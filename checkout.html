@@ -17,7 +17,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="kedai.css?v=9">
   <link rel="stylesheet" href="troli.css?v=16797cc4">
-  <link rel="stylesheet" href="checkout.css?v=1c64e815">
+  <link rel="stylesheet" href="checkout.css?v=137a206d">
 </head>
 <body class="kd tr co">
   <!-- Checkout page (Figma KBER3ux7m14QvOIiLf3U9D, node 353:980). Filled by checkout.js from cart.js, products.js and shop-data.js. -->
@@ -119,7 +119,20 @@
         </div>
       </section>
 
-      <p class="co-secure">Pembayaran selamat oleh CHIP · FPX, DuitNow QR &amp; e-dompet</p>
+      <!-- Payment method (TikTok Shop style): the options CHIP can take now, from /api/checkout-config -->
+      <section class="co-card co-methods" aria-labelledby="co-methods-title" data-methods-box hidden>
+        <h2 class="co-sum__title" id="co-methods-title">Kaedah Pembayaran</h2>
+        <ul class="co-methods__list" role="radiogroup" aria-labelledby="co-methods-title" data-methods></ul>
+        <button class="co-methods__more" type="button" data-methods-more hidden>
+          Lihat semua kaedah pembayaran
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 6L8 10L12 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </section>
+
+      <p class="co-secure">
+        <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2M3.5 7h9v6.5h-9z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+        Pembayaran selamat oleh CHIP
+      </p>
 
       <!-- Bottom bar: total and pay -->
       <div class="tr-foot co-foot">
@@ -204,7 +217,7 @@
   <script type="module" src="products.js?v=7046dd59"></script>
   <script type="module" src="cart.js?v=fc6884e9"></script>
   <script type="module" src="shop-data.js?v=fed50855"></script>
-  <script type="module" src="checkout.js?v=48b06473"></script>
+  <script type="module" src="checkout.js?v=927b15a6"></script>
   <script src="assets/track.js?v=8b8cd4fc" defer></script>
 </body>
 </html>

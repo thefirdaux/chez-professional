@@ -1,6 +1,7 @@
 /*
  * POST /api/checkout
- * Body: { items: [{ id, qty }], customer: { name, phone, email, address1, address2, postcode, city, state, country }, voucher?, notes?: { id: text }, referral? }
+ * Body: { items: [{ id, qty }], customer: { name, phone, email, address1, address2, postcode, city, state, country }, voucher?, notes?: { id: text }, referral?,
+ *        method?: a payment option key from _lib/payment.js (CHIP then offers only that method) }
  * Prices the order from products.js and postage from EasyParcel (_lib/postage.js), stores it,
  * creates a CHIP purchase and returns its payment page.
  */
@@ -8,6 +9,25 @@ import { priceOrder, InputError, newOrderId, ensureSchema, isConfigured, chipPho
 import { createPurchase } from '../_lib/chip.js';
 import { json } from '../_lib/http.js';
 import { postageFor, PostageUnavailable } from '../_lib/postage.js';
+import { chipMethods, optionsFor } from '../_lib/payment.js';
+
+/**
+ * The CHIP codes for the payment option the buyer picked, or null to let CHIP offer every method
+ * (no option sent, or CHIP's list couldn't be read). Throws InputError if that option isn't available.
+ */
+async function whitelistFor(env, key) {
+  if (!key) return null;
+  let options;
+  try {
+    options = optionsFor(await chipMethods(env));
+  } catch (error) {
+    console.error(error.message);
+    return null;
+  }
+  const option = options.filter((o) => o.key === key)[0];
+  if (!option) throw new InputError('Kaedah pembayaran ini tidak tersedia sekarang. Sila pilih kaedah lain.');
+  return option.codes;
+}
 
 /**
  * The products as CHIP lines. CHIP has no voucher field (total_discount_override is display-only),
@@ -38,8 +58,10 @@ export async function onRequestPost({ request, env }) {
   }
 
   let order;
+  let whitelist;
   try {
     order = priceOrder(input);
+    whitelist = await whitelistFor(env, typeof input.method === 'string' ? input.method : '');
   } catch (error) {
     if (error instanceof InputError) return json({ error: error.message }, 400);
     throw error;
@@ -102,7 +124,8 @@ export async function onRequestPost({ request, env }) {
       success_redirect: origin + '/order-success?order=' + id,
       failure_redirect: origin + '/checkout?payment=failed',
       cancel_redirect: origin + '/checkout?payment=cancelled',
-      success_callback: origin + '/api/chip-callback'
+      success_callback: origin + '/api/chip-callback',
+      ...(whitelist ? { payment_method_whitelist: whitelist } : {})
     });
     await env.DB.prepare('UPDATE orders SET chip_purchase_id = ? WHERE id = ?').bind(purchase.id, id).run();
     return json({ orderId: id, checkoutUrl: purchase.checkout_url, total: order.total, shipping: postage.fee, discount: order.discount });

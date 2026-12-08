@@ -144,6 +144,11 @@ window.fetch = async (url, init = {}) => {
   }
   const m = url.match(/purchases\/([^/]+)\/$/);
   if (m) return new Response(JSON.stringify(fakePurchases[m[1]]), { status: 200 });
+  // Payment methods for brand-1: FPX, DuitNow QR (CHIP's own and Razer's), cards, Touch 'n Go, and two never shown
+  if (url.startsWith('https://gate.chip-in.asia/api/v1/payment_methods/?brand_id=brand-1')) {
+    return new Response(JSON.stringify({ available_payment_methods: ['fpx', 'fpx_b2b1', 'duitnow_qr', 'razer_duitnow', 'visa', 'mastercard', 'razer_tng', 'crypto_coin', 'mpgs_google_pay'],
+      logos: { mpgs_google_pay: ['/static/images/icon-gpay.svg', '/static/images/1x1transparent.gif'] } }));
+  }
   return realFetch(url, init);
 };
 
@@ -189,6 +194,8 @@ ok('chip phone from 60', chipPhone('60123456789') === '+60 123456789');
 {
   const cfg = await (await config.onRequestGet({ env })).json();
   ok('config reports enabled + test mode', cfg.enabled === true && cfg.testMode === true, cfg);
+  ok('config: payment options from CHIP, in order, B2B FPX and crypto left out', cfg.methods.map((o) => o.key).join() === 'fpx,duitnow,card,tng,googlepay', cfg.methods);
+  ok('config: option logos are full CHIP addresses, no blank placeholder', cfg.methods[2].logos.length === 2 && cfg.methods[4].logos.join() === 'https://gate.chip-in.asia/static/images/icon-gpay.svg' && !('codes' in cfg.methods[0]), cfg.methods);
   const off = await (await config.onRequestGet({ env: {} })).json();
   ok('config disabled without keys', off.enabled === false, off);
 
@@ -210,8 +217,14 @@ ok('chip phone from 60', chipPhone('60123456789') === '+60 123456789');
   ok('CHIP body: products priced from catalogue incl. shipping line', b.purchase.currency === 'MYR' && b.purchase.products.length === 4 && b.purchase.products[0].price === 12000 && b.purchase.products[0].quantity === '2' && b.purchase.products[2].price === 1500 && b.purchase.products[3].price === 100 && b.purchase.products[3].name === 'Payment processing fee', b.purchase);
   ok('CHIP body: client details', b.client.email === 'test@example.com' && b.client.phone === '+60 123456789' && b.client.shipping_zip_code === '88000' && b.client.country === 'MY', b.client);
   ok('CHIP body: no discount without a voucher', b.purchase.products.every((p) => !p.discount), b.purchase);
+  ok('CHIP body: every method offered when the buyer picked none', !('payment_method_whitelist' in b), b);
   const row = env.DB.rows.get(data.orderId);
   ok('order stored as pending with CHIP id', row && row.status === 'pending' && row.chip_purchase_id === 'pur_' + chipRequests.length && row.total === data.total && row.fee === 100 && row.country === 'MY' && row.ship_cost === 1500 && row.shipping === 1500, row);
+  const viaQr = await checkout.onRequestPost({ request: new Request('https://shop.test/api/checkout', { method: 'POST', body: JSON.stringify({ items: [{ id: 'spray-1', qty: 1 }], customer: goodCustomer, method: 'duitnow' }) }), env });
+  ok('method: DuitNow QR picked, CHIP offers only its DuitNow codes', viaQr.status === 200 && chipRequests[chipRequests.length - 1].body.payment_method_whitelist.join() === 'duitnow_qr,razer_duitnow', chipRequests[chipRequests.length - 1].body.payment_method_whitelist);
+  const before = chipRequests.length;
+  const viaAtome = await checkout.onRequestPost({ request: new Request('https://shop.test/api/checkout', { method: 'POST', body: JSON.stringify({ items: [{ id: 'spray-1', qty: 1 }], customer: goodCustomer, method: 'atome' }) }), env });
+  ok('method: one CHIP has not switched on is refused, no payment made', viaAtome.status === 400 && /Kaedah pembayaran/.test((await viaAtome.json()).error) && chipRequests.length === before);
 
   const vres = await checkout.onRequestPost({ request: new Request('https://shop.test/api/checkout', { method: 'POST', body: JSON.stringify({ items: [{ id: 'spray-1', qty: 1 }], customer: goodCustomer, voucher: 'HelloChez' }) }), env });
   const vdata = await vres.json();
