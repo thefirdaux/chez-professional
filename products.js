@@ -73,7 +73,7 @@ var products = {
     highlights: ['Tanpa SLS. Tanpa Paraben. Lembut pada rambut dan kulit kepala', 'Keratin Treatment Shampoo 280ml', 'Keratin Treatment Mask 280ml', 'Root Booster Hair Tonic 135ml']
   }, { combo: true, parts: ['shampoo-1', 'mask-1', 'tonic-1'] }),
   // The whole 4-step routine. `was` is the four bottles' original prices added up (62 + 65 + 58 + 52).
-  'full-set': product('Pakej Lengkap 4 Langkah', '280ml x 2 + 135ml x 2 botol', 14900, 23700, {
+  'full-set': product('Pakej Lengkap 4 Langkah', '280ml x 2 + 135ml x 2 botol', 16200, 23700, {
     eyebrow: 'PAKEJ LENGKAP 4 LANGKAH',
     description: 'Keempat-empat langkah rutin Chez Professional dalam satu pakej: Keratin Treatment Shampoo dan Mask untuk membersih dan membaiki, Root Booster Hair Tonic untuk kulit kepala dan akar rambut, dan Keratin Spray Leave In untuk kelembapan dan perlindungan haba. Lebih jimat daripada membeli satu-satu.',
     highlights: ['Tanpa SLS. Tanpa Paraben. Lembut pada rambut dan kulit kepala', 'Keratin Treatment Shampoo 280ml', 'Keratin Treatment Mask 280ml', 'Root Booster Hair Tonic 135ml', 'Keratin Spray Leave In 135ml']
