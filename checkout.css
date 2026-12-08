@@ -107,20 +107,22 @@ button.co-sum__head > span:last-child { font-size: 13px; letter-spacing: -0.208p
 .co-secure-note__title { color: #00a3a6; font-size: 14px; font-weight: 600; }
 .co-foot__total b { font-weight: inherit; }
 
-/* Banks under online banking: 3 shown, "Lihat lagi" for the rest */
-.co-banks { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-left: 57px; }
-.co-banks[hidden] { display: none; }
-.co-banks__list { display: flex; flex-direction: column; gap: 4px; width: 100%; }
-.co-bank { display: flex; align-items: center; gap: 6px; padding: 4px; border: 1px solid #d9d9d9; color: #000; font-size: 12px; line-height: normal; letter-spacing: -0.192px; cursor: pointer; }
-.co-bank[hidden] { display: none; }
-.co-bank input { position: absolute; opacity: 0; pointer-events: none; }
-.co-bank:has(input:checked) { border-color: var(--kd-orange); box-shadow: inset 0 0 0 1px var(--kd-orange); }
-.co-bank:has(input:focus-visible) { outline: 2px solid #0071e3; outline-offset: 2px; }
-.co-bank.is-offline { color: #b1afaf; cursor: default; }
-.co-bank.is-offline img { opacity: 0.4; }
-.co-bank img { flex: none; width: 32px; height: 20px; border-radius: 4px; object-fit: contain; }
-.co-banks__more { display: flex; align-items: center; gap: 4px; padding: 4px 12px; color: #b1afaf; font-size: 10px; line-height: normal; letter-spacing: -0.16px; }
-.co-banks__more[hidden] { display: none; }
+/* Online banking: a row that opens the bank list; offline banks greyed out */
+.co-methods__opt--bank { width: 100%; text-align: left; }
+.co-methods__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.co-methods__sub { color: #6e6e73; font-size: 12px; line-height: normal; letter-spacing: -0.192px; }
+.co-methods__opt--bank.is-picked .co-methods__sub { color: var(--kd-orange); font-weight: 500; }
+.co-methods__chev { flex: none; color: #000; }
+.co-methods__opt.is-offline { cursor: default; }
+.co-methods__opt.is-offline .co-methods__name, .co-methods__opt.is-offline .co-methods__sub { color: #b1afaf; }
+.co-methods__opt.is-offline .co-methods__logo { opacity: 0.4; }
+.co-methods .co-radio:disabled { background: #f5f5f5; }
+
+/* Sheet header: back arrow, title with the "secure" line, close */
+.co-paysheet .co-sheet__top { display: grid; grid-template-columns: 24px 1fr 24px; align-items: center; gap: 8px; padding: 16px 16px 12px; border-bottom: 1px solid #f0f0f0; text-align: center; }
+.co-paysheet__head { min-width: 0; }
+.co-paysheet__secure { display: inline-flex; align-items: center; gap: 4px; margin-top: 2px; color: #00a3a6; font-size: 12px; line-height: 16px; font-weight: 500; }
+.co-sheet__prev[hidden] { display: grid; visibility: hidden; }
 
 /* Last row: small logos of the other options and "Lihat semua pilihan" */
 .co-methods__all { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 10px 0; color: #000; }

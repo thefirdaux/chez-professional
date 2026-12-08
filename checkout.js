@@ -697,13 +697,11 @@
   var METHOD_KEY = 'chez-pay-method';
   var BANK_KEY = 'chez-pay-bank';
   var SHOWN = 3;      // options shown before "Lihat semua pilihan"
-  var BANKS_SHOWN = 3; // banks shown before "Lihat lagi"
   var method = '';
   var bank = '';
   var methodsBox = $('[data-methods-box]');
   var methodList = $('[data-methods]');
   var moreButton = $('[data-methods-more]');
-  var bankBox = null;
 
   function remembered(key) {
     try { return localStorage.getItem(key) || ''; } catch (e) { return ''; }
@@ -729,49 +727,6 @@
     return box;
   }
 
-  function bankList(banks) {
-    var wrap = el('div', 'co-banks');
-    var list = el('div', 'co-banks__list');
-    list.setAttribute('role', 'radiogroup');
-    list.setAttribute('aria-label', 'Pilih bank');
-    var codes = banks.map(function (b) { return b.code; });
-    var showAll = codes.indexOf(bank) >= BANKS_SHOWN;
-    banks.forEach(function (b, index) {
-      var item = el('label', 'co-bank' + (b.online ? '' : ' is-offline'));
-      item.hidden = !showAll && index >= BANKS_SHOWN;
-      var radio = el('input');
-      radio.type = 'radio';
-      radio.name = 'pay-bank';
-      radio.value = b.code;
-      radio.disabled = !b.online;
-      radio.checked = b.online && b.code === bank;
-      radio.addEventListener('change', function () {
-        bank = b.code;
-        remember(BANK_KEY, bank);
-      });
-      item.appendChild(radio);
-      var img = el('img');
-      img.src = b.logo;
-      img.alt = '';
-      img.loading = 'lazy';
-      item.appendChild(img);
-      item.appendChild(el('span', '', b.online ? b.name : b.name + ' (Offline)'));
-      list.appendChild(item);
-    });
-    wrap.appendChild(list);
-    if (!showAll && banks.length > BANKS_SHOWN) {
-      var more = el('button', 'co-banks__more', 'Lihat lagi');
-      more.type = 'button';
-      more.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M4.5 9L7.5 6L4.5 3" fill="none" stroke="currentColor" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/></svg>');
-      more.addEventListener('click', function () {
-        list.querySelectorAll('.co-bank[hidden]').forEach(function (item) { item.hidden = false; });
-        more.hidden = true;
-      });
-      wrap.appendChild(more);
-    }
-    return wrap;
-  }
-
   var payOptions = [];
   var payBanks = null;
 
@@ -780,6 +735,74 @@
     remember(METHOD_KEY, method);
     methodsBox.classList.remove('is-invalid');
     formError.hidden = true;
+  }
+
+  function bankByCode(code) {
+    return (payBanks || []).filter(function (b) { return b.code === code; })[0] || null;
+  }
+
+  function hasBanks() {
+    return !!(payBanks && payBanks.length);
+  }
+
+  // Online banking row: shows the bank picked (or "Pilih bank anda") and opens the bank list
+  function setBankRow(row) {
+    var chosen = method === 'fpx' ? bankByCode(bank) : null;
+    row.classList.toggle('is-picked', !!chosen);
+    row.querySelector('.co-methods__sub').textContent = chosen ? chosen.name : 'Pilih bank anda';
+  }
+
+  // One payment option. group: 'pay-method' on the page, 'pay-method-all' in the sheet
+  function optionRow(option, group) {
+    var li = el('li');
+    if (option.key === 'fpx' && hasBanks()) {
+      var row = el('button', 'co-methods__opt co-methods__opt--bank');
+      row.type = 'button';
+      var main = el('span', 'co-methods__main');
+      main.appendChild(logoBox('co-methods__logo', option.logos, option.name));
+      var text = el('span', 'co-methods__text');
+      text.appendChild(el('span', 'co-methods__name', option.name));
+      text.appendChild(el('span', 'co-methods__sub'));
+      main.appendChild(text);
+      row.appendChild(main);
+      row.insertAdjacentHTML('beforeend', '<svg class="co-methods__chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 12L10 8L6 4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+      setBankRow(row);
+      row.addEventListener('click', function () {
+        if (group === 'pay-method-all') {
+          fromAll = true;
+          drawSheet('banks');
+          focusSheet();
+        } else {
+          openPaySheet('banks');
+        }
+      });
+      li.appendChild(row);
+      return li;
+    }
+    var label = el('label', 'co-methods__opt');
+    var main2 = el('span', 'co-methods__main');
+    main2.appendChild(logoBox('co-methods__logo', option.logos, option.name));
+    main2.appendChild(el('span', 'co-methods__name', option.name));
+    label.appendChild(main2);
+    var radio = el('input', 'co-radio');
+    radio.type = 'radio';
+    radio.name = group;
+    radio.value = option.key;
+    radio.checked = option.key === method;
+    radio.addEventListener('change', function () {
+      pickMethod(option.key);
+      if (group === 'pay-method-all') {
+        // choosing one closes the sheet; it then shows in the list on the page
+        drawMethods();
+        closePaySheet();
+      } else {
+        var bankRow = methodList.querySelector('.co-methods__opt--bank');
+        if (bankRow) setBankRow(bankRow);
+      }
+    });
+    label.appendChild(radio);
+    li.appendChild(label);
+    return li;
   }
 
   function renderMethods(options, banks) {
@@ -791,9 +814,10 @@
     var keys = payOptions.map(function (o) { return o.key; });
     var last = remembered(METHOD_KEY);
     method = keys.indexOf(last) !== -1 ? last : '';
-    var onlineBanks = (payBanks || []).filter(function (b) { return b.online; }).map(function (b) { return b.code; });
-    var lastBank = remembered(BANK_KEY);
-    bank = onlineBanks.indexOf(lastBank) !== -1 ? lastBank : '';
+    var lastBank = bankByCode(remembered(BANK_KEY));
+    bank = lastBank && lastBank.online ? lastBank.code : '';
+    // online banking only counts as picked together with a bank
+    if (method === 'fpx' && hasBanks() && !bank) method = '';
     drawMethods();
   }
 
@@ -801,31 +825,8 @@
   function drawMethods() {
     var shown = payOptions.filter(function (option, index) { return index < SHOWN || option.key === method; });
     methodList.textContent = '';
-    bankBox = null;
     shown.forEach(function (option) {
-      var li = el('li');
-      var label = el('label', 'co-methods__opt');
-      var main = el('span', 'co-methods__main');
-      main.appendChild(logoBox('co-methods__logo', option.logos, option.name));
-      main.appendChild(el('span', 'co-methods__name', option.name));
-      label.appendChild(main);
-      var radio = el('input', 'co-radio');
-      radio.type = 'radio';
-      radio.name = 'pay-method';
-      radio.value = option.key;
-      radio.checked = option.key === method;
-      radio.addEventListener('change', function () {
-        pickMethod(option.key);
-        if (bankBox) bankBox.hidden = method !== 'fpx';
-      });
-      label.appendChild(radio);
-      li.appendChild(label);
-      if (option.key === 'fpx' && payBanks && payBanks.length) {
-        bankBox = bankList(payBanks);
-        bankBox.hidden = method !== 'fpx';
-        li.appendChild(bankBox);
-      }
-      methodList.appendChild(li);
+      methodList.appendChild(optionRow(option, 'pay-method'));
     });
 
     // Last row: small logos of the options not shown, opening the full list
@@ -844,35 +845,64 @@
     moreButton.hidden = !rest.length;
   }
 
-  /* All payment options in a sheet from the bottom ("Lihat semua pilihan") */
+  /* Sheet from the bottom: every payment option ("Lihat semua pilihan"), or the banks for online banking */
   var paySheet = $('[data-pay-sheet]');
   var payBack = $('[data-pay-back]');
   var payAll = $('[data-pay-all]');
+  var payTitle = $('[data-pay-title]');
+  var payPrev = $('[data-pay-prev]');
+  var fromAll = false; // bank list opened from the full list: the back arrow returns there
 
-  function openPaySheet() {
-    payAll.textContent = '';
-    payOptions.forEach(function (option) {
-      var li = el('li');
-      var label = el('label', 'co-methods__opt');
-      var main = el('span', 'co-methods__main');
-      main.appendChild(logoBox('co-methods__logo', option.logos, option.name));
-      main.appendChild(el('span', 'co-methods__name', option.name));
-      label.appendChild(main);
-      var radio = el('input', 'co-radio');
-      radio.type = 'radio';
-      radio.name = 'pay-method-all';
-      radio.value = option.key;
-      radio.checked = option.key === method;
-      // choosing one closes the sheet; it then shows in the list on the page
-      radio.addEventListener('change', function () {
-        pickMethod(option.key);
-        drawMethods();
-        closePaySheet();
-      });
-      label.appendChild(radio);
-      li.appendChild(label);
-      payAll.appendChild(li);
+  function bankRow(b) {
+    var li = el('li');
+    var label = el('label', 'co-methods__opt' + (b.online ? '' : ' is-offline'));
+    var main = el('span', 'co-methods__main');
+    main.appendChild(logoBox('co-methods__logo', [b.logo], b.name));
+    var text = el('span', 'co-methods__text');
+    text.appendChild(el('span', 'co-methods__name', b.name));
+    if (!b.online) text.appendChild(el('span', 'co-methods__sub', 'Tidak tersedia buat sementara waktu'));
+    main.appendChild(text);
+    label.appendChild(main);
+    var radio = el('input', 'co-radio');
+    radio.type = 'radio';
+    radio.name = 'pay-bank';
+    radio.value = b.code;
+    radio.disabled = !b.online;
+    radio.checked = method === 'fpx' && b.code === bank;
+    radio.addEventListener('change', function () {
+      bank = b.code;
+      remember(BANK_KEY, bank);
+      pickMethod('fpx');
+      drawMethods();
+      closePaySheet();
     });
+    label.appendChild(radio);
+    li.appendChild(label);
+    return li;
+  }
+
+  function drawSheet(view) {
+    payAll.textContent = '';
+    payAll.scrollTop = 0;
+    if (view === 'banks') {
+      payTitle.textContent = 'Pilih Bank';
+      payPrev.hidden = !fromAll;
+      payBanks.forEach(function (b) { payAll.appendChild(bankRow(b)); });
+    } else {
+      payTitle.textContent = 'Kaedah Pembayaran';
+      payPrev.hidden = true;
+      payOptions.forEach(function (option) { payAll.appendChild(optionRow(option, 'pay-method-all')); });
+    }
+  }
+
+  function focusSheet() {
+    var first = payAll.querySelector('input:checked') || payAll.querySelector('input:not(:disabled), button');
+    if (first) first.focus({ preventScroll: true });
+  }
+
+  function openPaySheet(view) {
+    fromAll = false;
+    drawSheet(view === 'banks' ? 'banks' : 'all');
     paySheet.hidden = false;
     payBack.hidden = false;
     document.body.style.overflow = 'hidden';
@@ -880,10 +910,7 @@
       paySheet.classList.add('is-open');
       payBack.classList.add('is-open');
     });
-    setTimeout(function () {
-      var first = payAll.querySelector('input:checked') || payAll.querySelector('input');
-      if (first) first.focus({ preventScroll: true });
-    }, 260);
+    setTimeout(focusSheet, 260);
   }
 
   function closePaySheet() {
@@ -896,12 +923,17 @@
       payBack.hidden = true;
     }, 250);
     // back to the chosen option on the page, or to the button that opened the sheet
-    var back = methodList.querySelector('input:checked');
+    var back = methodList.querySelector('input:checked') || methodList.querySelector('.co-methods__opt--bank.is-picked');
     (back || moreButton).focus({ preventScroll: true });
   }
 
-  moreButton.addEventListener('click', openPaySheet);
+  moreButton.addEventListener('click', function () { openPaySheet('all'); });
   $('[data-pay-close]').addEventListener('click', closePaySheet);
+  payPrev.addEventListener('click', function () {
+    fromAll = false;
+    drawSheet('all');
+    focusSheet();
+  });
   payBack.addEventListener('click', closePaySheet);
   document.addEventListener('keydown', function (event) {
     if (event.key === 'Escape') closePaySheet();
@@ -947,6 +979,11 @@
       showError('Sila pilih kaedah pembayaran.');
       methodsBox.classList.add('is-invalid');
       methodsBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    if (!demo && method === 'fpx' && hasBanks() && !bank) {
+      showError('Sila pilih bank anda.');
+      openPaySheet('banks');
       return;
     }
 
