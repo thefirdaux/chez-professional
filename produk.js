@@ -251,21 +251,45 @@
   var sheet = $('[data-sheet]');
   var sheetBack = $('[data-sheet-back]');
   var choices = $('[data-choices]');
-  var qtyOut = $('[data-qty-out]');
   var lastFocus = null;
 
+  // Option cards: picture (with an expand icon), then "135 ml / 1 botol"
+  function cardLines(id) {
+    var size = products[id].size;
+    var m = size.match(/^(\d+)\s*ml\s*x\s*(\d+\s*botol)$/);
+    if (m) return [m[1] + ' ml', m[2]];
+    if (item.variants.length === 1) return ['1 set'];
+    return [size];
+  }
+  var zoom = $('[data-zoom]');
   item.variants.forEach(function (id) {
-    var b = el('button', 'pd-choice');
-    b.type = 'button';
+    var b = el('div', 'pd-choice');
     b.setAttribute('role', 'radio');
+    b.setAttribute('tabindex', '0');
     b.setAttribute('data-choice', id);
+    b.setAttribute('aria-label', cardLines(id).join(' '));
     var img = el('img');
-    img.src = SHOP.variantImg(item, id); img.alt = ''; img.width = 100; img.height = 100; img.loading = 'lazy';
+    img.src = SHOP.variantImg(item, id); img.alt = ''; img.width = 111; img.height = 111; img.loading = 'lazy';
     b.appendChild(img);
-    b.appendChild(el('span', '', item.variants.length > 1 ? optLabel(id) : products[id].size));
-    b.addEventListener('click', function () { state.id = id; draw(); });
+    var ex = el('button', 'pd-choice__zoom');
+    ex.type = 'button';
+    ex.setAttribute('aria-label', 'Besarkan gambar');
+    ex.innerHTML = '<img src="assets/shop/expand.svg?v=1" alt="" width="20" height="20">';
+    ex.addEventListener('click', function (e) {
+      e.stopPropagation();
+      $('[data-zoom-img]').src = SHOP.variantImg(item, id);
+      zoom.hidden = false;
+    });
+    b.appendChild(ex);
+    var label = el('span', 'pd-choice__label');
+    cardLines(id).forEach(function (t) { label.appendChild(el('span', '', t)); });
+    b.appendChild(label);
+    function pick() { state.id = id; draw(); }
+    b.addEventListener('click', pick);
+    b.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
     choices.appendChild(b);
   });
+  zoom.addEventListener('click', function () { zoom.hidden = true; });
 
   // Option pictures in the "N pilihan" row
   var pics = $('[data-opt-pics]');
@@ -287,24 +311,26 @@
     $('[data-off]').textContent = off ? '-' + off + '%' : '';
     sizeCell.textContent = p.size;
     $('[data-opt-current]').textContent = (item.variants.length > 1 ? optLabel(state.id) : 'x1') + (state.qty > 1 ? ' · x' + state.qty : '');
-    // sheet
+    // sheet: "RM 42.00" with a bigger ringgit figure, as in the design
     $('[data-sheet-img]').src = SHOP.variantImg(item, state.id);
     var sp = $('[data-sheet-price]');
     sp.textContent = '';
-    sp.appendChild(priceNode(p.price));
+    sp.appendChild(el('small', '', 'RM '));
+    var parts = (p.price / 100).toFixed(2).split('.');
+    sp.appendChild(el('b', '', parts[0]));
+    sp.appendChild(el('small', '', '.' + parts[1]));
     $('[data-sheet-was]').textContent = p.was ? rm(p.was) : '';
     $('[data-sheet-off]').textContent = off ? '-' + off + '%' : '';
-    $('[data-sheet-name]').textContent = p.name + ' (' + p.size + ')';
+    $('[data-sheet-name]').textContent = p.name + ' · ' + p.size.replace(/\s*x\s*\d+\s*botol$/, '');
     $$('[data-choice]').forEach(function (b) { b.setAttribute('aria-checked', String(b.getAttribute('data-choice') === state.id)); });
-    qtyOut.textContent = state.qty;
     var total = rm(p.price * state.qty);
-    $('[data-sheet-total]').textContent = total;
     $('[data-bar-price]').textContent = total + ' · Pos RM6';
     // compact header
   }
 
-  function openSheet() {
+  function openSheet(mode) {
     lastFocus = document.activeElement;
+    sheet.classList.toggle('is-cart', mode === 'cart');
     sheet.hidden = sheetBack.hidden = false;
     document.documentElement.classList.add('pd-locked');
     requestAnimationFrame(function () { sheet.classList.add('is-open'); sheetBack.classList.add('is-open'); });
@@ -318,17 +344,15 @@
     setTimeout(function () { if (!sheet.classList.contains('is-open')) sheet.hidden = sheetBack.hidden = true; }, 250);
     if (lastFocus) lastFocus.focus({ preventScroll: true });
   }
-  $('[data-open-sheet]').addEventListener('click', openSheet);
+  $('[data-open-sheet]').addEventListener('click', function () { openSheet('pick'); });
+  $('[data-open-cart]').addEventListener('click', function () { openSheet('cart'); });
   $('[data-sheet-close]').addEventListener('click', closeSheet);
   sheetBack.addEventListener('click', closeSheet);
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheet.hidden) closeSheet(); });
-  $$('[data-qty]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      state.qty = Math.min(10, Math.max(1, state.qty + Number(b.getAttribute('data-qty'))));
-      draw();
-    });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (!zoom.hidden) zoom.hidden = true;
+    else if (!sheet.hidden) closeSheet();
   });
-
   // ---------- Cart ----------
   var toast = $('[data-toast]');
   var toastTimer;
@@ -356,8 +380,9 @@
     b.addEventListener('click', function () {
       add();
       if (!sheet.hidden) closeSheet();
-      b.classList.add('is-added');
-      setTimeout(function () { b.classList.remove('is-added'); }, 900);
+      var flash = $('[data-open-cart]');
+      flash.classList.add('is-added');
+      setTimeout(function () { flash.classList.remove('is-added'); }, 900);
       showToast(title + ' ditambah ke troli', true);
     });
   });

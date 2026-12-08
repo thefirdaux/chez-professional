@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="kedai.css?v=9">
-  <link rel="stylesheet" href="produk.css?v=e12c007f">
+  <link rel="stylesheet" href="produk.css?v=b3862cc6">
 </head>
 <body class="kd pd">
   <!-- Product page, in the Kedai Rasmi style. Filled by produk.js from products.js and shop-data.js (?p=spray). -->
@@ -174,7 +174,7 @@
       <svg viewBox="0 0 20 20" width="22" height="22" aria-hidden="true"><path d="M4.01 14.4c.12.12.21.27.26.42.06.16.08.33.06.5-.08.77-.23 1.53-.45 2.270 1.57-.37 2.53-.79 2.97-1.02.25-.12.53-.15.8-.08.77.2 1.56.31 2.35.31 4.5 0 7.88-3.2 7.88-6.830S14.5 3.14 10 3.14 2.13 6.34 2.13 9.97c0 1.67.69 3.22 1.88 4.43zm-.55 4.45c-.27.05-.54.1-.8.15-.23.03-.4-.2-.31-.41.1-.24.19-.48.27-.73v-.01c.28-.82.51-1.76.6-2.64A7.6 7.6 0 0 1 1 9.97C1 5.57 5.030 2 10 2s9 3.57 9 7.97-4.03 7.970-9 7.97c-.89 0-1.78-.12-2.64-.35-.59.3-1.84.85-3.9 1.26z" fill="currentColor"/></svg>
       Chat
     </a>
-    <button class="pd-bar__add pd-bar__add--icon" type="button" data-add aria-label="Tambah ke troli">
+    <button class="pd-bar__add pd-bar__add--icon" type="button" data-open-cart aria-label="Tambah ke troli">
       <svg viewBox="0 0 17 17" width="26" height="26" aria-hidden="true"><path d="M1.56 2.55h1.91l1.7 8h7.93l1.42-5.38" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.92 3.19v4.25M7.79 5.31h4.25" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="6.38" cy="13.88" r="1.1" fill="currentColor"/><circle cx="12.04" cy="13.88" r="1.1" fill="currentColor"/></svg>
     </button>
     <button class="pd-bar__buy" type="button" data-buy-now>
@@ -186,31 +186,30 @@
   <!-- Options sheet -->
   <div class="pd-sheet-back" data-sheet-back hidden></div>
   <section class="pd-sheet" role="dialog" aria-modal="true" aria-labelledby="pd-sheet-name" data-sheet hidden>
-    <button class="pd-sheet__x" type="button" data-sheet-close aria-label="Tutup">
-      <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-    </button>
+    <!-- Figma KBER3ux7m14QvOIiLf3U9D node 304:1186 (Add to cart sheet) -->
+    <button class="visually-hidden" type="button" data-sheet-close>Tutup</button>
     <div class="pd-sheet__top">
-      <img class="pd-sheet__img" src="" alt="" width="96" height="96" data-sheet-img>
-      <div>
-        <p class="pd-price-row"><span class="kd-off" data-sheet-off></span><span class="pd-price" data-sheet-price></span></p>
-        <s class="pd-was" data-sheet-was></s>
-        <p class="pd-sheet__ship">Pos RM6 Semenanjung</p>
+      <img class="pd-sheet__img" src="" alt="" width="100" height="100" data-sheet-img>
+      <div class="pd-sheet__info">
+        <p class="pd-sheet__price"><span class="kd-off" data-sheet-off></span><span data-sheet-price></span></p>
+        <s class="pd-sheet__was" data-sheet-was></s>
         <p class="pd-sheet__name" id="pd-sheet-name" data-sheet-name></p>
       </div>
     </div>
-    <p class="pd-sheet__label">Pilihan</p>
     <div class="pd-choices" role="radiogroup" aria-label="Pilihan" data-choices></div>
-    <p class="pd-sheet__label">Kuantiti</p>
-    <div class="pd-qty">
-      <button type="button" data-qty="-1" aria-label="Kurangkan">−</button>
-      <output data-qty-out>1</output>
-      <button type="button" data-qty="1" aria-label="Tambah">+</button>
-    </div>
     <div class="pd-sheet__btns">
-      <button class="pd-bar__add" type="button" data-add>Tambah ke troli</button>
-      <button class="pd-bar__buy" type="button" data-buy-now><b>Beli sekarang</b><small data-sheet-total></small></button>
+      <button class="pd-sheet__cart" type="button" data-add>Tambah ke troli</button>
+      <button class="pd-sheet__buy" type="button" data-buy-now>Beli sekarang</button>
     </div>
   </section>
+
+  <!-- Bigger picture of one option (the expand icon on a card) -->
+  <div class="pd-zoom" data-zoom hidden>
+    <img src="" alt="" data-zoom-img>
+    <button class="pd-zoom__x" type="button" data-zoom-close aria-label="Tutup gambar">
+      <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
 
   <div class="kd-toast pd-toast" role="status" aria-live="polite" data-toast hidden></div>
 
@@ -218,7 +217,7 @@
   <script type="module" src="products.js?v=b959bd25"></script>
   <script type="module" src="cart.js?v=ace76160"></script>
   <script type="module" src="shop-data.js?v=fed50855"></script>
-  <script type="module" src="produk.js?v=52e708f1"></script>
+  <script type="module" src="produk.js?v=8fd680f8"></script>
   <script src="assets/track.js?v=8b8cd4fc" defer></script>
 </body>
 </html>
