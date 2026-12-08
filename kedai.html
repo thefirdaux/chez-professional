@@ -22,7 +22,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="kedai.css?v=5">
+  <link rel="stylesheet" href="live.css?v=e0abc6ae">
+  <link rel="stylesheet" href="kedai.css?v=6">
 </head>
 <body class="kd">
   <!-- Kedai Rasmi (Figma KBER3ux7m14QvOIiLf3U9D, node 315:431). Prices come from products.js. -->
@@ -204,7 +205,209 @@
       <img class="kd-foot__logo" src="assets/shop/logo-black.svg?v=1" alt="Chez Professional" width="84" height="33" loading="lazy">
       <p class="kd-foot__co"><strong>CHEZ.H.H ENTERPRISE</strong><br>202003104948 (RA0057637-W)</p>
     </footer>
+
+    <!-- Live video preview: small muted video in the corner; tap opens the live viewer below; ✕ shrinks it to a "Live" pill (live.js) -->
+    <div class="lp-livepip" data-livepip hidden>
+      <button class="lp-livepip__open" type="button" data-live-open aria-label="Tonton rakaman Live Keratin Spray">
+        <video class="lp-livepip__video" src="assets/home/live-spray.mp4" poster="assets/home/live-spray-poster.jpg" muted playsinline webkit-playsinline loop preload="metadata" disablepictureinpicture aria-hidden="true"></video>
+        <span class="lp-live-badge"><span class="lp-live-badge__dot"></span>Rakaman Live</span>
+        <span class="lp-livepip__watch">&#9654; Tonton</span>
+      </button>
+      <!-- Shown instead of the preview after ✕: a small "Live" pill that brings the preview back -->
+      <button class="lp-livepip__mini" type="button" data-livepip-reopen aria-label="Buka pratonton video"><span class="lp-live-badge__dot"></span>Rakaman Live</button>
+      <button class="lp-livepip__close" type="button" data-livepip-close aria-label="Kecilkan pratonton video">
+        <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg>
+      </button>
+      <!-- Chat button under the video: opens the same Chez Professional AI chat as in the live viewer (live.js) -->
+      <button class="lp-livepip__chat" type="button" data-chat-open aria-label="Chat dengan pembantu AI Chez Professional">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 3.5c4.97 0 9 3.36 9 7.5s-4.03 7.5-9 7.5c-.98 0-1.92-.13-2.8-.37L4.5 20.5l1.2-4.04C4.03 15.1 3 13.15 3 11c0-4.14 4.03-7.5 9-7.5z"/><circle cx="8.2" cy="11" r="1.3"/><circle cx="12" cy="11" r="1.3"/><circle cx="15.8" cy="11" r="1.3"/></svg>
+        <span class="lp-livepip__chat-dot" aria-hidden="true"></span>
+      </button>
+    </div>
   </div>
+
+  <!-- Live viewer: full-screen TikTok Live style video with a Keratin Spray checkout box at the bottom (live.js) -->
+  <dialog class="lp-live" id="live-viewer" aria-label="Rakaman Live Keratin Spray" tabindex="-1">
+    <video class="lp-live__video" data-live-video src="assets/home/live-spray.mp4" poster="assets/home/live-spray-poster.jpg" playsinline loop preload="none"></video>
+    <div class="lp-live__shade" aria-hidden="true"></div>
+    <div class="lp-live__hearts" data-live-hearts aria-hidden="true"></div>
+
+    <!-- Figma 243:191: live page layout -->
+    <div class="lp-live__top">
+      <div class="lp-live__pills">
+        <div class="lp-live__host">
+          <img class="lp-live__host-photo" src="assets/home/avatar-hamdan.jpg" alt="" width="44" height="44">
+          <span class="lp-live__host-text">
+            <strong>Chez.hamdan</strong>
+            <small><img src="assets/home/live/star.svg" alt="" width="12" height="12">4.8 ·12.0k sold</small>
+            <!-- Love bar: likes fly here from the video and fill the bar (live.js) -->
+            <small class="lp-live__meter" data-live-likes aria-label="Jumlah suka"><i class="lp-live__meter-heart" data-live-meter-heart aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 21.2s-8.6-5.3-8.6-11.6A4.9 4.9 0 0 1 12 6.7a4.9 4.9 0 0 1 8.6 2.9c0 6.3-8.6 11.6-8.6 11.6z"/></svg></i><span class="lp-live__meter-bar" aria-hidden="true"><b data-live-meter-fill></b></span><span class="lp-live__meter-count" data-live-likes-count>15.2K</span></small>
+          </span>
+        </div>
+        <span class="lp-live__tag-rec"><i class="lp-live__rec-icon" aria-hidden="true"></i>Rakaman Live</span>
+        <button class="lp-live__close" type="button" data-live-close aria-label="Tutup video"><img src="assets/home/live/close.svg" alt="" width="32" height="32"></button>
+      </div>
+    </div>
+
+    <button class="lp-live__sound" type="button" data-live-sound hidden>
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l4 6M21 9l-4 6"/></svg>
+      Sentuh skrin untuk bunyi
+    </button>
+
+    <div class="lp-live__bottom">
+      <!-- Viewer comments that rise in time with the video (live.js) -->
+      <ol class="lp-live__chat" data-live-chat aria-hidden="true"></ol>
+      <!-- Product offer box -->
+      <div class="lp-live__product" data-live-product>
+        <div class="lp-live__sheet-thumb lp-live__thumb-box">
+          <img class="lp-live__thumb" src="assets/home/live/product.jpg" alt="" width="78" height="78">
+          <span class="lp-live__sheet-pin">1</span>
+          <span class="lp-live__sheet-live"><i class="lp-live__bars" aria-hidden="true"><b></b><b></b><b></b></i>LIVE now</span>
+        </div>
+        <div class="lp-live__info">
+          <div class="lp-live__head">
+            <div class="lp-live__head-text">
+              <p class="lp-live__title"><span class="lp-live__tag">12.12</span><span class="lp-live__name">Leave In Keratin Spray</span></p>
+              <s class="lp-live__was" data-live-was>RM52.00</s>
+            </div>
+            <button class="lp-live__hide" type="button" data-live-hide aria-label="Sembunyikan kotak produk"><img src="assets/home/live/pclose.svg" alt="" width="20" height="20"></button>
+          </div>
+          <div class="lp-live__deal">
+            <div class="lp-live__deal-left">
+              <img class="lp-live__drop" src="assets/home/live/graph.svg" alt="" width="68" height="41">
+              <div class="lp-live__now">
+                <p class="lp-live__sold">12.0k sold</p>
+                <p class="lp-live__price" data-live-price>RM<b>39</b><i>.</i><span>00</span></p>
+              </div>
+            </div>
+            <button class="lp-live__buy" type="button" data-live-buy>Buy</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="lp-live__bar">
+        <a class="lp-live__bag" href="#pilih" data-live-close aria-label="Lihat semua produk">
+          <img src="assets/home/live/bag.svg" alt="" width="36" height="36">
+          <span class="lp-live__badge" data-live-products-count>7</span>
+        </a>
+        <a class="lp-live__ask" href="https://wa.me/601159500464?text=Hai%2C%20saya%20nak%20tanya%20tentang%20Keratin%20Spray" target="_blank" rel="noopener" data-live-ask>Tanya kami tentang produk</a>
+        <a class="lp-live__cart" href="checkout.html" aria-label="Checkout">
+          <img src="assets/home/live/cart.svg" alt="" width="36" height="36">
+          <span class="lp-live__badge" data-cart-count hidden>0</span>
+        </a>
+        <button class="lp-live__share" type="button" data-live-share aria-label="Kongsi"><img src="assets/home/live/share.svg" alt="" width="36" height="36"></button>
+      </div>
+    </div>
+
+    <!-- Buy popup (Figma 260:1192): choose 1, 2 or 3 bottles, then Buy Now goes to checkout -->
+    <div class="lp-live__sheet-backdrop" data-live-sheet-close hidden></div>
+    <div class="lp-live__sheet" data-live-sheet role="group" aria-label="Pilih Keratin Spray" hidden>
+      <button type="button" class="lp-live__sheet-x" data-live-sheet-x aria-label="Tutup"><img src="assets/home/live/sheet-close.svg?v=2" alt="" width="32" height="32"></button>
+      <div class="lp-live__sheet-head">
+        <div class="lp-live__sheet-thumb">
+          <img src="assets/home/live/spray-1.jpg" alt="" width="100" height="100" data-live-sheet-img>
+          <span class="lp-live__sheet-pin" data-live-sheet-pin>1</span>
+          <span class="lp-live__sheet-live" data-live-sheet-live><i class="lp-live__bars" aria-hidden="true"><b></b><b></b><b></b></i>LIVE now</span>
+        </div>
+        <div class="lp-live__sheet-info">
+          <div class="lp-live__sheet-row"><span class="lp-live__sheet-off" data-live-sheet-off>-25%</span><p class="lp-live__price lp-live__sheet-price" data-live-sheet-price>RM<b>39</b><i>.</i><span>00</span></p></div>
+          <s class="lp-live__sheet-was" data-live-sheet-was>RM52.00</s>
+          <span class="lp-live__sheet-save" data-live-sheet-save>RM3 OFF</span>
+          <p class="lp-live__sheet-name" data-live-sheet-name>Leave In Keratin Spray · 135ml</p>
+        </div>
+      </div>
+      <div class="lp-live__opts" role="radiogroup" aria-label="Bilangan botol">
+        <button class="lp-live__opt" type="button" role="radio" aria-checked="true" data-live-option="spray-1">
+          <img src="assets/home/live/spray-1.jpg" alt="" width="111" height="111">
+          <img class="lp-live__opt-zoom" src="assets/home/live/expand.svg" alt="" width="20" height="20">
+          <span><i data-live-opt-ml>135 ml</i><br>1 botol</span>
+        </button>
+        <button class="lp-live__opt" type="button" role="radio" aria-checked="false" data-live-option="spray-2">
+          <img src="assets/home/live/spray-2.jpg" alt="" width="111" height="111">
+          <img class="lp-live__opt-zoom" src="assets/home/live/expand.svg" alt="" width="20" height="20">
+          <span><i data-live-opt-ml>135 ml</i><br>2 botol</span>
+        </button>
+        <button class="lp-live__opt" type="button" role="radio" aria-checked="false" data-live-option="spray-3">
+          <img src="assets/home/live/spray-3.jpg" alt="" width="111" height="111">
+          <img class="lp-live__opt-zoom" src="assets/home/live/expand.svg" alt="" width="20" height="20">
+          <span><i data-live-opt-ml>135 ml</i><br>3 botol</span>
+        </button>
+      </div>
+      <button class="lp-live__sheet-buy" type="button" data-live-sheet-buy>Buy Now</button>
+    </div>
+    <div class="lp-live__store-backdrop" data-live-shop-close hidden></div>
+    <div class="lp-live__store" data-live-shop role="group" aria-label="Semua produk Chez Professional" hidden>
+      <button type="button" class="lp-live__sheet-x" data-live-shop-x aria-label="Tutup"><img src="assets/home/live/sheet-close.svg?v=2" alt="" width="32" height="32"></button>
+      <div class="lp-live__store-head">
+        <div class="lp-live__store-top">
+          <div>
+            <p class="lp-live__store-name">Chez Professional</p>
+            <p class="lp-live__store-meta"><span class="lp-live__store-rate"><img src="assets/home/live/shop/star.svg?v=2" alt="" width="16" height="16">4.8</span><span>12.0K terjual</span></p>
+          </div>
+          <div class="lp-live__store-icons">
+            <button type="button" data-live-shop-search aria-label="Cari produk" aria-expanded="false"><img src="assets/home/live/shop/search.svg" alt="" width="24" height="24"></button>
+            <a href="checkout.html" aria-label="Troli"><img src="assets/home/live/shop/cart.svg" alt="" width="24" height="24"></a>
+            <button type="button" data-live-shop-more aria-label="Kongsi"><img src="assets/home/live/shop/more.svg" alt="" width="24" height="24"></button>
+          </div>
+        </div>
+        <label class="lp-live__store-find" data-live-shop-find hidden><span class="visually-hidden">Cari produk</span><input type="search" placeholder="Cari produk" data-live-shop-query autocomplete="off"></label>
+        <div class="lp-live__voucher">
+          <div>
+            <p>Limited Offer</p>
+            <p class="lp-live__voucher-title">RM3 Off Voucher</p>
+            <p class="lp-live__voucher-time">Tamat dalam <span data-live-voucher-time>00:59:37</span></p>
+          </div>
+          <button type="button" class="lp-live__voucher-claim" data-live-voucher-claim>Claim</button>
+        </div>
+        <div class="lp-live__chips" role="group" aria-label="Tapis produk">
+          <button type="button" aria-pressed="true" data-live-shop-filter="all">All</button>
+          <button type="button" aria-pressed="false" data-live-shop-filter="ala">Ala Carte</button>
+          <button type="button" aria-pressed="false" data-live-shop-filter="combo">Combo Set</button>
+        </div>
+      </div>
+      <ol class="lp-live__store-list" data-live-shop-list></ol>
+      <p class="lp-live__store-empty" data-live-shop-empty hidden>Tiada produk dijumpai.</p>
+    </div>
+    <div class="lp-live__zoom" data-live-zoom role="group" aria-label="Gambar produk" hidden>
+      <button type="button" class="lp-live__zoom-x" data-live-zoom-x aria-label="Tutup gambar"><img src="assets/home/live/zoom-close.svg" alt="" width="14" height="14"></button>
+      <p class="lp-live__zoom-count" data-live-zoom-count>1/3</p>
+      <div class="lp-live__zoom-track" data-live-zoom-track>
+        <figure class="lp-live__zoom-slide"><img src="assets/home/live/spray-1-large.jpg?v=2" alt="Chez Professional Leave In Keratin Spray, 1 botol" width="402" height="402" loading="lazy" decoding="async"></figure>
+        <figure class="lp-live__zoom-slide"><img src="assets/home/live/spray-2-large.jpg?v=2" alt="Chez Professional Leave In Keratin Spray, 2 botol" width="402" height="402" loading="lazy" decoding="async"></figure>
+        <figure class="lp-live__zoom-slide"><img src="assets/home/live/spray-3-large.jpg?v=2" alt="Chez Professional Leave In Keratin Spray, 3 botol" width="402" height="402" loading="lazy" decoding="async"></figure>
+      </div>
+      <p class="lp-live__zoom-cap">Chez Professional <span data-live-zoom-name>Leave In Keratin Spray</span><br><span data-live-zoom-cap>135ml · 1 bottle</span></p>
+    </div>
+
+    <!-- "Tanya kami tentang produk": chat with Chez Professional AI, TikTok style (live.js, /api/chat) -->
+    <div class="lp-live__ai-backdrop" data-live-ai-close hidden></div>
+    <section class="lp-live__ai" data-live-ai role="dialog" aria-label="Chat dengan pembantu AI Chez Professional" hidden>
+      <header class="lp-live__ai-head">
+        <span class="lp-live__ai-avatar"><img src="assets/favicon-192.png" alt="" width="40" height="40"></span>
+        <span class="lp-live__ai-who">
+          <strong>Chez Professional</strong>
+          <small><i class="lp-live__ai-dot" aria-hidden="true"></i>Pembantu AI · biasanya balas segera</small>
+        </span>
+        <button type="button" class="lp-live__sheet-x lp-live__ai-x" data-live-ai-x aria-label="Tutup chat"><img src="assets/home/live/sheet-close.svg?v=2" alt="" width="32" height="32"></button>
+      </header>
+      <ol class="lp-live__ai-log" data-live-ai-log aria-live="polite"></ol>
+      <div class="lp-live__ai-chips" data-live-ai-chips role="group" aria-label="Cadangan soalan">
+        <button type="button">Rambut saya kering & kembang, sesuai guna apa?</button>
+        <button type="button">Cara guna Keratin Spray?</button>
+        <button type="button">Beza shampoo dan mask?</button>
+        <button type="button">Hair tonic untuk rambut gugur?</button>
+        <button type="button">Berapa kos pos ke Sabah?</button>
+      </div>
+      <form class="lp-live__ai-form" data-live-ai-form>
+        <label class="lp-live__ai-field"><span class="visually-hidden">Soalan anda</span><input type="text" data-live-ai-input placeholder="Tanya apa-apa tentang produk…" autocomplete="off" maxlength="800" enterkeyhint="send"></label>
+        <button type="submit" class="lp-live__ai-send" aria-label="Hantar" disabled><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>
+      </form>
+      <p class="lp-live__ai-note">Jawapan automatik. Tak jumpa jawapan? <a href="https://wa.me/601159500464" target="_blank" rel="noopener">Chat dengan pasukan kami</a></p>
+    </section>
+  </dialog>
+
+  <!-- Page chat: live.js copies the chat window from the live viewer into this dialog -->
+  <dialog class="lp-live lp-live--chat" id="page-chat" aria-label="Chat dengan pembantu AI Chez Professional"></dialog>
 
   <div class="kd-toast" role="status" aria-live="polite" data-toast hidden></div>
 
@@ -212,6 +415,7 @@
   <script type="module" src="products.js?v=b959bd25"></script>
   <script type="module" src="cart.js?v=ace76160"></script>
   <script type="module" src="kedai.js?v=2"></script>
+  <script type="module" src="live.js?v=24fe70fb"></script>
   <script src="assets/track.js?v=8b8cd4fc" defer></script>
 </body>
 </html>

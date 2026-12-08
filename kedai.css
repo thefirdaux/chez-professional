@@ -210,3 +210,6 @@ html { background-color: #f7f7f8; }
   html { scroll-behavior: auto; }
   .kd-toast { animation: none; }
 }
+
+/* Live preview and viewer (live.css) keep their own letter spacing on this page */
+.lp-live, .lp-livepip { letter-spacing: normal; }
