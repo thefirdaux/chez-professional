@@ -1,7 +1,8 @@
 /*
- * GET /api/admin/stats?days=7|14|21|30|90   visitors, sources, sales and top products for the admin.
+ * GET /api/admin/stats?days=7|14|21|30|90|month   visitors, sources, sales and top products for the admin.
  * Days are Malaysian calendar days. Test payments are left out of the sales figures.
  * `previous` has the same totals for the period just before (the dashboard's +/- percentages).
+ * days=month is this calendar month so far, compared with the same days of last month.
  */
 import { ensureSchema, isConfigured } from '../../_lib/orders.js';
 import { requireAdmin } from '../../_lib/access.js';
@@ -16,22 +17,37 @@ export async function onRequestGet({ request, env }) {
   if (admin.error) return json({ error: admin.error }, admin.status);
   await ensureSchema(env.DB);
 
-  const requested = Number(new URL(request.url).searchParams.get('days'));
-  const days = [7, 14, 21, 30, 90].includes(requested) ? requested : 30;
+  const param = new URL(request.url).searchParams.get('days');
+  const isMonth = param === 'month';
   const now = Date.now();
+  const today = malaysiaDay(now);
+  const requested = Number(param);
+  const days = isMonth ? Number(today.slice(8, 10)) : [7, 14, 21, 30, 90].includes(requested) ? requested : 30;
   const dayList = [];
   for (let i = days - 1; i >= 0; i--) dayList.push(malaysiaDay(now - i * DAY_MS));
   const since = dayList[0];
   // Midnight in Malaysia (UTC+8) at the start of the first day, as an ISO time in UTC
   const sinceIso = new Date(Date.parse(since + 'T00:00:00Z') - 8 * 60 * 60 * 1000).toISOString();
 
-  const prevSince = malaysiaDay(now - (2 * days - 1) * DAY_MS);
+  // The period before: the same number of days just before, or for a month the 1st of last month up to the same date
+  let prevSince = malaysiaDay(now - (2 * days - 1) * DAY_MS);
+  let prevUntil = since;
+  if (isMonth) {
+    const y = Number(today.slice(0, 4));
+    const m = Number(today.slice(5, 7));
+    const py = m === 1 ? y - 1 : y;
+    const pm = m === 1 ? 12 : m - 1;
+    const lastDay = new Date(Date.UTC(py, pm, 0)).getUTCDate();
+    prevSince = py + '-' + String(pm).padStart(2, '0') + '-01';
+    prevUntil = malaysiaDay(Date.parse(prevSince + 'T00:00:00Z') + Math.min(days, lastDay) * DAY_MS);
+  }
   const prevSinceIso = new Date(Date.parse(prevSince + 'T00:00:00Z') - 8 * 60 * 60 * 1000).toISOString();
+  const prevUntilIso = new Date(Date.parse(prevUntil + 'T00:00:00Z') - 8 * 60 * 60 * 1000).toISOString();
 
   const db = env.DB;
   const [prevVisits, prevPaid] = await Promise.all([
-    db.prepare('SELECT COUNT(DISTINCT visitor) AS visitors FROM page_views WHERE day >= ? AND day < ?').bind(prevSince, since).first(),
-    db.prepare("SELECT COUNT(*) AS orders, COALESCE(SUM(total), 0) AS sales FROM orders WHERE status = 'paid' AND (is_test IS NULL OR is_test = 0) AND deleted_at IS NULL AND paid_at >= ? AND paid_at < ?").bind(prevSinceIso, sinceIso).first()
+    db.prepare('SELECT COUNT(DISTINCT visitor) AS visitors FROM page_views WHERE day >= ? AND day < ?').bind(prevSince, prevUntil).first(),
+    db.prepare("SELECT COUNT(*) AS orders, COALESCE(SUM(total), 0) AS sales FROM orders WHERE status = 'paid' AND (is_test IS NULL OR is_test = 0) AND deleted_at IS NULL AND paid_at >= ? AND paid_at < ?").bind(prevSinceIso, prevUntilIso).first()
   ]);
   const [daily, totals, sources, devices, pages, checkout, paid] = await Promise.all([
     db.prepare('SELECT day, COUNT(*) AS views, COUNT(DISTINCT visitor) AS visitors FROM page_views WHERE day >= ? GROUP BY day').bind(since).all(),
@@ -68,6 +84,7 @@ export async function onRequestGet({ request, env }) {
   const visitors = (totals && totals.visitors) || 0;
   return json({
     days,
+    range: isMonth ? 'month' : String(days),
     since,
     daily: dayList.map((day) => byDay[day]),
     totals: {

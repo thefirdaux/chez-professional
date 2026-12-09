@@ -757,14 +757,15 @@ button.task:hover { border-color: #d6c3b2; }
 .legend { display: flex; align-items: center; gap: 6px; color: #4b5563; font-size: 12px; font-weight: 500; }
 .legend__dot { width: 8px; height: 8px; border-radius: 50%; }
 .legend__dot--rev { background: #fe2c55; }
-.legend__dot--ord { margin-left: 12px; background: #d1d5db; }
+.legend__dot--ord { margin-left: 12px; background: #6b7280; }
 
 .sales-chart { margin-top: 40px; }
 .sales-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
 .sales-chart__grid { stroke: #f1f2f4; stroke-width: 1; }
-.sales-chart__area { fill: rgba(254, 44, 85, 0.15); }
+.sales-chart__bar { fill: #fe2c55; }
+.sales-chart__bar.is-zero { fill: #f3d0d7; }
 .sales-chart__rev { fill: none; stroke: #fe2c55; stroke-width: 2; stroke-linejoin: round; }
-.sales-chart__orders { fill: none; stroke: #d1d5db; stroke-width: 2; stroke-linejoin: round; stroke-dasharray: 4 4; }
+.sales-chart__orders { fill: none; stroke: #6b7280; stroke-width: 2; stroke-linejoin: round; stroke-dasharray: 4 4; }
 .sales-chart__day { fill: #6b7280; font-size: 12px; }
 
 .apps { margin: 16px 0 0; padding: 0; list-style: none; }
@@ -863,7 +864,6 @@ button.task:hover { border-color: #d6c3b2; }
   .legend { display: none; }
   .sales-chart { margin: 0; padding: 16px; border: 1px solid #e5e7eb; border-radius: 16px; background: #fff; box-shadow: 0 2px 12px rgba(18, 23, 38, 0.08); }
   .sales-chart__orders { display: none; }
-  .sales-chart__area { fill: rgba(254, 44, 85, 0.1); }
 
   .recent__scroll { display: none; }
   .recent-m { display: block; margin: 0; padding: 4px 16px; list-style: none; border: 1px solid #e5e7eb; border-radius: 16px; background: #fff; box-shadow: 0 2px 12px rgba(18, 23, 38, 0.08); }

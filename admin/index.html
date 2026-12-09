@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=cb1b552d">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=1056d844">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=9d50453a">
-  <link rel="stylesheet" href="admin.css?v=07af2832">
+  <link rel="stylesheet" href="admin.css?v=1720aeb6">
 </head>
 <body>
   <!-- Sidebar (Figma 375:2060 "HF Desktop - Dashboard"): a bar across the top on phones -->
@@ -99,9 +99,9 @@
           <span class="visually-hidden">Date range</span>
           <select data-dash-days>
             <option value="7">Last 7 days</option>
-            <option value="14">Last 14 days</option>
-            <option value="21">Last 21 days</option>
             <option value="30">Last 30 days</option>
+            <option value="month">This month</option>
+            <option value="90">Last 90 days</option>
           </select>
         </label>
       </div>
@@ -150,14 +150,14 @@
       <div class="dash__grid">
         <article class="panel panel--sales">
           <div class="panel__head">
-            <h2 class="panel__title"><span class="d-only">Sales overview</span><span class="m-only">Sales (<span data-sales-days>7</span> days)</span></h2>
+            <h2 class="panel__title"><span class="d-only">Sales overview</span><span class="m-only">Sales (<span data-sales-days>7 days</span>)</span></h2>
             <p class="legend"><span class="legend__dot legend__dot--rev"></span>Revenue<span class="legend__dot legend__dot--ord"></span>Orders</p>
           </div>
           <div class="range-chips" role="group" aria-label="Sales period">
             <button type="button" data-dash-chip="7" aria-pressed="true">7 days</button>
-            <button type="button" data-dash-chip="14" aria-pressed="false">14 days</button>
-            <button type="button" data-dash-chip="21" aria-pressed="false">21 days</button>
             <button type="button" data-dash-chip="30" aria-pressed="false">30 days</button>
+            <button type="button" data-dash-chip="month" aria-pressed="false">This month</button>
+            <button type="button" data-dash-chip="90" aria-pressed="false">90 days</button>
           </div>
           <div class="sales-chart" data-sales-chart></div>
         </article>
@@ -347,6 +347,6 @@
 
   <div class="tooltip" data-tooltip role="status" hidden></div>
 
-  <script src="admin.js?v=45e7890b"></script>
+  <script src="admin.js?v=623d347b"></script>
 </body>
 </html>

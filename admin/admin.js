@@ -1522,7 +1522,7 @@
   });
 
   /* --- Dashboard (Figma 375:2060) --- */
-  var dash = { days: 7, stats: null, orders: [] };
+  var dash = { days: '7', stats: null, orders: [] }; // days: '7', '30', '90' or 'month'
   var DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   var DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -1591,54 +1591,78 @@
       text.appendChild(changePill(row[2]));
       card.appendChild(text);
       card.appendChild(sparkline(row[3], row[2] != null && row[2] < 0 ? '#6b7280' : '#fe2c55'));
-      card.title = 'Compared with the ' + data.days + ' days before';
+      card.title = data.range === 'month' ? 'Compared with the same days last month' : 'Compared with the ' + data.days + ' days before';
       box.appendChild(card);
     });
   }
 
-  // Revenue as a pink area, orders as a grey line (each on its own scale)
+  // Revenue as pink bars, orders as a grey line (each on its own scale). 90 days are shown week by week.
+  function salesPoints(data) {
+    var days = data.daily;
+    if (days.length <= 60) {
+      return days.map(function (d) {
+        var parts = d.day.split('-');
+        var weekday = DAY_SHORT[new Date(Date.UTC(+parts[0], parts[1] - 1, +parts[2])).getUTCDay()];
+        return { label: days.length <= 7 ? weekday : shortDate(d.day), title: weekday + ', ' + shortDate(d.day), sales: d.sales, orders: d.orders };
+      });
+    }
+    // Weeks counted back from today, so the last bar always ends today
+    var weeks = [];
+    for (var end = days.length; end > 0; end -= 7) {
+      var chunk = days.slice(Math.max(0, end - 7), end);
+      weeks.unshift({
+        label: shortDate(chunk[0].day),
+        title: shortDate(chunk[0].day) + ' – ' + shortDate(chunk[chunk.length - 1].day),
+        sales: chunk.reduce(function (s, d) { return s + d.sales; }, 0),
+        orders: chunk.reduce(function (s, d) { return s + d.orders; }, 0)
+      });
+    }
+    return weeks;
+  }
+
   function drawSalesChart(data) {
     var box = document.querySelector('[data-sales-chart]');
     box.textContent = '';
-    var days = data.daily;
+    var points = salesPoints(data);
+    var n = points.length;
     var w = Math.max(280, box.clientWidth || 700), h = 190, top = 8, bottom = 28;
     var plotH = h - top - bottom;
-    var maxSales = Math.max.apply(null, days.map(function (d) { return d.sales; })) || 1;
-    var maxOrders = Math.max.apply(null, days.map(function (d) { return d.orders; })) || 1;
-    var step = days.length > 1 ? w / (days.length - 1) : w;
-    function x(i) { return days.length > 1 ? i * step : w / 2; }
-    function y(v, max) { return top + plotH - v / max * plotH * 0.9; }
-    var chart = svg('svg', { viewBox: '0 0 ' + w + ' ' + h, width: w, height: h, role: 'img', 'aria-label': 'Revenue and orders per day' });
+    var maxSales = Math.max.apply(null, points.map(function (p) { return p.sales; })) || 1;
+    var maxOrders = Math.max.apply(null, points.map(function (p) { return p.orders; })) || 1;
+    var slot = w / n;
+    var barW = Math.max(3, Math.min(36, slot * 0.62));
+    function cx(i) { return slot * i + slot / 2; }
+    function y(v, max) { return top + plotH - v / max * plotH * 0.92; }
+    var chart = svg('svg', { viewBox: '0 0 ' + w + ' ' + h, width: w, height: h, role: 'img', 'aria-label': 'Revenue and orders' });
     for (var g = 0; g < 4; g++) chart.appendChild(svg('line', { x1: 0, x2: w, y1: top + g * plotH / 3, y2: top + g * plotH / 3, class: 'sales-chart__grid' }));
-    var line = days.map(function (d, i) { return x(i).toFixed(1) + ',' + y(d.sales, maxSales).toFixed(1); });
-    chart.appendChild(svg('polygon', { points: x(0).toFixed(1) + ',' + (top + plotH) + ' ' + line.join(' ') + ' ' + x(days.length - 1).toFixed(1) + ',' + (top + plotH), class: 'sales-chart__area' }));
-    chart.appendChild(svg('polyline', { points: days.map(function (d, i) { return x(i).toFixed(1) + ',' + y(d.orders, maxOrders).toFixed(1); }).join(' '), class: 'sales-chart__orders' }));
-    chart.appendChild(svg('polyline', { points: line.join(' '), class: 'sales-chart__rev' }));
-    // Day names under the chart (dates when the range is longer than a week)
-    // Evenly spaced labels: every day for a week, otherwise 7 dates (5 on phones)
-    var count = days.length <= 7 ? days.length : w < 500 ? 5 : 7;
+    points.forEach(function (p, i) {
+      var bh = top + plotH - y(p.sales, maxSales);
+      // A sliver for days with no sales, so the day still shows
+      chart.appendChild(svg('rect', { x: cx(i) - barW / 2, y: top + plotH - Math.max(bh, 2), width: barW, height: Math.max(bh, 2), rx: Math.min(4, barW / 3), class: p.sales ? 'sales-chart__bar' : 'sales-chart__bar is-zero' }));
+    });
+    if (n > 1) chart.appendChild(svg('polyline', { points: points.map(function (p, i) { return cx(i).toFixed(1) + ',' + y(p.orders, maxOrders).toFixed(1); }).join(' '), class: 'sales-chart__orders' }));
+    // Labels: every bar for a week, otherwise up to 7 evenly spaced (5 on phones)
+    var count = n <= 7 ? n : w < 500 ? 5 : 7;
     var shown = {};
-    for (var k = 0; k < count; k++) shown[Math.round(k * (days.length - 1) / Math.max(1, count - 1))] = true;
-    days.forEach(function (d, i) {
-      var last = i === days.length - 1;
+    for (var k = 0; k < count; k++) shown[Math.round(k * (n - 1) / Math.max(1, count - 1))] = true;
+    points.forEach(function (p, i) {
       if (!shown[i]) return;
-      var parts = d.day.split('-');
-      var label = days.length <= 7 ? DAY_SHORT[new Date(Date.UTC(+parts[0], parts[1] - 1, +parts[2])).getUTCDay()] : shortDate(d.day);
-      var t = svg('text', { x: x(i), y: h - 6, 'text-anchor': i === 0 ? 'start' : last ? 'end' : 'middle', class: 'sales-chart__day' });
-      t.textContent = label;
+      var t = svg('text', { x: cx(i), y: h - 6, 'text-anchor': 'middle', class: 'sales-chart__day' });
+      t.textContent = p.label;
       chart.appendChild(t);
     });
-    // Hover a day to see its numbers
-    days.forEach(function (d, i) {
-      var hit = svg('rect', { x: Math.max(0, x(i) - step / 2), y: 0, width: step, height: h - bottom, fill: 'transparent' });
-      hit.addEventListener('mousemove', function (event) {
-        showTooltip(event, shortDate(d.day), [[rm(d.sales), 'revenue'], [String(d.orders), d.orders === 1 ? 'order' : 'orders']]);
-      });
+    // Hover or tap a bar to see its numbers
+    points.forEach(function (p, i) {
+      var hit = svg('rect', { x: slot * i, y: 0, width: slot, height: h - bottom, fill: 'transparent' });
+      function show(event) { showTooltip(event, p.title, [[rm(p.sales), 'revenue'], [String(p.orders), p.orders === 1 ? 'order' : 'orders']]); }
+      hit.addEventListener('mousemove', show);
+      hit.addEventListener('click', show);
       hit.addEventListener('mouseleave', hideTooltip);
       chart.appendChild(hit);
     });
     box.appendChild(chart);
   }
+
 
   function renderTop(data) {
     var list = document.querySelector('[data-top]');
@@ -1754,7 +1778,7 @@
       easyparcel = res[0].easyparcel || easyparcel;
       dash.orders = res[0].orders;
       dash.stats = res[1];
-      document.querySelector('[data-sales-days]').textContent = dash.stats.days;
+      document.querySelector('[data-sales-days]').textContent = dash.stats.range === 'month' ? 'this month' : dash.stats.days + ' days';
       document.querySelector('[data-dash-date]').textContent = todayText();
       var toShip = renderOrdersPart(dash.orders);
       renderKpis(dash.stats);
@@ -1770,17 +1794,17 @@
   // The period (7, 14, 21 or 30 days): the menu by the title and the buttons above the sales chart stay in step
   function setDashDays(days) {
     dash.days = days;
-    document.querySelector('[data-dash-days]').value = String(days);
+    document.querySelector('[data-dash-days]').value = days;
     document.querySelectorAll('[data-dash-chip]').forEach(function (chip) {
-      chip.setAttribute('aria-pressed', String(Number(chip.dataset.dashChip) === days));
+      chip.setAttribute('aria-pressed', String(chip.dataset.dashChip === days));
     });
     loadDashboard();
   }
   document.querySelector('[data-dash-days]').addEventListener('change', function (event) {
-    setDashDays(Number(event.target.value));
+    setDashDays(event.target.value);
   });
   document.querySelectorAll('[data-dash-chip]').forEach(function (chip) {
-    chip.addEventListener('click', function () { setDashDays(Number(chip.dataset.dashChip)); });
+    chip.addEventListener('click', function () { setDashDays(chip.dataset.dashChip); });
   });
 
   // Export: the chosen range's daily numbers as a spreadsheet (CSV)
