@@ -548,6 +548,8 @@ var linkedSection = (function () {
       var box = summary.getBoundingClientRect();
       var beforeBuy = heroBuy && heroBuy.getBoundingClientRect().bottom > 0;
       bagbar.classList.toggle('is-away', beforeBuy || (box.top < window.innerHeight && box.bottom > 0));
+      // live.css: while the hero is on screen the live video and chat button sit higher, clear of its text
+      document.querySelector('.page').classList.toggle('is-hero-view', !!beforeBuy);
     };
     window.addEventListener('scroll', placeBagbar, { passive: true });
     window.addEventListener('resize', placeBagbar);
