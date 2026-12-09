@@ -277,7 +277,9 @@ var linkedSection = (function () {
   if (sharePage) {
     sharePage.addEventListener('click', function () {
       var data = { title: 'Leave In Keratin Spray | Chez Professional', text: 'Rawat rambut di rumah macam di salon.', url: location.origin + location.pathname };
-      if (navigator.share) {
+      if (window.chezShare) {
+        window.chezShare(data); // share.js: the Kongsi sheet
+      } else if (navigator.share) {
         navigator.share(data).catch(function () { /* closed by the visitor */ });
       } else if (navigator.clipboard) {
         navigator.clipboard.writeText(data.url).then(function () { showToast('Pautan disalin'); }, function () { /* copying not allowed here */ });

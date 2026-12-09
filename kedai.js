@@ -324,8 +324,10 @@
   // ---------- Share and the "more" menu ----------
   var share = document.querySelector('[data-share]');
   share.addEventListener('click', function () {
-    var data = { title: 'Kedai Rasmi Chez Professional', url: window.location.href.split('#')[0] };
-    if (navigator.share) {
+    var data = { title: 'Kedai Rasmi Chez Professional', text: 'Kedai Rasmi Chez Professional.', url: window.location.href.split('#')[0] };
+    if (window.chezShare) {
+      window.chezShare(data); // share.js: the Kongsi sheet
+    } else if (navigator.share) {
       navigator.share(data).catch(function () {});
     } else if (navigator.clipboard) {
       navigator.clipboard.writeText(data.url).then(function () {

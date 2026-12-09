@@ -387,7 +387,9 @@
   var share = viewer.querySelector('[data-live-share]');
   share.addEventListener('click', function () {
     var url = location.origin + location.pathname;
-    if (navigator.share) {
+    if (window.chezShare) {
+      window.chezShare({ title: 'Chez Professional Keratin Spray', text: 'Tonton Live Leave In Keratin Spray Chez Professional.', url: url }); // share.js
+    } else if (navigator.share) {
       navigator.share({ title: 'Chez Professional Keratin Spray', url: url }).catch(function () {});
     } else if (navigator.clipboard) {
       navigator.clipboard.writeText(url).then(function () {

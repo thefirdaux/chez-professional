@@ -509,7 +509,9 @@
 
   $('[data-share]').addEventListener('click', function () {
     var data = { title: title + ' | Chez Professional', url: location.origin + SHOP.url(item) };
-    if (navigator.share) navigator.share(data).catch(function () {});
+    data.text = title + ' | Chez Professional';
+    if (window.chezShare) window.chezShare(data); // share.js: the Kongsi sheet
+    else if (navigator.share) navigator.share(data).catch(function () {});
     else if (navigator.clipboard) navigator.clipboard.writeText(data.url).then(function () { showToast('Pautan produk disalin', false); });
   });
 
