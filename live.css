@@ -450,3 +450,13 @@ html.is-live-open { overflow: hidden; }
 .lp-live--chat { background: transparent; color: #161823; }
 .lp-live--chat::backdrop { background: transparent; }
 .lp-live--chat .lp-live__ai { max-height: calc(100% - 40px); }
+
+/* Troli in the live viewer: a half-screen window over the video (the cart page in a frame) */
+.lp-live__cart-backdrop { position: absolute; inset: 0; z-index: 7; background: rgba(0, 0, 0, 0); transition: background .3s ease; }
+.lp-live.is-cart-open .lp-live__cart-backdrop { background: rgba(0, 0, 0, 0.35); }
+.lp-live__cartsheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 8; height: 62%; min-height: 440px; max-height: calc(100% - 40px); overflow: hidden; border-radius: 16px 16px 0 0; background: #f5f5f6; transform: translateY(100%); transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
+.lp-live.is-cart-open .lp-live__cartsheet { transform: none; }
+.lp-live__cartsheet iframe { display: block; width: 100%; height: 100%; border: 0; }
+.lp-live__cartsheet[hidden], .lp-live__cart-backdrop[hidden] { display: none; }
+@media (min-width: 768px) { .lp-live__cartsheet { left: 50%; right: auto; width: 402px; margin-left: -201px; } }
+@media (prefers-reduced-motion: reduce) { .lp-live__cartsheet, .lp-live__cart-backdrop { transition: none; } }

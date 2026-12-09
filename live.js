@@ -767,6 +767,41 @@
   shopBackdrop.addEventListener('click', closeShop);
   viewer.querySelector('[data-live-shop-x]').addEventListener('click', closeShop);
   viewer.addEventListener('close', function () { viewer.classList.remove('is-shop-open'); clearInterval(voucherTimer); shop.hidden = shopBackdrop.hidden = true; });
+
+  // Troli in a half-screen window over the live video: the cart page (/cart?in=live) in a frame.
+  // A fresh frame each time, so it always shows the cart as it is now; Checkout leaves the live for /checkout.
+  var cartSheet = viewer.querySelector('[data-live-cart]');
+  var cartBackdrop = viewer.querySelector('[data-live-cart-close]');
+  if (cartSheet && cartBackdrop) {
+    var openCart = function () {
+      cartSheet.textContent = '';
+      var frame = document.createElement('iframe');
+      frame.src = '/cart?in=live';
+      frame.title = 'Troli';
+      cartSheet.appendChild(frame);
+      cartSheet.hidden = cartBackdrop.hidden = false;
+      requestAnimationFrame(function () { requestAnimationFrame(function () { viewer.classList.add('is-cart-open'); }); });
+    };
+    var closeCart = function () {
+      viewer.classList.remove('is-cart-open');
+      setTimeout(function () {
+        if (viewer.classList.contains('is-cart-open')) return;
+        cartSheet.hidden = cartBackdrop.hidden = true;
+        cartSheet.textContent = '';
+      }, 300);
+    };
+    viewer.querySelectorAll('[data-live-cart-open]').forEach(function (link) {
+      link.addEventListener('click', function (event) { event.preventDefault(); openCart(); });
+    });
+    cartBackdrop.addEventListener('click', closeCart);
+    window.addEventListener('message', function (event) {
+      if (event.origin === location.origin && event.data && event.data.chez === 'cart-close') closeCart();
+    });
+    viewer.addEventListener('cancel', function (event) {
+      if (viewer.classList.contains('is-cart-open')) { event.preventDefault(); closeCart(); }
+    });
+    viewer.addEventListener('close', function () { viewer.classList.remove('is-cart-open'); cartSheet.hidden = cartBackdrop.hidden = true; cartSheet.textContent = ''; });
+  }
 })();
 
 // Chez Professional AI chat, TikTok style. It opens from "Tanya kami tentang produk" in the live viewer,

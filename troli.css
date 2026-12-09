@@ -63,3 +63,7 @@ html { background-color: #f5f5f6; }
 .tr-go { flex: none; display: flex; align-items: center; justify-content: center; height: 55px; padding: 10px 16px; border-radius: 16px; background: var(--kd-orange); color: #fff; font-size: 15px; line-height: 19px; letter-spacing: -0.33px; text-decoration: none; }
 .tr-go.is-off { background: #e3b49e; }
 .tr-toast { bottom: calc(env(safe-area-inset-bottom) + 130px); }
+
+/* Inside the live viewer's half-screen window */
+.tr-in-live .tr-page { min-height: 100%; }
+.tr-in-live .tr-top { padding-top: 12px; border-radius: 16px 16px 0 0; }

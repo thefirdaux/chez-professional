@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="live.css?v=dc121885">
+  <link rel="stylesheet" href="live.css?v=61a94e79">
   <link rel="stylesheet" href="kedai.css?v=1c64af36">
 </head>
 <body class="kd">
@@ -336,7 +336,7 @@
           <span class="lp-live__badge" data-live-products-count>7</span>
         </a>
         <a class="lp-live__ask" href="https://wa.me/601159500464?text=Hai%2C%20saya%20nak%20tanya%20tentang%20Keratin%20Spray" target="_blank" rel="noopener" data-live-ask>Tanya kami tentang produk</a>
-        <a class="lp-live__cart" href="checkout.html" aria-label="Checkout">
+        <a class="lp-live__cart" href="/cart" aria-label="Troli" data-live-cart-open>
           <img src="assets/home/live/cart.svg" alt="" width="36" height="36">
           <span class="lp-live__badge" data-cart-count hidden>0</span>
         </a>
@@ -380,6 +380,9 @@
       </div>
       <button class="lp-live__sheet-buy" type="button" data-live-sheet-buy>Buy Now</button>
     </div>
+    <!-- Troli: the cart page (/cart) in a half-screen window, so the live video keeps playing behind it (live.js) -->
+    <div class="lp-live__cart-backdrop" data-live-cart-close hidden></div>
+    <div class="lp-live__cartsheet" data-live-cart role="group" aria-label="Troli" hidden></div>
     <div class="lp-live__store-backdrop" data-live-shop-close hidden></div>
     <div class="lp-live__store" data-live-shop role="group" aria-label="Semua produk Chez Professional" hidden>
       <button type="button" class="lp-live__sheet-x" data-live-shop-x aria-label="Tutup"><img src="assets/home/live/sheet-close.svg?v=2" alt="" width="32" height="32"></button>
@@ -391,7 +394,7 @@
           </div>
           <div class="lp-live__store-icons">
             <button type="button" data-live-shop-search aria-label="Cari produk" aria-expanded="false"><img src="assets/home/live/shop/search.svg" alt="" width="24" height="24"></button>
-            <a href="checkout.html" aria-label="Troli"><img src="assets/home/live/shop/cart.svg" alt="" width="24" height="24"></a>
+            <a href="/cart" aria-label="Troli" data-live-cart-open><img src="assets/home/live/shop/cart.svg" alt="" width="24" height="24"></a>
             <button type="button" data-live-shop-more aria-label="Kongsi"><img src="assets/home/live/shop/more.svg" alt="" width="24" height="24"></button>
           </div>
         </div>
@@ -465,7 +468,7 @@
   <script type="module" src="cart.js?v=3a3c5ffa"></script>
   <script type="module" src="shop-data.js?v=d1e10659"></script>
   <script type="module" src="kedai.js?v=1b33b963"></script>
-  <script type="module" src="live.js?v=2ea65147"></script>
+  <script type="module" src="live.js?v=da25f40f"></script>
   <script src="assets/track.js?v=8b8cd4fc" defer></script>
 </body>
 </html>

@@ -178,9 +178,20 @@
     picked.forEach(function (i) { cart.remove(i.id); });
   });
 
-  // Back: to the previous page of this site, otherwise to the shop
+  // Inside the live viewer's half-screen window (cart?in=live): links open in the whole tab, ✕ closes the window
   var back = $('[data-back]');
-  back.addEventListener('click', function (e) {
+  if (/[?&]in=live\b/.test(location.search) && window.parent !== window) {
+    document.documentElement.classList.add('tr-in-live');
+    var base = document.createElement('base');
+    base.target = '_top';
+    document.head.appendChild(base);
+    back.setAttribute('aria-label', 'Tutup troli');
+    back.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+    back.addEventListener('click', function (e) {
+      e.preventDefault();
+      window.parent.postMessage({ chez: 'cart-close' }, location.origin);
+    });
+  } else back.addEventListener('click', function (e) {
     var fromHere = document.referrer && document.referrer.indexOf(location.origin) === 0;
     if (fromHere && history.length > 1) { e.preventDefault(); history.back(); }
   });
