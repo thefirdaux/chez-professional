@@ -539,11 +539,15 @@
     try { localStorage.setItem(SAVED_KEY, JSON.stringify(list)); } catch (e) { showToast('Tidak dapat menyimpan di peranti ini', false); return; }
     drawSave();
     saveBtn.classList.remove('is-pop'); void saveBtn.offsetWidth; saveBtn.classList.add('is-pop');
-    // The very first save on this device: a popup showing where saved products are found; later saves get the toast
-    var tipSeen = true;
-    try { tipSeen = localStorage.getItem(TIP_KEY) === '1'; } catch (e) {}
-    if (at < 0 && !tipSeen && tip && typeof tip.showModal === 'function') {
-      try { localStorage.setItem(TIP_KEY, '1'); } catch (e) {}
+    // On save: a popup showing where saved products are found, at most once every 24 hours on this device
+    // (TIP_KEY holds the time it was last shown); other saves get the toast
+    var tipDue = false;
+    try {
+      var last = parseInt(localStorage.getItem(TIP_KEY), 10);
+      tipDue = !(last > 1e12) || Date.now() - last >= 24 * 60 * 60 * 1000; // '1' from the old once-only version counts as never
+    } catch (e) {}
+    if (at < 0 && tipDue && tip && typeof tip.showModal === 'function') {
+      try { localStorage.setItem(TIP_KEY, String(Date.now())); } catch (e) {}
       tip.showModal();
       tip.querySelector('[data-save-tip-ok]').focus();
       return;
