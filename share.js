@@ -25,9 +25,10 @@
     '.chs__app{display:flex;flex-direction:column;align-items:center;gap:8px;width:76px;padding:0;border:0;background:none;color:#3a3a3c;font:inherit;font-size:13px;line-height:16px;text-align:center;text-decoration:none;cursor:pointer}' +
     '.chs__dot{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;color:#fff}' +
     '.chs__dot svg{display:block}' +
+    '.chs__dot.is-done svg{animation:chs-pop .3s ease}@keyframes chs-pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.15)}100%{transform:none;opacity:1}}' +
     '.chs__close:focus-visible,.chs__app:focus-visible{outline:2px solid #0071e3;outline-offset:2px}' +
     '.chs__panel:focus{outline:none}' +
-    '@media (prefers-reduced-motion:reduce){.chs__shade,.chs__panel{transition:none}}';
+    '@media (prefers-reduced-motion:reduce){.chs__shade,.chs__panel{transition:none}.chs__dot.is-done svg{animation:none}}';
 
   var ICON = {
     link: '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1-1" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
@@ -36,6 +37,7 @@
     facebook: '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M13.6 21v-7.6h2.6l.4-3h-3V8.5c0-.9.2-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H8v3h2.5V21h3.1z" fill="currentColor"/></svg>',
     x: '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8L17.8 3zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5z" fill="currentColor"/></svg>',
     email: '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>',
+    done: '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     more: '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><circle cx="6" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="18" cy="12" r="2" fill="currentColor"/></svg>',
     close: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'
   };
@@ -72,7 +74,13 @@
   }
 
   function copyText(text) {
-    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).catch(function () { return legacyCopy(text); });
+    }
+    return legacyCopy(text);
+  }
+
+  function legacyCopy(text) {
     return new Promise(function (resolve, reject) {
       var area = document.createElement('textarea');
       area.value = text;
@@ -89,12 +97,23 @@
 
   // "Salin pautan": copies the link; its label says "Disalin ✓" for a moment
   function copy(event) {
-    var label = event && event.currentTarget && event.currentTarget.querySelector('.chs__label');
+    var button = event && event.currentTarget;
+    var label = button && button.querySelector('.chs__label');
+    var dot = button && button.querySelector('.chs__dot');
     copyText(current.url).then(function () {
-      if (!label) return;
-      label.textContent = 'Disalin ✓';
+      if (!label || !dot) return;
+      // Copied: the link icon turns into a tick, then back after a moment
+      dot.innerHTML = ICON.done;
+      dot.classList.add('is-done');
+      label.textContent = 'Disalin';
+      button.setAttribute('aria-label', 'Pautan disalin');
       clearTimeout(copyTimer);
-      copyTimer = setTimeout(function () { label.textContent = 'Salin pautan'; }, 2200);
+      copyTimer = setTimeout(function () {
+        dot.innerHTML = ICON.link;
+        dot.classList.remove('is-done');
+        label.textContent = 'Salin pautan';
+        button.removeAttribute('aria-label');
+      }, 2200);
     }, function () {
       // Copying is blocked here: select the link so the visitor can copy it themselves
       var range = document.createRange();
