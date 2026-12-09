@@ -19,7 +19,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/kedai.css?v=1c64af36">
-  <link rel="stylesheet" href="/produk.css?v=555b0469">
+  <link rel="stylesheet" href="/live.css?v=dc121885">
+  <link rel="stylesheet" href="/produk.css?v=98229287">
 </head>
 <body class="kd pd">
   <!-- Product page, in the Kedai Rasmi style. Filled by produk.js from products.js and shop-data.js (/shop/keratin-spray; functions/shop/[name].js adds the share preview). -->
@@ -83,7 +84,12 @@
 
       <!-- Name, seller, rating, postage -->
       <section class="pd-card pd-buy" data-buybox>
-        <h1 class="pd-name"><span class="pd-badge">Rasmi</span> <span data-name></span></h1>
+        <div class="pd-title">
+          <h1 class="pd-name"><span class="pd-badge">Rasmi</span> <span data-name></span></h1>
+          <button class="pd-save" type="button" data-save aria-pressed="false" aria-label="Simpan produk">
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 3.5h12a1 1 0 0 1 1 1v16l-7-4.6-7 4.6v-16a1 1 0 0 1 1-1z" fill="var(--save-fill, none)" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
         <p class="pd-seller">Dijual oleh <a href="/shop">Chez Professional</a></p>
         <div class="pd-stats">
           <p class="pd-meta" data-meta></p>
@@ -170,7 +176,7 @@
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9.5L5.5 4h13L20 9.5M4 9.5V20h16V9.5M4 9.5a2.67 2.67 0 0 0 5.33 0 2.67 2.67 0 0 0 5.34 0 2.67 2.67 0 0 0 5.33 0M10 20v-5h4v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
       Kedai
     </a>
-    <a class="pd-bar__icon" href="https://wa.me/601159500464" target="_blank" rel="noopener" data-chat>
+    <a class="pd-bar__icon" href="https://wa.me/601159500464" target="_blank" rel="noopener" data-chat data-chat-open>
       <svg viewBox="0 0 20 20" width="22" height="22" aria-hidden="true"><path d="M4.01 14.4c.12.12.21.27.26.42.06.16.08.33.06.5-.08.77-.23 1.53-.45 2.270 1.57-.37 2.53-.79 2.97-1.02.25-.12.53-.15.8-.08.77.2 1.56.31 2.35.31 4.5 0 7.88-3.2 7.88-6.830S14.5 3.14 10 3.14 2.13 6.34 2.13 9.97c0 1.67.69 3.22 1.88 4.43zm-.55 4.45c-.27.05-.54.1-.8.15-.23.03-.4-.2-.31-.41.1-.24.19-.48.27-.73v-.01c.28-.82.51-1.76.6-2.64A7.6 7.6 0 0 1 1 9.97C1 5.57 5.030 2 10 2s9 3.57 9 7.97-4.03 7.970-9 7.97c-.89 0-1.78-.12-2.64-.35-.59.3-1.84.85-3.9 1.26z" fill="currentColor"/></svg>
       Chat
     </a>
@@ -221,12 +227,44 @@
 
   <div class="kd-toast pd-toast" role="status" aria-live="polite" data-toast hidden></div>
 
+  <!-- Chat: Chez Professional AI chat, same as Kedai Rasmi and the homepage (live.js) -->
+  <dialog class="lp-live lp-live--chat" id="page-chat" aria-label="Chat dengan pembantu AI Chez Professional">
+    <div class="lp-live__ai-backdrop" data-live-ai-close hidden></div>
+    <section class="lp-live__ai" data-live-ai role="dialog" aria-label="Chat dengan pembantu AI Chez Professional" hidden>
+      <header class="lp-live__ai-head">
+        <span class="lp-live__ai-avatar"><img src="/assets/favicon-192.png" alt="" width="40" height="40"></span>
+        <span class="lp-live__ai-who">
+          <strong>Chez Professional</strong>
+          <small><i class="lp-live__ai-dot" aria-hidden="true"></i>Pembantu AI · biasanya balas segera</small>
+        </span>
+        <button type="button" class="lp-live__sheet-x lp-live__ai-x" data-live-ai-x aria-label="Tutup chat"><img src="/assets/home/live/sheet-close.svg?v=2" alt="" width="32" height="32"></button>
+      </header>
+      <ol class="lp-live__ai-log" data-live-ai-log aria-live="polite"></ol>
+      <div class="lp-live__ai-chips" data-live-ai-chips role="group" aria-label="Cadangan soalan">
+        <button type="button">Rambut saya kering & kembang, sesuai guna apa?</button>
+        <button type="button">Cara guna Keratin Spray?</button>
+        <button type="button">Beza shampoo dan mask?</button>
+        <button type="button">Hair tonic untuk rambut gugur?</button>
+        <button type="button">Berapa kos pos ke Sabah?</button>
+      </div>
+      <form class="lp-live__ai-form" data-live-ai-form>
+        <label class="lp-live__ai-field"><span class="visually-hidden">Soalan anda</span><input type="text" data-live-ai-input placeholder="Tanya apa-apa tentang produk…" autocomplete="off" maxlength="800" enterkeyhint="send"></label>
+        <button type="submit" class="lp-live__ai-send" aria-label="Hantar" disabled><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>
+      </form>
+      <div class="lp-live__ai-note">
+        <p class="lp-live__ai-admin">Nak cakap dengan admin? <a href="https://wa.me/601159500464" target="_blank" rel="noopener">WhatsApp kami</a></p>
+        <p class="lp-live__ai-disclaimer">Jawapan dijana AI dan mungkin tidak tepat.</p>
+      </div>
+    </section>
+  </dialog>
+
   <script src="/assets/pixel.js?v=80a0e52f" defer></script>
   <script src="/share.js?v=27899f32" defer></script>
   <script type="module" src="/products.js?v=8d6fb085"></script>
   <script type="module" src="/cart.js?v=3a3c5ffa"></script>
   <script type="module" src="/shop-data.js?v=d1e10659"></script>
-  <script type="module" src="/produk.js?v=3788aaf2"></script>
+  <script type="module" src="/live.js?v=2ea65147"></script>
+  <script type="module" src="/produk.js?v=1a99be27"></script>
   <script src="/assets/track.js?v=8b8cd4fc" defer></script>
 </body>
 </html>

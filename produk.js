@@ -515,6 +515,29 @@
     else if (navigator.clipboard) navigator.clipboard.writeText(data.url).then(function () { showToast('Pautan produk disalin', false); });
   });
 
+  // Simpan: bookmarks this product on this device (localStorage 'chez-saved', a list of product slugs)
+  var SAVED_KEY = 'chez-saved';
+  var saveBtn = $('[data-save]');
+  function savedList() {
+    try { var v = JSON.parse(localStorage.getItem(SAVED_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+  }
+  function drawSave() {
+    var on = savedList().indexOf(slug) >= 0;
+    saveBtn.setAttribute('aria-pressed', String(on));
+    saveBtn.setAttribute('aria-label', on ? 'Buang daripada simpanan' : 'Simpan produk');
+  }
+  saveBtn.addEventListener('click', function () {
+    var list = savedList();
+    var at = list.indexOf(slug);
+    if (at >= 0) list.splice(at, 1); else list.unshift(slug);
+    try { localStorage.setItem(SAVED_KEY, JSON.stringify(list)); } catch (e) { showToast('Tidak dapat menyimpan di peranti ini', false); return; }
+    drawSave();
+    saveBtn.classList.remove('is-pop'); void saveBtn.offsetWidth; saveBtn.classList.add('is-pop');
+    showToast(at >= 0 ? 'Dibuang daripada simpanan' : 'Disimpan dalam peranti ini', false);
+  });
+  window.addEventListener('storage', function (e) { if (e.key === SAVED_KEY) drawSave(); });
+  drawSave();
+
   var chat = $('[data-chat]');
   chat.href = 'https://wa.me/601159500464?text=' + encodeURIComponent('Hai, saya nak tanya tentang ' + title);
 

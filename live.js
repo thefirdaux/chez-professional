@@ -774,7 +774,8 @@
 // No paid AI service: each question is matched against the answer library below, in the browser.
 (function () {
   var viewer = document.getElementById('live-viewer');
-  if (!viewer) return;
+  var pageChat = document.getElementById('page-chat');
+  if (!viewer && !pageChat) return;
   var WHATSAPP = 'https://wa.me/601159500464';
 
   // Price of a product from products.js, e.g. 'RM39' (or 'RM39.90')
@@ -1016,16 +1017,19 @@
     });
   }
 
-  mount(viewer, viewer.querySelector('[data-live-ask]'), false);
+  if (viewer) mount(viewer, viewer.querySelector('[data-live-ask]'), false);
 
-  // Page chat: a copy of the same chat window in its own dialog, opened by the button under the floating live video
-  var pageChat = document.getElementById('page-chat');
+  // Page chat: the same chat window in its own dialog, opened by the button under the floating live video
+  // (or the Chat button on product pages, whose dialog already holds the chat window)
   var chatBtn = document.querySelector('[data-chat-open]');
-  var srcPanel = viewer.querySelector('[data-live-ai]');
-  var srcBackdrop = viewer.querySelector('[data-live-ai-close]');
-  if (pageChat && chatBtn && srcPanel && srcBackdrop && typeof pageChat.showModal === 'function') {
-    pageChat.appendChild(srcBackdrop.cloneNode(true));
-    pageChat.appendChild(srcPanel.cloneNode(true));
+  var srcPanel = viewer && viewer.querySelector('[data-live-ai]');
+  var srcBackdrop = viewer && viewer.querySelector('[data-live-ai-close]');
+  var ready = pageChat && pageChat.querySelector('[data-live-ai]');
+  if (pageChat && chatBtn && (ready || (srcPanel && srcBackdrop)) && typeof pageChat.showModal === 'function') {
+    if (!ready) {
+      pageChat.appendChild(srcBackdrop.cloneNode(true));
+      pageChat.appendChild(srcPanel.cloneNode(true));
+    }
     // Esc closes the dialog straight away; the chat slides away with it
     pageChat.addEventListener('cancel', function (event) {
       event.preventDefault();
