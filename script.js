@@ -280,7 +280,7 @@ var linkedSection = (function () {
       if (navigator.share) {
         navigator.share(data).catch(function () { /* closed by the visitor */ });
       } else if (navigator.clipboard) {
-        navigator.clipboard.writeText(data.url).then(function () { showToast('Pautan disalin'); });
+        navigator.clipboard.writeText(data.url).then(function () { showToast('Pautan disalin'); }, function () { /* copying not allowed here */ });
       }
     });
   }
