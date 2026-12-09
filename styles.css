@@ -3116,7 +3116,7 @@ main > .lp-perks, main > .lp-struggle, main > .lp-cost, main > .lp-instant, main
   .page--home .lp-seller__info { gap: 8px; width: 136px; }
   .page--home .lp-chip { padding: 4px 10px; font-size: 12px; line-height: normal; letter-spacing: 0; }
   .page--home .lp-chip img { width: 16px; height: 16px; margin: 0; }
-  .page--home .lp-hero__image { width: 274px; height: 411px; margin-top: 16px; opacity: 0.8; }
+  .page--home .lp-hero__image { width: 274px; height: 411px; margin-top: -2px; opacity: 0.8; } /* Figma: the spray starts just under the seller card */
 
   /* Section 2 (1:213): four white squares */
   .page--home .lp-perks { padding: 37px 16px 45px; font-family: var(--sf); }
