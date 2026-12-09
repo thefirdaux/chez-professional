@@ -3370,6 +3370,10 @@ main > .lp-perks, main > .lp-struggle, main > .lp-cost, main > .lp-instant, main
 /* ---------- Pakej Lengkap, last section before the footer (Figma 370:1522) ---------- */
 .lp-fullset { position: relative; overflow: hidden; background: #111; font-family: "Inter", var(--font); }
 .lp-fullset__bg { display: block; width: 100%; height: auto; aspect-ratio: 2 / 3; object-fit: cover; }
+/* Dark fade behind the white text so it reads clearly over the photo */
+.lp-fullset::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 52%; background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.45) 35%, rgba(0, 0, 0, 0.82) 70%, rgba(0, 0, 0, 0.92) 100%); pointer-events: none; }
+.lp-fullset__card { z-index: 1; }
+.lp-fullset__title, .lp-fullset__text { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); }
 .lp-fullset__card { position: absolute; left: 16px; right: 16px; bottom: 18px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .lp-fullset__set { flex: none; width: 129px; height: 102px; object-fit: contain; }
 .lp-fullset__body { display: flex; flex-direction: column; gap: 4px; width: 225px; min-width: 0; color: #fff; }
@@ -3380,7 +3384,7 @@ main > .lp-perks, main > .lp-struggle, main > .lp-cost, main > .lp-instant, main
 .lp-fullset__now { color: #d06534; font-size: 28px; line-height: 22px; }
 .lp-fullset__now small { font-size: 14px; }
 .lp-fullset__now i { font-size: 12px; font-style: normal; }
-.lp-fullset__buy { display: flex; align-items: center; justify-content: center; margin-top: 8px; padding: 10px; background: #d06534; color: #fff; font-size: 14px; line-height: 20px; font-weight: 600; letter-spacing: -0.224px; text-align: center; text-decoration: none; }
+.lp-fullset__buy { display: flex; align-items: center; justify-content: center; margin-top: 8px; padding: 10px; border-radius: 99px; background: #d06534; color: #fff; font-size: 14px; line-height: 20px; font-weight: 600; letter-spacing: -0.224px; text-align: center; text-decoration: none; }
 .lp-fullset__buy:hover { background: #b9582c; }
 .lp-fullset__buy:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 @media (min-width: 768px) {
