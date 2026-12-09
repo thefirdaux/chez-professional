@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=cb1b552d">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=1056d844">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=9d50453a">
-  <link rel="stylesheet" href="admin.css?v=d387cea7">
+  <link rel="stylesheet" href="admin.css?v=d5f398cc">
 </head>
 <body>
   <!-- Sidebar (Figma 375:2060 "HF Desktop - Dashboard"): a bar across the top on phones -->
@@ -113,18 +113,30 @@
 
     <!-- Dashboard (Figma 375:2060): today's work, sales for the chosen range, services, recent orders -->
     <section class="dash" data-dashboard-section aria-label="Dashboard">
+      <!-- Phones (Figma 383:2688): greeting and bell instead of the page title and top bar -->
+      <div class="dash__hello">
+        <div>
+          <h2 class="dash__hi">Hi, Chez Hamdan</h2>
+          <p class="dash__date" data-dash-date></p>
+        </div>
+        <button type="button" class="topbar__bell" data-bell aria-label="Orders to ship">
+          <span class="topbar__bell-icon" aria-hidden="true"></span>
+          <span class="topbar__dot" data-bell-dot hidden></span>
+        </button>
+      </div>
+      <h2 class="dash__label dash__label--tasks">Needs attention</h2>
       <div class="dash__tasks">
-        <button type="button" class="task" data-task="ship">
-          <img src="/admin/dash/truck.svg" alt="" width="40" height="40">
+        <button type="button" class="task task--ship" data-task="ship">
+          <picture><source media="(max-width: 767px)" srcset="/admin/dash/m-ship.svg"><img src="/admin/dash/truck.svg" alt="" width="40" height="40"></picture>
           <span><span class="task__label">To ship</span><span class="task__value" data-task-value="ship">–</span></span>
         </button>
-        <div class="task" title="Refund requests will appear here once the claim form is built">
-          <img src="/admin/dash/refund.svg" alt="" width="40" height="40">
-          <span><span class="task__label">Refund requests</span><span class="task__value">–</span></span>
+        <div class="task task--refund" title="Refund requests will appear here once the claim form is built">
+          <picture><source media="(max-width: 767px)" srcset="/admin/dash/m-refund.svg"><img src="/admin/dash/refund.svg" alt="" width="40" height="40"></picture>
+          <span><span class="task__label"><span class="d-only">Refund requests</span><span class="m-only">Refunds</span></span><span class="task__value">–</span></span>
         </div>
-        <button type="button" class="task" data-task="pending">
-          <img src="/admin/dash/box.svg" alt="" width="40" height="40">
-          <span><span class="task__label">Awaiting payment</span><span class="task__value" data-task-value="pending">–</span></span>
+        <button type="button" class="task task--pending" data-task="pending">
+          <picture><source media="(max-width: 767px)" srcset="/admin/dash/m-box.svg"><img src="/admin/dash/box.svg" alt="" width="40" height="40"></picture>
+          <span><span class="task__label"><span class="d-only">Awaiting payment</span><span class="m-only">Unpaid</span></span><span class="task__value" data-task-value="pending">–</span></span>
         </button>
         <button type="button" class="task task--alert" data-task="awb">
           <img src="/admin/dash/printer.svg" alt="" width="40" height="40">
@@ -137,7 +149,7 @@
       <div class="dash__grid">
         <article class="panel panel--sales">
           <div class="panel__head">
-            <h2 class="panel__title">Sales overview</h2>
+            <h2 class="panel__title"><span class="d-only">Sales overview</span><span class="m-only">Sales (<span data-sales-days>7</span> days)</span></h2>
             <p class="legend"><span class="legend__dot legend__dot--rev"></span>Revenue<span class="legend__dot legend__dot--ord"></span>Orders</p>
           </div>
           <div class="sales-chart" data-sales-chart></div>
@@ -164,6 +176,7 @@
               <tbody data-recent></tbody>
             </table>
           </div>
+          <ul class="recent-m" data-recent-m></ul>
         </article>
 
         <article class="panel panel--top">
@@ -313,8 +326,20 @@
 
   </main>
 
+  <!-- Phones (Figma 383:2688): sections as a tab bar along the bottom -->
+  <nav class="tabbar" aria-label="Admin sections">
+    <button type="button" class="tabbar__item" data-section="dashboard" aria-pressed="true"><span class="tabbar__icon" style="--icon: url(/admin/dash/home.svg)"></span>Home</button>
+    <button type="button" class="tabbar__item" data-section="orders" aria-pressed="false"><span class="tabbar__icon" style="--icon: url(/admin/dash/orders.svg)"></span>Orders</button>
+    <button type="button" class="tabbar__item" data-section="analytics" aria-pressed="false"><span class="tabbar__icon" style="--icon: url(/admin/dash/analytics.svg)"></span>Analytics</button>
+    <button type="button" class="tabbar__item" data-section="settings" aria-pressed="false"><span class="tabbar__icon" style="--icon: url(/admin/dash/settings.svg)"></span>Settings</button>
+    <button type="button" class="tabbar__item" data-more aria-expanded="false"><span class="tabbar__icon tabbar__icon--more"></span>More</button>
+    <div class="tabbar__menu" data-more-menu hidden>
+      <button type="button" data-more-logout>Log Out</button>
+    </div>
+  </nav>
+
   <div class="tooltip" data-tooltip role="status" hidden></div>
 
-  <script src="admin.js?v=d09a8e9f"></script>
+  <script src="admin.js?v=8c181f10"></script>
 </body>
 </html>

@@ -1247,6 +1247,8 @@
       b.setAttribute('aria-pressed', String(b.dataset.section === name));
     });
     currentSection = name;
+    document.body.classList.toggle('is-dash', name === 'dashboard');
+    window.scrollTo(0, 0);
     dashboardSection.hidden = name !== 'dashboard';
     ordersSection.hidden = name !== 'orders';
     analyticsSection.hidden = name !== 'analytics';
@@ -1575,13 +1577,16 @@
     var rows = [
       ['Revenue', 'RM ' + Math.round(t.sales / 100).toLocaleString('en-MY'), change(t.sales, p.sales), data.daily.map(function (d) { return d.sales; })],
       ['Orders', t.orders.toLocaleString('en-MY'), change(t.orders, p.orders), data.daily.map(function (d) { return d.orders; })],
-      ['Avg. order value', rm(t.averageOrder), change(t.averageOrder, prevAov), data.daily.map(function (d) { return d.orders ? d.sales / d.orders : 0; })],
-      ['Conversion rate', percent(t.conversion), change(t.conversion, prevConv), data.daily.map(function (d) { return d.visitors ? d.orders / d.visitors : 0; })]
+      [['Avg. order value', 'Avg. order'], rm(t.averageOrder), change(t.averageOrder, prevAov), data.daily.map(function (d) { return d.orders ? d.sales / d.orders : 0; })],
+      [['Conversion rate', 'Conversion'], percent(t.conversion), change(t.conversion, prevConv), data.daily.map(function (d) { return d.visitors ? d.orders / d.visitors : 0; })]
     ];
     rows.forEach(function (row) {
       var card = el('article', 'kpi2');
       var text = el('div', 'kpi2__text');
-      text.appendChild(el('p', 'kpi2__label', row[0]));
+      var label = el('p', 'kpi2__label');
+      if (typeof row[0] === 'string') label.textContent = row[0];
+      else { label.appendChild(el('span', 'd-only', row[0][0])); label.appendChild(el('span', 'm-only', row[0][1])); }
+      text.appendChild(label);
       text.appendChild(el('p', 'kpi2__value', row[1]));
       text.appendChild(changePill(row[2]));
       card.appendChild(text);
@@ -1670,7 +1675,7 @@
     document.querySelector('[data-task-value="pending"]').textContent = pending.length;
     document.querySelector('[data-task-value="awb"]').textContent = awb.length;
     document.querySelector('[data-task="awb"]').classList.toggle('is-zero', !awb.length);
-    document.querySelector('[data-bell-dot]').hidden = !toShip.length;
+    document.querySelectorAll('[data-bell-dot]').forEach(function (dot) { dot.hidden = !toShip.length; });
 
     var body = document.querySelector('[data-recent]');
     body.textContent = '';
@@ -1682,6 +1687,21 @@
       empty.appendChild(cell);
       body.appendChild(empty);
     }
+    // Phones: the same orders as a simple list (Figma 383:2688)
+    var listM = document.querySelector('[data-recent-m]');
+    listM.textContent = '';
+    if (!recent.length) listM.appendChild(el('li', 'recent-m__empty', 'No paid orders yet.'));
+    recent.forEach(function (order) {
+      var li = el('li', 'recent-m__row');
+      var text = el('div', 'recent-m__text');
+      var when = new Date(order.paid_at || order.created_at);
+      text.appendChild(el('p', 'recent-m__id', order.id + ' \u00b7 ' + when.getDate() + ' ' + MONTHS[when.getMonth()] + ', ' + when.toLocaleTimeString('en-MY', { hour: 'numeric', minute: '2-digit' }).toUpperCase()));
+      text.appendChild(el('p', 'recent-m__sub', order.name + ' \u00b7 ' + rm(order.total).replace(' ', '')));
+      li.appendChild(text);
+      var st = dashStatus(order);
+      li.appendChild(el('span', 'pill ' + st[1], st[0]));
+      listM.appendChild(li);
+    });
     recent.forEach(function (order) {
       var tr = el('tr');
       tr.appendChild(el('td', 'recent__id', order.id));
@@ -1731,6 +1751,8 @@
       easyparcel = res[0].easyparcel || easyparcel;
       dash.orders = res[0].orders;
       dash.stats = res[1];
+      document.querySelector('[data-sales-days]').textContent = dash.stats.days;
+      document.querySelector('[data-dash-date]').textContent = todayText();
       var toShip = renderOrdersPart(dash.orders);
       renderKpis(dash.stats);
       drawSalesChart(dash.stats);
@@ -1765,7 +1787,28 @@
   document.querySelector('[data-task="ship"]').addEventListener('click', function () { openOrders('paid'); });
   document.querySelector('[data-task="pending"]').addEventListener('click', function () { openOrders('pending'); });
   document.querySelector('[data-task="awb"]').addEventListener('click', function () { openOrders('paid'); });
-  document.querySelector('[data-bell]').addEventListener('click', function () { openOrders('paid'); });
+  document.querySelectorAll('[data-bell]').forEach(function (bell) {
+    bell.addEventListener('click', function () { openOrders('paid'); });
+  });
+
+  // Phones: More in the tab bar holds Log Out
+  var moreButton = document.querySelector('[data-more]');
+  var moreMenu = document.querySelector('[data-more-menu]');
+  function setMore(open) {
+    moreMenu.hidden = !open;
+    moreButton.setAttribute('aria-expanded', String(open));
+  }
+  moreButton.addEventListener('click', function (event) {
+    event.stopPropagation();
+    setMore(moreMenu.hidden);
+  });
+  document.addEventListener('click', function (event) {
+    if (!moreMenu.hidden && !moreMenu.contains(event.target)) setMore(false);
+  });
+  document.querySelector('[data-more-logout]').addEventListener('click', function () {
+    setMore(false);
+    logoutButton.click();
+  });
   document.querySelector('[data-view-all]').addEventListener('click', function () { openOrders('all'); });
 
   // Coming back from the EasyParcel sign-in

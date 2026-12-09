@@ -807,3 +807,85 @@ button.task:hover { border-color: #d6c3b2; }
   .kpi2__spark { margin-top: 0; width: 100%; }
   .panel { padding: 16px; }
 }
+
+/* ---------- Phones (Figma 383:2688 "HF Mobile - Dashboard") ---------- */
+.dash__hello, .dash__label, .m-only, .recent-m, .tabbar { display: none; }
+
+@media (max-width: 767px) {
+  body:not(.is-signed-out) { padding-bottom: calc(80px + env(safe-area-inset-bottom)); background: #f6f7f9; }
+  .d-only { display: none; }
+  .m-only { display: inline; }
+
+  /* Sections move to the bottom tab bar; the dashboard has its own greeting instead of a title and top bar */
+  .sidebar { display: none !important; }
+  .topbar { margin-top: -16px; background: #f6f7f9; }
+  .is-dash .topbar,
+  .is-dash .page-head { display: none; }
+
+  .dash { display: flex; flex-direction: column; margin-top: 0; }
+  .dash__hello { display: flex; align-items: flex-start; justify-content: space-between; order: 0; padding-top: 2px; }
+  .dash__hi { margin: 0; font-size: 24px; line-height: normal; font-weight: 700; }
+  .dash__date { margin-top: 4px; color: #6b7280; font-size: 12px; }
+  .dash__hello .topbar__bell { margin: -4px -6px 0 0; }
+  .dash__hello .topbar__bell-icon { width: 22px; height: 22px; }
+
+  .dash__kpis { order: 1; margin-top: 16px; gap: 12px; }
+  .kpi2 { min-height: 86px; padding: 12px 14px; border-radius: 16px; }
+  .kpi2__label { font-size: 11px; }
+  .kpi2__value { margin: 4px 0 6px; font-size: 18px; }
+  .kpi2__spark { display: none; }
+
+  .dash__label { display: block; margin: 20px 0 10px; font-size: 16px; line-height: normal; font-weight: 600; }
+  .dash__label--tasks { order: 2; }
+
+  /* Needs attention: small cards in a row that scrolls sideways */
+  .dash__tasks { order: 3; display: flex; gap: 10px; margin: 0 -16px; padding: 0 16px 8px; scroll-padding: 0 16px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; }
+  .dash__tasks::-webkit-scrollbar { display: none; }
+  .task { flex: none; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 6px; width: 136px; height: auto; min-height: 90px; padding: 12px; border-radius: 16px; scroll-snap-align: start; }
+  .task picture { display: contents; }
+  .task img { width: 32px; height: 32px; padding: 8px; border-radius: 9px; background: #fef3c7; object-fit: contain; }
+  .task--refund img, .task--alert img { background: #fee2e2; }
+  .task > span { flex-direction: column-reverse; gap: 2px; }
+  .task__value { font-size: 18px; }
+  .task__label { font-size: 11px; }
+
+  .dash__grid { order: 4; display: flex; flex-direction: column; gap: 0; margin-top: 0; }
+  .panel--sales { order: 1; }
+  .panel--recent { order: 2; }
+  .panel--top { order: 3; }
+  .panel--apps { order: 4; }
+
+  /* Sales and Recent orders: heading above a white card, as in the design */
+  .panel--sales,
+  .panel--recent { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  .panel--sales .panel__head,
+  .panel--recent .panel__head { margin: 20px 0 10px; }
+  .legend { display: none; }
+  .sales-chart { margin: 0; padding: 16px; border: 1px solid #e5e7eb; border-radius: 16px; background: #fff; box-shadow: 0 2px 12px rgba(18, 23, 38, 0.08); }
+  .sales-chart__orders { display: none; }
+  .sales-chart__area { fill: rgba(254, 44, 85, 0.1); }
+
+  .recent__scroll { display: none; }
+  .recent-m { display: block; margin: 0; padding: 4px 16px; list-style: none; border: 1px solid #e5e7eb; border-radius: 16px; background: #fff; box-shadow: 0 2px 12px rgba(18, 23, 38, 0.08); }
+  .recent-m__row { display: flex; align-items: center; gap: 10px; padding: 10px 0; }
+  .recent-m__row + .recent-m__row { border-top: 1px solid #e5e7eb; }
+  .recent-m__text { flex: 1; min-width: 0; }
+  .recent-m__id { color: #161823; font-size: 13px; font-weight: 500; line-height: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .recent-m__sub { margin-top: 4px; color: #6b7280; font-size: 12px; line-height: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .recent-m__empty { padding: 12px 0; color: #6b7280; font-size: 13px; }
+
+  .panel--top,
+  .panel--apps { margin-top: 16px; border-radius: 16px; }
+
+  /* Bottom tab bar */
+  .tabbar { position: fixed; inset: auto 0 0; z-index: 5; display: flex; padding: 10px 4px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid #e5e7eb; background: #fff; }
+  .is-signed-out .tabbar { display: none; }
+  .tabbar__item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: #9ca3af; font: inherit; font-size: 10px; font-weight: 500; line-height: normal; cursor: pointer; }
+  .tabbar__item[aria-pressed="true"] { color: #fe2c55; font-weight: 600; }
+  .tabbar__icon { width: 22px; height: 22px; background: currentColor; -webkit-mask: var(--icon) center / 84% no-repeat; mask: var(--icon) center / 84% no-repeat; }
+  .tabbar__icon--more { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='5' cy='12' r='2'/%3E%3Ccircle cx='12' cy='12' r='2'/%3E%3Ccircle cx='19' cy='12' r='2'/%3E%3C/svg%3E"); }
+  .tabbar__menu { position: absolute; right: 8px; bottom: calc(100% + 8px); min-width: 160px; padding: 6px; border: 1px solid #e5e7eb; border-radius: 12px; background: #fff; box-shadow: 0 8px 24px rgba(18, 23, 38, 0.16); }
+  .tabbar__menu[hidden] { display: none; }
+  .tabbar__menu button { width: 100%; padding: 10px 12px; border: 0; border-radius: 8px; background: none; color: #b91c1c; font: inherit; font-size: 14px; font-weight: 500; text-align: left; cursor: pointer; }
+  .tabbar__menu button:hover { background: #f6f7f9; }
+}
