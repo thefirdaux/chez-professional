@@ -136,6 +136,8 @@ let schemaReady = null;
 
 const LATER_COLUMNS = [
   'fee INTEGER NOT NULL DEFAULT 0',
+  // CHIP payment page (for payment reminders) and when the admin last sent one
+  'chip_checkout_url TEXT', 'reminded_at TEXT', 'cancelled_at TEXT',
   'voucher TEXT', 'discount INTEGER NOT NULL DEFAULT 0',
   'country TEXT', 'ship_cost INTEGER', 'ship_service TEXT', 'ship_courier TEXT',
   // EasyParcel shipment (see _lib/easyparcel.js)

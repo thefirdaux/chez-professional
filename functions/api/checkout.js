@@ -129,8 +129,8 @@ export async function onRequestPost({ request, env }) {
       success_callback: origin + '/api/chip-callback',
       ...(choice ? { payment_method_whitelist: choice.option.codes } : {})
     });
-    await env.DB.prepare('UPDATE orders SET chip_purchase_id = ? WHERE id = ?').bind(purchase.id, id).run();
     const checkoutUrl = choice ? checkoutUrlFor(purchase.checkout_url, choice.option, choice.bank) : purchase.checkout_url;
+    await env.DB.prepare('UPDATE orders SET chip_purchase_id = ?, chip_checkout_url = ? WHERE id = ?').bind(purchase.id, purchase.checkout_url || null, id).run();
     return json({ orderId: id, checkoutUrl, total: order.total, shipping: postage.fee, discount: order.discount });
   } catch (error) {
     console.error(error);

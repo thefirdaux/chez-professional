@@ -151,7 +151,7 @@
 
   // Which tab an order belongs to
   function tabOf(order) {
-    if (order.status === 'pending') return 'unpaid';
+    if (order.status === 'pending' || order.status === 'failed') return 'unpaid';
     if (order.status !== 'paid') return 'cancelled';
     if (!order.shipped_at) return 'paid';
     return isDelivered(order) ? 'completed' : 'shipped';
@@ -167,6 +167,7 @@
     if (openRefunds[order.id]) return pill('Refund requested', 'down');
     var tab = tabOf(order);
     if (tab === 'paid') return awbFailed(order) ? pill('AWB failed', 'down') : pill('To ship', 'wait');
+    if (order.status === 'failed') return pill('Payment failed', 'down');
     return {
       unpaid: pill('Unpaid', 'muted'), shipped: pill('Shipped', 'ship'),
       completed: pill('Completed', 'up'), cancelled: pill('Cancelled', 'muted')
@@ -378,7 +379,11 @@
     detailBox.appendChild(el('h3', 'odetail__title', 'Payment · Chip'));
     var pay = el('div', 'odetail__box');
     detailRow(pay, 'Transaction ID', order.chip_purchase_id ? order.chip_purchase_id.slice(0, 18) : '–');
-    detailRow(pay, 'Status', order.status === 'paid' ? 'Paid ' + formatDate(order.paid_at) : order.status === 'pending' ? 'Waiting for payment' : 'Not completed');
+    detailRow(pay, 'Status', {
+      paid: 'Paid ' + formatDate(order.paid_at), pending: 'Waiting for payment', failed: 'Payment page did not open',
+      cancelled: 'Cancelled' + (order.cancelled_at ? ' ' + formatDate(order.cancelled_at) : '')
+    }[order.status] || 'Not completed');
+    if (order.reminded_at && order.status !== 'paid') detailRow(pay, 'Reminder sent', formatDate(order.reminded_at));
     detailRow(pay, 'Products', rm(order.subtotal));
     if (order.discount) detailRow(pay, 'Voucher ' + order.voucher, '− ' + rm(order.discount));
     detailRow(pay, 'Postage', rm(order.shipping));
@@ -520,6 +525,35 @@
       shipped.type = 'button';
       shipped.addEventListener('click', function () { shipped.disabled = true; postOrder(order, order.shipped_at ? 'unshipped' : 'shipped'); });
       foot.appendChild(shipped);
+    } else if (tabOf(order) === 'unpaid') {
+      // Payment reminder by WhatsApp: opens a ready message; you press send in WhatsApp yourself
+      var payLink = order.status === 'pending' && order.chip_checkout_url ? order.chip_checkout_url : location.origin + '/shop';
+      var message = 'Salam ' + order.name + ', terima kasih kerana memilih Chez Professional. Pesanan anda ' + order.id + ' (' + rm(order.total) +
+        ') belum dibayar. ' + (payLink.indexOf('/shop') === -1 ? 'Anda boleh lengkapkan bayaran di sini: ' : 'Anda boleh buat pesanan semula di sini: ') + payLink +
+        '\nAda soalan, balas sahaja mesej ini ya.';
+      var phone = (order.phone || '').replace(/\D/g, '');
+      if (/^0/.test(phone)) phone = '6' + phone;
+      var remind = el(phone ? 'a' : 'button', 'button button--soft', order.reminded_at ? 'Remind again' : 'Send reminder');
+      if (phone) {
+        remind.href = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(message);
+        remind.target = '_blank';
+        remind.rel = 'noopener';
+        remind.title = order.reminded_at ? 'Last reminder ' + formatDate(order.reminded_at) : 'Opens WhatsApp with a ready message';
+        remind.addEventListener('click', function () { postOrder(order, 'reminded', 'WhatsApp opened for ' + order.id + '. Press send there.'); });
+      } else {
+        remind.type = 'button';
+        remind.disabled = true;
+        remind.title = 'No phone number';
+      }
+      foot.appendChild(remind);
+      var cancel = el('button', 'button button--soft button--danger', 'Cancel order');
+      cancel.type = 'button';
+      cancel.addEventListener('click', function () {
+        if (!window.confirm('Cancel ' + order.id + '? It moves to Cancelled. If the buyer still pays it later, it comes back as paid.')) return;
+        cancel.disabled = true;
+        postOrder(order, 'cancel', order.id + ' cancelled.');
+      });
+      foot.appendChild(cancel);
     } else {
       var remove = el('button', 'button button--soft button--danger', 'Delete from list');
       remove.type = 'button';

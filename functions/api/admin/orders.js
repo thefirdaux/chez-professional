@@ -1,6 +1,7 @@
 /*
  * GET  /api/admin/orders?status=paid|pending|shipped|all   list orders (newest first)
- * POST /api/admin/orders  { id, action: 'printed' | 'shipped' | 'unshipped' | 'delete' }
+ * POST /api/admin/orders  { id, action: 'printed' | 'shipped' | 'unshipped' | 'reminded' | 'cancel' | 'delete' }
+ *   cancel only works on unpaid orders (pending or failed). If CHIP later reports it paid, it becomes paid again.
  *   delete hides the order from every list and from the sales numbers (deleted_at); the row itself stays.
  * Both require a signed-in admin (see _lib/access.js and login.js).
  */
@@ -52,6 +53,8 @@ export async function onRequestPost({ request, env }) {
     printed: ['UPDATE orders SET printed_at = ? WHERE id = ?', now],
     shipped: ['UPDATE orders SET shipped_at = ? WHERE id = ?', now],
     unshipped: ['UPDATE orders SET shipped_at = ? WHERE id = ?', null],
+    reminded: ['UPDATE orders SET reminded_at = ? WHERE id = ?', now],
+    cancel: ["UPDATE orders SET status = 'cancelled', cancelled_at = ? WHERE id = ? AND status IN ('pending', 'failed')", now],
     delete: ['UPDATE orders SET deleted_at = ? WHERE id = ?', now]
   };
   const update = updates[body && body.action];
