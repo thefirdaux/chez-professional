@@ -270,3 +270,44 @@
 .pd-save.is-pop svg { animation: pd-save-pop .3s ease; }
 @keyframes pd-save-pop { 0% { transform: scale(.7); } 60% { transform: scale(1.18); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .pd-save.is-pop svg { animation: none; } }
+
+/* First-save popup: an animated hint of where saved products are (⋯ → Produk disimpan) */
+.pd-tip { width: min(340px, calc(100% - 40px)); margin: auto; padding: 20px 20px 18px; border: 0; border-radius: 24px; background: #fff; color: #000; text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25); }
+.pd-tip::backdrop { background: rgba(0, 0, 0, 0.45); }
+.pd-tip[open] { animation: pd-tip-in .3s cubic-bezier(.2, .8, .2, 1); }
+@keyframes pd-tip-in { from { opacity: 0; transform: translateY(16px) scale(.96); } }
+.pd-tip__demo { position: relative; height: 196px; overflow: hidden; border-radius: 16px; background: #fdedde; }
+.pd-tip__bar { display: flex; align-items: center; gap: 8px; padding: 12px 10px; }
+.pd-tip__back { display: grid; place-items: center; color: #000; }
+.pd-tip__search { flex: 1; height: 26px; border-radius: 99px; background: rgba(255, 255, 255, 0.6); }
+.pd-tip__ico { width: 18px; height: 18px; border-radius: 5px; background: rgba(0, 0, 0, 0.12); }
+.pd-tip__more { position: relative; display: flex; align-items: center; justify-content: center; gap: 3px; width: 30px; height: 30px; border-radius: 50%; animation: pd-tip-more 5s ease-in-out infinite; }
+.pd-tip__more i { width: 4px; height: 4px; border-radius: 50%; background: #000; }
+@keyframes pd-tip-more { 0%, 26% { background: transparent; box-shadow: none; } 32%, 50% { background: #fff; box-shadow: 0 0 0 3px rgba(208, 101, 52, 0.45); } 56%, 100% { background: transparent; box-shadow: none; } }
+.pd-tip__menu { position: absolute; top: 50px; right: 8px; width: 160px; margin: 0; padding: 5px; list-style: none; border-radius: 12px; background: #fff; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14); text-align: left; font-size: 12px; line-height: 16px; transform-origin: top right; animation: pd-tip-menu 5s ease-in-out infinite; }
+.pd-tip__menu li { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 8px; }
+.pd-tip__saved { color: #d06534; font-weight: 600; animation: pd-tip-pick 5s ease-in-out infinite; }
+@keyframes pd-tip-menu { 0%, 34% { opacity: 0; transform: translateY(-6px) scale(.92); } 40%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; transform: none; } }
+@keyframes pd-tip-pick { 0%, 62% { background: transparent; } 68%, 92% { background: #fdedde; } 100% { background: transparent; } }
+.pd-tip__finger { position: absolute; left: 50%; top: 160px; width: 26px; height: 26px; margin: -13px 0 0 -13px; border: 2px solid #fff; border-radius: 50%; background: rgba(0, 0, 0, 0.35); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); animation: pd-tip-finger 5s ease-in-out infinite; }
+@keyframes pd-tip-finger {
+  0% { opacity: 0; left: 50%; top: 160px; transform: none; }
+  8% { opacity: 1; left: 50%; top: 160px; transform: none; }
+  26% { left: calc(100% - 25px); top: 27px; transform: none; }
+  31% { left: calc(100% - 25px); top: 27px; transform: scale(.75); }
+  36% { left: calc(100% - 25px); top: 27px; transform: none; }
+  58% { left: calc(100% - 70px); top: 128px; transform: none; }
+  64% { left: calc(100% - 70px); top: 128px; transform: scale(.75); }
+  70% { opacity: 1; left: calc(100% - 70px); top: 128px; transform: none; }
+  86%, 100% { opacity: 0; left: calc(100% - 70px); top: 128px; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pd-tip[open], .pd-tip__more, .pd-tip__menu, .pd-tip__saved, .pd-tip__finger { animation: none; }
+  .pd-tip__saved { background: #fdedde; }
+  .pd-tip__finger { display: none; }
+}
+.pd-tip__title { margin-top: 18px; font-size: 18px; line-height: 24px; font-weight: 700; }
+.pd-tip__text { margin-top: 6px; color: #4a4b52; font-size: 14px; line-height: 20px; }
+.pd-tip__btns { display: flex; gap: 10px; margin-top: 18px; }
+.pd-tip__btn { flex: 1; display: grid; place-items: center; height: 44px; border: 0; border-radius: 99px; background: #d06534; color: #fff; font: inherit; font-size: 15px; font-weight: 600; text-decoration: none; cursor: pointer; }
+.pd-tip__btn--ghost { background: #fdedde; color: #d06534; }

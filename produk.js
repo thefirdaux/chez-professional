@@ -518,6 +518,12 @@
   // Simpan: bookmarks this product on this device (localStorage 'chez-saved', a list of product slugs)
   var SAVED_KEY = 'chez-saved';
   var saveBtn = $('[data-save]');
+  var TIP_KEY = 'chez-saved-tip';
+  var tip = document.querySelector('[data-save-tip]');
+  if (tip) {
+    tip.querySelector('[data-save-tip-ok]').addEventListener('click', function () { tip.close(); });
+    tip.addEventListener('click', function (e) { if (e.target === tip) tip.close(); }); // tap outside the box
+  }
   function savedList() {
     try { var v = JSON.parse(localStorage.getItem(SAVED_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
   }
@@ -533,6 +539,15 @@
     try { localStorage.setItem(SAVED_KEY, JSON.stringify(list)); } catch (e) { showToast('Tidak dapat menyimpan di peranti ini', false); return; }
     drawSave();
     saveBtn.classList.remove('is-pop'); void saveBtn.offsetWidth; saveBtn.classList.add('is-pop');
+    // The very first save on this device: a popup showing where saved products are found; later saves get the toast
+    var tipSeen = true;
+    try { tipSeen = localStorage.getItem(TIP_KEY) === '1'; } catch (e) {}
+    if (at < 0 && !tipSeen && tip && typeof tip.showModal === 'function') {
+      try { localStorage.setItem(TIP_KEY, '1'); } catch (e) {}
+      tip.showModal();
+      tip.querySelector('[data-save-tip-ok]').focus();
+      return;
+    }
     showToast(at >= 0 ? 'Dibuang daripada simpanan' : 'Disimpan dalam peranti ini', false);
   });
   window.addEventListener('storage', function (e) { if (e.key === SAVED_KEY) drawSave(); });

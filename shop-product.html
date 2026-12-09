@@ -20,7 +20,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/kedai.css?v=4301aa9e">
   <link rel="stylesheet" href="/live.css?v=61a94e79">
-  <link rel="stylesheet" href="/produk.css?v=98229287">
+  <link rel="stylesheet" href="/produk.css?v=d900b8aa">
 </head>
 <body class="kd pd">
   <!-- Product page, in the Kedai Rasmi style. Filled by produk.js from products.js and shop-data.js (/shop/keratin-spray; functions/shop/[name].js adds the share preview). -->
@@ -228,6 +228,32 @@
 
   <div class="kd-toast pd-toast" role="status" aria-live="polite" data-toast hidden></div>
 
+  <!-- First save: a popup with a short animation showing where saved products are found (⋯ menu → Produk disimpan) (produk.js) -->
+  <dialog class="pd-tip" data-save-tip aria-labelledby="pd-tip-title">
+    <div class="pd-tip__demo" aria-hidden="true">
+      <div class="pd-tip__bar">
+        <span class="pd-tip__back"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="pd-tip__search"></span>
+        <span class="pd-tip__ico"></span>
+        <span class="pd-tip__ico"></span>
+        <span class="pd-tip__more"><i></i><i></i><i></i></span>
+      </div>
+      <ul class="pd-tip__menu">
+        <li>Kedai rasmi</li>
+        <li>Laman utama</li>
+        <li class="pd-tip__saved"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M6 3.5h12a1 1 0 0 1 1 1v16l-7-4.6-7 4.6v-16a1 1 0 0 1 1-1z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Produk disimpan</li>
+        <li>Troli</li>
+      </ul>
+      <span class="pd-tip__finger"></span>
+    </div>
+    <h2 class="pd-tip__title" id="pd-tip-title">Produk disimpan!</h2>
+    <p class="pd-tip__text">Lain kali, tekan <b>⋯</b> di atas kanan, kemudian pilih <b>Produk disimpan</b> untuk melihat semua produk yang anda simpan.</p>
+    <div class="pd-tip__btns">
+      <a class="pd-tip__btn pd-tip__btn--ghost" href="/shop#disimpan">Lihat sekarang</a>
+      <button class="pd-tip__btn" type="button" data-save-tip-ok>Faham</button>
+    </div>
+  </dialog>
+
   <!-- Chat: Chez Professional AI chat, same as Kedai Rasmi and the homepage (live.js) -->
   <dialog class="lp-live lp-live--chat" id="page-chat" aria-label="Chat dengan pembantu AI Chez Professional">
     <div class="lp-live__ai-backdrop" data-live-ai-close hidden></div>
@@ -265,7 +291,7 @@
   <script type="module" src="/cart.js?v=3a3c5ffa"></script>
   <script type="module" src="/shop-data.js?v=d1e10659"></script>
   <script type="module" src="/live.js?v=da25f40f"></script>
-  <script type="module" src="/produk.js?v=1a99be27"></script>
+  <script type="module" src="/produk.js?v=34c30c1b"></script>
   <script src="/assets/track.js?v=8b8cd4fc" defer></script>
 </body>
 </html>
