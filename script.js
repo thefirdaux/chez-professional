@@ -560,13 +560,16 @@ var linkedSection = (function () {
       if (window.innerWidth > 767) return;
       var screenH = Math.min(probe.offsetHeight, window.innerHeight);
       var buyBottom = heroBuy.getBoundingClientRect().bottom + window.scrollY;
-      // 12px under the button: on iPhone 13 Pro Safari that leaves about 28px above the floating address bar
-      var over = buyBottom + 12 - screenH;
-      if (over > 0) {
-        var h = Math.max(180, 411 - over);
-        heroImg.style.height = h + 'px';
-        heroImg.style.width = Math.round(h * 274 / 411) + 'px';
-      }
+      // Beli Sekarang ends about 28px above the bottom of what the visitor sees (approved on iPhone 13 Pro).
+      // iPhone Safari already keeps about 16px clear above its floating address bar, so 12px there.
+      var ua = navigator.userAgent;
+      var iosSafari = /iP(hone|od)/.test(ua) && !/Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Line\/|CriOS|FxiOS|EdgiOS/.test(ua) && !navigator.standalone;
+      var over = buyBottom + (iosSafari ? 12 : 28) - screenH;
+      // The spray grows or shrinks to take up the room (180px at least; at most as wide as the screen allows)
+      var maxH = Math.min(560, Math.round((window.innerWidth - 40) * 411 / 274));
+      var h = Math.max(180, Math.min(maxH, 411 - over));
+      heroImg.style.height = h + 'px';
+      heroImg.style.width = Math.round(h * 274 / 411) + 'px';
       // live.css: the live video and chat button sit beside the spray, ending at its bottom
       var img = heroImg.getBoundingClientRect();
       document.documentElement.style.setProperty('--pip-hero-top', Math.max(img.top + window.scrollY, img.bottom + window.scrollY - 190) + 'px');
