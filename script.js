@@ -589,6 +589,8 @@ var linkedSection = (function () {
       bagbar.classList.toggle('is-away', beforeBuy || onFullset || (box.top < window.innerHeight && box.bottom > 0));
       // live.css: while the hero is on screen the live video and chat button sit higher, clear of its text
       document.querySelector('.page').classList.toggle('is-hero-view', !!beforeBuy);
+      // live.css: on the Pakej Lengkap section the live video and chat step aside so its text and button show
+      document.querySelector('.page').classList.toggle('is-fullset-view', !!onFullset);
     };
     window.addEventListener('scroll', placeBagbar, { passive: true });
     window.addEventListener('resize', placeBagbar);
