@@ -315,6 +315,74 @@
 
   render();
 
+  // ---------- Produk disimpan: products bookmarked with Simpan on product pages (localStorage 'chez-saved') ----------
+  var SAVED_KEY = 'chez-saved';
+  var saved = document.querySelector('[data-saved]');
+  var savedGrid = document.querySelector('[data-saved-grid]');
+  var savedEmpty = document.querySelector('[data-saved-empty]');
+  var savedCount = document.querySelector('[data-saved-count]');
+  var savedScroll = 0;
+  var BOOKMARK_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 3.5h12a1 1 0 0 1 1 1v16l-7-4.6-7 4.6v-16a1 1 0 0 1 1-1z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+  function savedSlugs() {
+    try { var v = JSON.parse(localStorage.getItem(SAVED_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+  }
+  function drawSaved() {
+    var list = savedSlugs().map(function (s) { return SHOP.bySlug(s); }).filter(Boolean);
+    savedGrid.textContent = '';
+    list.forEach(function (item) {
+      var li = card(item);
+      // Bookmark on the photo: tap to take it off the list
+      var un = el('button', 'kd-saved__mark');
+      un.type = 'button';
+      un.setAttribute('aria-label', 'Buang ' + item.name + ' daripada simpanan');
+      un.innerHTML = BOOKMARK_SVG;
+      un.addEventListener('click', function () {
+        var slugs = savedSlugs().filter(function (s) { return s !== item.slug; });
+        try { localStorage.setItem(SAVED_KEY, JSON.stringify(slugs)); } catch (e) { return; }
+        drawSaved();
+      });
+      li.appendChild(un);
+      savedGrid.appendChild(li);
+    });
+    savedEmpty.hidden = list.length > 0;
+    savedCount.textContent = list.length ? '(' + list.length + ')' : '';
+  }
+  function openSaved(fromHistory) {
+    if (!saved.hidden) return;
+    savedScroll = window.scrollY;
+    document.body.classList.add('is-finding');
+    saved.hidden = false;
+    drawSaved();
+    window.scrollTo(0, 0);
+    if (!fromHistory) history.pushState({ kdSaved: true }, '', '#disimpan');
+  }
+  function closeSaved(fromHistory) {
+    if (saved.hidden) return;
+    if (!fromHistory && history.state && history.state.kdSaved) { history.back(); return; }
+    saved.hidden = true;
+    document.body.classList.remove('is-finding');
+    window.scrollTo(0, savedScroll);
+    if (location.hash === '#disimpan') history.replaceState(null, '', location.pathname + location.search);
+  }
+  saved.querySelectorAll('[data-saved-close]').forEach(function (b) { b.addEventListener('click', function () { closeSaved(false); }); });
+  document.querySelector('[data-saved-open]').addEventListener('click', function (event) {
+    event.preventDefault();
+    setMenu(false);
+    openSaved(false);
+  });
+  window.addEventListener('popstate', function () {
+    if (history.state && history.state.kdSaved) openSaved(true); else closeSaved(true);
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && !saved.hidden) closeSaved(false);
+  });
+  window.addEventListener('storage', function (event) { if (event.key === SAVED_KEY && !saved.hidden) drawSaved(); });
+  // Opened from another page's menu: /shop#disimpan
+  if (location.hash === '#disimpan') {
+    history.replaceState({ kdSaved: true }, '', '#disimpan');
+    openSaved(true);
+  }
+
   // ---------- Sticky header: a shadow once the title has scrolled away ----------
   var top = document.querySelector('.kd-top');
   function stuck() { top.classList.toggle('is-stuck', window.scrollY > 48); }

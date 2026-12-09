@@ -242,3 +242,14 @@ html { background-color: #f7f7f8; }
 .kd-find__count { padding: 0 7px; margin-top: 12px; color: var(--kd-grey); font-size: 12px; line-height: 15px; }
 .kd-find__count:empty { display: none; }
 .kd-find__list .kd-grid { margin-top: 14px; }
+
+/* Produk disimpan screen */
+.kd-saved__count { color: var(--kd-grey); font-weight: 500; }
+.kd-saved .kd-find__list { margin-top: 0; }
+.kd-saved .kd-item { position: relative; }
+.kd-saved__mark { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.92); color: var(--kd-orange); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); cursor: pointer; }
+.kd-saved__empty { display: flex; flex-direction: column; align-items: center; padding: 56px 24px; color: var(--kd-grey); text-align: center; }
+.kd-saved__empty[hidden] { display: none; }
+.kd-saved__title { margin-top: 14px; color: #000; font-size: 16px; line-height: 22px; font-weight: 600; }
+.kd-saved__text { max-width: 280px; margin-top: 6px; font-size: 13px; line-height: 19px; }
+.kd-saved__btn { margin-top: 20px; padding: 12px 22px; border: 0; border-radius: 99px; background: var(--kd-orange); color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }

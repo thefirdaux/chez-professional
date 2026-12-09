@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="live.css?v=61a94e79">
-  <link rel="stylesheet" href="kedai.css?v=1c64af36">
+  <link rel="stylesheet" href="kedai.css?v=bcf439ff">
 </head>
 <body class="kd">
   <!-- Kedai Rasmi (Figma KBER3ux7m14QvOIiLf3U9D, node 315:431). Prices come from products.js. -->
@@ -52,6 +52,7 @@
               <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="6" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="18" cy="12" r="2" fill="currentColor"/></svg>
             </button>
             <ul class="kd-menu" id="kd-menu" hidden>
+              <li><a href="/shop#disimpan" data-saved-open>Produk disimpan</a></li>
               <li><a href="/cart">Troli</a></li>
               <li><a href="/shipping-policy">Penghantaran</a></li>
               <li><a href="https://wa.me/601159500464" target="_blank" rel="noopener">Hubungi kami</a></li>
@@ -202,6 +203,25 @@
         </ul>
       </section>
     </main>
+
+    <!-- Saved products: those bookmarked with Simpan on a product page, kept on this device (kedai.js) -->
+    <section class="kd-find kd-saved" id="disimpan" aria-label="Produk disimpan" data-saved hidden>
+      <header class="kd-find__top">
+        <button class="kd-find__back" type="button" data-saved-close aria-label="Kembali">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <h2 class="kd-find__title">Produk disimpan <span class="kd-saved__count" data-saved-count></span></h2>
+      </header>
+      <div class="kd-find__list">
+        <ul class="kd-grid" data-saved-grid></ul>
+        <div class="kd-saved__empty" data-saved-empty hidden>
+          <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path d="M6 3.5h12a1 1 0 0 1 1 1v16l-7-4.6-7 4.6v-16a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          <p class="kd-saved__title">Belum ada produk disimpan</p>
+          <p class="kd-saved__text">Tekan ikon simpan di sebelah nama produk untuk menyimpannya di sini.</p>
+          <button class="kd-saved__btn" type="button" data-saved-close>Lihat semua produk</button>
+        </div>
+      </div>
+    </section>
 
     <!-- Search screen: opens when the header search box is tapped (kedai.js) -->
     <section class="kd-find" id="cari" aria-label="Cari produk" data-find hidden>
@@ -467,7 +487,7 @@
   <script type="module" src="products.js?v=8d6fb085"></script>
   <script type="module" src="cart.js?v=3a3c5ffa"></script>
   <script type="module" src="shop-data.js?v=d1e10659"></script>
-  <script type="module" src="kedai.js?v=1b33b963"></script>
+  <script type="module" src="kedai.js?v=8252306a"></script>
   <script type="module" src="live.js?v=da25f40f"></script>
   <script src="assets/track.js?v=8b8cd4fc" defer></script>
 </body>
