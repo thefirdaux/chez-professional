@@ -431,12 +431,37 @@
   var DAYS = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
   var MONTHS = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'];
 
-  // n working days (Monday to Friday) from today: 1–2 days to pack plus the courier's time (shipping policy)
+  // Public holidays that fall on a weekday: Malaysia's national holidays, plus Kuala Lumpur's (where orders are packed),
+  // plus the likely replacement days for holidays on a Sunday. Islamic dates may move by a day once confirmed.
+  // UPDATE ONCE A YEAR: after the last year listed, the estimate simply skips weekends again.
+  var HOLIDAYS = [
+    '2026-12-25', // Krismas
+    '2027-01-01', // Tahun Baru (KL)
+    '2027-01-22', // Thaipusam (KL)
+    '2027-02-01', // Hari Wilayah Persekutuan (KL)
+    '2027-02-08', // Tahun Baru Cina (cuti ganti, 7 Feb jatuh hari Ahad)
+    '2027-02-24', // Nuzul Al-Quran (KL)
+    '2027-03-10', '2027-03-11', // Hari Raya Aidilfitri
+    '2027-05-17', // Hari Raya Haji
+    '2027-05-20', // Hari Wesak
+    '2027-06-07', // Hari Keputeraan Yang di-Pertuan Agong
+    '2027-06-08', // Awal Muharram (cuti ganti, 6 Jun jatuh hari Ahad)
+    '2027-08-16', // Maulidur Rasul (cuti ganti, 15 Ogos jatuh hari Ahad)
+    '2027-08-31', // Hari Kebangsaan
+    '2027-09-16', // Hari Malaysia
+    '2027-10-28' // Deepavali
+  ];
+  function isHoliday(d) {
+    var key = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    return HOLIDAYS.indexOf(key) !== -1;
+  }
+
+  // n working days (Monday to Friday, not public holidays) from today: 1–2 days to pack plus the courier's time (shipping policy)
   function workingDaysFromNow(n) {
     var d = new Date();
     while (n > 0) {
       d.setDate(d.getDate() + 1);
-      if (d.getDay() !== 0 && d.getDay() !== 6) n -= 1;
+      if (d.getDay() !== 0 && d.getDay() !== 6 && !isHoliday(d)) n -= 1;
     }
     return d;
   }
