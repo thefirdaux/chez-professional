@@ -317,7 +317,7 @@
 
   // ---------- Sticky header: a shadow once the title has scrolled away ----------
   var top = document.querySelector('.kd-top');
-  function stuck() { top.classList.toggle('is-stuck', window.scrollY > 60); }
+  function stuck() { top.classList.toggle('is-stuck', window.scrollY > 48); }
   window.addEventListener('scroll', stuck, { passive: true });
   stuck();
 

@@ -37,13 +37,13 @@ html { background-color: #f7f7f8; }
 :focus-visible { outline: 2px solid #0071e3; outline-offset: 2px; }
 
 /* ---------- Header: title, search, icons ---------- */
-/* Sticky header: the title scrolls away and the search bar stays at the top (top = minus the space above the bar, plus 8px) */
-.kd-top { position: sticky; top: -65px; z-index: 30; padding: calc(env(safe-area-inset-top) + 20px) 16px 12px 17px; background: #fdedde; transition: box-shadow 0.2s ease; }
+/* Sticky header: the title row scrolls away and the search bar stays at the top (top = minus the space above the bar, plus 8px) */
+.kd-top { position: sticky; top: -49px; z-index: 30; padding: calc(env(safe-area-inset-top) + 10px) 16px 12px 17px; background: #fdedde; transition: box-shadow 0.2s ease; }
 .kd-top.is-stuck { box-shadow: 0 1px 0 rgba(0, 0, 0, 0.06), 0 6px 16px rgba(0, 0, 0, 0.05); }
 .kd-top.is-stuck .kd-search { background: rgba(255, 255, 255, 0.7); }
-.kd-title { padding-left: 4px; font-size: 32px; line-height: 36px; font-weight: 600; letter-spacing: -0.02em; }
-.kd-bar { display: flex; align-items: center; gap: 20px; margin-top: 17px; }
-.kd-search { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 10px; border-radius: 99px; background: rgba(255, 255, 255, 0.4); color: #070708; }
+.kd-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.kd-title { font-size: 28px; line-height: 32px; font-weight: 600; letter-spacing: 0.196px; }
+.kd-search { display: flex; margin: 15px 1px 0 0; align-items: center; gap: 8px; height: 40px; padding: 0 10px; border-radius: 99px; background: rgba(255, 255, 255, 0.4); color: #070708; }
 .kd-search svg { flex: none; }
 .kd-search input { flex: 1; width: 100%; min-width: 0; border: 0; background: none; font: inherit; font-size: 16px; color: #000; outline: none; -webkit-appearance: none; appearance: none; }
 .kd-search input::placeholder { color: #000; font-size: 14px; }
