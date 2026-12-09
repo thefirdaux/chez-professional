@@ -2518,6 +2518,14 @@ main > .lp-perks, main > .lp-struggle, main > .lp-cost, main > .lp-instant, main
 }
 .lp-chip img { width: 15px; height: 14px; margin: 1px 0 1px 0; }
 .lp-hero__image { width: 274px; height: 411px; margin: 16px auto 0; object-fit: cover; opacity: 0.8; }
+/* Under the spray (Figma 1:212): text, reviews link, Beli Sekarang */
+.lp-hero__lead { max-width: 378px; margin: 9px auto 0; color: #000; font-family: "Inter", sans-serif; font-size: 14px; line-height: normal; font-weight: 500; }
+.lp-hero__reviews { display: inline-flex; align-items: center; gap: 4px; margin-top: 20px; color: #d06534; font-family: "Inter", sans-serif; font-size: 14px; line-height: normal; font-weight: 500; text-decoration: none; }
+.lp-hero__reviews img { width: 16px; height: 16px; }
+.lp-hero__buy { display: flex; flex-direction: column; align-items: center; width: 278px; max-width: 100%; margin: 20px auto 0; padding: 10px; border-radius: 99px; background: #d06534; color: #fff; font-family: "Inter", sans-serif; font-weight: 500; line-height: normal; text-align: center; text-decoration: none; }
+.lp-hero__buy-main { font-size: 16px; }
+.lp-hero__buy-sub { font-size: 11px; }
+.lp-hero__buy:focus-visible, .lp-hero__reviews:focus-visible { outline: 2px solid #d06534; outline-offset: 3px; }
 
 /* Perks: 2 x 2 white squares */
 .lp-perks { padding: 37px var(--gutter) 45px; }
@@ -3101,7 +3109,7 @@ main > .lp-perks, main > .lp-struggle, main > .lp-cost, main > .lp-instant, main
   .page--home .lp-paddles { display: none; } /* no ‹ › arrows on the Figma page */
 
   /* Section 1 (1:212): title, seller card, spray */
-  .page--home .lp-hero { padding: 25px 16px 44px; font-family: var(--sf); }
+  .page--home .lp-hero { padding: 25px 12px 27px; font-family: var(--sf); }
   .page--home .lp-hero__title { font-size: 24px; line-height: normal; letter-spacing: 0; font-weight: 600; }
   .page--home .lp-seller { margin-top: 16px; padding: 10px; gap: 18px; }
   .page--home .lp-seller__name { font-size: 14px; line-height: normal; letter-spacing: 0; font-weight: 600; }
