@@ -4,7 +4,7 @@
  * Data comes from /api/admin/orders, which only answers once the admin has signed in.
  */
 (function () {
-  var view = 'paid';
+  var view = 'all'; // the Orders tab: all, unpaid, paid (to ship), shipped, completed or cancelled
   var orders = [];
   var selected = {}; // order id → true, for booking couriers and printing AWBs in one go
   var easyparcel = { enabled: false, demo: false };
@@ -63,7 +63,7 @@
   }
 
   function api(method, body) {
-    return request('/api/admin/orders' + (method === 'GET' ? '?status=' + view : ''), method, body);
+    return request('/api/admin/orders' + (method === 'GET' ? '?status=all' : ''), method, body);
   }
 
   function showLogin(error) {
@@ -127,136 +127,425 @@
     return line.qty + ' x ' + line.name + ' (' + line.size + ')';
   }
 
-  // Orders matching the search box (name, phone, email, address, product or order number)
+  /* --- Orders table (Figma 13:240) --- */
+  var PAGE_SIZE = 10;
+  var orderPage = 0;
+  var detailId = null;
+  var openRefunds = {}; // order id → true while a refund request is New or Approved
+  var orderSearch = document.querySelector('[data-order-search]');
+  var filterCourier = document.querySelector('[data-filter-courier]');
+  var filterDays = document.querySelector('[data-filter-days]');
+  var filterState = document.querySelector('[data-filter-state]');
+  var filterAwb = document.querySelector('[data-filter-awb]');
+  var filterVoucher = document.querySelector('[data-filter-voucher]');
+  var filterNote = document.querySelector('[data-filter-note]');
+  var filterTest = document.querySelector('[data-filter-test]');
+  var detailBox = document.querySelector('[data-order-detail]');
+
+  function courierOf(order) { return order.ep_courier || order.ship_courier || ''; }
+  function isDelivered(order) { return Boolean(order.shipped_at) && /deliver/i.test(order.ep_status || ''); }
+  function awbFailed(order) { return isToShip(order) && (order.ep_order_no ? !order.ep_awb_link && !order.ep_awb : Boolean(order.ep_error)); }
+
+  // Which tab an order belongs to
+  function tabOf(order) {
+    if (order.status === 'pending') return 'unpaid';
+    if (order.status !== 'paid') return 'cancelled';
+    if (!order.shipped_at) return 'paid';
+    return isDelivered(order) ? 'completed' : 'shipped';
+  }
+
+  function paymentPill(order) {
+    if (order.status === 'paid') return pill(order.is_test ? 'Test paid' : 'Paid', order.is_test ? 'muted' : 'up');
+    if (order.status === 'pending') return pill('Awaiting', 'muted');
+    return pill('Failed', 'down');
+  }
+
+  function statusPill(order) {
+    if (openRefunds[order.id]) return pill('Refund requested', 'down');
+    var tab = tabOf(order);
+    if (tab === 'paid') return awbFailed(order) ? pill('AWB failed', 'down') : pill('To ship', 'wait');
+    return {
+      unpaid: pill('Unpaid', 'muted'), shipped: pill('Shipped', 'ship'),
+      completed: pill('Completed', 'up'), cancelled: pill('Cancelled', 'muted')
+    }[tab];
+  }
+
+  function moreFilterCount() {
+    return [filterState.value, filterAwb.value, filterVoucher.checked, filterNote.checked, filterTest.checked].filter(Boolean).length;
+  }
+
+  // Orders matching the tab, the search box and the filters
+  function matchesFilters(order) {
+    if (filterCourier.value && courierOf(order) !== filterCourier.value) return false;
+    if (filterDays.value && Date.now() - Date.parse(order.paid_at || order.created_at) > Number(filterDays.value) * 864e5) return false;
+    if (filterState.value && order.state !== filterState.value) return false;
+    if (filterAwb.value === 'none' && order.ep_order_no) return false;
+    if (filterAwb.value === 'booked' && !order.ep_order_no) return false;
+    if (filterAwb.value === 'failed' && !awbFailed(order)) return false;
+    if (filterVoucher.checked && !order.voucher) return false;
+    if (filterNote.checked && !order.note) return false;
+    if (filterTest.checked && order.is_test) return false;
+    var words = orderSearch.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (!words.length) return true;
+    var text = [order.id, order.name, order.phone, order.email, addressLines(order).join(' '), courierOf(order), order.ep_awb]
+      .concat(order.items.map(itemText)).join(' ').toLowerCase();
+    return words.every(function (word) { return text.indexOf(word) !== -1; });
+  }
+
   function visibleOrders() {
-    var words = searchInput.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    if (!words.length) return orders;
-    return orders.filter(function (order) {
-      var text = [order.id, order.name, order.phone, order.email, addressLines(order).join(' ')]
-        .concat(order.items.map(itemText)).join(' ').toLowerCase();
-      return words.every(function (word) { return text.indexOf(word) !== -1; });
+    return orders.filter(function (order) { return (view === 'all' || tabOf(order) === view) && matchesFilters(order); });
+  }
+
+  // Courier and state menus list what the orders actually have
+  function fillFilterMenus() {
+    [[filterCourier, orders.map(courierOf), 'All couriers'], [filterState, orders.map(function (o) { return o.state; }), 'All states']].forEach(function (menu) {
+      var select = menu[0];
+      var current = select.value;
+      var values = menu[1].filter(Boolean).filter(function (v, i, all) { return all.indexOf(v) === i; }).sort();
+      select.textContent = '';
+      var any = el('option', null, menu[2]);
+      any.value = '';
+      select.appendChild(any);
+      values.forEach(function (v) { var o = el('option', null, v); o.value = v; select.appendChild(o); });
+      select.value = values.indexOf(current) !== -1 ? current : '';
     });
   }
 
   function render() {
-    list.textContent = '';
     var shown = visibleOrders();
-    if (orders.length === 0) showMessage('No orders here yet.');
-    else if (shown.length === 0) showMessage('No orders match "' + searchInput.value.trim() + '".');
-    else if (message.textContent.indexOf('No orders') === 0) showMessage('');
-
-    shown.forEach(function (order) {
-      var status = statusOf(order);
-      var item = el('li', 'order');
-
-      // Header: icon, title, item count · order number · date, status chips
-      var head = el('div', 'order__head');
-      var heading = el('div', 'order__heading');
-      if (isSelectable(order)) {
-        var pick = el('input', 'order__check');
-        pick.type = 'checkbox';
-        pick.checked = Boolean(selected[order.id]);
-        pick.setAttribute('aria-label', 'Select order ' + order.id);
-        pick.addEventListener('change', function () {
-          if (pick.checked) selected[order.id] = true;
-          else delete selected[order.id];
-          item.classList.toggle('order--selected', pick.checked);
-          renderBulk();
-        });
-        item.classList.toggle('order--selected', pick.checked);
-        heading.appendChild(pick);
-      }
-      var tile = el('div', 'order__tile');
-      tile.appendChild(el('span'));
-      heading.appendChild(tile);
-      var titles = el('div');
-      titles.appendChild(el('p', 'order__title', status.title));
-      var count = itemCount(order);
-      titles.appendChild(el('p', 'order__sub', [count + (count === 1 ? ' item' : ' items'), order.id, formatDate(order.created_at)].join(' · ')));
-      heading.appendChild(titles);
-      head.appendChild(heading);
-      var chips = el('div', 'order__chips');
-      if (order.is_test) chips.appendChild(el('span', 'badge badge--test', 'Test'));
-      chips.appendChild(el('span', 'badge' + (status.done ? ' badge--done' : ''), status.chip));
-      head.appendChild(chips);
-      item.appendChild(head);
-
-      // Body: customer | products | amount and actions
-      var body = el('div', 'order__body');
-      var customer = el('div', 'order__customer');
-      customer.appendChild(el('p', 'order__name', order.name));
-      customer.appendChild(el('p', 'order__contact', order.email));
-      customer.appendChild(el('p', 'order__contact', order.phone));
-      var address = el('p', 'order__address');
-      var lines = [[order.address1, order.address2].filter(Boolean).join(', '),
-        [order.postcode, order.city, order.state].filter(Boolean).join(', '), COUNTRY_NAMES[order.country]].filter(Boolean);
-      lines.forEach(function (line, index) {
-        if (index) address.appendChild(el('br'));
-        address.appendChild(document.createTextNode(line));
-      });
-      customer.appendChild(address);
-      body.appendChild(customer);
-
-      var products = el('ul', 'order__items');
-      order.items.forEach(function (line) { products.appendChild(el('li', null, itemText(line))); });
-      body.appendChild(products);
-
-      var side = el('div', 'order__side');
-      side.appendChild(el('p', 'order__total', 'RM' + (order.total / 100).toFixed(2)));
-      if (order.discount) side.appendChild(el('p', 'order__voucher', 'Voucher ' + order.voucher + ' \u2212' + rm(order.discount)));
-      var actions = el('div', 'order__actions');
-      var shipBox = el('div', 'ship');
-      if (order.status === 'paid') {
-        var ship = button(order.shipped_at ? 'Mark Not Shipped' : 'Mark Shipped', !order.shipped_at);
-        ship.addEventListener('click', function () {
-          ship.disabled = true;
-          api('POST', { id: order.id, action: order.shipped_at ? 'unshipped' : 'shipped' }).then(load, function (error) {
-            ship.disabled = false;
-            handleError(error);
-          });
-        });
-        actions.appendChild(ship);
-
-        if (order.ep_paid_at && order.ep_awb_link) {
-          var awb = el('a', 'button button--primary', 'Print AWB');
-          awb.href = order.ep_awb_link;
-          awb.target = '_blank';
-          awb.rel = 'noopener';
-          if (!order.shipped_at) {
-            awb.addEventListener('click', function () {
-              api('POST', { id: order.id, action: 'shipped' }).then(function () {
-                delete selected[order.id];
-                load('AWB opened for ' + order.id + '. The order moved to Shipped.');
-              }, handleError);
-            });
-          }
-          actions.appendChild(awb);
-        } else if (!order.ep_order_no && easyparcel.enabled && !order.shipped_at) {
-          var book = button('Book Courier', true);
-          book.addEventListener('click', function () {
-            shipBox.hidden = false;
-            openBooking(order, shipBox);
-          });
-          actions.appendChild(book);
-        }
-      }
-      side.appendChild(actions);
-      body.appendChild(side);
-      item.appendChild(body);
-
-      // Courier details, or the booking form once Book Courier is pressed
-      if (order.status === 'paid') {
-        fillShipBox(order, shipBox);
-        item.appendChild(shipBox);
-      }
-
-      list.appendChild(item);
+    // Tab counts use the filters too, so they match what each tab will show
+    var counts = { all: 0, unpaid: 0, paid: 0, shipped: 0, completed: 0, cancelled: 0 };
+    orders.forEach(function (order) {
+      if (!matchesFilters(order)) return;
+      counts.all += 1;
+      counts[tabOf(order)] += 1;
     });
+    Object.keys(counts).forEach(function (key) { document.querySelector('[data-view-count="' + key + '"]').textContent = counts[key]; });
+    var extra = moreFilterCount();
+    var badge = document.querySelector('[data-more-count]');
+    badge.hidden = !extra;
+    badge.textContent = extra;
+
+    var pages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
+    if (orderPage >= pages) orderPage = pages - 1;
+    var from = orderPage * PAGE_SIZE;
+    var pageRows = shown.slice(from, from + PAGE_SIZE);
+
+    list.textContent = '';
+    if (!pageRows.length) {
+      var tr = el('tr');
+      var td = el('td', 'otable__empty', orders.length ? 'No orders match.' : 'No orders yet.');
+      td.colSpan = 7;
+      tr.appendChild(td);
+      list.appendChild(tr);
+    }
+    pageRows.forEach(function (order) {
+      var row = el('tr', 'otable__row');
+      if (order.id === detailId) row.classList.add('is-open');
+      if (selected[order.id]) row.classList.add('is-selected');
+      var checkCell = el('td', 'otable__check');
+      var pick = el('input');
+      pick.type = 'checkbox';
+      pick.checked = Boolean(selected[order.id]);
+      pick.setAttribute('aria-label', 'Select order ' + order.id);
+      pick.addEventListener('click', function (event) { event.stopPropagation(); });
+      pick.addEventListener('change', function () {
+        if (pick.checked) selected[order.id] = true;
+        else delete selected[order.id];
+        row.classList.toggle('is-selected', pick.checked);
+        renderBulk();
+        syncTableAll(pageRows);
+      });
+      checkCell.appendChild(pick);
+      row.appendChild(checkCell);
+      var idCell = el('td', 'otable__id');
+      idCell.appendChild(el('span', null, order.id));
+      idCell.appendChild(el('span', 'otable__date', dayText(order.paid_at || order.created_at)));
+      row.appendChild(idCell);
+      row.appendChild(el('td', null, order.name));
+      row.appendChild(el('td', 'otable__num', rm(order.total)));
+      var payCell = el('td');
+      payCell.appendChild(paymentPill(order));
+      row.appendChild(payCell);
+      row.appendChild(el('td', null, courierOf(order) || '–'));
+      var statusCell = el('td');
+      statusCell.appendChild(statusPill(order));
+      row.appendChild(statusCell);
+      row.tabIndex = 0;
+      row.addEventListener('click', function () { openDetail(order.id); });
+      row.addEventListener('keydown', function (event) { if (event.key === 'Enter') openDetail(order.id); });
+      list.appendChild(row);
+    });
+    syncTableAll(pageRows);
+
+    document.querySelector('[data-pager-text]').textContent = shown.length
+      ? (from + 1) + '–' + (from + pageRows.length) + ' of ' + shown.length : '0 orders';
+    document.querySelector('[data-pager-prev]').disabled = orderPage === 0;
+    document.querySelector('[data-pager-next]').disabled = orderPage >= pages - 1;
+
+    renderDetail();
     renderBulk();
   }
 
+  var tableAll = document.querySelector('[data-table-all]');
+  function syncTableAll(rows) {
+    var picked = rows.filter(function (o) { return selected[o.id]; }).length;
+    tableAll.checked = rows.length > 0 && picked === rows.length;
+    tableAll.indeterminate = picked > 0 && picked < rows.length;
+  }
+  tableAll.addEventListener('change', function () {
+    var from = orderPage * PAGE_SIZE;
+    visibleOrders().slice(from, from + PAGE_SIZE).forEach(function (order) {
+      if (tableAll.checked) selected[order.id] = true;
+      else delete selected[order.id];
+    });
+    render();
+  });
+
+  document.querySelector('[data-pager-prev]').addEventListener('click', function () { orderPage -= 1; render(); });
+  document.querySelector('[data-pager-next]').addEventListener('click', function () { orderPage += 1; render(); });
+
+  [orderSearch, filterCourier, filterDays, filterState, filterAwb, filterVoucher, filterNote, filterTest].forEach(function (input) {
+    input.addEventListener(input === orderSearch ? 'input' : 'change', function () { orderPage = 0; render(); });
+  });
+  document.querySelector('[data-filters-clear]').addEventListener('click', function () {
+    filterState.value = filterAwb.value = '';
+    filterVoucher.checked = filterNote.checked = filterTest.checked = false;
+    document.querySelector('[data-more-filters]').open = false;
+    orderPage = 0;
+    render();
+  });
+  document.addEventListener('click', function (event) {
+    var more = document.querySelector('[data-more-filters]');
+    if (more.open && !more.contains(event.target)) more.open = false;
+  });
+
+  /* --- The chosen order, on the right --- */
+  function openDetail(id) {
+    detailId = id;
+    render();
+    if (window.matchMedia('(max-width: 1099px)').matches) detailBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function detailRow(box, label, value) {
+    var row = el('div', 'odetail__row');
+    row.appendChild(el('span', null, label));
+    if (value instanceof Node) row.appendChild(value); else row.appendChild(el('strong', null, value));
+    box.appendChild(row);
+  }
+
+  function steps(order) {
+    var done = [order.status === 'paid', Boolean(order.printed_at || order.ep_awb || order.shipped_at), Boolean(order.shipped_at), isDelivered(order)];
+    var wrap = el('ol', 'steps');
+    ['Paid', 'Packed', 'Shipped', 'Delivered'].forEach(function (label, i) {
+      var li = el('li', 'steps__item' + (done[i] ? ' is-done' : '') + (done[i] && done[i + 1] ? ' is-through' : ''));
+      li.appendChild(el('span', 'steps__dot'));
+      li.appendChild(el('span', 'steps__label', label));
+      wrap.appendChild(li);
+    });
+    return wrap;
+  }
+
+  function postOrder(order, action, notice) {
+    return api('POST', { id: order.id, action: action }).then(function () { load(notice); }, handleError);
+  }
+
+  function renderDetail() {
+    var order = detailId && orders.filter(function (o) { return o.id === detailId; })[0];
+    detailBox.hidden = !order;
+    document.querySelector('.orders-layout').classList.toggle('has-detail', Boolean(order));
+    detailBox.textContent = '';
+    if (!order) return;
+
+    var head = el('div', 'odetail__head');
+    head.appendChild(el('h2', 'odetail__id', order.id));
+    var close = el('button', 'odetail__close');
+    close.type = 'button';
+    close.setAttribute('aria-label', 'Close order details');
+    close.addEventListener('click', function () { detailId = null; render(); });
+    head.appendChild(close);
+    detailBox.appendChild(head);
+    var pills = el('div', 'odetail__pills');
+    pills.appendChild(statusPill(order));
+    if (order.is_test) pills.appendChild(pill('Test', 'muted'));
+    detailBox.appendChild(pills);
+    detailBox.appendChild(steps(order));
+
+    // Payment
+    detailBox.appendChild(el('h3', 'odetail__title', 'Payment · Chip'));
+    var pay = el('div', 'odetail__box');
+    detailRow(pay, 'Transaction ID', order.chip_purchase_id ? order.chip_purchase_id.slice(0, 18) : '–');
+    detailRow(pay, 'Status', order.status === 'paid' ? 'Paid ' + formatDate(order.paid_at) : order.status === 'pending' ? 'Waiting for payment' : 'Not completed');
+    detailRow(pay, 'Products', rm(order.subtotal));
+    if (order.discount) detailRow(pay, 'Voucher ' + order.voucher, '− ' + rm(order.discount));
+    detailRow(pay, 'Postage', rm(order.shipping));
+    if (order.fee) detailRow(pay, 'Payment fee', rm(order.fee));
+    detailRow(pay, 'Amount', rm(order.total));
+    detailBox.appendChild(pay);
+
+    // Shipping
+    if (order.status === 'paid') {
+      detailBox.appendChild(el('h3', 'odetail__title', 'Shipping · EasyParcel'));
+      var ship = el('div', 'odetail__box');
+      detailRow(ship, 'Courier', courierOf(order) || '–');
+      detailRow(ship, 'AWB', order.ep_awb || (order.ep_order_no ? 'Booked, AWB not ready' : 'Not booked'));
+      if (order.ep_status) detailRow(ship, 'Tracking', order.ep_status);
+      if (awbFailed(order) && order.ep_error && !order.ep_order_no) ship.appendChild(el('p', 'odetail__error', order.ep_error));
+      var note = el('p', 'odetail__note');
+      note.setAttribute('role', 'status');
+      var actions = el('div', 'odetail__actions');
+      var bookBox = el('div', 'ship odetail__book');
+      bookBox.hidden = true;
+      if (canBook(order)) {
+        var book = el('button', 'button button--pink', 'Book courier');
+        book.type = 'button';
+        book.addEventListener('click', function () { bookBox.hidden = false; openBooking(order, bookBox); });
+        actions.appendChild(book);
+      }
+      if (order.ep_awb_link) {
+        var awb = el('a', 'button button--pink', 'Print AWB');
+        awb.href = order.ep_awb_link;
+        awb.target = '_blank';
+        awb.rel = 'noopener';
+        if (!order.shipped_at) awb.addEventListener('click', function () { postOrder(order, 'shipped', 'AWB opened for ' + order.id + '. The order moved to Shipped.'); });
+        actions.appendChild(awb);
+      } else if (order.ep_order_no && order.ep_order_no !== 'booked' && easyparcel.enabled) {
+        var getAwb = el('button', 'button button--pink', 'Get AWB');
+        getAwb.type = 'button';
+        getAwb.addEventListener('click', function () {
+          getAwb.disabled = true;
+          shipApi({ id: order.id, action: 'refresh' }).then(function () { load(); }, function (error) { getAwb.disabled = false; note.textContent = error.message; });
+        });
+        actions.appendChild(getAwb);
+      }
+      if (order.ep_tracking_url) {
+        var track = el('a', 'button button--soft', 'Track');
+        track.href = order.ep_tracking_url;
+        track.target = '_blank';
+        track.rel = 'noopener';
+        actions.appendChild(track);
+      } else if (order.ep_awb && easyparcel.enabled) {
+        var check = el('button', 'button button--soft', 'Track');
+        check.type = 'button';
+        check.addEventListener('click', function () {
+          check.disabled = true;
+          note.textContent = 'Checking…';
+          shipApi({ id: order.id, action: 'track' }).then(function (data) { check.disabled = false; note.textContent = data.status; }, function (error) { check.disabled = false; note.textContent = error.message; });
+        });
+        actions.appendChild(check);
+      }
+      if (actions.childNodes.length) ship.appendChild(actions);
+      ship.appendChild(note);
+      ship.appendChild(bookBox);
+      detailBox.appendChild(ship);
+    }
+
+    // Customer
+    detailBox.appendChild(el('h3', 'odetail__title', 'Customer'));
+    var who = el('div', 'odetail__customer');
+    who.appendChild(el('p', 'odetail__name', order.name));
+    var contact = el('p', 'odetail__muted');
+    if (order.phone) {
+      var digits = order.phone.replace(/\D/g, '');
+      if (/^0/.test(digits)) digits = '6' + digits;
+      var wa = el('a', null, order.phone);
+      wa.href = 'https://wa.me/' + digits;
+      wa.target = '_blank';
+      wa.rel = 'noopener';
+      wa.title = 'Open in WhatsApp';
+      contact.appendChild(wa);
+    }
+    who.appendChild(contact);
+    if (order.email) who.appendChild(el('p', 'odetail__muted', order.email));
+    addressLines(order).forEach(function (line) { who.appendChild(el('p', 'odetail__muted', line)); });
+    detailBox.appendChild(who);
+    if (order.note) {
+      detailBox.appendChild(el('h3', 'odetail__title', 'Note from the buyer'));
+      detailBox.appendChild(el('p', 'odetail__buyer-note', order.note));
+    }
+
+    // Items
+    var count = itemCount(order);
+    detailBox.appendChild(el('h3', 'odetail__title', 'Items (' + count + ')'));
+    var items = el('ul', 'odetail__items');
+    order.items.forEach(function (line) {
+      var li = el('li');
+      var img = el('img');
+      img.src = productImage(line.id);
+      img.alt = '';
+      img.width = 36;
+      img.height = 36;
+      img.loading = 'lazy';
+      li.appendChild(img);
+      var text = el('div');
+      text.appendChild(el('p', 'odetail__item-name', line.name));
+      text.appendChild(el('p', 'odetail__muted', 'Qty ' + line.qty + ' · ' + line.size));
+      li.appendChild(text);
+      li.appendChild(el('strong', null, rm(line.price * line.qty)));
+      items.appendChild(li);
+    });
+    detailBox.appendChild(items);
+
+    // Refund request form (hidden until Refund is pressed)
+    var refundForm = el('form', 'refund-form odetail__refund');
+    refundForm.hidden = true;
+    refundForm.innerHTML = '<label><span>Amount (RM)</span><input name="amount" inputmode="decimal"></label>' +
+      '<label class="refund-form__wide"><span>Reason</span><input name="reason" maxlength="300" placeholder="For example: bottle arrived broken"></label>' +
+      '<div class="refund-form__actions"><button type="submit" class="button button--primary">Save request</button></div>';
+    refundForm.elements.amount.value = (order.total / 100).toFixed(2);
+    refundForm.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var amount = refundForm.elements.amount.value.replace(/[^\d.]/g, '');
+      request('/api/admin/refunds', 'POST', { action: 'add', orderId: order.id, amount: amount ? Math.round(Number(amount) * 100) : '', reason: refundForm.elements.reason.value })
+        .then(function () { load('Refund request saved for ' + order.id + '. Pay it back in the CHIP portal, then mark it Refunded on the Finance page.'); }, handleError);
+    });
+
+    // Actions along the bottom
+    var foot = el('div', 'odetail__foot');
+    if (order.status === 'paid') {
+      var packed = el('button', 'button button--soft', order.printed_at || order.shipped_at ? 'Packed' : 'Mark as packed');
+      packed.type = 'button';
+      packed.disabled = Boolean(order.printed_at || order.shipped_at);
+      packed.addEventListener('click', function () { packed.disabled = true; postOrder(order, 'printed', order.id + ' marked as packed.'); });
+      foot.appendChild(packed);
+      var refund = el('button', 'button button--soft', openRefunds[order.id] ? 'Refund requested' : 'Refund');
+      refund.type = 'button';
+      refund.disabled = Boolean(openRefunds[order.id]);
+      refund.addEventListener('click', function () { refundForm.hidden = !refundForm.hidden; if (!refundForm.hidden) refundForm.elements.reason.focus(); });
+      foot.appendChild(refund);
+      var shipped = el('button', 'button button--dark', order.shipped_at ? 'Mark not shipped' : 'Mark shipped');
+      shipped.type = 'button';
+      shipped.addEventListener('click', function () { shipped.disabled = true; postOrder(order, order.shipped_at ? 'unshipped' : 'shipped'); });
+      foot.appendChild(shipped);
+    } else {
+      var remove = el('button', 'button button--soft button--danger', 'Delete from list');
+      remove.type = 'button';
+      remove.addEventListener('click', function () {
+        if (!window.confirm('Delete ' + order.id + ' from the list? This does not cancel or refund anything.')) return;
+        detailId = null;
+        postOrder(order, 'delete', order.id + ' deleted from the list.');
+      });
+      foot.appendChild(remove);
+    }
+    detailBox.appendChild(foot);
+    detailBox.appendChild(refundForm);
+  }
+
+  // Header Print AWB: the ticked orders, or every order on screen that has an AWB to print
+  document.querySelector('[data-head-print]').addEventListener('click', function () {
+    if (!selectedShown().filter(canPrint).length) {
+      var printable = visibleOrders().filter(canPrint);
+      if (!printable.length) { showMessage('No orders here have an AWB to print yet. Book a courier first.'); return; }
+      printable.forEach(function (order) { selected[order.id] = true; });
+      render();
+    }
+    bulkPrint.click();
+  });
+
   // The search box is in the top bar on every page: typing jumps to All orders
   searchInput.addEventListener('input', function () {
+    orderSearch.value = searchInput.value;
+    orderPage = 0;
     if (currentSection !== 'orders') { setView('all'); showSection('orders'); }
     else render();
   });
@@ -295,10 +584,18 @@
   // `notice` is shown once the list has loaded (ignored when load is used as a promise callback)
   function load(notice) {
     showMessage('Loading…');
-    api('GET').then(function (data) {
+    Promise.all([
+      api('GET'),
+      // Open refund requests show as "Refund requested"; the list still loads if this fails
+      request('/api/admin/refunds', 'GET').catch(function () { return { refunds: [] }; })
+    ]).then(function (res) {
+      var data = res[0];
       showApp();
       showMessage(typeof notice === 'string' ? notice : '');
       orders = data.orders;
+      openRefunds = {};
+      res[1].refunds.forEach(function (r) { if (r.status === 'open' || r.status === 'approved') openRefunds[r.order_id] = true; });
+      fillFilterMenus();
       easyparcel = data.easyparcel || easyparcel;
       // Forget ticks on orders that have left this list (shipped, or another tab)
       var kept = {};
@@ -567,14 +864,14 @@
   function renderBulk() {
     var shown = selectableShown();
     var picked = selectedShown();
-    bulkBar.hidden = shown.length < 1;
+    bulkBar.hidden = picked.length < 1; // shows once an order is ticked in the table
     bulkAll.checked = shown.length > 0 && picked.length === shown.length;
     bulkAll.indeterminate = picked.length > 0 && picked.length < shown.length;
     bulkCount.textContent = picked.length ? picked.length + ' of ' + shown.length + ' selected' : 'Select all (' + shown.length + ')';
 
     var toBook = picked.filter(canBook).length;
     var toPrint = picked.filter(canPrint).length;
-    var shipping = view === 'paid';
+    var shipping = true;
     var toShip = picked.filter(isToShip).length;
     bulkBook.hidden = !easyparcel.enabled || !shipping;
     bulkPrint.hidden = bulkShipped.hidden = !shipping;
@@ -1181,7 +1478,9 @@
   }
 
   function setView(name) {
+    if (name === 'pending') name = 'unpaid';
     view = name;
+    orderPage = 0;
     document.querySelectorAll('[data-view]').forEach(function (t) {
       t.setAttribute('aria-pressed', String(t.dataset.view === name));
     });
@@ -1190,7 +1489,7 @@
   document.querySelectorAll('[data-view]').forEach(function (tab) {
     tab.addEventListener('click', function () {
       setView(tab.dataset.view);
-      load();
+      render();
     });
   });
 
@@ -1236,7 +1535,7 @@
 
   var SECTIONS = {
     dashboard: { title: 'Dashboard', sub: '', load: loadDashboard },
-    orders: { title: 'Sales Monitor', sub: 'Track your daily orders and fulfillment status.', load: load },
+    orders: { title: 'Orders', sub: 'Manage and fulfil customer orders', load: load },
     products: { title: 'Products', sub: 'Stock left and what each product sold.', load: function () { return loadProducts(); } },
     shipping: { title: 'Shipping', sub: 'Couriers to book, parcels waiting for pickup and what postage cost.', load: function () { return loadShipping(); } },
     finance: { title: 'Finance', sub: 'Money in and out each month, and refund requests.', load: function () { return loadFinance(); } },
@@ -1974,7 +2273,8 @@
 
   // Opens the Orders page filtered to one order or customer
   function openOrdersFor(query, tab) {
-    searchInput.value = query;
+    orderSearch.value = query;
+    detailId = null;
     openOrders(tab || 'all');
   }
 
@@ -2466,7 +2766,7 @@
 
   // Buttons that jump to another page
   document.querySelectorAll('[data-open-orders]').forEach(function (b) {
-    b.addEventListener('click', function () { searchInput.value = ''; openOrders(b.dataset.openOrders); });
+    b.addEventListener('click', function () { orderSearch.value = ''; openOrders(b.dataset.openOrders); });
   });
   document.querySelectorAll('[data-section-link]').forEach(function (b) {
     b.addEventListener('click', function () { showSection(b.dataset.sectionLink); });

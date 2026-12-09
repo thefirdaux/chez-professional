@@ -30,7 +30,7 @@ export async function onRequestGet({ request, env }) {
 
   const view = new URL(request.url).searchParams.get('status') || 'paid';
   const where = VIEWS[view] || VIEWS.paid;
-  const { results } = await env.DB.prepare(`SELECT * FROM orders WHERE ${where} ORDER BY created_at DESC LIMIT 200`).all();
+  const { results } = await env.DB.prepare(`SELECT * FROM orders WHERE ${where} ORDER BY created_at DESC LIMIT ${view === 'all' ? 1000 : 200}`).all();
   return json({
     easyparcel: { enabled: easyParcelReady(env), demo: isDemo(env) },
     orders: results.map((order) => Object.assign({}, order, { items: JSON.parse(order.items) }))

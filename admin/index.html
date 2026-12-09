@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=cb1b552d">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=1056d844">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=9d50453a">
-  <link rel="stylesheet" href="admin.css?v=67a64ceb">
+  <link rel="stylesheet" href="admin.css?v=25b91995">
 </head>
 <body>
   <!-- Sidebar (Figma 13:3 "HF Desktop - Dashboard"): a bar across the top on phones -->
@@ -121,9 +121,8 @@
         </label>
       </div>
       <div class="page-head__actions" data-order-actions hidden>
-        <button type="button" class="button" data-export>
-          <img src="/admin/icon-download.svg" alt="" width="16" height="16">Export
-        </button>
+        <button type="button" class="button button--soft" data-export>Export CSV</button>
+        <button type="button" class="button button--pink" data-head-print>Print AWB</button>
       </div>
     </header>
 
@@ -208,17 +207,41 @@
       </div>
     </section>
 
-    <div data-orders-section hidden>
-    <nav class="tabs" aria-label="Order views">
-      <button type="button" data-view="paid" aria-pressed="true">To Ship</button>
-      <button type="button" data-view="shipped" aria-pressed="false">Shipped</button>
-      <button type="button" data-view="pending" aria-pressed="false">Awaiting Payment</button>
-      <button type="button" data-view="all" aria-pressed="false">All</button>
+    <!-- Orders (Figma 13:240): status tabs with counts, filters, the table, and the chosen order on the right -->
+    <div class="orders-page" data-orders-section hidden>
+    <nav class="otabs" aria-label="Order views">
+      <button type="button" data-view="all" aria-pressed="true">All <span data-view-count="all"></span></button>
+      <button type="button" data-view="unpaid" aria-pressed="false">Unpaid <span data-view-count="unpaid"></span></button>
+      <button type="button" data-view="paid" aria-pressed="false">To ship <span data-view-count="paid"></span></button>
+      <button type="button" data-view="shipped" aria-pressed="false">Shipped <span data-view-count="shipped"></span></button>
+      <button type="button" data-view="completed" aria-pressed="false">Completed <span data-view-count="completed"></span></button>
+      <button type="button" data-view="cancelled" aria-pressed="false">Cancelled <span data-view-count="cancelled"></span></button>
     </nav>
+
+    <div class="ofilters">
+      <label class="ofilters__search"><span class="visually-hidden">Search orders</span><input type="search" placeholder="Search order ID or customer" data-order-search></label>
+      <label class="range"><span class="visually-hidden">Courier</span><select data-filter-courier><option value="">All couriers</option></select></label>
+      <label class="range"><span class="visually-hidden">Date</span><select data-filter-days>
+        <option value="">All time</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option>
+      </select></label>
+      <details class="more-filters" data-more-filters>
+        <summary>More filters <span class="more-filters__count" data-more-count hidden></span></summary>
+        <div class="more-filters__menu">
+          <label><span>State</span><select data-filter-state><option value="">All states</option></select></label>
+          <label><span>Courier booking</span><select data-filter-awb>
+            <option value="">Any</option><option value="none">Not booked</option><option value="booked">Booked</option><option value="failed">AWB failed</option>
+          </select></label>
+          <label class="more-filters__check"><input type="checkbox" data-filter-voucher> Used a voucher</label>
+          <label class="more-filters__check"><input type="checkbox" data-filter-note> Has a note from the buyer</label>
+          <label class="more-filters__check"><input type="checkbox" data-filter-test> Hide test orders</label>
+          <button type="button" class="panel__link" data-filters-clear>Clear filters</button>
+        </div>
+      </details>
+    </div>
 
     <div class="ep-bar" data-ep-bar hidden></div>
 
-    <!-- Tick orders to book one courier for all, print their AWBs together, mark them shipped, or delete them (any tab) -->
+    <!-- Tick orders to book one courier for all, print their AWBs together, mark them shipped, or delete them -->
     <div class="bulk" data-bulk hidden>
       <label class="bulk__all"><input type="checkbox" data-bulk-all><span data-bulk-count>Select all</span></label>
       <div class="bulk__actions">
@@ -230,7 +253,28 @@
     </div>
     <dialog class="bulk-dialog" data-bulk-dialog aria-label="Book couriers"></dialog>
 
-    <ul class="orders" data-orders></ul>
+    <div class="orders-layout">
+      <article class="panel otable-card">
+        <div class="otable-scroll">
+          <table class="otable">
+            <thead><tr>
+              <th scope="col" class="otable__check"><input type="checkbox" data-table-all aria-label="Select all orders on this page"></th>
+              <th scope="col">Order</th><th scope="col">Customer</th><th scope="col">Total</th><th scope="col">Payment</th><th scope="col">Courier</th><th scope="col">Status</th>
+            </tr></thead>
+            <tbody data-orders></tbody>
+          </table>
+        </div>
+        <div class="opager">
+          <p class="opager__text" data-pager-text></p>
+          <div class="opager__buttons">
+            <button type="button" class="button button--soft" data-pager-prev>Prev</button>
+            <button type="button" class="button button--soft" data-pager-next>Next</button>
+          </div>
+        </div>
+      </article>
+
+      <aside class="panel odetail" data-order-detail hidden aria-label="Order details"></aside>
+    </div>
     </div>
 
     <!-- Products: stock of each bottle and what every listing sold -->
@@ -553,6 +597,6 @@
 
   <div class="tooltip" data-tooltip role="status" hidden></div>
 
-  <script src="admin.js?v=bdb548c1"></script>
+  <script src="admin.js?v=6520c8f8"></script>
 </body>
 </html>
