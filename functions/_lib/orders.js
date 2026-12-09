@@ -144,7 +144,9 @@ const LATER_COLUMNS = [
   // From the checkout page: notes for the seller and the referral code
   'note TEXT', 'referral TEXT',
   // Removed from the admin list (test orders, own bookings). Kept in the database so a mistake can be undone.
-  'deleted_at TEXT'
+  'deleted_at TEXT',
+  // The last EasyParcel booking error, cleared once a booking goes through (the dashboard's "AWB failed")
+  'ep_error TEXT'
 ];
 
 /** Creates the orders table on first use, so no separate migration step is needed. */
@@ -179,7 +181,18 @@ export function ensureSchema(db) {
         visitor TEXT NOT NULL
       )`),
       db.prepare('CREATE INDEX IF NOT EXISTS page_views_day ON page_views (day)'),
-      db.prepare('CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL)')
+      db.prepare('CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL)'),
+      // Refund requests the admin logs (from WhatsApp for now); the money itself is refunded in the CHIP portal
+      db.prepare(`CREATE TABLE IF NOT EXISTS refunds (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        order_id TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        status TEXT NOT NULL,
+        amount INTEGER NOT NULL,
+        reason TEXT,
+        note TEXT
+      )`)
     ]).then(async () => {
       // Columns added after the table was first created
       for (const column of LATER_COLUMNS) {

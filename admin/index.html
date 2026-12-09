@@ -9,10 +9,10 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=cb1b552d">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=1056d844">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=9d50453a">
-  <link rel="stylesheet" href="admin.css?v=1720aeb6">
+  <link rel="stylesheet" href="admin.css?v=67a64ceb">
 </head>
 <body>
-  <!-- Sidebar (Figma 375:2060 "HF Desktop - Dashboard"): a bar across the top on phones -->
+  <!-- Sidebar (Figma 13:3 "HF Desktop - Dashboard"): a bar across the top on phones -->
   <aside class="sidebar" data-sections hidden>
     <div class="sidebar__brand">
       <span class="sidebar__logo"><img src="/assets/favicon-192.png?v=1056d844" alt="" width="36" height="36"></span>
@@ -23,16 +23,31 @@
     </div>
     <nav class="sidebar__nav" aria-label="Admin sections">
       <button type="button" class="sidebar__item" data-section="dashboard" aria-pressed="true">
-        <span class="sidebar__icon" style="--icon: url(/admin/dash/home.svg)"></span>Dashboard
+        <span class="sidebar__icon" style="--icon: url(/admin/dash/nav-home.svg)"></span>Dashboard
       </button>
       <button type="button" class="sidebar__item" data-section="orders" aria-pressed="false">
-        <span class="sidebar__icon" style="--icon: url(/admin/dash/orders.svg)"></span>Orders
+        <span class="sidebar__icon" style="--icon: url(/admin/dash/nav-orders.svg)"></span>Orders
+      </button>
+      <button type="button" class="sidebar__item" data-section="products" aria-pressed="false">
+        <span class="sidebar__icon" style="--icon: url(/admin/dash/nav-products.svg)"></span>Products
+      </button>
+      <button type="button" class="sidebar__item" data-section="shipping" aria-pressed="false">
+        <span class="sidebar__icon" style="--icon: url(/admin/dash/nav-shipping.svg)"></span>Shipping
+      </button>
+      <button type="button" class="sidebar__item" data-section="finance" aria-pressed="false">
+        <span class="sidebar__icon" style="--icon: url(/admin/dash/nav-finance.svg)"></span>Finance
+      </button>
+      <button type="button" class="sidebar__item" data-section="marketing" aria-pressed="false">
+        <span class="sidebar__icon" style="--icon: url(/admin/dash/nav-marketing.svg)"></span>Marketing
       </button>
       <button type="button" class="sidebar__item" data-section="analytics" aria-pressed="false">
-        <span class="sidebar__icon" style="--icon: url(/admin/dash/analytics.svg)"></span>Analytics
+        <span class="sidebar__icon" style="--icon: url(/admin/dash/nav-analytics.svg)"></span>Analytics
+      </button>
+      <button type="button" class="sidebar__item" data-section="customers" aria-pressed="false">
+        <span class="sidebar__icon" style="--icon: url(/admin/dash/nav-customers.svg)"></span>Customers
       </button>
       <button type="button" class="sidebar__item" data-section="settings" aria-pressed="false">
-        <span class="sidebar__icon" style="--icon: url(/admin/dash/settings.svg)"></span>Settings
+        <span class="sidebar__icon" style="--icon: url(/admin/dash/nav-settings.svg)"></span>Settings
       </button>
     </nav>
     <div class="sidebar__bottom">
@@ -128,20 +143,20 @@
       <h2 class="dash__label dash__label--tasks">Needs attention</h2>
       <div class="dash__tasks">
         <button type="button" class="task task--ship" data-task="ship">
-          <picture><source media="(max-width: 767px)" srcset="/admin/dash/m-ship.svg"><img src="/admin/dash/truck.svg" alt="" width="40" height="40"></picture>
+          <span class="task__tile" style="--icon: url(/admin/dash/t-ship.svg)"></span>
           <span><span class="task__label">To ship</span><span class="task__value" data-task-value="ship">–</span></span>
         </button>
-        <div class="task task--refund" title="Refund requests will appear here once the claim form is built">
-          <picture><source media="(max-width: 767px)" srcset="/admin/dash/m-refund.svg"><img src="/admin/dash/refund.svg" alt="" width="40" height="40"></picture>
-          <span><span class="task__label"><span class="d-only">Refund requests</span><span class="m-only">Refunds</span></span><span class="task__value">–</span></span>
-        </div>
-        <button type="button" class="task task--pending" data-task="pending">
-          <picture><source media="(max-width: 767px)" srcset="/admin/dash/m-box.svg"><img src="/admin/dash/box.svg" alt="" width="40" height="40"></picture>
-          <span><span class="task__label"><span class="d-only">Awaiting payment</span><span class="m-only">Unpaid</span></span><span class="task__value" data-task-value="pending">–</span></span>
+        <button type="button" class="task task--alert" data-task="refund">
+          <span class="task__tile" style="--icon: url(/admin/dash/t-refund.svg)"></span>
+          <span><span class="task__label"><span class="d-only">Refund requests</span><span class="m-only">Refunds</span></span><span class="task__value" data-task-value="refund">–</span></span>
+        </button>
+        <button type="button" class="task task--stock" data-task="stock">
+          <span class="task__tile" style="--icon: url(/admin/dash/t-stock.svg)"></span>
+          <span><span class="task__label">Low stock</span><span class="task__value" data-task-value="stock">–</span></span>
         </button>
         <button type="button" class="task task--alert" data-task="awb">
-          <img src="/admin/dash/printer.svg" alt="" width="40" height="40">
-          <span><span class="task__label">AWB not ready</span><span class="task__value" data-task-value="awb">–</span></span>
+          <span class="task__tile" style="--icon: url(/admin/dash/t-awb.svg)"></span>
+          <span><span class="task__label">AWB failed</span><span class="task__value" data-task-value="awb">–</span></span>
         </button>
       </div>
 
@@ -217,6 +232,192 @@
 
     <ul class="orders" data-orders></ul>
     </div>
+
+    <!-- Products: stock of each bottle and what every listing sold -->
+    <section class="page" data-page-section="products" aria-label="Products" hidden>
+      <div class="page__bar">
+        <div class="range-chips" role="group" aria-label="Period" data-period="products">
+          <button type="button" data-period-days="7" aria-pressed="false">7 days</button>
+          <button type="button" data-period-days="30" aria-pressed="true">30 days</button>
+          <button type="button" data-period-days="90" aria-pressed="false">90 days</button>
+        </div>
+      </div>
+      <div class="stat-row" data-products-stats></div>
+      <article class="panel">
+        <div class="panel__head">
+          <h2 class="panel__title">Stock</h2>
+          <p class="panel__hint">Enter what is on the shelf; every paid order after that is taken off automatically.</p>
+        </div>
+        <div class="table-scroll"><table class="grid-table">
+          <thead><tr><th scope="col">Item</th><th scope="col" class="num">In stock</th><th scope="col" class="num">Sold since count</th><th scope="col" class="num">Alert at</th><th scope="col">Status</th><th scope="col"></th></tr></thead>
+          <tbody data-stock></tbody>
+        </table></div>
+      </article>
+      <article class="panel">
+        <div class="panel__head">
+          <h2 class="panel__title">Listings</h2>
+          <p class="panel__hint">Prices come from the shop’s product list.</p>
+        </div>
+        <div class="table-scroll"><table class="grid-table">
+          <thead><tr><th scope="col">Product</th><th scope="col">Options and prices</th><th scope="col" class="num" data-period-label>Sold (30 days)</th><th scope="col" class="num">Sales</th><th scope="col" class="num">Sold all time</th><th scope="col"></th></tr></thead>
+          <tbody data-listings></tbody>
+        </table></div>
+      </article>
+    </section>
+
+    <!-- Shipping: what needs booking or picking up, failed bookings, recent shipments, courier costs -->
+    <section class="page" data-page-section="shipping" aria-label="Shipping" hidden>
+      <div class="page__bar">
+        <div class="range-chips" role="group" aria-label="Period" data-period="shipping">
+          <button type="button" data-period-days="7" aria-pressed="false">7 days</button>
+          <button type="button" data-period-days="30" aria-pressed="true">30 days</button>
+          <button type="button" data-period-days="90" aria-pressed="false">90 days</button>
+        </div>
+        <p class="page__credit" data-ship-credit></p>
+      </div>
+      <div class="stat-row" data-ship-stats></div>
+      <article class="panel" data-ship-failed-panel hidden>
+        <div class="panel__head"><h2 class="panel__title panel__title--alert">AWB failed</h2><button type="button" class="panel__link" data-open-orders="paid">Open To Ship</button></div>
+        <ul class="issue-list" data-ship-failed></ul>
+      </article>
+      <div class="page__grid">
+        <article class="panel">
+          <div class="panel__head"><h2 class="panel__title">Recent shipments</h2><button type="button" class="panel__link" data-open-orders="shipped">View all</button></div>
+          <div class="table-scroll"><table class="grid-table">
+            <thead><tr><th scope="col">Order</th><th scope="col">Customer</th><th scope="col">Courier</th><th scope="col">Tracking</th><th scope="col">Status</th></tr></thead>
+            <tbody data-shipments></tbody>
+          </table></div>
+        </article>
+        <div class="page__side">
+          <article class="panel">
+            <h2 class="panel__title">Postage</h2>
+            <dl class="facts" data-postage></dl>
+          </article>
+          <article class="panel">
+            <h2 class="panel__title">Couriers used</h2>
+            <ul class="top" data-couriers></ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Finance: money in and out by month, and refund requests -->
+    <section class="page" data-page-section="finance" aria-label="Finance" hidden>
+      <div class="page__bar">
+        <label class="range">
+          <span class="visually-hidden">Month</span>
+          <select data-finance-month></select>
+        </label>
+        <button type="button" class="button button--soft" data-finance-export>Export orders</button>
+      </div>
+      <div class="stat-row" data-finance-stats></div>
+      <div class="page__grid page__grid--even">
+        <article class="panel">
+          <h2 class="panel__title">Breakdown</h2>
+          <dl class="facts facts--money" data-finance-breakdown></dl>
+          <p class="panel__foot">CHIP’s own transaction fees are not included; see them in the CHIP portal.</p>
+        </article>
+        <article class="panel">
+          <h2 class="panel__title">Last 6 months</h2>
+          <div class="table-scroll"><table class="grid-table">
+            <thead><tr><th scope="col">Month</th><th scope="col" class="num">Orders</th><th scope="col" class="num">Collected</th><th scope="col" class="num">Couriers</th><th scope="col" class="num">Refunds</th><th scope="col" class="num">Net</th></tr></thead>
+            <tbody data-finance-months></tbody>
+          </table></div>
+        </article>
+      </div>
+      <article class="panel" data-refunds-panel>
+        <div class="panel__head">
+          <h2 class="panel__title">Refund requests</h2>
+          <button type="button" class="button button--soft" data-refund-new>New request</button>
+        </div>
+        <form class="refund-form" data-refund-form hidden>
+          <label><span>Order number</span><input name="orderId" placeholder="CP261209-H98Y" autocomplete="off" required></label>
+          <label><span>Amount (RM)</span><input name="amount" inputmode="decimal" placeholder="Full order"></label>
+          <label class="refund-form__wide"><span>Reason</span><input name="reason" placeholder="For example: bottle arrived broken" maxlength="300"></label>
+          <div class="refund-form__actions"><button type="submit" class="button button--primary">Save</button><button type="button" class="button" data-refund-cancel>Cancel</button></div>
+        </form>
+        <p class="panel__hint">Buyers ask on WhatsApp for now. Pay the money back in the CHIP portal, then mark the request Refunded.</p>
+        <div class="table-scroll"><table class="grid-table">
+          <thead><tr><th scope="col">Date</th><th scope="col">Order</th><th scope="col">Customer</th><th scope="col" class="num">Amount</th><th scope="col">Reason</th><th scope="col">Status</th></tr></thead>
+          <tbody data-refunds></tbody>
+        </table></div>
+      </article>
+    </section>
+
+    <!-- Marketing: vouchers, referral codes, traffic sources, share links, Meta Pixel -->
+    <section class="page" data-page-section="marketing" aria-label="Marketing" hidden>
+      <div class="page__bar">
+        <div class="range-chips" role="group" aria-label="Period" data-period="marketing">
+          <button type="button" data-period-days="7" aria-pressed="false">7 days</button>
+          <button type="button" data-period-days="30" aria-pressed="true">30 days</button>
+          <button type="button" data-period-days="90" aria-pressed="false">90 days</button>
+        </div>
+      </div>
+      <div class="page__grid page__grid--even">
+        <article class="panel">
+          <h2 class="panel__title">Voucher codes</h2>
+          <div class="table-scroll"><table class="grid-table">
+            <thead><tr><th scope="col">Code</th><th scope="col" class="num">Value</th><th scope="col" class="num">Used</th><th scope="col" class="num">Discount given</th><th scope="col" class="num">Sales</th></tr></thead>
+            <tbody data-vouchers></tbody>
+          </table></div>
+          <p class="panel__foot">Voucher codes are set in the shop’s product list; ask your developer to add or remove one.</p>
+        </article>
+        <article class="panel">
+          <h2 class="panel__title">Referral codes</h2>
+          <div class="table-scroll"><table class="grid-table">
+            <thead><tr><th scope="col">Code</th><th scope="col" class="num">Orders</th><th scope="col" class="num">Sales</th><th scope="col">Last used</th></tr></thead>
+            <tbody data-referrals></tbody>
+          </table></div>
+        </article>
+        <article class="panel">
+          <h2 class="panel__title">Where visitors come from</h2>
+          <ul class="bars" data-mk-sources></ul>
+        </article>
+        <article class="panel">
+          <h2 class="panel__title">Share link</h2>
+          <p class="panel__hint">Links made here show under their own name in “Where visitors come from”.</p>
+          <form class="share-link" data-share-link>
+            <label><span>Page</span><select name="page" data-share-page></select></label>
+            <label><span>Posted on</span><select name="source">
+              <option value="whatsapp">WhatsApp</option><option value="tiktok">TikTok</option><option value="instagram">Instagram</option><option value="facebook">Facebook</option><option value="threads">Threads</option><option value="email">Email</option>
+            </select></label>
+          </form>
+          <div class="share-link__out"><input readonly data-share-url aria-label="Link to share"><button type="button" class="button button--primary" data-share-copy>Copy</button></div>
+        </article>
+        <article class="panel">
+          <div class="panel__head"><h2 class="panel__title">Meta Pixel</h2><span class="pill" data-mk-pixel-pill>…</span></div>
+          <p class="panel__hint" data-mk-pixel></p>
+          <div class="panel__actions">
+            <a class="button button--soft" href="https://adsmanager.facebook.com/" target="_blank" rel="noopener">Ads Manager</a>
+            <a class="button button--soft" href="https://business.facebook.com/events_manager2" target="_blank" rel="noopener">Events Manager</a>
+            <button type="button" class="button button--soft" data-section-link="settings">Change pixel</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Customers: buyers grouped by phone number -->
+    <section class="page" data-page-section="customers" aria-label="Customers" hidden>
+      <div class="page__bar">
+        <label class="page__search"><span class="visually-hidden">Search customers</span><input type="search" placeholder="Search name, phone, email or state" data-customer-search></label>
+        <label class="range">
+          <span class="visually-hidden">Sort</span>
+          <select data-customer-sort>
+            <option value="last">Latest order</option>
+            <option value="spent">Top spend</option>
+            <option value="orders">Most orders</option>
+          </select>
+        </label>
+        <button type="button" class="button button--soft" data-customer-export>Export</button>
+      </div>
+      <div class="stat-row" data-customer-stats></div>
+      <article class="panel">
+        <div class="table-scroll"><table class="grid-table">
+          <thead><tr><th scope="col">Customer</th><th scope="col">Phone</th><th scope="col">State</th><th scope="col" class="num">Orders</th><th scope="col" class="num">Spent</th><th scope="col">Last order</th><th scope="col"></th></tr></thead>
+          <tbody data-customers></tbody>
+        </table></div>
+      </article>
+    </section>
 
     <!-- Settings: the payment and shipping services the shop is connected to -->
     <section class="settings" data-settings-section aria-label="Settings" hidden>
@@ -341,12 +542,17 @@
     <button type="button" class="tabbar__item" data-section="settings" aria-pressed="false"><span class="tabbar__icon" style="--icon: url(/admin/dash/settings.svg)"></span>Settings</button>
     <button type="button" class="tabbar__item" data-more aria-expanded="false"><span class="tabbar__icon tabbar__icon--more"></span>More</button>
     <div class="tabbar__menu" data-more-menu hidden>
-      <button type="button" data-more-logout>Log Out</button>
+      <button type="button" data-more-section="products">Products</button>
+      <button type="button" data-more-section="shipping">Shipping</button>
+      <button type="button" data-more-section="finance">Finance</button>
+      <button type="button" data-more-section="marketing">Marketing</button>
+      <button type="button" data-more-section="customers">Customers</button>
+      <button type="button" class="tabbar__logout" data-more-logout>Log Out</button>
     </div>
   </nav>
 
   <div class="tooltip" data-tooltip role="status" hidden></div>
 
-  <script src="admin.js?v=623d347b"></script>
+  <script src="admin.js?v=bdb548c1"></script>
 </body>
 </html>

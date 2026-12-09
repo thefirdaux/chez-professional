@@ -1237,7 +1237,12 @@
   var SECTIONS = {
     dashboard: { title: 'Dashboard', sub: '', load: loadDashboard },
     orders: { title: 'Sales Monitor', sub: 'Track your daily orders and fulfillment status.', load: load },
+    products: { title: 'Products', sub: 'Stock left and what each product sold.', load: function () { return loadProducts(); } },
+    shipping: { title: 'Shipping', sub: 'Couriers to book, parcels waiting for pickup and what postage cost.', load: function () { return loadShipping(); } },
+    finance: { title: 'Finance', sub: 'Money in and out each month, and refund requests.', load: function () { return loadFinance(); } },
+    marketing: { title: 'Marketing', sub: 'Voucher and referral codes, where visitors come from, share links.', load: function () { return loadMarketing(); } },
     analytics: { title: 'Analytics', sub: 'Visitors, sales and best-selling products.', load: loadStats },
+    customers: { title: 'Customers', sub: 'Everyone who has bought, grouped by phone number.', load: function () { return loadCustomers(); } },
     settings: { title: 'Settings', sub: 'The payment and shipping services the shop is connected to.', load: loadSettings }
   };
 
@@ -1253,6 +1258,7 @@
     ordersSection.hidden = name !== 'orders';
     analyticsSection.hidden = name !== 'analytics';
     settingsSection.hidden = name !== 'settings';
+    document.querySelectorAll('[data-page-section]').forEach(function (page) { page.hidden = page.dataset.pageSection !== name; });
     showMessage('');
     document.querySelector('[data-order-actions]').hidden = name !== 'orders';
     document.querySelector('[data-dash-actions]').hidden = name !== 'dashboard';
@@ -1689,6 +1695,7 @@
   }
 
   function dashStatus(order) {
+    if (order.status === 'paid' && order.shipped_at && /deliver/i.test(order.ep_status || '')) return ['Completed', 'pill--up'];
     if (order.status === 'paid') return order.shipped_at ? ['Shipped', 'pill--ship'] : ['To ship', 'pill--wait'];
     return order.status === 'pending' ? ['Awaiting payment', 'pill--muted'] : ['Failed', 'pill--down'];
   }
@@ -1696,10 +1703,9 @@
   // The four task cards, the bell and the Recent orders table; returns the orders still to ship
   function renderOrdersPart(list) {
     var toShip = list.filter(isToShip);
-    var pending = list.filter(function (o) { return o.status === 'pending'; });
-    var awb = toShip.filter(function (o) { return o.ep_order_no && !o.ep_awb_link && !o.ep_awb; });
+    // AWB failed: EasyParcel refused the booking, or it was booked but no AWB came back
+    var awb = toShip.filter(function (o) { return o.ep_order_no ? !o.ep_awb_link && !o.ep_awb : Boolean(o.ep_error); });
     document.querySelector('[data-task-value="ship"]').textContent = toShip.length;
-    document.querySelector('[data-task-value="pending"]').textContent = pending.length;
     document.querySelector('[data-task-value="awb"]').textContent = awb.length;
     document.querySelector('[data-task="awb"]').classList.toggle('is-zero', !awb.length);
     document.querySelectorAll('[data-bell-dot]').forEach(function (dot) { dot.hidden = !toShip.length; });
@@ -1759,7 +1765,7 @@
       var unbooked = toShip.filter(function (o) { return !o.ep_order_no; }).length;
       if (!data.easyparcel.configured) { setApp('easyparcel', 'Shipping', 'Not set up', false); return; }
       shipApi({ action: 'status' }).then(function (status) {
-        var sub = 'Shipping · ' + (unbooked ? unbooked + ' to book' : 'nothing to book') + (status.balance != null ? ' · credit ' + rm(status.balance) : '');
+        var sub = 'Shipping · ' + (unbooked ? unbooked + ' AWB pending' : 'no AWB pending') + (status.balance != null ? ' · credit ' + rm(status.balance) : '');
         setApp('easyparcel', sub, status.connected ? 'Connected' : 'Not connected', Boolean(status.connected));
       }, function () { setApp('easyparcel', 'Shipping', 'Error', false); });
     }, function () {});
@@ -1767,11 +1773,22 @@
     document.querySelector('[data-dash-sync]').textContent = 'Last sync ' + ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);
   }
 
+  // A task card's number; red when something needs doing
+  function setTask(name, value, title) {
+    var card = document.querySelector('[data-task="' + name + '"]');
+    card.querySelector('[data-task-value]').textContent = value == null ? '\u2013' : value;
+    card.classList.toggle('is-zero', !value);
+    card.title = title || '';
+  }
+
   function loadDashboard() {
     dashboardSection.classList.add('is-loading');
     Promise.all([
       request('/api/admin/orders?status=all', 'GET'),
-      request('/api/admin/stats?days=' + dash.days, 'GET')
+      request('/api/admin/stats?days=' + dash.days, 'GET'),
+      // Counts for the Refund requests and Low stock cards; the dashboard still shows if these fail
+      request('/api/admin/refunds', 'GET').catch(function () { return null; }),
+      request('/api/admin/products?days=30', 'GET').catch(function () { return null; })
     ]).then(function (res) {
       showApp();
       dashboardSection.classList.remove('is-loading');
@@ -1781,6 +1798,9 @@
       document.querySelector('[data-sales-days]').textContent = dash.stats.range === 'month' ? 'this month' : dash.stats.days + ' days';
       document.querySelector('[data-dash-date]').textContent = todayText();
       var toShip = renderOrdersPart(dash.orders);
+      setTask('refund', res[2] ? res[2].open : null);
+      var counted = res[3] && res[3].stock.some(function (item) { return item.left != null; });
+      setTask('stock', counted ? res[3].lowStock : null, counted ? null : 'Enter your stock on the Products page');
       renderKpis(dash.stats);
       drawSalesChart(dash.stats);
       renderTop(dash.stats);
@@ -1823,8 +1843,9 @@
 
   function openOrders(name) { setView(name); showSection('orders'); }
   document.querySelector('[data-task="ship"]').addEventListener('click', function () { openOrders('paid'); });
-  document.querySelector('[data-task="pending"]').addEventListener('click', function () { openOrders('pending'); });
-  document.querySelector('[data-task="awb"]').addEventListener('click', function () { openOrders('paid'); });
+  document.querySelector('[data-task="refund"]').addEventListener('click', function () { showSection('finance'); });
+  document.querySelector('[data-task="stock"]').addEventListener('click', function () { showSection('products'); });
+  document.querySelector('[data-task="awb"]').addEventListener('click', function () { showSection('shipping'); });
   document.querySelectorAll('[data-bell]').forEach(function (bell) {
     bell.addEventListener('click', function () { openOrders('paid'); });
   });
@@ -1843,11 +1864,613 @@
   document.addEventListener('click', function (event) {
     if (!moreMenu.hidden && !moreMenu.contains(event.target)) setMore(false);
   });
+  document.querySelectorAll('[data-more-section]').forEach(function (b) {
+    b.addEventListener('click', function () { setMore(false); showSection(b.dataset.moreSection); });
+  });
   document.querySelector('[data-more-logout]').addEventListener('click', function () {
     setMore(false);
     logoutButton.click();
   });
   document.querySelector('[data-view-all]').addEventListener('click', function () { openOrders('all'); });
+
+  /* ---------- Products, Shipping, Finance, Marketing, Customers (sidebar of Figma 13:3) ---------- */
+  var pageDays = { products: 30, shipping: 30, marketing: 30 };
+  var SITE_URL = 'https://www.chezprofessional.com';
+  // The shop's pages, for the share link maker (same list as functions/_lib/catalog.js)
+  var SHARE_PAGES = [
+    ['/', 'Home (Keratin Spray page)'], ['/shop', 'Shop'],
+    ['/shop/keratin-spray', 'Leave In Keratin Spray'], ['/shop/keratin-shampoo', 'Keratin Treatment Shampoo'],
+    ['/shop/keratin-mask', 'Keratin Treatment Mask'], ['/shop/hair-tonic', 'Root Booster Hair Tonic'],
+    ['/shop/aqua-base', 'Aqua Base Styling Hydration'], ['/shop/combo-keratin', '[Combo 1] Keratin Treatment Set'],
+    ['/shop/combo-scalp', '[Combo 2] Scalp Treatment Set'], ['/shop/combo-full', '[Combo 3] 4 Routine Treatment Set']
+  ];
+
+  function pageSection(name) { return document.querySelector('[data-page-section="' + name + '"]'); }
+
+  function loadPage(name, url, draw) {
+    var section = pageSection(name);
+    section.classList.add('is-loading');
+    return request(url, 'GET').then(function (data) {
+      showApp();
+      section.classList.remove('is-loading');
+      draw(data);
+      return data;
+    }, function (error) {
+      section.classList.remove('is-loading');
+      handleError(error);
+    });
+  }
+
+  // Small number cards along the top of a page: [label, value, extra (text or node), tone]
+  function statCards(box, rows) {
+    box.textContent = '';
+    rows.forEach(function (r) {
+      var card = el('article', 'stat' + (r[3] ? ' stat--' + r[3] : ''));
+      card.appendChild(el('p', 'stat__label', r[0]));
+      card.appendChild(el('p', 'stat__value', r[1]));
+      if (r[2]) card.appendChild(typeof r[2] === 'string' ? el('p', 'stat__sub', r[2]) : r[2]);
+      box.appendChild(card);
+    });
+  }
+
+  function cell(tr, content, className) {
+    var td = el('td', className);
+    if (content instanceof Node) td.appendChild(content);
+    else td.textContent = content == null ? '' : content;
+    tr.appendChild(td);
+    return td;
+  }
+
+  function emptyRow(body, columns, text) {
+    var tr = el('tr');
+    var td = cell(tr, text, 'grid-table__empty');
+    td.colSpan = columns;
+    body.appendChild(tr);
+  }
+
+  function pill(text, tone) { return el('span', 'pill pill--' + tone, text); }
+
+  // A day in Malaysian time, e.g. "9 Dec 2026"
+  function dayText(iso) {
+    if (!iso) return '–';
+    var d = new Date(new Date(iso).getTime() + 8 * 3600 * 1000);
+    return d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
+  }
+
+  function monthText(key) {
+    return MONTHS[Number(key.slice(5, 7)) - 1] + ' ' + key.slice(0, 4);
+  }
+
+  function downloadCsv(rows, filename) {
+    var csv = '﻿' + rows.map(function (row) { return row.map(csvCell).join(','); }).join('\r\n');
+    var link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(function () { URL.revokeObjectURL(link.href); }, 1000);
+  }
+
+  function thumb(src) {
+    var img = el('img', 'thumb');
+    img.src = src;
+    img.alt = '';
+    img.width = 40;
+    img.height = 40;
+    img.loading = 'lazy';
+    return img;
+  }
+
+  function nameCell(image, title, sub) {
+    var box = el('div', 'name-cell');
+    if (image) box.appendChild(thumb(image));
+    var text = el('div');
+    text.appendChild(el('p', 'name-cell__title', title));
+    if (sub) text.appendChild(el('p', 'name-cell__sub', sub));
+    box.appendChild(text);
+    return box;
+  }
+
+  // Opens the Orders page filtered to one order or customer
+  function openOrdersFor(query, tab) {
+    searchInput.value = query;
+    openOrders(tab || 'all');
+  }
+
+  // 7 / 30 / 90 day buttons at the top of Products, Shipping and Marketing
+  document.querySelectorAll('[data-period]').forEach(function (group) {
+    var name = group.dataset.period;
+    group.querySelectorAll('[data-period-days]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        pageDays[name] = Number(button.dataset.periodDays);
+        group.querySelectorAll('[data-period-days]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === button)); });
+        SECTIONS[name].load();
+      });
+    });
+  });
+
+  /* --- Products --- */
+  var STOCK_STATUS = { ok: ['In stock', 'up'], low: ['Low stock', 'wait'], out: ['Out of stock', 'down'], untracked: ['Not counted', 'muted'] };
+
+  function stockForm(item, row) {
+    var next = row.nextElementSibling;
+    if (next && next.classList.contains('stock-edit')) { next.remove(); return; }
+    var tr = el('tr', 'stock-edit');
+    var td = el('td');
+    td.colSpan = 6;
+    var form = el('form', 'stock-form');
+    form.innerHTML = '<label><span>Bottles on the shelf now</span><input name="count" inputmode="numeric" required></label>' +
+      '<label><span>Alert when this many are left</span><input name="low" inputmode="numeric"></label>' +
+      '<div class="stock-form__actions"><button type="submit" class="button button--primary">Save</button><button type="button" class="button" data-cancel>Cancel</button></div>';
+    form.elements.count.value = item.left == null ? '' : Math.max(0, item.left);
+    form.elements.low.value = item.low;
+    form.querySelector('[data-cancel]').addEventListener('click', function () { tr.remove(); });
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var save = form.querySelector('[type="submit"]');
+      save.disabled = true;
+      request('/api/admin/products', 'POST', {
+        action: 'stock', key: item.key,
+        count: Number(form.elements.count.value.trim()),
+        low: form.elements.low.value.trim() === '' ? '' : Number(form.elements.low.value.trim())
+      }).then(function () {
+        showMessage(item.name + ': stock saved.');
+        loadProducts();
+      }, function (error) {
+        save.disabled = false;
+        handleError(error);
+      });
+    });
+    td.appendChild(form);
+    tr.appendChild(td);
+    row.after(tr);
+    form.elements.count.focus();
+  }
+
+  function drawProducts(data) {
+    var unitsSold = data.products.reduce(function (s, p) { return s + p.qty; }, 0);
+    var sales = data.products.reduce(function (s, p) { return s + p.sales; }, 0);
+    var counted = data.stock.filter(function (s) { return s.left != null; }).length;
+    statCards(document.querySelector('[data-products-stats]'), [
+      ['Listings', String(data.products.length), 'Products in the shop'],
+      ['Units sold', unitsSold.toLocaleString('en-MY'), 'Last ' + data.days + ' days'],
+      ['Sales', rm(sales), 'Last ' + data.days + ' days'],
+      ['Low stock', counted ? String(data.lowStock) : '–', counted ? data.outOfStock + ' out of stock' : 'Enter your stock below', data.lowStock ? 'alert' : null]
+    ]);
+    document.querySelector('[data-period-label]').textContent = 'Sold (' + data.days + ' days)';
+
+    var stockBody = document.querySelector('[data-stock]');
+    stockBody.textContent = '';
+    data.stock.forEach(function (item) {
+      var tr = el('tr');
+      cell(tr, nameCell(item.image, item.name, item.size));
+      cell(tr, item.left == null ? '–' : item.left.toLocaleString('en-MY'), 'num grid-table__strong');
+      cell(tr, item.left == null ? '–' : item.soldSince.toLocaleString('en-MY'), 'num');
+      cell(tr, String(item.low), 'num');
+      var st = STOCK_STATUS[item.status];
+      var statusCell = cell(tr, pill(st[0], st[1]));
+      if (item.countedAt) statusCell.appendChild(el('p', 'grid-table__note', 'Counted ' + dayText(item.countedAt)));
+      var edit = el('button', 'panel__link', item.left == null ? 'Enter stock' : 'Update');
+      edit.type = 'button';
+      edit.addEventListener('click', function () { stockForm(item, tr); });
+      cell(tr, edit, 'grid-table__action');
+      stockBody.appendChild(tr);
+    });
+
+    var listBody = document.querySelector('[data-listings]');
+    listBody.textContent = '';
+    data.products.forEach(function (p) {
+      var tr = el('tr');
+      cell(tr, nameCell(p.image, p.name, 'From ' + rm(p.priceFrom)));
+      var options = el('div', 'option-list');
+      p.options.forEach(function (o) {
+        var label = o.size.split(' x ')[1] || o.size;
+        options.appendChild(el('span', 'option-list__item', (p.options.length > 1 ? label + ' · ' : '') + rm(o.price)));
+      });
+      cell(tr, options);
+      cell(tr, p.qty.toLocaleString('en-MY'), 'num grid-table__strong');
+      cell(tr, rm(p.sales), 'num');
+      cell(tr, p.qtyAll.toLocaleString('en-MY'), 'num');
+      var view = el('a', 'panel__link', 'View');
+      view.href = '/shop/' + p.slug;
+      view.target = '_blank';
+      view.rel = 'noopener';
+      cell(tr, view, 'grid-table__action');
+      listBody.appendChild(tr);
+    });
+  }
+
+  function loadProducts() { return loadPage('products', '/api/admin/products?days=' + pageDays.products, drawProducts); }
+
+  /* --- Shipping --- */
+  function shipmentStatus(s) {
+    if (s.shipped_at && /deliver/i.test(s.tracking || '')) return ['Completed', 'up'];
+    if (s.shipped_at) return ['Shipped', 'ship'];
+    if (s.booked) return ['Waiting pickup', 'wait'];
+    return ['To book', 'muted'];
+  }
+
+  function drawShipping(data) {
+    var c = data.counts;
+    statCards(document.querySelector('[data-ship-stats]'), [
+      ['To book', String(c.toBook), 'Paid, courier not booked yet'],
+      ['Waiting pickup', String(c.toPickUp), 'Booked, not marked shipped'],
+      ['AWB failed', String(c.failed), c.failed ? 'Needs a look, see below' : 'All bookings went through', c.failed ? 'alert' : null],
+      ['Shipped', String(c.shipped), 'Last ' + data.days + ' days']
+    ]);
+
+    var panel = document.querySelector('[data-ship-failed-panel]');
+    var failed = document.querySelector('[data-ship-failed]');
+    failed.textContent = '';
+    panel.hidden = !data.failed.length;
+    data.failed.forEach(function (s) {
+      var li = el('li', 'issue-list__row');
+      var text = el('div');
+      text.appendChild(el('p', 'issue-list__title', s.id + ' · ' + s.name));
+      text.appendChild(el('p', 'issue-list__sub', s.error));
+      li.appendChild(text);
+      var open = el('button', 'button button--soft', 'Open order');
+      open.type = 'button';
+      open.addEventListener('click', function () { openOrdersFor(s.id, 'paid'); });
+      li.appendChild(open);
+      failed.appendChild(li);
+    });
+
+    var body = document.querySelector('[data-shipments]');
+    body.textContent = '';
+    if (!data.shipments.length) emptyRow(body, 5, 'No shipments in this period yet.');
+    data.shipments.forEach(function (s) {
+      var tr = el('tr');
+      cell(tr, s.id, 'grid-table__strong');
+      cell(tr, nameCell(null, s.name, [s.state, s.country && s.country !== 'MY' ? s.country : ''].filter(Boolean).join(', ')));
+      cell(tr, s.courier || '–');
+      var track = s.awb || '–';
+      if (s.awb && s.tracking_url) {
+        track = el('a', 'panel__link', s.awb);
+        track.href = s.tracking_url;
+        track.target = '_blank';
+        track.rel = 'noopener';
+      }
+      cell(tr, track);
+      var st = shipmentStatus(s);
+      var statusCell = cell(tr, pill(st[0], st[1]));
+      if (s.tracking) { statusCell.title = s.tracking; }
+      body.appendChild(tr);
+    });
+
+    var p = data.postage;
+    var facts = document.querySelector('[data-postage]');
+    facts.textContent = '';
+    var diff = p.charged - p.cost;
+    [['Parcels booked', String(p.parcels)], ['Postage paid by buyers', rm(p.charged)], ['Paid to EasyParcel', rm(p.cost)],
+      [diff >= 0 ? 'Postage left over' : 'Postage short', rm(Math.abs(diff))]].forEach(function (row, i) {
+      facts.appendChild(el('dt', i === 3 ? 'facts__total' : null, row[0]));
+      facts.appendChild(el('dd', i === 3 ? 'facts__total' + (diff < 0 ? ' facts__neg' : '') : null, row[1]));
+    });
+
+    var couriers = document.querySelector('[data-couriers]');
+    couriers.textContent = '';
+    if (!data.couriers.length) couriers.appendChild(el('li', 'top__empty', 'No couriers booked in this period yet.'));
+    data.couriers.forEach(function (c) {
+      var li = el('li', 'top__row');
+      var text = el('div', 'top__text');
+      text.appendChild(el('p', 'top__name', c.name));
+      text.appendChild(el('p', 'top__sub', plural(c.parcels, 'parcel') + ' · average ' + rm(Math.round(c.cost / c.parcels))));
+      li.appendChild(text);
+      li.appendChild(el('p', 'top__amount', rm(c.cost)));
+      couriers.appendChild(li);
+    });
+  }
+
+  function loadShipping() {
+    var credit = document.querySelector('[data-ship-credit]');
+    credit.textContent = '';
+    if (easyparcel.enabled) {
+      shipApi({ action: 'status' }).then(function (status) {
+        credit.textContent = status.connected ? 'EasyParcel credit: ' + (status.balance != null ? rm(status.balance) : '–') : 'EasyParcel is not connected';
+      }, function () {});
+    }
+    return loadPage('shipping', '/api/admin/shipments?days=' + pageDays.shipping, drawShipping);
+  }
+
+  /* --- Finance --- */
+  var finance = { month: '', data: null };
+  var monthSelect = document.querySelector('[data-finance-month]');
+
+  function drawFinance(data) {
+    finance.data = data;
+    finance.month = data.month;
+    if (monthSelect.options.length !== data.months.length) {
+      monthSelect.textContent = '';
+      data.months.forEach(function (key) {
+        var option = el('option', null, key === data.thisMonth ? 'This month (' + monthText(key) + ')' : monthText(key));
+        option.value = key;
+        monthSelect.appendChild(option);
+      });
+    }
+    monthSelect.value = data.month;
+    var t = data.current;
+    var p = data.previous;
+    statCards(document.querySelector('[data-finance-stats]'), [
+      ['Collected', rm(t.collected), changePill(change(t.collected, p.collected))],
+      ['Orders', String(t.orders), changePill(change(t.orders, p.orders))],
+      ['Paid to couriers', rm(t.courier), plural(t.parcels, 'parcel')],
+      ['Net', rm(t.net), 'After couriers and refunds', t.net < 0 ? 'alert' : null]
+    ]);
+
+    var dl = document.querySelector('[data-finance-breakdown]');
+    dl.textContent = '';
+    [
+      ['Products sold', rm(t.products)],
+      ['Voucher discounts', '− ' + rm(t.discounts)],
+      ['Postage paid by buyers', rm(t.postage)],
+      ['Payment fees paid by buyers', rm(t.fees)],
+      ['Total collected', rm(t.collected), 'total'],
+      ['Paid to EasyParcel', '− ' + rm(t.courier)],
+      ['Refunds paid back', '− ' + rm(t.refunded)],
+      ['Net', rm(t.net), 'total']
+    ].forEach(function (row) {
+      dl.appendChild(el('dt', row[2] ? 'facts__total' : null, row[0]));
+      dl.appendChild(el('dd', row[2] ? 'facts__total' : null, row[1]));
+    });
+
+    var body = document.querySelector('[data-finance-months]');
+    body.textContent = '';
+    data.history.forEach(function (m) {
+      var tr = el('tr');
+      if (m.month === data.month) tr.className = 'is-current';
+      cell(tr, monthText(m.month), 'grid-table__strong');
+      cell(tr, String(m.orders), 'num');
+      cell(tr, rm(m.collected), 'num');
+      cell(tr, rm(m.courier), 'num');
+      cell(tr, rm(m.refunded), 'num');
+      cell(tr, rm(m.net), 'num grid-table__strong');
+      tr.addEventListener('click', function () { loadFinance(m.month); });
+      body.appendChild(tr);
+    });
+  }
+
+  var REFUND_STATUS = { open: ['New', 'wait'], approved: ['Approved', 'ship'], refunded: ['Refunded', 'up'], rejected: ['Rejected', 'muted'] };
+
+  function drawRefunds(data) {
+    var body = document.querySelector('[data-refunds]');
+    body.textContent = '';
+    if (!data.refunds.length) emptyRow(body, 6, 'No refund requests yet.');
+    data.refunds.forEach(function (r) {
+      var tr = el('tr');
+      cell(tr, dayText(r.created_at));
+      var link = el('button', 'panel__link', r.order_id);
+      link.type = 'button';
+      link.addEventListener('click', function () { openOrdersFor(r.order_id); });
+      cell(tr, link);
+      cell(tr, r.name || '–');
+      cell(tr, rm(r.amount), 'num grid-table__strong');
+      cell(tr, r.reason || '–', 'grid-table__wrap');
+      var select = el('select', 'status-select status-select--' + r.status);
+      Object.keys(REFUND_STATUS).forEach(function (key) {
+        var option = el('option', null, REFUND_STATUS[key][0]);
+        option.value = key;
+        select.appendChild(option);
+      });
+      select.value = r.status;
+      select.setAttribute('aria-label', 'Status of the refund for ' + r.order_id);
+      select.addEventListener('change', function () {
+        select.disabled = true;
+        request('/api/admin/refunds', 'POST', { action: 'status', id: r.id, status: select.value }).then(function (res) {
+          drawRefunds(res);
+          if (select.value === 'refunded' || r.status === 'refunded') loadFinance(finance.month);
+        }, function (error) { select.disabled = false; select.value = r.status; handleError(error); });
+      });
+      cell(tr, select);
+      body.appendChild(tr);
+    });
+  }
+
+  function loadRefunds() {
+    return request('/api/admin/refunds', 'GET').then(drawRefunds, handleError);
+  }
+
+  function loadFinance(month) {
+    if (typeof month === 'string') finance.month = month;
+    loadRefunds();
+    return loadPage('finance', '/api/admin/finance' + (finance.month ? '?month=' + finance.month : ''), drawFinance);
+  }
+
+  monthSelect.addEventListener('change', function () { loadFinance(monthSelect.value); });
+
+  var refundForm = document.querySelector('[data-refund-form]');
+  document.querySelector('[data-refund-new]').addEventListener('click', function () {
+    refundForm.hidden = !refundForm.hidden;
+    if (!refundForm.hidden) refundForm.elements.orderId.focus();
+  });
+  document.querySelector('[data-refund-cancel]').addEventListener('click', function () {
+    refundForm.reset();
+    refundForm.hidden = true;
+  });
+  refundForm.addEventListener('submit', function (event) {
+    event.preventDefault();
+    var amount = refundForm.elements.amount.value.replace(/[^\d.]/g, '');
+    var save = refundForm.querySelector('[type="submit"]');
+    save.disabled = true;
+    request('/api/admin/refunds', 'POST', {
+      action: 'add',
+      orderId: refundForm.elements.orderId.value.trim(),
+      amount: amount ? Math.round(Number(amount) * 100) : '',
+      reason: refundForm.elements.reason.value
+    }).then(function (res) {
+      save.disabled = false;
+      refundForm.reset();
+      refundForm.hidden = true;
+      drawRefunds(res);
+      showMessage('Refund request saved.');
+    }, function (error) {
+      save.disabled = false;
+      handleError(error);
+    });
+  });
+
+  // The month's paid orders as a spreadsheet, for the accountant
+  document.querySelector('[data-finance-export]').addEventListener('click', function () {
+    var key = finance.month;
+    request('/api/admin/orders?status=all', 'GET').then(function (res) {
+      var rows = [['Order', 'Paid', 'Name', 'Products (RM)', 'Discount (RM)', 'Postage (RM)', 'Fee (RM)', 'Total (RM)', 'Courier cost (RM)', 'Courier']];
+      res.orders.forEach(function (o) {
+        if (o.status !== 'paid' || o.is_test || !o.paid_at) return;
+        var d = new Date(new Date(o.paid_at).getTime() + 8 * 3600 * 1000).toISOString();
+        if (d.slice(0, 7) !== key) return;
+        rows.push([o.id, d.slice(0, 10), o.name, ringgit(o.subtotal), ringgit(o.discount || 0), ringgit(o.shipping), ringgit(o.fee), ringgit(o.total),
+          o.ep_price == null ? '' : ringgit(o.ep_price), o.ep_courier || '']);
+      });
+      downloadCsv(rows, 'chez-finance-' + key + '.csv');
+    }, handleError);
+  });
+
+  /* --- Marketing --- */
+  var sharePage = document.querySelector('[data-share-page]');
+  var shareForm = document.querySelector('[data-share-link]');
+  var shareUrl = document.querySelector('[data-share-url]');
+  SHARE_PAGES.forEach(function (page) {
+    var option = el('option', null, page[1]);
+    option.value = page[0];
+    sharePage.appendChild(option);
+  });
+  function updateShareLink() {
+    shareUrl.value = SITE_URL + shareForm.elements.page.value + '?utm_source=' + shareForm.elements.source.value;
+  }
+  shareForm.addEventListener('change', updateShareLink);
+  updateShareLink();
+  document.querySelector('[data-share-copy]').addEventListener('click', function () {
+    var button = this;
+    function done() { button.textContent = 'Copied'; setTimeout(function () { button.textContent = 'Copy'; }, 1500); }
+    if (navigator.clipboard) navigator.clipboard.writeText(shareUrl.value).then(done, function () { shareUrl.select(); });
+    else { shareUrl.select(); document.execCommand('copy'); done(); }
+  });
+
+  function drawMarketing(data) {
+    var vBody = document.querySelector('[data-vouchers]');
+    vBody.textContent = '';
+    if (!data.vouchers.length) emptyRow(vBody, 5, 'No voucher codes.');
+    data.vouchers.forEach(function (v) {
+      var tr = el('tr');
+      var code = el('div', 'name-cell');
+      code.appendChild(el('span', 'code-tag', v.code));
+      if (!v.active) code.appendChild(pill('Ended', 'muted'));
+      cell(tr, code);
+      cell(tr, v.value == null ? '–' : rm(v.value) + ' off', 'num');
+      cell(tr, String(v.orders), 'num grid-table__strong');
+      cell(tr, rm(v.discount), 'num');
+      cell(tr, rm(v.sales), 'num');
+      vBody.appendChild(tr);
+    });
+
+    var rBody = document.querySelector('[data-referrals]');
+    rBody.textContent = '';
+    if (!data.referrals.length) emptyRow(rBody, 4, 'No referral codes used in this period.');
+    data.referrals.forEach(function (r) {
+      var tr = el('tr');
+      cell(tr, el('span', 'code-tag', r.code));
+      cell(tr, String(r.orders), 'num grid-table__strong');
+      cell(tr, rm(r.sales), 'num');
+      cell(tr, dayText(r.last));
+      rBody.appendChild(tr);
+    });
+
+    barList(document.querySelector('[data-mk-sources]'), data.sources.map(function (s) { return { name: s.name, count: s.visitors }; }), 'No visitors in this period yet.');
+
+    var pixel = data.meta && data.meta.pixelId;
+    var pixelPill = document.querySelector('[data-mk-pixel-pill]');
+    pixelPill.textContent = pixel ? 'Connected' : 'Not set';
+    pixelPill.className = 'pill ' + (pixel ? 'pill--up' : 'pill--down');
+    document.querySelector('[data-mk-pixel]').textContent = pixel
+      ? 'Pixel ' + pixel + ' is on every page: page views, product views, add to cart, checkout and purchases are sent to Meta.'
+      : 'No pixel ID yet, so Facebook and Instagram ads cannot see sales. Add it on the Settings page.';
+  }
+
+  function loadMarketing() { return loadPage('marketing', '/api/admin/marketing?days=' + pageDays.marketing, drawMarketing); }
+
+  /* --- Customers --- */
+  var customers = { list: [] };
+  var customerSearch = document.querySelector('[data-customer-search]');
+  var customerSort = document.querySelector('[data-customer-sort]');
+
+  function shownCustomers() {
+    var words = customerSearch.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    var list = customers.list.filter(function (c) {
+      var text = [c.name, c.phone, c.email, c.city, c.state].join(' ').toLowerCase();
+      return words.every(function (w) { return text.indexOf(w) !== -1; });
+    });
+    var by = customerSort.value;
+    return list.slice().sort(function (a, b) {
+      if (by === 'spent') return b.spent - a.spent;
+      if (by === 'orders') return b.orders - a.orders || b.spent - a.spent;
+      return a.last < b.last ? 1 : -1;
+    });
+  }
+
+  function drawCustomerRows() {
+    var body = document.querySelector('[data-customers]');
+    body.textContent = '';
+    var list = shownCustomers();
+    if (!list.length) emptyRow(body, 7, customers.list.length ? 'No customers match your search.' : 'No paid orders yet.');
+    list.slice(0, 300).forEach(function (c) {
+      var tr = el('tr');
+      var who = nameCell(null, c.name, c.email || '');
+      if (c.orders > 1) who.appendChild(pill('Repeat', 'ship'));
+      cell(tr, who);
+      cell(tr, c.phone || '–');
+      cell(tr, [c.city, c.state].filter(Boolean).join(', ') || '–');
+      cell(tr, String(c.orders), 'num grid-table__strong');
+      cell(tr, rm(c.spent), 'num');
+      cell(tr, dayText(c.last));
+      var actions = el('div', 'row-actions');
+      if (c.whatsapp) {
+        var wa = el('a', 'panel__link', 'WhatsApp');
+        wa.href = 'https://wa.me/' + c.whatsapp;
+        wa.target = '_blank';
+        wa.rel = 'noopener';
+        actions.appendChild(wa);
+      }
+      var view = el('button', 'panel__link', 'Orders');
+      view.type = 'button';
+      view.addEventListener('click', function () { openOrdersFor(c.phone || c.email || c.lastOrder); });
+      actions.appendChild(view);
+      cell(tr, actions, 'grid-table__action');
+      body.appendChild(tr);
+    });
+  }
+
+  function drawCustomers(data) {
+    customers.list = data.customers;
+    var s = data.summary;
+    statCards(document.querySelector('[data-customer-stats]'), [
+      ['Customers', s.customers.toLocaleString('en-MY'), 'Bought at least once'],
+      ['Repeat customers', s.repeat.toLocaleString('en-MY'), s.customers ? percent(s.repeat / s.customers) + ' came back' : ''],
+      ['New this month', s.newThisMonth.toLocaleString('en-MY'), 'First order this month'],
+      ['Average spend', rm(s.averageSpend), 'Per customer, all time']
+    ]);
+    drawCustomerRows();
+  }
+
+  customerSearch.addEventListener('input', drawCustomerRows);
+  customerSort.addEventListener('change', drawCustomerRows);
+  document.querySelector('[data-customer-export]').addEventListener('click', function () {
+    var rows = [['Name', 'Phone', 'Email', 'City', 'State', 'Orders', 'Spent (RM)', 'First order', 'Last order']];
+    shownCustomers().forEach(function (c) {
+      rows.push([c.name, c.phone, c.email || '', c.city || '', c.state || '', c.orders, ringgit(c.spent), dayText(c.first), dayText(c.last)]);
+    });
+    downloadCsv(rows, 'chez-customers-' + new Date().toISOString().slice(0, 10) + '.csv');
+  });
+
+  function loadCustomers() { return loadPage('customers', '/api/admin/customers', drawCustomers); }
+
+  // Buttons that jump to another page
+  document.querySelectorAll('[data-open-orders]').forEach(function (b) {
+    b.addEventListener('click', function () { searchInput.value = ''; openOrders(b.dataset.openOrders); });
+  });
+  document.querySelectorAll('[data-section-link]').forEach(function (b) {
+    b.addEventListener('click', function () { showSection(b.dataset.sectionLink); });
+  });
 
   // Coming back from the EasyParcel sign-in
   var connectParams = new URLSearchParams(window.location.search);

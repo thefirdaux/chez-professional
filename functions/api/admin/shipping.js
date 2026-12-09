@@ -77,10 +77,14 @@ async function handle(env, body) {
       shipment = await easyparcel.book(env, order, { serviceId: body.serviceId, weight, box: easyparcel.parcelBox(JSON.parse(order.items)), collectDate });
     } catch (error) {
       // EasyParcel refused it, so nothing was booked and it can be tried again straight away
-      if (error instanceof easyparcel.EasyParcelError) await env.DB.prepare('UPDATE orders SET ep_lock = NULL WHERE id = ?').bind(order.id).run();
+      // and the reason is kept for the dashboard's "AWB failed" card
+      if (error instanceof easyparcel.EasyParcelError) {
+        const reason = error instanceof easyparcel.NotConnectedError ? null : String(error.message || 'Booking failed').slice(0, 300);
+        await env.DB.prepare('UPDATE orders SET ep_lock = NULL, ep_error = COALESCE(?, ep_error) WHERE id = ?').bind(reason, order.id).run();
+      }
       throw error;
     }
-    await env.DB.prepare('UPDATE orders SET ep_order_no = ?, ep_courier = ?, ep_price = ?, ep_paid_at = ?, ep_lock = NULL WHERE id = ?')
+    await env.DB.prepare('UPDATE orders SET ep_order_no = ?, ep_courier = ?, ep_price = ?, ep_paid_at = ?, ep_lock = NULL, ep_error = NULL WHERE id = ?')
       .bind(shipment.shipmentNo || 'booked', shipment.courier, shipment.price, new Date().toISOString(), order.id)
       .run();
     await saveShipment(env, order.id, shipment);
