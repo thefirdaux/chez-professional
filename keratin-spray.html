@@ -69,13 +69,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=e2c09043">
+  <link rel="stylesheet" href="styles.css?v=136d3dd7">
   <link rel="stylesheet" href="live.css?v=e0abc6ae">
 </head>
 <body>
   <div class="page page--home">
-    <!-- Header (Figma 232:284): logo on the left; Harga pill and the shop icon on the right.
-         The shop icon goes to the Kedai Rasmi page (/shop).
+    <!-- Header (Figma 232:284): logo on the left; Harga pill, the shop icon and Kongsi on the right.
+         The shop icon goes to the Kedai Rasmi page (/shop); Kongsi shares this page (script.js).
          The cart opens from the bag bar at the bottom of the screen. -->
     <header class="site-header site-header--home">
       <a class="site-header__logo" href="#top" aria-label="Laman utama Chez Professional">
@@ -86,6 +86,9 @@
         <a class="site-header__shop" href="/shop" aria-label="Kedai rasmi" title="Kedai rasmi">
           <img src="assets/home/icon-shop.svg?v=a5dab7ae" alt="" width="24" height="24">
         </a>
+        <button class="site-header__shop site-header__share" type="button" data-share-page aria-label="Kongsi" title="Kongsi">
+          <img src="assets/home/icon-share.svg" alt="" width="24" height="24">
+        </button>
       </div>
     </header>
 
@@ -1080,7 +1083,7 @@
   <script src="assets/pixel.js?v=80a0e52f" defer></script>
   <script type="module" src="products.js?v=8d6fb085"></script>
   <script type="module" src="cart.js?v=3a3c5ffa"></script>
-  <script type="module" src="script.js?v=3f861109"></script>
+  <script type="module" src="script.js?v=586ea43b"></script>
   <script type="module" src="live.js?v=2e60ef6e"></script>
   <script src="assets/track.js?v=8b8cd4fc" defer></script>
 </body>

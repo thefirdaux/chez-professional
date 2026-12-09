@@ -272,6 +272,19 @@ var linkedSection = (function () {
     }, 2000);
   }
 
+  /* --- Kongsi (header): the phone's share sheet, or copy the link --- */
+  var sharePage = document.querySelector('[data-share-page]');
+  if (sharePage) {
+    sharePage.addEventListener('click', function () {
+      var data = { title: 'Leave In Keratin Spray | Chez Professional', text: 'Rawat rambut di rumah macam di salon.', url: location.origin + location.pathname };
+      if (navigator.share) {
+        navigator.share(data).catch(function () { /* closed by the visitor */ });
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(data.url).then(function () { showToast('Pautan disalin'); });
+      }
+    });
+  }
+
   /* --- Product sheet --- */
   var productDialog = document.getElementById('product-sheet');
   var productSheet = bottomSheet(productDialog);

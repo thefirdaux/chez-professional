@@ -3399,7 +3399,7 @@ main > .lp-perks, main > .lp-struggle, main > .lp-cost, main > .lp-instant, main
   .lp-faq__item[open] p { animation: none; }
 }
 
-/* ---------- Header (Figma 232:284): logo left, Harga pill + shop icon right ---------- */
+/* ---------- Header (Figma 232:284): logo left, Harga pill + shop icon + Kongsi right ---------- */
 .site-header--home::before { background: rgba(255, 255, 255, 0.1); }
 .site-header--home .site-header__logo { top: 50%; left: 16px; transform: translateY(-50%); }
 .site-header--home .site-header__logo img { display: block; width: 81px; height: 38px; object-fit: contain; }
@@ -3413,6 +3413,7 @@ main > .lp-perks, main > .lp-struggle, main > .lp-cost, main > .lp-instant, main
 .site-header__shop img { display: block; width: 24px; height: 24px; }
 .site-header__shop[href] { cursor: pointer; }
 .site-header__shop:focus-visible { outline: 2px solid #0071e3; outline-offset: 4px; border-radius: 4px; }
+.site-header__share { padding: 0; border: 0; background: none; cursor: pointer; }
 
 /* ---------- Scroll reveal, like apple.com (script.js adds the classes; nothing hides without it) ---------- */
 .has-reveal .reveal,
