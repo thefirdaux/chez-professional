@@ -528,10 +528,13 @@ var linkedSection = (function () {
   // that box has its own Checkout button; above it (sections 1–11) and below it (sections 13, 14)
   // the bar shows. Checked on every scroll, so a fast fling or a jump to #cara-order /
   // #soalan-lazim always lands in the right state.
+  // It also waits until the visitor has scrolled past the hero's Beli Sekarang button, so it never covers it.
+  var heroBuy = document.querySelector('.lp-hero__buy');
   if (bagbar && summary) {
     var placeBagbar = function () {
       var box = summary.getBoundingClientRect();
-      bagbar.classList.toggle('is-away', box.top < window.innerHeight && box.bottom > 0);
+      var beforeBuy = heroBuy && heroBuy.getBoundingClientRect().bottom > 0;
+      bagbar.classList.toggle('is-away', beforeBuy || (box.top < window.innerHeight && box.bottom > 0));
     };
     window.addEventListener('scroll', placeBagbar, { passive: true });
     window.addEventListener('resize', placeBagbar);

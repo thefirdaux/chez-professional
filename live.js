@@ -256,7 +256,7 @@
     var full = myLikes % METER_FULL === 0;
     restart(meterHeart, full ? 'is-full' : 'is-bump');
   }
-  // While the viewer sends likes the love bar takes the place of the '4.8 · 12.0k sold' line,
+  // While the viewer sends likes the love bar takes the place of the '4.8 · 3k+ sold' line,
   // and the line comes back 2.5 seconds after the last like lands
   var meterTimer = null;
   function showMeter() {
