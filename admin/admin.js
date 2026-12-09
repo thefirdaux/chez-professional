@@ -142,7 +142,10 @@
   var filterTest = document.querySelector('[data-filter-test]');
   var detailBox = document.querySelector('[data-order-detail]');
 
-  function courierOf(order) { return order.ep_courier || order.ship_courier || ''; }
+  // "J&T Express (Malaysia) Sdn. Bhd." → "J&T Express"
+  function courierOf(order) {
+    return (order.ep_courier || order.ship_courier || '').replace(/\s*\([^)]*\)/g, '').replace(/\s*\b(Sdn\.?\s*Bhd\.?|Berhad|Bhd\.?)\s*$/i, '').trim();
+  }
   function isDelivered(order) { return Boolean(order.shipped_at) && /deliver/i.test(order.ep_status || ''); }
   function awbFailed(order) { return isToShip(order) && (order.ep_order_no ? !order.ep_awb_link && !order.ep_awb : Boolean(order.ep_error)); }
 
