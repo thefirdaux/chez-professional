@@ -5,10 +5,12 @@
   'use strict';
 
   var CSS = '' +
-    '.chs{position:fixed;inset:0 0 auto;z-index:2147483000;width:100%;max-width:none;height:100%;height:100lvh;max-height:none;margin:0;padding:0;border:0;background:none;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;font-family:"Inter",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}' +
+    '.chs{position:fixed;inset:0;z-index:2147483000;width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0;border:0;background:none;overflow:visible;display:flex;align-items:flex-end;justify-content:center;font-family:"Inter",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}' +
     '.chs:not([open]){display:none}.chs::backdrop{background:transparent}' +
-    '.chs__shade{position:absolute;inset:0;background:rgba(0,0,0,.4);opacity:0;transition:opacity .25s ease}' +
-    '.chs__panel{position:relative;width:100%;max-width:480px;padding:20px 0 calc(20px + env(safe-area-inset-bottom));padding-bottom:calc(20px + env(safe-area-inset-bottom) + 100lvh - 100dvh);border-radius:28px 28px 0 0;background:#fff;color:#000;transform:translateY(100%);transition:transform .3s cubic-bezier(.32,.72,0,1)}' +
+    '.chs__shade{position:absolute;inset:0 0 -300px;background:rgba(0,0,0,.4);opacity:0;transition:opacity .25s ease}' +
+    '.chs__panel{position:relative;width:100%;max-width:480px;padding:20px 0 calc(20px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;background:#fff;color:#000;transform:translateY(calc(100% + 320px));transition:transform .35s cubic-bezier(.32,.72,0,1)}' +
+    // iPhone Safari keeps fixed things above its floating bar: the white and the shade carry on underneath it
+    '.chs__panel::after{content:"";position:absolute;left:0;right:0;top:100%;height:300px;background:#fff}' +
     '.chs.is-open .chs__shade{opacity:1}.chs.is-open .chs__panel{transform:none}' +
     '.chs__head{position:relative;display:flex;align-items:center;justify-content:center;height:40px;padding:0 20px}' +
     '.chs__title{margin:0;font-size:20px;line-height:24px;font-weight:700;letter-spacing:-.3px}' +
