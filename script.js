@@ -560,10 +560,8 @@ var linkedSection = (function () {
       if (window.innerWidth > 767) return;
       var screenH = Math.min(probe.offsetHeight, window.innerHeight);
       var buyBottom = heroBuy.getBoundingClientRect().bottom + window.scrollY;
-      // iPhone Safari's floating address bar sits over the bottom of the page: keep the button above it
-      var ua = navigator.userAgent;
-      var iosSafari = /iP(hone|od)/.test(ua) && !/Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Line\/|CriOS|FxiOS/.test(ua) && !navigator.standalone;
-      var over = buyBottom + (iosSafari ? 64 : 12) - screenH; // room under the button
+      // 12px under the button: on iPhone 13 Pro Safari that leaves about 28px above the floating address bar
+      var over = buyBottom + 12 - screenH;
       if (over > 0) {
         var h = Math.max(180, 411 - over);
         heroImg.style.height = h + 'px';
