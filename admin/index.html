@@ -4,33 +4,46 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
-  <title>Orders — Chez Professional Admin</title>
+  <title>Seller Center — Chez Professional</title>
   <link rel="icon" href="/favicon.ico?v=4249fffb" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=cb1b552d">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=1056d844">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=9d50453a">
-  <link rel="stylesheet" href="admin.css?v=06adc60e">
+  <link rel="stylesheet" href="admin.css?v=d387cea7">
 </head>
 <body>
-  <!-- Sidebar (Figma "Sidebar" 414:110, in the shop's beige); a bar across the top on phones -->
+  <!-- Sidebar (Figma 375:2060 "HF Desktop - Dashboard"): a bar across the top on phones -->
   <aside class="sidebar" data-sections hidden>
     <div class="sidebar__brand">
-      <img src="/assets/logo-756.png" alt="" width="68" height="32">
-      <p>Chez Professional</p>
+      <span class="sidebar__logo"><img src="/assets/favicon-192.png?v=1056d844" alt="" width="36" height="36"></span>
+      <div>
+        <p class="sidebar__name">Chez Professional</p>
+        <p class="sidebar__tag">Seller Center</p>
+      </div>
     </div>
     <nav class="sidebar__nav" aria-label="Admin sections">
-      <button type="button" class="sidebar__item" data-section="orders" aria-pressed="true">
-        <span class="sidebar__icon" style="--icon: url(/admin/icon-orders.svg)"></span>Orders
+      <button type="button" class="sidebar__item" data-section="dashboard" aria-pressed="true">
+        <span class="sidebar__icon" style="--icon: url(/admin/dash/home.svg)"></span>Dashboard
+      </button>
+      <button type="button" class="sidebar__item" data-section="orders" aria-pressed="false">
+        <span class="sidebar__icon" style="--icon: url(/admin/dash/orders.svg)"></span>Orders
       </button>
       <button type="button" class="sidebar__item" data-section="analytics" aria-pressed="false">
-        <span class="sidebar__icon" style="--icon: url(/admin/icon-analytics.svg)"></span>Analytics
+        <span class="sidebar__icon" style="--icon: url(/admin/dash/analytics.svg)"></span>Analytics
+      </button>
+      <button type="button" class="sidebar__item" data-section="settings" aria-pressed="false">
+        <span class="sidebar__icon" style="--icon: url(/admin/dash/settings.svg)"></span>Settings
       </button>
     </nav>
     <div class="sidebar__bottom">
-      <button type="button" class="sidebar__item" data-section="settings" aria-pressed="false">
-        <span class="sidebar__icon" style="--icon: url(/admin/icon-settings.svg)"></span>Settings
-      </button>
-      <button type="button" class="sidebar__item" data-logout hidden>
+      <div class="account">
+        <span class="account__avatar" aria-hidden="true">CH</span>
+        <div>
+          <p class="account__name">Chez Hamdan</p>
+          <p class="account__role">Store owner</p>
+        </div>
+      </div>
+      <button type="button" class="sidebar__item sidebar__logout" data-logout hidden>
         <span class="sidebar__icon" style="--icon: url(/admin/icon-log-out.svg)"></span>Log Out
       </button>
     </div>
@@ -62,24 +75,105 @@
   </section>
 
   <div data-app hidden>
-    <!-- Page header (Figma "Main-Content" › Header) -->
+    <!-- Top bar: search orders from any page, bell = orders still to ship -->
+    <div class="topbar">
+      <label class="topbar__search">
+        <span class="topbar__search-icon" aria-hidden="true"></span>
+        <input type="search" placeholder="Search orders, customers, products" aria-label="Search orders" data-search>
+      </label>
+      <button type="button" class="topbar__bell" data-bell aria-label="Orders to ship">
+        <span class="topbar__bell-icon" aria-hidden="true"></span>
+        <span class="topbar__dot" data-bell-dot hidden></span>
+      </button>
+      <span class="topbar__avatar" aria-hidden="true">CH</span>
+    </div>
+
     <header class="page-head">
       <div>
         <h1 class="page-head__title" data-page-title>Sales Monitor</h1>
         <p class="page-head__sub" data-page-sub>Track your daily orders and fulfillment status.</p>
       </div>
-      <div class="page-head__actions" data-order-actions>
-        <label class="search">
-          <img src="/admin/icon-search.svg" alt="" width="16" height="16">
-          <input type="search" placeholder="Search orders..." aria-label="Search orders" data-search>
+      <div class="page-head__actions" data-dash-actions>
+        <button type="button" class="button button--soft" data-dash-export>Export</button>
+        <label class="range">
+          <span class="visually-hidden">Date range</span>
+          <select data-dash-days>
+            <option value="7">Last 7 days</option>
+            <option value="30">Last 30 days</option>
+            <option value="90">Last 90 days</option>
+          </select>
         </label>
+      </div>
+      <div class="page-head__actions" data-order-actions hidden>
         <button type="button" class="button" data-export>
           <img src="/admin/icon-download.svg" alt="" width="16" height="16">Export
         </button>
       </div>
     </header>
 
-    <div data-orders-section>
+    <!-- Dashboard (Figma 375:2060): today's work, sales for the chosen range, services, recent orders -->
+    <section class="dash" data-dashboard-section aria-label="Dashboard">
+      <div class="dash__tasks">
+        <button type="button" class="task" data-task="ship">
+          <img src="/admin/dash/truck.svg" alt="" width="40" height="40">
+          <span><span class="task__label">To ship</span><span class="task__value" data-task-value="ship">–</span></span>
+        </button>
+        <div class="task" title="Refund requests will appear here once the claim form is built">
+          <img src="/admin/dash/refund.svg" alt="" width="40" height="40">
+          <span><span class="task__label">Refund requests</span><span class="task__value">–</span></span>
+        </div>
+        <button type="button" class="task" data-task="pending">
+          <img src="/admin/dash/box.svg" alt="" width="40" height="40">
+          <span><span class="task__label">Awaiting payment</span><span class="task__value" data-task-value="pending">–</span></span>
+        </button>
+        <button type="button" class="task task--alert" data-task="awb">
+          <img src="/admin/dash/printer.svg" alt="" width="40" height="40">
+          <span><span class="task__label">AWB not ready</span><span class="task__value" data-task-value="awb">–</span></span>
+        </button>
+      </div>
+
+      <div class="dash__kpis" data-dash-kpis></div>
+
+      <div class="dash__grid">
+        <article class="panel panel--sales">
+          <div class="panel__head">
+            <h2 class="panel__title">Sales overview</h2>
+            <p class="legend"><span class="legend__dot legend__dot--rev"></span>Revenue<span class="legend__dot legend__dot--ord"></span>Orders</p>
+          </div>
+          <div class="sales-chart" data-sales-chart></div>
+        </article>
+
+        <article class="panel panel--apps">
+          <h2 class="panel__title">Integrations</h2>
+          <ul class="apps">
+            <li class="app" data-app-row="chip"><img src="/admin/dash/chip.png" alt="" width="40" height="40"><div><p class="app__name">Chip</p><p class="app__sub" data-app-sub>Payments</p></div><span class="pill" data-app-pill>…</span></li>
+            <li class="app" data-app-row="easyparcel"><img src="/admin/dash/easyparcel.png" alt="" width="40" height="40"><div><p class="app__name">EasyParcel</p><p class="app__sub" data-app-sub>Shipping</p></div><span class="pill" data-app-pill>…</span></li>
+            <li class="app" data-app-row="meta"><img src="/admin/dash/meta.png" alt="" width="40" height="40"><div><p class="app__name">Meta Pixel</p><p class="app__sub" data-app-sub>Tracking</p></div><span class="pill" data-app-pill>…</span></li>
+          </ul>
+          <p class="panel__foot" data-dash-sync></p>
+        </article>
+
+        <article class="panel panel--recent">
+          <div class="panel__head">
+            <h2 class="panel__title">Recent orders</h2>
+            <button type="button" class="panel__link" data-view-all>View all</button>
+          </div>
+          <div class="recent__scroll">
+            <table class="recent">
+              <thead><tr><th scope="col">Order</th><th scope="col">Customer</th><th scope="col">Amount</th><th scope="col">Status</th></tr></thead>
+              <tbody data-recent></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="panel panel--top">
+          <h2 class="panel__title">Top products</h2>
+          <ul class="top" data-top></ul>
+        </article>
+      </div>
+    </section>
+
+    <div data-orders-section hidden>
     <nav class="tabs" aria-label="Order views">
       <button type="button" data-view="paid" aria-pressed="true">To Ship</button>
       <button type="button" data-view="shipped" aria-pressed="false">Shipped</button>
@@ -221,6 +315,6 @@
 
   <div class="tooltip" data-tooltip role="status" hidden></div>
 
-  <script src="admin.js?v=f404174a"></script>
+  <script src="admin.js?v=d09a8e9f"></script>
 </body>
 </html>

@@ -255,7 +255,11 @@
     renderBulk();
   }
 
-  searchInput.addEventListener('input', render);
+  // The search box is in the top bar on every page: typing jumps to All orders
+  searchInput.addEventListener('input', function () {
+    if (currentSection !== 'orders') { setView('all'); showSection('orders'); }
+    else render();
+  });
 
   /* --- Export the orders shown as a spreadsheet (CSV) --- */
   function ringgit(sen) {
@@ -1176,12 +1180,16 @@
     }, handleError);
   }
 
+  function setView(name) {
+    view = name;
+    document.querySelectorAll('[data-view]').forEach(function (t) {
+      t.setAttribute('aria-pressed', String(t.dataset.view === name));
+    });
+  }
+
   document.querySelectorAll('[data-view]').forEach(function (tab) {
     tab.addEventListener('click', function () {
-      view = tab.dataset.view;
-      document.querySelectorAll('[data-view]').forEach(function (t) {
-        t.setAttribute('aria-pressed', String(t === tab));
-      });
+      setView(tab.dataset.view);
       load();
     });
   });
@@ -1199,7 +1207,7 @@
       password: loginForm.elements.password.value
     }).then(function () {
       button.disabled = false;
-      load();
+      showSection('dashboard');
     }, function (error) {
       button.disabled = false;
       loginForm.elements.password.value = '';
@@ -1223,7 +1231,11 @@
   var statsDays = 30;
   var lastStats = null;
 
+  var dashboardSection = document.querySelector('[data-dashboard-section]');
+  var currentSection = 'dashboard';
+
   var SECTIONS = {
+    dashboard: { title: 'Dashboard', sub: '', load: loadDashboard },
     orders: { title: 'Sales Monitor', sub: 'Track your daily orders and fulfillment status.', load: load },
     analytics: { title: 'Analytics', sub: 'Visitors, sales and best-selling products.', load: loadStats },
     settings: { title: 'Settings', sub: 'The payment and shipping services the shop is connected to.', load: loadSettings }
@@ -1234,13 +1246,16 @@
     document.querySelectorAll('[data-section]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(b.dataset.section === name));
     });
+    currentSection = name;
+    dashboardSection.hidden = name !== 'dashboard';
     ordersSection.hidden = name !== 'orders';
     analyticsSection.hidden = name !== 'analytics';
     settingsSection.hidden = name !== 'settings';
     showMessage('');
     document.querySelector('[data-order-actions]').hidden = name !== 'orders';
+    document.querySelector('[data-dash-actions]').hidden = name !== 'dashboard';
     document.querySelector('[data-page-title]').textContent = section.title;
-    document.querySelector('[data-page-sub]').textContent = section.sub;
+    document.querySelector('[data-page-sub]').textContent = name === 'dashboard' ? todayText() + ' \u00b7 Overview of your store' : section.sub;
     section.load();
   }
 
@@ -1499,14 +1514,265 @@
   var resizeTimer;
   window.addEventListener('resize', function () {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(function () { if (lastStats && !analyticsSection.hidden) renderStats(lastStats); }, 150);
+    resizeTimer = setTimeout(function () {
+      if (lastStats && !analyticsSection.hidden) renderStats(lastStats);
+      if (dash.stats && !dashboardSection.hidden) drawSalesChart(dash.stats); }, 150);
   });
+
+  /* --- Dashboard (Figma 375:2060) --- */
+  var dash = { days: 7, stats: null, orders: [] };
+  var DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  var DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+  function todayText() {
+    var d = new Date(Date.now() + 8 * 3600 * 1000); // Malaysian date
+    return DAY_NAMES[d.getUTCDay()] + ', ' + d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
+  }
+
+  // Product photo for a dashboard row (the same pictures as the shop)
+  function productImage(id) {
+    if (/^(spray|shampoo|mask|tonic)-[123]$/.test(id || '')) return '/assets/home/live/' + id + '.jpg';
+    if (/^aqua-/.test(id || '')) return '/assets/shop/aqua.jpg';
+    var sets = { 'keratin-set': 'set-keratin', 'scalp-set': 'set-scalp', 'full-set': 'set-full' };
+    return sets[id] ? '/assets/shop/' + sets[id] + '.jpg' : '/assets/favicon-192.png';
+  }
+
+  // Change against the period before: null when there was nothing before (shown as "New")
+  function change(now, before) {
+    if (!before) return now ? null : 0;
+    return (now - before) / before;
+  }
+
+  function changePill(value) {
+    var pill = el('span', 'pill');
+    if (value == null) { pill.textContent = 'New'; pill.classList.add('pill--up'); return pill; }
+    var pct = Math.round(value * 1000) / 10;
+    pill.textContent = (pct > 0 ? '+' : '') + pct + '%';
+    pill.classList.add(pct < 0 ? 'pill--down' : 'pill--up');
+    return pill;
+  }
+
+  function sparkline(values, color) {
+    var w = 100, h = 40;
+    var max = Math.max.apply(null, values), min = Math.min.apply(null, values);
+    var span = max - min || 1;
+    var pts = values.map(function (v, i) {
+      var px = values.length > 1 ? i * w / (values.length - 1) : w / 2;
+      return px.toFixed(1) + ',' + (h - 4 - (v - min) / span * (h - 8)).toFixed(1);
+    }).join(' ');
+    var box = svg('svg', { viewBox: '0 0 ' + w + ' ' + h, width: w, height: h, class: 'kpi2__spark', 'aria-hidden': 'true' });
+    box.appendChild(svg('polyline', { points: pts, fill: 'none', stroke: color, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+    return box;
+  }
+
+  function renderKpis(data) {
+    var box = document.querySelector('[data-dash-kpis]');
+    box.textContent = '';
+    var t = data.totals;
+    var p = data.previous || { visitors: 0, orders: 0, sales: 0 };
+    var prevAov = p.orders ? p.sales / p.orders : 0;
+    var prevConv = p.visitors ? p.orders / p.visitors : 0;
+    var rows = [
+      ['Revenue', 'RM ' + Math.round(t.sales / 100).toLocaleString('en-MY'), change(t.sales, p.sales), data.daily.map(function (d) { return d.sales; })],
+      ['Orders', t.orders.toLocaleString('en-MY'), change(t.orders, p.orders), data.daily.map(function (d) { return d.orders; })],
+      ['Avg. order value', rm(t.averageOrder), change(t.averageOrder, prevAov), data.daily.map(function (d) { return d.orders ? d.sales / d.orders : 0; })],
+      ['Conversion rate', percent(t.conversion), change(t.conversion, prevConv), data.daily.map(function (d) { return d.visitors ? d.orders / d.visitors : 0; })]
+    ];
+    rows.forEach(function (row) {
+      var card = el('article', 'kpi2');
+      var text = el('div', 'kpi2__text');
+      text.appendChild(el('p', 'kpi2__label', row[0]));
+      text.appendChild(el('p', 'kpi2__value', row[1]));
+      text.appendChild(changePill(row[2]));
+      card.appendChild(text);
+      card.appendChild(sparkline(row[3], row[2] != null && row[2] < 0 ? '#6b7280' : '#fe2c55'));
+      card.title = 'Compared with the ' + data.days + ' days before';
+      box.appendChild(card);
+    });
+  }
+
+  // Revenue as a pink area, orders as a grey line (each on its own scale)
+  function drawSalesChart(data) {
+    var box = document.querySelector('[data-sales-chart]');
+    box.textContent = '';
+    var days = data.daily;
+    var w = Math.max(280, box.clientWidth || 700), h = 190, top = 8, bottom = 28;
+    var plotH = h - top - bottom;
+    var maxSales = Math.max.apply(null, days.map(function (d) { return d.sales; })) || 1;
+    var maxOrders = Math.max.apply(null, days.map(function (d) { return d.orders; })) || 1;
+    var step = days.length > 1 ? w / (days.length - 1) : w;
+    function x(i) { return days.length > 1 ? i * step : w / 2; }
+    function y(v, max) { return top + plotH - v / max * plotH * 0.9; }
+    var chart = svg('svg', { viewBox: '0 0 ' + w + ' ' + h, width: w, height: h, role: 'img', 'aria-label': 'Revenue and orders per day' });
+    for (var g = 0; g < 4; g++) chart.appendChild(svg('line', { x1: 0, x2: w, y1: top + g * plotH / 3, y2: top + g * plotH / 3, class: 'sales-chart__grid' }));
+    var line = days.map(function (d, i) { return x(i).toFixed(1) + ',' + y(d.sales, maxSales).toFixed(1); });
+    chart.appendChild(svg('polygon', { points: x(0).toFixed(1) + ',' + (top + plotH) + ' ' + line.join(' ') + ' ' + x(days.length - 1).toFixed(1) + ',' + (top + plotH), class: 'sales-chart__area' }));
+    chart.appendChild(svg('polyline', { points: days.map(function (d, i) { return x(i).toFixed(1) + ',' + y(d.orders, maxOrders).toFixed(1); }).join(' '), class: 'sales-chart__orders' }));
+    chart.appendChild(svg('polyline', { points: line.join(' '), class: 'sales-chart__rev' }));
+    // Day names under the chart (dates when the range is longer than a week)
+    var every = Math.ceil(days.length / 7);
+    days.forEach(function (d, i) {
+      var last = i === days.length - 1;
+      if (!last && (i % every || days.length - 1 - i < every)) return;
+      var parts = d.day.split('-');
+      var label = days.length <= 7 ? DAY_SHORT[new Date(Date.UTC(+parts[0], parts[1] - 1, +parts[2])).getUTCDay()] : shortDate(d.day);
+      var t = svg('text', { x: x(i), y: h - 6, 'text-anchor': i === 0 ? 'start' : last ? 'end' : 'middle', class: 'sales-chart__day' });
+      t.textContent = label;
+      chart.appendChild(t);
+    });
+    // Hover a day to see its numbers
+    days.forEach(function (d, i) {
+      var hit = svg('rect', { x: Math.max(0, x(i) - step / 2), y: 0, width: step, height: h - bottom, fill: 'transparent' });
+      hit.addEventListener('mousemove', function (event) {
+        showTooltip(event, shortDate(d.day), [[rm(d.sales), 'revenue'], [String(d.orders), d.orders === 1 ? 'order' : 'orders']]);
+      });
+      hit.addEventListener('mouseleave', hideTooltip);
+      chart.appendChild(hit);
+    });
+    box.appendChild(chart);
+  }
+
+  function renderTop(data) {
+    var list = document.querySelector('[data-top]');
+    list.textContent = '';
+    var rows = data.products.slice(0, 3);
+    if (!rows.length) { list.appendChild(el('li', 'top__empty', 'No sales in this period yet.')); return; }
+    rows.forEach(function (p) {
+      var li = el('li', 'top__row');
+      var img = el('img');
+      img.src = productImage(p.id);
+      img.alt = '';
+      img.width = 40;
+      img.height = 40;
+      img.loading = 'lazy';
+      li.appendChild(img);
+      var text = el('div', 'top__text');
+      text.appendChild(el('p', 'top__name', p.name));
+      text.appendChild(el('p', 'top__sub', p.qty + ' sold'));
+      li.title = p.name + (p.size ? ' (' + p.size + ')' : '');
+      li.appendChild(text);
+      li.appendChild(el('p', 'top__amount', rm(p.sales)));
+      list.appendChild(li);
+    });
+  }
+
+  function dashStatus(order) {
+    if (order.status === 'paid') return order.shipped_at ? ['Shipped', 'pill--ship'] : ['To ship', 'pill--wait'];
+    return order.status === 'pending' ? ['Awaiting payment', 'pill--muted'] : ['Failed', 'pill--down'];
+  }
+
+  // The four task cards, the bell and the Recent orders table; returns the orders still to ship
+  function renderOrdersPart(list) {
+    var toShip = list.filter(isToShip);
+    var pending = list.filter(function (o) { return o.status === 'pending'; });
+    var awb = toShip.filter(function (o) { return o.ep_order_no && !o.ep_awb_link && !o.ep_awb; });
+    document.querySelector('[data-task-value="ship"]').textContent = toShip.length;
+    document.querySelector('[data-task-value="pending"]').textContent = pending.length;
+    document.querySelector('[data-task-value="awb"]').textContent = awb.length;
+    document.querySelector('[data-task="awb"]').classList.toggle('is-zero', !awb.length);
+    document.querySelector('[data-bell-dot]').hidden = !toShip.length;
+
+    var body = document.querySelector('[data-recent]');
+    body.textContent = '';
+    var recent = list.filter(function (o) { return o.status === 'paid'; }).slice(0, 3);
+    if (!recent.length) {
+      var empty = el('tr');
+      var cell = el('td', 'recent__empty', 'No paid orders yet.');
+      cell.colSpan = 4;
+      empty.appendChild(cell);
+      body.appendChild(empty);
+    }
+    recent.forEach(function (order) {
+      var tr = el('tr');
+      tr.appendChild(el('td', 'recent__id', order.id));
+      tr.appendChild(el('td', null, order.name));
+      tr.appendChild(el('td', null, rm(order.total)));
+      var st = dashStatus(order);
+      var td = el('td');
+      td.appendChild(el('span', 'pill ' + st[1], st[0]));
+      tr.appendChild(td);
+      body.appendChild(tr);
+    });
+    return toShip;
+  }
+
+  function setApp(name, sub, pillText, ok) {
+    var row = document.querySelector('[data-app-row="' + name + '"]');
+    row.querySelector('[data-app-sub]').textContent = sub;
+    var pill = row.querySelector('[data-app-pill]');
+    pill.textContent = pillText;
+    pill.className = 'pill ' + (ok ? 'pill--up' : ok === false ? 'pill--down' : 'pill--muted');
+  }
+
+  function loadApps(toShip) {
+    request('/api/admin/settings', 'GET').then(function (data) {
+      setApp('chip', 'Payments · ' + (data.chip.testMode ? 'test mode' : 'live'), data.chip.testMode ? 'Test mode' : 'Connected', !data.chip.testMode);
+      var meta = data.meta || {};
+      setApp('meta', meta.pixelId ? 'Tracking · pixel ' + meta.pixelId : 'Tracking · no pixel ID', meta.pixelId ? 'Connected' : 'Not set', Boolean(meta.pixelId));
+      var unbooked = toShip.filter(function (o) { return !o.ep_order_no; }).length;
+      if (!data.easyparcel.configured) { setApp('easyparcel', 'Shipping', 'Not set up', false); return; }
+      shipApi({ action: 'status' }).then(function (status) {
+        var sub = 'Shipping · ' + (unbooked ? unbooked + ' to book' : 'nothing to book') + (status.balance != null ? ' · credit ' + rm(status.balance) : '');
+        setApp('easyparcel', sub, status.connected ? 'Connected' : 'Not connected', Boolean(status.connected));
+      }, function () { setApp('easyparcel', 'Shipping', 'Error', false); });
+    }, function () {});
+    var now = new Date();
+    document.querySelector('[data-dash-sync]').textContent = 'Last sync ' + ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);
+  }
+
+  function loadDashboard() {
+    dashboardSection.classList.add('is-loading');
+    Promise.all([
+      request('/api/admin/orders?status=all', 'GET'),
+      request('/api/admin/stats?days=' + dash.days, 'GET')
+    ]).then(function (res) {
+      showApp();
+      dashboardSection.classList.remove('is-loading');
+      easyparcel = res[0].easyparcel || easyparcel;
+      dash.orders = res[0].orders;
+      dash.stats = res[1];
+      var toShip = renderOrdersPart(dash.orders);
+      renderKpis(dash.stats);
+      drawSalesChart(dash.stats);
+      renderTop(dash.stats);
+      loadApps(toShip);
+    }, function (error) {
+      dashboardSection.classList.remove('is-loading');
+      handleError(error);
+    });
+  }
+
+  document.querySelector('[data-dash-days]').addEventListener('change', function (event) {
+    dash.days = Number(event.target.value);
+    loadDashboard();
+  });
+
+  // Export: the chosen range's daily numbers as a spreadsheet (CSV)
+  document.querySelector('[data-dash-export]').addEventListener('click', function () {
+    if (!dash.stats) return;
+    var lines = [['Day', 'Visitors', 'Page views', 'Orders', 'Sales (RM)'].join(',')];
+    dash.stats.daily.forEach(function (d) { lines.push([d.day, d.visitors, d.views, d.orders, (d.sales / 100).toFixed(2)].join(',')); });
+    var link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
+    link.download = 'chez-dashboard-' + dash.stats.since + '-' + dash.days + 'd.csv';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(function () { URL.revokeObjectURL(link.href); }, 1000);
+  });
+
+  function openOrders(name) { setView(name); showSection('orders'); }
+  document.querySelector('[data-task="ship"]').addEventListener('click', function () { openOrders('paid'); });
+  document.querySelector('[data-task="pending"]').addEventListener('click', function () { openOrders('pending'); });
+  document.querySelector('[data-task="awb"]').addEventListener('click', function () { openOrders('paid'); });
+  document.querySelector('[data-bell]').addEventListener('click', function () { openOrders('paid'); });
+  document.querySelector('[data-view-all]').addEventListener('click', function () { openOrders('all'); });
 
   // Coming back from the EasyParcel sign-in
   var connectParams = new URLSearchParams(window.location.search);
   var connectResult = connectParams.get('easyparcel');
   if (connectResult) history.replaceState(null, '', window.location.pathname);
-  load();
+  showSection('dashboard');
   // Back from connecting EasyParcel: show the result on the Settings page
   if (connectResult) {
     var notice = {
@@ -1519,4 +1785,5 @@
       if (notice) showMessage(notice);
     }, 600);
   }
+
 })();

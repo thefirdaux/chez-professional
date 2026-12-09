@@ -1,6 +1,7 @@
 /*
  * GET /api/admin/stats?days=7|30|90   visitors, sources, sales and top products for the admin.
  * Days are Malaysian calendar days. Test payments are left out of the sales figures.
+ * `previous` has the same totals for the period just before (the dashboard's +/- percentages).
  */
 import { ensureSchema, isConfigured } from '../../_lib/orders.js';
 import { requireAdmin } from '../../_lib/access.js';
@@ -24,7 +25,14 @@ export async function onRequestGet({ request, env }) {
   // Midnight in Malaysia (UTC+8) at the start of the first day, as an ISO time in UTC
   const sinceIso = new Date(Date.parse(since + 'T00:00:00Z') - 8 * 60 * 60 * 1000).toISOString();
 
+  const prevSince = malaysiaDay(now - (2 * days - 1) * DAY_MS);
+  const prevSinceIso = new Date(Date.parse(prevSince + 'T00:00:00Z') - 8 * 60 * 60 * 1000).toISOString();
+
   const db = env.DB;
+  const [prevVisits, prevPaid] = await Promise.all([
+    db.prepare('SELECT COUNT(DISTINCT visitor) AS visitors FROM page_views WHERE day >= ? AND day < ?').bind(prevSince, since).first(),
+    db.prepare("SELECT COUNT(*) AS orders, COALESCE(SUM(total), 0) AS sales FROM orders WHERE status = 'paid' AND (is_test IS NULL OR is_test = 0) AND deleted_at IS NULL AND paid_at >= ? AND paid_at < ?").bind(prevSinceIso, sinceIso).first()
+  ]);
   const [daily, totals, sources, devices, pages, checkout, paid] = await Promise.all([
     db.prepare('SELECT day, COUNT(*) AS views, COUNT(DISTINCT visitor) AS visitors FROM page_views WHERE day >= ? GROUP BY day').bind(since).all(),
     db.prepare('SELECT COUNT(*) AS views, COUNT(DISTINCT visitor) AS visitors FROM page_views WHERE day >= ?').bind(since).first(),
@@ -51,7 +59,7 @@ export async function onRequestGet({ request, env }) {
     try { items = JSON.parse(order.items); } catch (e) { /* skip unreadable */ }
     items.forEach((item) => {
       const key = item.id || item.name;
-      const p = products[key] || (products[key] = { name: item.name, size: item.size, qty: 0, sales: 0 });
+      const p = products[key] || (products[key] = { id: item.id || null, name: item.name, size: item.size, qty: 0, sales: 0 });
       p.qty += item.qty;
       p.sales += item.price * item.qty;
     });
@@ -70,6 +78,11 @@ export async function onRequestGet({ request, env }) {
       sales,
       averageOrder: orders ? Math.round(sales / orders) : 0,
       conversion: visitors ? orders / visitors : 0
+    },
+    previous: {
+      visitors: (prevVisits && prevVisits.visitors) || 0,
+      orders: (prevPaid && prevPaid.orders) || 0,
+      sales: (prevPaid && prevPaid.sales) || 0
     },
     sources: sources.results,
     devices: devices.results,
