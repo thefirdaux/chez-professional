@@ -3403,7 +3403,7 @@ main > .lp-perks, main > .lp-struggle, main > .lp-cost, main > .lp-instant, main
 .site-header--home::before { background: rgba(255, 255, 255, 0.1); }
 .site-header--home .site-header__logo { top: 50%; left: 16px; transform: translateY(-50%); }
 .site-header--home .site-header__logo img { display: block; width: 81px; height: 38px; object-fit: contain; }
-.site-header__actions { position: absolute; top: 50%; right: 17px; display: flex; align-items: center; gap: 16px; transform: translateY(-50%); }
+.site-header__actions { position: absolute; top: 50%; right: 15px; display: flex; align-items: center; gap: 16px; transform: translateY(-50%); }
 .site-header__price { padding: 4px 10px; border-radius: 99px; background: #f5ebe1; color: #000; font-family: "Inter", var(--font); font-size: 12px; line-height: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; }
 .site-header__price:hover { background: #ecdccb; }
 .site-header__price:focus-visible { outline: 2px solid #0071e3; outline-offset: 2px; }
