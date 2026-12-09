@@ -543,6 +543,34 @@ var linkedSection = (function () {
   // #soalan-lazim always lands in the right state.
   // It also waits until the visitor has scrolled past the hero's Beli Sekarang button, so it never covers it.
   var heroBuy = document.querySelector('.lp-hero__buy');
+
+  // Phones: the whole hero (title down to Beli Sekarang) fits the first screen. Only the spray
+  // picture shrinks (411px as in Figma, never under 180px); the text and buttons keep their size.
+  // The screen height is the smallest one (browser bars showing), so it fits on every phone browser.
+  var heroImg = document.querySelector('.lp-hero__image');
+  if (heroBuy && heroImg) {
+    var probe = document.createElement('div');
+    probe.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:100vh;height:100svh;visibility:hidden;pointer-events:none';
+    document.body.appendChild(probe);
+    var fitWidth = 0;
+    var fitHero = function (force) {
+      if (!force && window.innerWidth === fitWidth) return; // ignore the bars sliding while scrolling
+      fitWidth = window.innerWidth;
+      heroImg.style.height = heroImg.style.width = '';
+      if (window.innerWidth > 767) return;
+      var screenH = Math.min(probe.offsetHeight, window.innerHeight);
+      var buyBottom = heroBuy.getBoundingClientRect().bottom + window.scrollY;
+      var over = buyBottom + 12 - screenH; // 12px breathing room under the button
+      if (over <= 0) return;
+      var h = Math.max(180, 411 - over);
+      heroImg.style.height = h + 'px';
+      heroImg.style.width = Math.round(h * 274 / 411) + 'px';
+    };
+    fitHero(true);
+    window.addEventListener('resize', function () { fitHero(false); });
+    window.addEventListener('load', function () { fitHero(true); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitHero(true); });
+  }
   if (bagbar && summary) {
     var placeBagbar = function () {
       var box = summary.getBoundingClientRect();
