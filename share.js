@@ -5,10 +5,10 @@
   'use strict';
 
   var CSS = '' +
-    '.chs{position:fixed;inset:0;z-index:2147483000;width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0;border:0;background:none;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;font-family:"Inter",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}' +
+    '.chs{position:fixed;inset:0 0 auto;z-index:2147483000;width:100%;max-width:none;height:100%;height:100lvh;max-height:none;margin:0;padding:0;border:0;background:none;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;font-family:"Inter",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}' +
     '.chs:not([open]){display:none}.chs::backdrop{background:transparent}' +
     '.chs__shade{position:absolute;inset:0;background:rgba(0,0,0,.4);opacity:0;transition:opacity .25s ease}' +
-    '.chs__panel{position:relative;width:100%;max-width:480px;padding:20px 0 calc(20px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;background:#fff;color:#000;transform:translateY(100%);transition:transform .3s cubic-bezier(.32,.72,0,1)}' +
+    '.chs__panel{position:relative;width:100%;max-width:480px;padding:20px 0 calc(20px + env(safe-area-inset-bottom));padding-bottom:calc(20px + env(safe-area-inset-bottom) + 100lvh - 100dvh);border-radius:28px 28px 0 0;background:#fff;color:#000;transform:translateY(100%);transition:transform .3s cubic-bezier(.32,.72,0,1)}' +
     '.chs.is-open .chs__shade{opacity:1}.chs.is-open .chs__panel{transform:none}' +
     '.chs__head{position:relative;display:flex;align-items:center;justify-content:center;height:40px;padding:0 20px}' +
     '.chs__title{margin:0;font-size:20px;line-height:24px;font-weight:700;letter-spacing:-.3px}' +
@@ -24,6 +24,7 @@
     '.chs__dot{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;color:#fff}' +
     '.chs__dot svg{display:block}' +
     '.chs__close:focus-visible,.chs__app:focus-visible{outline:2px solid #0071e3;outline-offset:2px}' +
+    '.chs__panel:focus{outline:none}' +
     '@media (prefers-reduced-motion:reduce){.chs__shade,.chs__panel{transition:none}}';
 
   var ICON = {
@@ -49,7 +50,7 @@
     sheet.className = 'chs';
     sheet.innerHTML =
       '<div class="chs__shade" data-chs-close></div>' +
-      '<div class="chs__panel" role="dialog" aria-modal="true" aria-labelledby="chs-title">' +
+      '<div class="chs__panel" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="chs-title">' +
         '<div class="chs__head"><h2 class="chs__title" id="chs-title">Kongsi</h2>' +
         '<button class="chs__close" type="button" data-chs-close aria-label="Tutup">' + ICON.close + '</button></div>' +
         '<div class="chs__link"><span class="chs__link-icon">' + ICON.link.replace('width="26" height="26"', 'width="20" height="20"') + '</span>' +
@@ -146,7 +147,7 @@
     if (!sheet.open) sheet.showModal();
     requestAnimationFrame(function () {
       sheet.classList.add('is-open');
-      sheet.querySelector('.chs__close').focus({ preventScroll: true });
+      panel.focus({ preventScroll: true }); // the sheet itself, so no focus ring shows on the X
     });
   }
 
