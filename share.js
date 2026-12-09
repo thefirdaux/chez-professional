@@ -13,11 +13,9 @@
     '.chs__head{position:relative;display:flex;align-items:center;justify-content:center;height:40px;padding:0 20px}' +
     '.chs__title{margin:0;font-size:20px;line-height:24px;font-weight:700;letter-spacing:-.3px}' +
     '.chs__close{position:absolute;right:20px;top:0;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:#f2f2f2;color:#3a3a3c;cursor:pointer}' +
-    '.chs__link{display:flex;align-items:center;gap:10px;margin:20px 20px 0;padding:8px 8px 8px 14px;border-radius:16px;background:#f5f5f7}' +
+    '.chs__link{display:flex;align-items:center;gap:10px;margin:20px 20px 0;padding:12px 14px;border-radius:16px;background:#f5f5f7}' +
     '.chs__link-icon{flex:none;color:#6e6e73}' +
-    '.chs__url{flex:1;min-width:0;overflow:hidden;font-size:14px;line-height:20px;color:#1d1d1f;white-space:nowrap;text-overflow:ellipsis}' +
-    '.chs__copy{flex:none;min-width:72px;padding:9px 16px;border:0;border-radius:99px;background:#d06534;color:#fff;font:inherit;font-size:14px;line-height:18px;font-weight:600;cursor:pointer}' +
-    '.chs__copy.is-done{background:#1d8a5f}' +
+    '.chs__url{flex:1;min-width:0;font-size:14px;line-height:20px;color:#1d1d1f;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}' +
     '.chs__line{height:1px;margin:20px 20px 0;background:#e5e5ea}' +
     '.chs__apps{display:flex;gap:4px;margin:0;padding:18px 12px 4px;overflow-x:auto;list-style:none;scrollbar-width:none;-webkit-overflow-scrolling:touch}' +
     '.chs__apps::-webkit-scrollbar{display:none}' +
@@ -25,7 +23,7 @@
     '.chs__app{display:flex;flex-direction:column;align-items:center;gap:8px;width:76px;padding:0;border:0;background:none;color:#3a3a3c;font:inherit;font-size:13px;line-height:16px;text-align:center;text-decoration:none;cursor:pointer}' +
     '.chs__dot{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;color:#fff}' +
     '.chs__dot svg{display:block}' +
-    '.chs__close:focus-visible,.chs__copy:focus-visible,.chs__app:focus-visible{outline:2px solid #0071e3;outline-offset:2px}' +
+    '.chs__close:focus-visible,.chs__app:focus-visible{outline:2px solid #0071e3;outline-offset:2px}' +
     '@media (prefers-reduced-motion:reduce){.chs__shade,.chs__panel{transition:none}}';
 
   var ICON = {
@@ -39,7 +37,7 @@
     close: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'
   };
 
-  var sheet, panel, urlBox, copyBtn, appsList, lastFocus, current, copyTimer;
+  var sheet, panel, urlBox, appsList, lastFocus, current, copyTimer;
 
   function build() {
     var style = document.createElement('style');
@@ -55,21 +53,18 @@
         '<div class="chs__head"><h2 class="chs__title" id="chs-title">Kongsi</h2>' +
         '<button class="chs__close" type="button" data-chs-close aria-label="Tutup">' + ICON.close + '</button></div>' +
         '<div class="chs__link"><span class="chs__link-icon">' + ICON.link.replace('width="26" height="26"', 'width="20" height="20"') + '</span>' +
-        '<span class="chs__url" data-chs-url></span>' +
-        '<button class="chs__copy" type="button" data-chs-copy>Salin</button></div>' +
+        '<span class="chs__url" data-chs-url></span></div>' +
         '<div class="chs__line"></div>' +
         '<ul class="chs__apps" data-chs-apps></ul>' +
       '</div>';
     document.body.appendChild(sheet);
     panel = sheet.querySelector('.chs__panel');
     urlBox = sheet.querySelector('[data-chs-url]');
-    copyBtn = sheet.querySelector('[data-chs-copy]');
     appsList = sheet.querySelector('[data-chs-apps]');
 
     sheet.addEventListener('click', function (event) {
       if (event.target.closest('[data-chs-close]')) close();
     });
-    copyBtn.addEventListener('click', copy);
     sheet.addEventListener('cancel', function (event) { event.preventDefault(); close(); }); // Esc
   }
 
@@ -89,12 +84,15 @@
     });
   }
 
-  function copy() {
+  // "Salin pautan": copies the link; its label says "Disalin ✓" for a moment
+  function copy(event) {
+    var label = event && event.currentTarget && event.currentTarget.querySelector('.chs__label');
     copyText(current.url).then(function () {
-      copyBtn.textContent = 'Disalin ✓';
-      copyBtn.classList.add('is-done');
+      if (!label) return;
+      label.textContent = 'Disalin ✓';
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(function () { label.textContent = 'Salin pautan'; }, 2200);
     }, function () {
-      copyBtn.textContent = 'Salin';
       // Copying is blocked here: select the link so the visitor can copy it themselves
       var range = document.createRange();
       range.selectNodeContents(urlBox);
@@ -102,8 +100,6 @@
       sel.removeAllRanges();
       sel.addRange(range);
     });
-    clearTimeout(copyTimer);
-    copyTimer = setTimeout(function () { copyBtn.textContent = 'Salin'; copyBtn.classList.remove('is-done'); }, 2200);
   }
 
   function app(label, color, icon, href, onClick) {
@@ -112,7 +108,7 @@
     node.className = 'chs__app';
     if (href) { node.href = href; node.target = '_blank'; node.rel = 'noopener'; }
     else node.type = 'button';
-    node.innerHTML = '<span class="chs__dot" style="background:' + color + '">' + icon + '</span><span>' + label + '</span>';
+    node.innerHTML = '<span class="chs__dot" style="background:' + color + '">' + icon + '</span><span class="chs__label">' + label + '</span>';
     if (onClick) node.addEventListener('click', onClick);
     if (href) node.addEventListener('click', function () { setTimeout(close, 300); });
     li.appendChild(node);
@@ -144,9 +140,7 @@
       text: options && options.text || '',
       url: options && options.url || location.origin + location.pathname
     };
-    urlBox.textContent = current.url.replace(/^https?:\/\/(www\.)?/, '');
-    copyBtn.textContent = 'Salin';
-    copyBtn.classList.remove('is-done');
+    urlBox.textContent = current.url; // the full link
     fillApps();
     lastFocus = document.activeElement;
     if (!sheet.open) sheet.showModal();
