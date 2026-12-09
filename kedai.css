@@ -43,7 +43,8 @@ html { background-color: #f7f7f8; }
 .kd-top.is-stuck .kd-search { background: rgba(255, 255, 255, 0.7); }
 .kd-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .kd-title { font-size: 28px; line-height: 32px; font-weight: 600; letter-spacing: 0.196px; }
-.kd-search { display: flex; margin: 15px 1px 0 0; align-items: center; gap: 8px; height: 40px; padding: 0 10px; border-radius: 99px; background: rgba(255, 255, 255, 0.4); color: #070708; }
+.kd-search { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 10px; border-radius: 99px; background: rgba(255, 255, 255, 0.4); color: #070708; }
+.kd-top > .kd-search { margin: 15px 1px 0 0; } /* Kedai Rasmi: under the title row */
 .kd-search svg { flex: none; }
 .kd-search input { flex: 1; width: 100%; min-width: 0; border: 0; background: none; font: inherit; font-size: 16px; color: #000; outline: none; -webkit-appearance: none; appearance: none; }
 .kd-search input::placeholder { color: #000; font-size: 14px; }
