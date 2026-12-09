@@ -1,13 +1,11 @@
 # Site addresses
-#   /                  home page (index.html)
-#   /keratin-spray     Keratin Spray landing page (keratin-spray.html)
+#   /                  home page = Keratin Spray landing page (index.html)
 #   /shop              Kedai Rasmi (shop.html)
 #   /shop/<name>       product page (shop-product.html), e.g. /shop/keratin-spray
 #   /cart              cart (cart.html)
 #   /checkout          checkout (checkout.html)
 
 # A trailing slash would break the pages' relative links, so it is dropped first
-/keratin-spray/   /keratin-spray   301
 /shop/            /shop            301
 /cart/            /cart            301
 
@@ -15,6 +13,8 @@
 /shop/:name/      /shop/:name      301
 
 # Old addresses
+/keratin-spray    /                301
+/keratin-spray/   /                301
 /kedai            /shop            301
 /kedai/           /shop            301
 /official-store   /shop            301

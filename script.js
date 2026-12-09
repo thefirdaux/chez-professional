@@ -2,7 +2,7 @@
 // Opening one of these addresses (a copied or shared link) goes straight to that section. While the
 // visitor scrolls, the address in the browser bar follows the product section on screen, and is / elsewhere.
 // _redirects serves the home page at each of these addresses.
-// Switched off: this page lives at /keratin-spray and the old section links redirect to / (_redirects),
+// Switched off: this page is the home page (/) and the old section links redirect to / (_redirects),
 // so the address no longer follows the section on screen.
 var SECTION_LINKS = [];
 var linkedSection = (function () {
