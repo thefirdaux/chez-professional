@@ -3111,7 +3111,7 @@ main > .lp-perks, main > .lp-struggle, main > .lp-cost, main > .lp-instant, main
   /* Section 1 (1:212): title, seller card, spray */
   .page--home .lp-hero { padding: 25px 12px 27px; font-family: var(--sf); }
   .page--home .lp-hero__title { font-size: 24px; line-height: normal; letter-spacing: 0; font-weight: 600; }
-  .page--home .lp-seller { margin-top: 16px; padding: 10px; gap: 18px; }
+  .page--home .lp-seller { width: 274px; max-width: 100%; margin: 16px auto 0; padding: 10px; gap: 18px; } /* Figma 1:90: 274px wide, centred */
   .page--home .lp-seller__name { font-size: 14px; line-height: normal; letter-spacing: 0; font-weight: 600; }
   .page--home .lp-seller__info { gap: 8px; width: 136px; }
   .page--home .lp-chip { padding: 4px 10px; font-size: 12px; line-height: normal; letter-spacing: 0; }
