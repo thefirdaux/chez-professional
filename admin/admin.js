@@ -396,7 +396,10 @@
       detailBox.appendChild(el('h3', 'odetail__title', 'Shipping · EasyParcel'));
       var ship = el('div', 'odetail__box');
       detailRow(ship, 'Courier', courierOf(order) || '–');
-      detailRow(ship, 'AWB', order.ep_awb || (order.ep_order_no ? 'Booked, AWB not ready' : 'Not booked'));
+      // As in Figma 13:696: the AWB number, and whether it has been printed yet
+      detailRow(ship, 'AWB', order.ep_awb
+        ? order.ep_awb + (order.printed_at || order.shipped_at ? '' : ' \u00b7 not printed')
+        : order.ep_order_no ? 'Booked, AWB not ready' : 'Not printed');
       if (order.ep_status) detailRow(ship, 'Tracking', order.ep_status);
       if (awbFailed(order) && order.ep_error && !order.ep_order_no) ship.appendChild(el('p', 'odetail__error', order.ep_error));
       var note = el('p', 'odetail__note');
@@ -441,6 +444,13 @@
           shipApi({ id: order.id, action: 'track' }).then(function (data) { check.disabled = false; note.textContent = data.status; }, function (error) { check.disabled = false; note.textContent = error.message; });
         });
         actions.appendChild(check);
+      } else {
+        // Track stays in view (greyed) until there is an AWB to follow
+        var trackLater = el('button', 'button button--soft', 'Track');
+        trackLater.type = 'button';
+        trackLater.disabled = true;
+        trackLater.title = 'Available once the courier is booked';
+        actions.appendChild(trackLater);
       }
       if (actions.childNodes.length) ship.appendChild(actions);
       ship.appendChild(note);
