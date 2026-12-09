@@ -1,7 +1,8 @@
 /*
  * GET  /api/admin/orders?status=paid|pending|shipped|all   list orders (newest first)
- * POST /api/admin/orders  { id, action: 'printed' | 'shipped' | 'unshipped' | 'reminded' | 'cancel' | 'delete' }
- *   cancel only works on unpaid orders (pending or failed). If CHIP later reports it paid, it becomes paid again.
+ * POST /api/admin/orders  { id, action: 'printed' | 'shipped' | 'unshipped' | 'delivered' | 'undelivered' | 'reminded' | 'cancel' | 'restore' | 'delete', reason? }
+ *   cancel only works on unpaid orders (pending or failed) and keeps the optional reason. If CHIP later reports it paid, it becomes paid again.
+ *   restore puts a cancelled order back to waiting for payment.
  *   delete hides the order from every list and from the sales numbers (deleted_at); the row itself stays.
  * Both require a signed-in admin (see _lib/access.js and login.js).
  */
@@ -54,9 +55,17 @@ export async function onRequestPost({ request, env }) {
     shipped: ['UPDATE orders SET shipped_at = ? WHERE id = ?', now],
     unshipped: ['UPDATE orders SET shipped_at = ? WHERE id = ?', null],
     reminded: ['UPDATE orders SET reminded_at = ? WHERE id = ?', now],
-    cancel: ["UPDATE orders SET status = 'cancelled', cancelled_at = ? WHERE id = ? AND status IN ('pending', 'failed')", now],
+    delivered: ['UPDATE orders SET delivered_at = ? WHERE id = ? AND shipped_at IS NOT NULL', now],
+    undelivered: ['UPDATE orders SET delivered_at = ? WHERE id = ?', null],
+    restore: ["UPDATE orders SET status = 'pending', cancelled_at = ? WHERE id = ? AND status = 'cancelled'", null],
     delete: ['UPDATE orders SET deleted_at = ? WHERE id = ?', now]
   };
+  if (body && body.action === 'cancel' && typeof body.id === 'string') {
+    const reason = typeof body.reason === 'string' ? body.reason.trim().slice(0, 300) || null : null;
+    await env.DB.prepare("UPDATE orders SET status = 'cancelled', cancelled_at = ?, cancel_reason = ? WHERE id = ? AND status IN ('pending', 'failed')")
+      .bind(now, reason, body.id).run();
+    return json({ ok: true });
+  }
   const update = updates[body && body.action];
   if (!update || typeof body.id !== 'string') return json({ error: 'Invalid request.' }, 400);
 

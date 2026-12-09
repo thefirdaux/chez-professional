@@ -132,6 +132,7 @@
   var orderPage = 0;
   var detailId = null;
   var openRefunds = {}; // order id → true while a refund request is New or Approved
+  var refundsByOrder = {}; // order id → { paid: sen refunded so far, reasons: [...] }
   var orderSearch = document.querySelector('[data-order-search]');
   var filterCourier = document.querySelector('[data-filter-courier]');
   var filterDays = document.querySelector('[data-filter-days]');
@@ -146,25 +147,33 @@
   function courierOf(order) {
     return (order.ep_courier || order.ship_courier || '').replace(/\s*\([^)]*\)/g, '').replace(/\s*\b(Sdn\.?\s*Bhd\.?|Berhad|Bhd\.?)\s*$/i, '').trim();
   }
-  function isDelivered(order) { return Boolean(order.shipped_at) && /deliver/i.test(order.ep_status || ''); }
+  // Delivered: marked by hand (Mark delivered) or reported by the courier when tracked
+  function isDelivered(order) { return Boolean(order.shipped_at) && (Boolean(order.delivered_at) || /deliver/i.test(order.ep_status || '')); }
+  function refundedAmount(order) { return (refundsByOrder[order.id] || {}).paid || 0; }
+  // Paid orders refunded in full count as cancelled (Figma 13:1410)
+  function fullyRefunded(order) { return order.status === 'paid' && refundedAmount(order) >= order.total; }
   function awbFailed(order) { return isToShip(order) && (order.ep_order_no ? !order.ep_awb_link && !order.ep_awb : Boolean(order.ep_error)); }
 
   // Which tab an order belongs to
   function tabOf(order) {
     if (order.status === 'pending' || order.status === 'failed') return 'unpaid';
-    if (order.status !== 'paid') return 'cancelled';
+    if (order.status !== 'paid' || fullyRefunded(order)) return 'cancelled';
     if (!order.shipped_at) return 'paid';
     return isDelivered(order) ? 'completed' : 'shipped';
   }
 
   function paymentPill(order) {
+    if (fullyRefunded(order)) return pill('Refunded', 'muted');
+    if (order.status === 'paid' && refundedAmount(order)) return pill('Part refunded', 'wait');
     if (order.status === 'paid') return pill(order.is_test ? 'Test paid' : 'Paid', order.is_test ? 'muted' : 'up');
     if (order.status === 'pending') return pill('Awaiting', 'muted');
+    if (order.status === 'cancelled') return pill('Not paid', 'muted');
     return pill('Failed', 'down');
   }
 
   function statusPill(order) {
     if (openRefunds[order.id]) return pill('Refund requested', 'down');
+    if (fullyRefunded(order)) return pill('Refunded', 'down');
     var tab = tabOf(order);
     if (tab === 'paid') return awbFailed(order) ? pill('AWB failed', 'down') : pill('To ship', 'wait');
     if (order.status === 'failed') return pill('Payment failed', 'down');
@@ -520,7 +529,65 @@
 
     // Actions along the bottom
     var foot = el('div', 'odetail__foot');
-    if (order.status === 'paid') {
+    var tab = tabOf(order);
+    function footButton(label, kind, onClick) {
+      var b = el('button', 'button button--' + kind, label);
+      b.type = 'button';
+      if (onClick) b.addEventListener('click', function () { onClick(b); });
+      foot.appendChild(b);
+      return b;
+    }
+    // Reasons box (cancelled orders): hidden until View reason is pressed
+    var reasonBox = el('div', 'odetail__reason');
+    reasonBox.hidden = true;
+    if (tab === 'shipped') {
+      footButton('Mark delivered', 'soft', function (b) { b.disabled = true; postOrder(order, 'delivered', order.id + ' moved to Completed.'); });
+      var parcel = order.ep_tracking_url ? el('a', 'button button--soft', 'Track parcel') : null;
+      if (parcel) {
+        parcel.href = order.ep_tracking_url;
+        parcel.target = '_blank';
+        parcel.rel = 'noopener';
+        foot.appendChild(parcel);
+      } else {
+        var trackBtn = footButton('Track parcel', 'soft', function (b) {
+          b.disabled = true;
+          shipApi({ id: order.id, action: 'track' }).then(function (data) {
+            b.disabled = false;
+            showMessage(order.id + ': ' + data.status);
+            if (/deliver/i.test(data.status || '')) load(order.id + ' was delivered. It moved to Completed.');
+          }, function (error) { b.disabled = false; showMessage(error.message); });
+        });
+        trackBtn.disabled = !(order.ep_awb && easyparcel.enabled);
+        if (trackBtn.disabled) trackBtn.title = 'No AWB to track';
+      }
+      footButton('Mark not shipped', 'dark', function (b) { b.disabled = true; postOrder(order, 'unshipped', order.id + ' moved back to To ship.'); });
+    } else if (tab === 'completed') {
+      footButton('View invoice', 'soft', function () { openInvoice(order); });
+      var refundDone = footButton(openRefunds[order.id] ? 'Refund requested' : 'Refund', 'soft', function () {
+        refundForm.hidden = !refundForm.hidden;
+        if (!refundForm.hidden) refundForm.elements.reason.focus();
+      });
+      refundDone.disabled = Boolean(openRefunds[order.id]);
+      if (order.delivered_at) footButton('Mark not delivered', 'dark', function (b) { b.disabled = true; postOrder(order, 'undelivered', order.id + ' moved back to Shipped.'); });
+    } else if (tab === 'cancelled') {
+      var reasons = (order.cancel_reason ? ['Cancelled: ' + order.cancel_reason] : [])
+        .concat(((refundsByOrder[order.id] || {}).reasons || []).map(function (r) { return 'Refund: ' + r; }));
+      if (!reasons.length) reasons = ['No reason was written down.'];
+      reasons.forEach(function (r) { reasonBox.appendChild(el('p', null, r)); });
+      footButton('View reason', 'soft', function (b) {
+        reasonBox.hidden = !reasonBox.hidden;
+        b.textContent = reasonBox.hidden ? 'View reason' : 'Hide reason';
+      });
+      var process = footButton('Process refund', 'soft', function () { showSection('finance'); });
+      if (order.status !== 'paid') { process.disabled = true; process.title = 'Not paid, so there is nothing to refund'; }
+      else process.title = 'Refund requests are on the Finance page';
+      if (order.status === 'paid') footButton('View invoice', 'dark', function () { openInvoice(order); });
+      else footButton('Restore order', 'dark', function (b) {
+        b.disabled = true;
+        detailId = order.id;
+        postOrder(order, 'restore', order.id + ' is back in Unpaid.');
+      });
+    } else if (order.status === 'paid') {
       var packed = el('button', 'button button--soft', order.printed_at || order.shipped_at ? 'Packed' : 'Mark as packed');
       packed.type = 'button';
       packed.disabled = Boolean(order.printed_at || order.shipped_at);
@@ -559,9 +626,10 @@
       var cancel = el('button', 'button button--soft button--danger', 'Cancel order');
       cancel.type = 'button';
       cancel.addEventListener('click', function () {
-        if (!window.confirm('Cancel ' + order.id + '? It moves to Cancelled. If the buyer still pays it later, it comes back as paid.')) return;
+        var reason = window.prompt('Cancel ' + order.id + '? It moves to Cancelled. If the buyer still pays it later, it comes back as paid.\n\nReason (optional):', '');
+        if (reason === null) return;
         cancel.disabled = true;
-        postOrder(order, 'cancel', order.id + ' cancelled.');
+        api('POST', { id: order.id, action: 'cancel', reason: reason }).then(function () { load(order.id + ' cancelled.'); }, handleError);
       });
       foot.appendChild(cancel);
     } else {
@@ -575,7 +643,42 @@
       foot.appendChild(remove);
     }
     detailBox.appendChild(foot);
+    detailBox.appendChild(reasonBox);
     detailBox.appendChild(refundForm);
+  }
+
+  // Invoice / receipt for a paid order, in a new tab, ready to print or save as PDF
+  function openInvoice(order) {
+    var win = window.open('', '_blank');
+    if (!win) { showMessage('Allow pop-ups for this page to open the invoice.'); return; }
+    function esc(text) { return String(text == null ? '' : text).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    var rows = order.items.map(function (line) {
+      return '<tr><td>' + esc(line.name) + '<br><small>' + esc(line.size) + '</small></td><td class="n">' + line.qty + '</td><td class="n">' + rm(line.price) + '</td><td class="n">' + rm(line.price * line.qty) + '</td></tr>';
+    }).join('');
+    var sums = [['Products', rm(order.subtotal)]];
+    if (order.discount) sums.push(['Voucher ' + esc(order.voucher), '\u2212 ' + rm(order.discount)]);
+    sums.push(['Postage', rm(order.shipping)]);
+    if (order.fee) sums.push(['Payment fee', rm(order.fee)]);
+    win.document.write('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Invoice ' + esc(order.id) + '</title><style>' +
+      'body{font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#161823;max-width:720px;margin:40px auto;padding:0 24px}' +
+      'h1{font-size:24px;margin:0}header{display:flex;justify-content:space-between;gap:24px;margin-bottom:32px}small,.m{color:#6b7280}' +
+      'table{width:100%;border-collapse:collapse;margin:24px 0}th,td{padding:10px 8px;border-bottom:1px solid #e5e7eb;text-align:left;vertical-align:top}' +
+      'th{font-size:12px;color:#6b7280;font-weight:500}.n{text-align:right;white-space:nowrap}.sum td{border:0;padding:4px 8px}.total td{font-weight:700;font-size:16px;border-top:2px solid #161823}' +
+      '.cols{display:flex;gap:48px}button{margin-top:24px;padding:10px 18px;border:0;border-radius:10px;background:#fe2c55;color:#fff;font:inherit;cursor:pointer}@media print{button{display:none}body{margin:0}}' +
+      '</style></head><body><header><div><h1>Invoice</h1><div class="m">' + esc(order.id) + '</div></div>' +
+      '<div style="text-align:right"><strong>CHEZ H.H ENTERPRISE</strong><br><small>202003104948 (RA0057637-W)<br>chezprofessional.com \u00b7 +60 11-5950 0464</small></div></header>' +
+      '<div class="cols"><div><small>Bill to</small><br><strong>' + esc(order.name) + '</strong><br>' + addressLines(order).map(esc).join('<br>') +
+      (order.phone ? '<br>' + esc(order.phone) : '') + (order.email ? '<br>' + esc(order.email) : '') + '</div>' +
+      '<div><small>Date paid</small><br>' + esc(formatDate(order.paid_at || order.created_at)) + '<br><br><small>Paid by</small><br>CHIP' +
+      (order.chip_purchase_id ? '<br><small>' + esc(order.chip_purchase_id) + '</small>' : '') + '</div></div>' +
+      '<table><thead><tr><th>Item</th><th class="n">Qty</th><th class="n">Price</th><th class="n">Amount</th></tr></thead><tbody>' + rows + '</tbody>' +
+      '<tbody>' + sums.map(function (s) { return '<tr class="sum"><td colspan="3" class="n">' + s[0] + '</td><td class="n">' + s[1] + '</td></tr>'; }).join('') +
+      '<tr class="total"><td colspan="3" class="n">Total paid</td><td class="n">' + rm(order.total) + '</td></tr>' +
+      (refundedAmount(order) ? '<tr class="sum"><td colspan="3" class="n">Refunded</td><td class="n">\u2212 ' + rm(refundedAmount(order)) + '</td></tr>' +
+        '<tr class="sum"><td colspan="3" class="n"><strong>Balance kept</strong></td><td class="n"><strong>' + rm(Math.max(0, order.total - refundedAmount(order))) + '</strong></td></tr>' : '') +
+      '</tbody></table>' +
+      '<p class="m">Thank you for shopping with Chez Professional.</p><button onclick="print()">Print or save as PDF</button></body></html>');
+    win.document.close();
   }
 
   // Header Print AWB: the ticked orders, or every order on screen that has an AWB to print
@@ -641,7 +744,14 @@
       showMessage(typeof notice === 'string' ? notice : '');
       orders = data.orders;
       openRefunds = {};
-      res[1].refunds.forEach(function (r) { if (r.status === 'open' || r.status === 'approved') openRefunds[r.order_id] = true; });
+      refundsByOrder = {};
+      res[1].refunds.forEach(function (r) {
+        if (r.status === 'open' || r.status === 'approved') openRefunds[r.order_id] = true;
+        if (r.status === 'rejected') return;
+        var entry = refundsByOrder[r.order_id] || (refundsByOrder[r.order_id] = { paid: 0, reasons: [] });
+        if (r.status === 'refunded') entry.paid += Number(r.amount) || 0;
+        if (r.reason) entry.reasons.push(r.reason);
+      });
       fillFilterMenus();
       easyparcel = data.easyparcel || easyparcel;
       // Forget ticks on orders that have left this list (shipped, or another tab)

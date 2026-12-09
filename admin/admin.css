@@ -1147,3 +1147,6 @@ a.panel__link { text-decoration: none; }
   .ofilters__search { flex-basis: 100%; }
   .ofilters .range select { min-width: 0; }
 }
+.odetail__reason { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #f6f7f9; color: #4b5563; font-size: 12px; line-height: 16px; }
+.odetail__reason[hidden] { display: none; }
+.odetail__foot a.button { display: inline-flex; align-items: center; justify-content: center; }
