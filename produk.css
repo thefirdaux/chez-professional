@@ -107,12 +107,12 @@
 /* ---------- TikTok Shop layout (Dec 2026) ---------- */
 /* Deal strip under the photos: price on orange */
 .pd-deal { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; background: linear-gradient(100deg, #d06534 0%, #e9824a 60%, #f3a06a 100%); color: #fff; }
-.pd-deal__price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.pd-deal__price { display: flex; align-items: baseline; flex-wrap: nowrap; gap: 6px; min-width: 0; white-space: nowrap; } /* one line, also for RM122 / RM162 sets */
 .pd-deal__price .kd-off { align-self: center; }
 .pd-deal .kd-price { color: #fff; font-size: 28px; line-height: 32px; }
 .pd-deal .kd-price small { font-size: 15px; }
 .pd-deal .pd-was { color: rgba(255, 255, 255, 0.75); }
-.pd-deal__tag { flex: none; display: flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 99px; background: rgba(255, 255, 255, 0.2); font-size: 12px; font-weight: 600; }
+.pd-deal__tag { flex: none; display: flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.2); font-size: 12px; font-weight: 600; }
 
 .pd-buy { margin-top: 0; border-radius: 0; }
 .pd-name { margin-top: 0; font-size: 17px; line-height: 24px; }
@@ -258,3 +258,6 @@
 
 /* Picture flying to the cart after "Tambah ke troli" */
 .pd-fly { position: fixed; top: 0; left: 0; z-index: 80; width: 56px; height: 56px; border-radius: 50%; object-fit: cover; background: #fdedde; border: 2px solid #fff; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18); pointer-events: none; will-change: transform; }
+
+/* Narrow phones: the Kedai Rasmi tag keeps only its tick, so the price stays on one line */
+@media (max-width: 370px) { .pd-deal__tag { font-size: 0; gap: 0; padding: 5px; } }
