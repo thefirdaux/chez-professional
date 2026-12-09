@@ -371,8 +371,12 @@ html.is-live-open { overflow: hidden; }
 .lp-live__ai-send { flex: none; width: 40px; height: 40px; border: 0; border-radius: 50%; background: #fe2c55; display: grid; place-items: center; cursor: pointer; transition: opacity .2s ease; }
 .lp-live__ai-send svg { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .lp-live__ai-send:disabled { opacity: .35; cursor: default; }
-.lp-live__ai-note { margin: 0; padding: 2px 16px 10px; text-align: center; font-size: 11px; color: rgba(22, 24, 35, 0.45); }
-.lp-live__ai-note a { color: inherit; text-decoration: underline; }
+/* Under the chat box (as on skinique.my): WhatsApp the admin, then the AI note */
+.lp-live__ai-note { margin: 0; padding: 12px 16px calc(18px + env(safe-area-inset-bottom)); text-align: center; }
+.lp-live__ai-admin { margin: 0; color: #2e7d4f; font-size: 15px; line-height: 20px; }
+.lp-live__ai-admin a { color: inherit; font-weight: 700; text-decoration: none; }
+.lp-live__ai-admin a:hover { text-decoration: underline; }
+.lp-live__ai-disclaimer { margin: 8px 0 0; color: #6e6e7a; font-size: 12px; line-height: 16px; }
 .lp-live__ai-avatar img { box-shadow: 0 0 0 1px rgba(22, 24, 35, 0.08); }
 
 /* Live viewer: TikTok-style likes (burst of small hearts + like count under the host pill) */
