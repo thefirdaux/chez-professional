@@ -543,6 +543,7 @@ var linkedSection = (function () {
   // #soalan-lazim always lands in the right state.
   // It also waits until the visitor has scrolled past the hero's Beli Sekarang button, so it never covers it.
   var heroBuy = document.querySelector('.lp-hero__buy');
+  var fullset = document.querySelector('.lp-fullset'); // has its own buy button, so the bag bar steps aside there too
 
   // Phones: the whole hero (title down to Beli Sekarang) fits the first screen. Only the spray
   // picture shrinks (411px as in Figma, never under 180px); the text and buttons keep their size.
@@ -583,7 +584,9 @@ var linkedSection = (function () {
     var placeBagbar = function () {
       var box = summary.getBoundingClientRect();
       var beforeBuy = heroBuy && heroBuy.getBoundingClientRect().bottom > 0;
-      bagbar.classList.toggle('is-away', beforeBuy || (box.top < window.innerHeight && box.bottom > 0));
+      var last = fullset && fullset.getBoundingClientRect();
+      var onFullset = last && last.top < window.innerHeight && last.bottom > 0;
+      bagbar.classList.toggle('is-away', beforeBuy || onFullset || (box.top < window.innerHeight && box.bottom > 0));
       // live.css: while the hero is on screen the live video and chat button sit higher, clear of its text
       document.querySelector('.page').classList.toggle('is-hero-view', !!beforeBuy);
     };

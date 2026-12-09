@@ -3367,6 +3367,27 @@ main > .lp-perks, main > .lp-struggle, main > .lp-cost, main > .lp-instant, main
 .lp-order__days { color: #6e6e73; font-size: 14px; line-height: 20px; letter-spacing: -0.224px; }
 
 /* ---------- Section 14 (Figma 218:234): Soalan lazim, Apple-style FAQ list ---------- */
+/* ---------- Pakej Lengkap, last section before the footer (Figma 370:1522) ---------- */
+.lp-fullset { position: relative; overflow: hidden; background: #111; font-family: "Inter", var(--font); }
+.lp-fullset__bg { display: block; width: 100%; height: auto; aspect-ratio: 2 / 3; object-fit: cover; }
+.lp-fullset__card { position: absolute; left: 16px; right: 16px; bottom: 18px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.lp-fullset__set { flex: none; width: 129px; height: 102px; object-fit: contain; }
+.lp-fullset__body { display: flex; flex-direction: column; gap: 4px; width: 225px; min-width: 0; color: #fff; }
+.lp-fullset__title { margin: 0; font-size: 17px; line-height: 21px; font-weight: 600; letter-spacing: -0.374px; color: #fff; }
+.lp-fullset__text { margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: -0.192px; }
+.lp-fullset__price { display: flex; align-items: flex-end; gap: 10px; margin: 0; font-weight: 500; letter-spacing: -0.192px; }
+.lp-fullset__price s { color: #d9d9d9; font-size: 12px; line-height: 16px; }
+.lp-fullset__now { color: #d06534; font-size: 28px; line-height: 22px; }
+.lp-fullset__now small { font-size: 14px; }
+.lp-fullset__now i { font-size: 12px; font-style: normal; }
+.lp-fullset__buy { display: flex; align-items: center; justify-content: center; margin-top: 8px; padding: 10px; background: #d06534; color: #fff; font-size: 14px; line-height: 20px; font-weight: 600; letter-spacing: -0.224px; text-align: center; text-decoration: none; }
+.lp-fullset__buy:hover { background: #b9582c; }
+.lp-fullset__buy:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (min-width: 768px) {
+  .lp-fullset__bg { max-height: 760px; object-position: center 20%; }
+  .lp-fullset__card { left: 50%; right: auto; width: 370px; transform: translateX(-50%); }
+}
+
 .lp-faq { padding: 48px 24px 56px; background: #fff; color: #1d1d1f; font-family: "Inter", var(--font); }
 .lp-faq > * { max-width: 560px; margin-left: auto; margin-right: auto; }
 .lp-faq p, .lp-faq h2, .lp-faq h3 { margin: 0; }
