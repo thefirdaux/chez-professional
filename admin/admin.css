@@ -889,3 +889,15 @@ button.task:hover { border-color: #d6c3b2; }
   .tabbar__menu button { width: 100%; padding: 10px 12px; border: 0; border-radius: 8px; background: none; color: #b91c1c; font: inherit; font-size: 14px; font-weight: 500; text-align: left; cursor: pointer; }
   .tabbar__menu button:hover { background: #f6f7f9; }
 }
+
+/* Sales period buttons above the chart (7 / 14 / 21 / 30 days) */
+.range-chips { display: flex; gap: 6px; margin-top: 16px; }
+.range-chips button { height: 28px; padding: 0 12px; border: 1px solid #e5e7eb; border-radius: 14px; background: #fff; color: #4b5563; font: inherit; font-size: 12px; font-weight: 500; cursor: pointer; }
+.range-chips button:hover { border-color: #d1d5db; color: #161823; }
+.range-chips button[aria-pressed="true"] { border-color: #fe2c55; background: #fff1f3; color: #fe2c55; font-weight: 600; }
+.range-chips + .sales-chart { margin-top: 20px; }
+@media (max-width: 767px) {
+  .range-chips { margin: 0 0 10px; }
+  .range-chips button { flex: 1; padding: 0 6px; }
+  .range-chips + .sales-chart { margin-top: 0; }
+}

@@ -1615,10 +1615,13 @@
     chart.appendChild(svg('polyline', { points: days.map(function (d, i) { return x(i).toFixed(1) + ',' + y(d.orders, maxOrders).toFixed(1); }).join(' '), class: 'sales-chart__orders' }));
     chart.appendChild(svg('polyline', { points: line.join(' '), class: 'sales-chart__rev' }));
     // Day names under the chart (dates when the range is longer than a week)
-    var every = Math.ceil(days.length / 7);
+    // Evenly spaced labels: every day for a week, otherwise 7 dates (5 on phones)
+    var count = days.length <= 7 ? days.length : w < 500 ? 5 : 7;
+    var shown = {};
+    for (var k = 0; k < count; k++) shown[Math.round(k * (days.length - 1) / Math.max(1, count - 1))] = true;
     days.forEach(function (d, i) {
       var last = i === days.length - 1;
-      if (!last && (i % every || days.length - 1 - i < every)) return;
+      if (!shown[i]) return;
       var parts = d.day.split('-');
       var label = days.length <= 7 ? DAY_SHORT[new Date(Date.UTC(+parts[0], parts[1] - 1, +parts[2])).getUTCDay()] : shortDate(d.day);
       var t = svg('text', { x: x(i), y: h - 6, 'text-anchor': i === 0 ? 'start' : last ? 'end' : 'middle', class: 'sales-chart__day' });
@@ -1764,9 +1767,20 @@
     });
   }
 
-  document.querySelector('[data-dash-days]').addEventListener('change', function (event) {
-    dash.days = Number(event.target.value);
+  // The period (7, 14, 21 or 30 days): the menu by the title and the buttons above the sales chart stay in step
+  function setDashDays(days) {
+    dash.days = days;
+    document.querySelector('[data-dash-days]').value = String(days);
+    document.querySelectorAll('[data-dash-chip]').forEach(function (chip) {
+      chip.setAttribute('aria-pressed', String(Number(chip.dataset.dashChip) === days));
+    });
     loadDashboard();
+  }
+  document.querySelector('[data-dash-days]').addEventListener('change', function (event) {
+    setDashDays(Number(event.target.value));
+  });
+  document.querySelectorAll('[data-dash-chip]').forEach(function (chip) {
+    chip.addEventListener('click', function () { setDashDays(Number(chip.dataset.dashChip)); });
   });
 
   // Export: the chosen range's daily numbers as a spreadsheet (CSV)

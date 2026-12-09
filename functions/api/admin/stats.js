@@ -1,5 +1,5 @@
 /*
- * GET /api/admin/stats?days=7|30|90   visitors, sources, sales and top products for the admin.
+ * GET /api/admin/stats?days=7|14|21|30|90   visitors, sources, sales and top products for the admin.
  * Days are Malaysian calendar days. Test payments are left out of the sales figures.
  * `previous` has the same totals for the period just before (the dashboard's +/- percentages).
  */
@@ -17,7 +17,7 @@ export async function onRequestGet({ request, env }) {
   await ensureSchema(env.DB);
 
   const requested = Number(new URL(request.url).searchParams.get('days'));
-  const days = [7, 30, 90].includes(requested) ? requested : 30;
+  const days = [7, 14, 21, 30, 90].includes(requested) ? requested : 30;
   const now = Date.now();
   const dayList = [];
   for (let i = days - 1; i >= 0; i--) dayList.push(malaysiaDay(now - i * DAY_MS));
