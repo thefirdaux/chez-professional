@@ -2129,3 +2129,4 @@ a.panel__link { text-decoration: none; }
   .an-mtable th, .an-mtable td { padding: 8px 6px; }
   .an-mtable__wd { width: 26px; }
 }
+@media (max-width: 767px) { .an-mtable__wd { width: 31px; } }
