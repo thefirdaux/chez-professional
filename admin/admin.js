@@ -2632,6 +2632,8 @@
     [days[0], days[Math.floor((days.length - 1) / 2)], days[days.length - 1]].forEach(function (d) { axis.appendChild(el('span', null, shortDate(d.day))); });
   }
 
+  // Brand logos for the big sources; the rest keep a coloured letter
+  var SRC_LOGOS = { 'Facebook': 'facebook', 'Instagram': 'instagram', 'TikTok': 'tiktok', 'Google': 'google' };
   var SRC_ICONS = {
     'Facebook': ['#1877f2', 'f'], 'Instagram': ['linear-gradient(135deg, #f58529, #dd2a7b 55%, #8134af)', 'IG'], 'TikTok': ['#161823', '♪'],
     'Google': ['#ea4335', 'G'], 'WhatsApp': ['#25d366', 'W'], 'YouTube': ['#ff0000', '▶'], 'Threads': ['#161823', '@'],
@@ -2647,9 +2649,17 @@
     var max = rows[0].count;
     rows.forEach(function (r) {
       var li = el('li', 'an-src__item');
-      var icon = SRC_ICONS[r.name] || ['#fe2c55', (r.name || '?').charAt(0).toUpperCase()];
-      var badge = el('span', 'an-src__icon', icon[1]);
-      badge.style.background = icon[0];
+      var logo = SRC_LOGOS[r.name];
+      var badge;
+      if (logo) {
+        badge = el('img', 'an-src__icon an-src__icon--logo');
+        badge.src = '/admin/dash/src-' + logo + '.svg';
+        badge.alt = '';
+      } else {
+        var icon = SRC_ICONS[r.name] || ['#fe2c55', (r.name || '?').charAt(0).toUpperCase()];
+        badge = el('span', 'an-src__icon', icon[1]);
+        badge.style.background = icon[0];
+      }
       li.appendChild(badge);
       var body = el('div', 'an-src__body');
       var head = el('div', 'an-src__head');
