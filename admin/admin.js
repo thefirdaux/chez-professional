@@ -2642,7 +2642,7 @@
     var list = document.querySelector('[data-an-sources]');
     list.textContent = '';
     var total = rows.reduce(function (a, r) { return a + r.count; }, 0);
-    document.querySelector('[data-an-src-total]').textContent = total ? plural(total, 'visitor', 'visitors') : '';
+    document.querySelector('[data-an-src-total]').textContent = total ? total.toLocaleString('en-MY') + ' visitors' : '';
     if (!rows.length) { list.appendChild(el('li', 'an-empty', 'No visits yet.')); return; }
     var max = rows[0].count;
     rows.forEach(function (r) {
@@ -2707,7 +2707,7 @@
       li.appendChild(icon);
       var text = el('div', 'an-dev__text');
       text.appendChild(el('p', 'an-dev__name', r.name));
-      text.appendChild(el('p', 'an-dev__count', plural(r.count, 'visitor', 'visitors')));
+      text.appendChild(el('p', 'an-dev__count', r.count.toLocaleString('en-MY') + (r.count === 1 ? ' visitor' : ' visitors')));
       li.appendChild(text);
       li.appendChild(el('span', 'an-dev__pct', percent(r.count / total)));
       legend.appendChild(li);
@@ -2719,7 +2719,7 @@
     var list = document.querySelector('[data-an-pages]');
     list.textContent = '';
     var total = rows.reduce(function (a, r) { return a + r.count; }, 0);
-    document.querySelector('[data-an-pages-total]').textContent = total ? plural(total, 'page view', 'page views') : '';
+    document.querySelector('[data-an-pages-total]').textContent = total ? total.toLocaleString('en-MY') + ' page views' : '';
     if (!rows.length) { list.appendChild(el('li', 'an-empty', 'No visits yet.')); return; }
     var max = rows[0].count;
     rows.forEach(function (r, i) {
