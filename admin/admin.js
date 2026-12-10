@@ -1703,7 +1703,7 @@
     products: { title: 'Products', sub: 'Manage catalogue, stock and pricing', load: function () { return loadProducts(); } },
     shipping: { title: 'Shipping', sub: 'Couriers, rates and AWB fulfilment', load: function () { return loadShipping(); } },
     finance: { title: 'Finance', sub: 'Balances, settlements and reconciliation', load: function () { return loadFinance(); } },
-    marketing: { title: 'Marketing', sub: 'Voucher and referral codes, where visitors come from, share links.', load: function () { return loadMarketing(); } },
+    marketing: { title: 'Marketing', sub: 'Pixel, catalogue, vouchers and campaigns', load: function () { return loadMarketing(); } },
     analytics: { title: 'Analytics', sub: 'Visitors, sales and best-selling products.', load: loadStats },
     customers: { title: 'Customers', sub: 'Everyone who has bought, grouped by phone number.', load: function () { return loadCustomers(); } },
     settings: { title: 'Settings', sub: 'The payment and shipping services the shop is connected to.', load: loadSettings }
@@ -1727,6 +1727,7 @@
     document.querySelector('[data-product-actions]').hidden = name !== 'products';
     document.querySelector('[data-ship-actions]').hidden = name !== 'shipping';
     document.querySelector('[data-fin-actions]').hidden = name !== 'finance';
+    document.querySelector('[data-mk-actions]').hidden = name !== 'marketing';
     document.querySelector('[data-dash-actions]').hidden = name !== 'dashboard';
     document.querySelector('[data-page-title]').textContent = section.title;
     document.querySelector('[data-page-sub]').textContent = name === 'dashboard' ? todayText() + ' \u00b7 Overview of your store' : section.sub;
@@ -2649,7 +2650,7 @@
       form: form,
       error: error,
       foot: foot,
-      finish: function (saveLabel, onSave, extra) {
+      finish: function (saveLabel, onSave, extra, after) {
         form.appendChild(error);
         if (extra) foot.appendChild(extra);
         var spacer = el('span', 'pform__spacer');
@@ -2669,7 +2670,7 @@
           Promise.resolve().then(onSave).then(function (notice) {
             productDialog.close();
             showMessage(notice || 'Saved.');
-            loadProducts();
+            (after || loadProducts)();
           }, function (err) {
             save.disabled = false;
             error.textContent = err.message || 'Could not save.';
@@ -3789,21 +3790,237 @@
     else { shareUrl.select(); document.execCommand('copy'); done(); }
   });
 
-  function drawMarketing(data) {
-    var vBody = document.querySelector('[data-vouchers]');
-    vBody.textContent = '';
-    if (!data.vouchers.length) emptyRow(vBody, 5, 'No voucher codes.');
-    data.vouchers.forEach(function (v) {
+  var mkData = null;
+  var mkTab = 'pixel';
+  var VOUCHER_TYPES = { fixed: 'Fixed amount', percent: 'Percentage', ship: 'Free shipping' };
+  var VOUCHER_TONE = { Active: 'up', Paused: 'muted', Scheduled: 'ship', Ended: 'muted', 'Used up': 'wait', Removed: 'muted' };
+
+  function showMkTab(name) {
+    mkTab = name;
+    document.querySelectorAll('[data-mk-tab]').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.mkTab === name)); });
+    document.querySelectorAll('[data-mk-pane]').forEach(function (p) { p.hidden = p.dataset.mkPane !== name; });
+  }
+  document.querySelectorAll('[data-mk-tab]').forEach(function (b) {
+    b.addEventListener('click', function () { showMkTab(b.dataset.mkTab); });
+  });
+  document.querySelectorAll('[data-mk-goto]').forEach(function (b) {
+    b.addEventListener('click', function () { showMkTab(b.dataset.mkGoto); window.scrollTo(0, 0); });
+  });
+  document.querySelector('[data-mk-days]').addEventListener('change', function () {
+    pageDays.marketing = Number(this.value);
+    loadMarketing();
+  });
+
+  // '2026-12-01' → '1 Dec'
+  function shortDay(day) {
+    var p = String(day).split('-');
+    return Number(p[2]) + ' ' + MONTHS[Number(p[1]) - 1];
+  }
+  function voucherValue(v) {
+    if (v.type === 'percent') return v.value + '%';
+    if (v.type === 'fixed') return rm(v.value).replace(/\.00$/, '');
+    return '—';
+  }
+  function voucherValidity(v) {
+    if (v.start && v.end) {
+      var a = v.start.split('-');
+      var b = v.end.split('-');
+      return a[0] === b[0] && a[1] === b[1] ? Number(a[2]) + '–' + shortDay(v.end) : shortDay(v.start) + ' – ' + shortDay(v.end);
+    }
+    if (v.end) return 'Until ' + shortDay(v.end);
+    if (v.start) return 'From ' + shortDay(v.start);
+    return v.type ? 'Ongoing' : '—';
+  }
+  function voucherUsage(v) { return v.limit ? v.used + ' / ' + v.limit : v.used + ' used'; }
+
+  function drawPixel(data) {
+    var pixelId = data.meta && data.meta.pixelId;
+    var px = data.pixel;
+    var ready = data.meta && data.meta.adsReady;
+    var pixelPill = document.querySelector('[data-mk-pixel-pill]');
+    var receiving = px && !px.error && px.events.some(function (e) { return e.day > 0; });
+    var pillState = !pixelId ? ['Not set', 'down'] : !ready ? ['On the site', 'up'] : px && px.error ? ['Check', 'wait'] : receiving ? ['Active', 'up'] : ['No events', 'wait'];
+    pixelPill.textContent = pillState[0];
+    pixelPill.className = 'pill pill--' + pillState[1];
+    document.querySelector('[data-mk-pixel]').textContent = pixelId ? 'Pixel ID ' + pixelId.replace(/(\d{4})(?=\d)/g, '$1 ') : 'No pixel ID yet';
+
+    var body = document.querySelector('[data-mk-events]');
+    body.textContent = '';
+    var events = px && !px.error ? px.events : ['PageView', 'ViewContent', 'AddToCart', 'InitiateCheckout', 'Purchase'].map(function (n) { return { name: n }; });
+    events.forEach(function (e) {
       var tr = el('tr');
-      var code = el('div', 'name-cell');
-      code.appendChild(el('span', 'code-tag', v.code));
-      if (!v.active) code.appendChild(pill('Ended', 'muted'));
-      cell(tr, code);
-      cell(tr, v.value == null ? '–' : rm(v.value) + ' off', 'num');
+      cell(tr, e.name, 'grid-table__strong');
+      var known = e.week != null;
+      cell(tr, known ? e.day.toLocaleString('en-MY') : '—');
+      cell(tr, known ? e.week.toLocaleString('en-MY') : '—');
+      var st = !known ? ['—', 'muted'] : e.day > 0 ? ['Healthy', 'up'] : e.week > 0 ? ['Review', 'wait'] : ['No data', 'muted'];
+      var p = pill(st[0], st[1]);
+      if (known && e.last) p.title = 'Last received ' + dayText(e.last);
+      cell(tr, known ? p : '—');
+      body.appendChild(tr);
+    });
+    document.querySelector('[data-mk-pixel-note]').textContent = !pixelId
+      ? 'Add the pixel ID on the Settings page so Facebook and Instagram ads can see visits and sales.'
+      : !ready ? 'The pixel is on every page. Event counts from Meta show here once Meta Ads is connected.'
+        : px && px.error ? 'Meta did not give the event counts: ' + px.error
+          : 'Review: Meta got none in the last 24 hours (normal for Purchase on a day with no sales). No data: none in 7 days.';
+  }
+
+  function drawAds(data) {
+    var ads = data.ads;
+    var ok = ads && !ads.error;
+    var kpis = document.querySelector('[data-mk-kpis]');
+    kpis.textContent = '';
+    [
+      ['Ad spend', ok ? rm(ads.spend).replace(/\.\d\d$/, '') : '—', ok ? ads.clicks.toLocaleString('en-MY') + ' clicks' : ''],
+      ['Purchases', ok ? String(ads.purchases) : '—', 'Shop orders: ' + data.totals.orders],
+      ['ROAS', ok && ads.roas != null ? ads.roas.toFixed(1) + 'x' : '—', ok && ads.value ? rm(ads.value).replace(/\.\d\d$/, '') + ' in sales' : '']
+    ].forEach(function (k) {
+      var tile = el('div', 'mk-kpi');
+      tile.appendChild(el('p', 'mk-kpi__label', k[0]));
+      tile.appendChild(el('p', 'mk-kpi__value', k[1]));
+      if (k[2]) tile.appendChild(el('p', 'mk-kpi__sub', k[2]));
+      kpis.appendChild(tile);
+    });
+
+    var bars = document.querySelector('[data-mk-bars]');
+    bars.textContent = '';
+    // one bar per day of the period, ad spend
+    var byDay = {};
+    (ok ? ads.days : []).forEach(function (d) { byDay[d.day] = d.spend; });
+    var list = [];
+    for (var t = Date.parse(data.since + 'T00:00:00Z'); t <= Date.parse(data.today + 'T00:00:00Z'); t += 86400000) {
+      var day = new Date(t).toISOString().slice(0, 10);
+      list.push({ day: day, spend: byDay[day] || 0 });
+    }
+    var max = Math.max.apply(null, list.map(function (d) { return d.spend; }).concat([1]));
+    bars.classList.toggle('is-empty', !ok);
+    bars.style.setProperty('--n', list.length);
+    list.forEach(function (d) {
+      var bar = el('span', 'mk-bars__bar');
+      bar.style.height = ok ? Math.max(2, Math.round(d.spend / max * 100)) + '%' : (20 + (Number(d.day.slice(8)) * 37 % 60)) + '%';
+      bar.title = shortDay(d.day) + (ok ? ': ' + rm(d.spend) : '');
+      bars.appendChild(bar);
+    });
+    if (!ok) bars.appendChild(el('p', 'mk-bars__empty', ads && ads.error ? 'Meta Ads could not be read' : 'Meta Ads not connected yet'));
+
+    var accountErrors = ok ? ads.accounts.filter(function (a) { return a.error; }) : [];
+    document.querySelector('[data-mk-ads-note]').textContent = !data.meta.adsReady
+      ? 'Ad spend, purchases and ROAS show here once the Meta Ads access token is added. Shop orders are from this site.'
+      : ads && ads.error ? 'Meta said: ' + ads.error
+        : 'Daily ad spend, ' + shortDay(data.since) + ' – ' + shortDay(data.today) + ' (' + ads.accounts.filter(function (a) { return !a.error; }).map(function (a) { return a.name; }).join(', ') + '). Purchases and ROAS as Meta counts them.'
+          + (accountErrors.length ? ' Not read: ' + accountErrors.map(function (a) { return a.id + ' (' + a.error + ')'; }).join('; ') : '');
+  }
+
+  function voucherRow(v, full) {
+    var tr = el('tr');
+    cell(tr, el('span', 'code-tag', v.code));
+    cell(tr, VOUCHER_TYPES[v.type] || '—');
+    cell(tr, v.type ? voucherValue(v) : '—');
+    cell(tr, voucherValidity(v));
+    cell(tr, voucherUsage(v));
+    if (full) {
       cell(tr, String(v.orders), 'num grid-table__strong');
       cell(tr, rm(v.discount), 'num');
       cell(tr, rm(v.sales), 'num');
-      vBody.appendChild(tr);
+    }
+    cell(tr, pill(v.status, VOUCHER_TONE[v.status] || 'muted'));
+    if (full) {
+      var actions = el('div', 'mk-actions');
+      if (v.type) {
+        var edit = el('button', 'panel__link', 'Edit');
+        edit.type = 'button';
+        edit.addEventListener('click', function () { openVoucher(v); });
+        actions.appendChild(edit);
+        var pause = el('button', 'panel__link', v.off ? 'Restart' : 'Pause');
+        pause.type = 'button';
+        pause.addEventListener('click', function () {
+          pause.disabled = true;
+          request('/api/admin/marketing', 'POST', { action: 'pause', code: v.code, off: !v.off }).then(function () {
+            showMessage(v.code + (v.off ? ' is on again.' : ' is paused: buyers no longer see it.'));
+            loadMarketing();
+          }, function (error) { pause.disabled = false; handleError(error); });
+        });
+        actions.appendChild(pause);
+      }
+      cell(tr, actions);
+    }
+    return tr;
+  }
+
+  function drawVouchers(data) {
+    var short = document.querySelector('[data-mk-vshort]');
+    var full = document.querySelector('[data-mk-vouchers]');
+    short.textContent = '';
+    full.textContent = '';
+    var list = data.vouchers;
+    if (!list.length) {
+      emptyRow(short, 6, 'No vouchers yet. Use Create voucher to add one.');
+      emptyRow(full, 10, 'No vouchers yet. Use Create voucher to add one.');
+    }
+    list.forEach(function (v) {
+      short.appendChild(voucherRow(v, false));
+      full.appendChild(voucherRow(v, true));
+    });
+    document.querySelector('[data-mk-vsub]').textContent = 'Orders, discount and sales: last ' + data.days + ' days';
+  }
+
+  function drawCatalog(data) {
+    document.querySelector('[data-mk-feed]').value = SITE_URL.replace(/\/$/, '') + '/meta-catalog.csv';
+    var body = document.querySelector('[data-mk-catalog]');
+    body.textContent = '';
+    if (!data.catalog.length) emptyRow(body, 4, 'No products in the feed.');
+    data.catalog.forEach(function (r) {
+      var tr = el('tr');
+      var name = el('div', 'name-cell');
+      var img = el('img', 'thumb');
+      img.src = r.image.replace(/^https?:\/\/[^/]+/, '');
+      img.alt = '';
+      img.loading = 'lazy';
+      name.appendChild(img);
+      var link = el('a', 'mk-link', r.title);
+      link.href = r.link;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      name.appendChild(link);
+      cell(tr, name);
+      cell(tr, el('span', 'code-tag', r.id));
+      cell(tr, r.price.replace(' MYR', '').replace(/^/, 'RM '));
+      cell(tr, r.sale ? r.sale.replace(' MYR', '').replace(/^/, 'RM ') : '—');
+      body.appendChild(tr);
+    });
+  }
+  document.querySelector('[data-mk-feed-copy]').addEventListener('click', function () {
+    var button = this;
+    var input = document.querySelector('[data-mk-feed]');
+    function done() { button.textContent = 'Copied'; setTimeout(function () { button.textContent = 'Copy'; }, 1500); }
+    if (navigator.clipboard) navigator.clipboard.writeText(input.value).then(done, function () { input.select(); });
+    else { input.select(); document.execCommand('copy'); done(); }
+  });
+
+  var CAMPAIGN_STATUS = { ACTIVE: ['Active', 'up'], PAUSED: ['Paused', 'muted'], CAMPAIGN_PAUSED: ['Paused', 'muted'], ARCHIVED: ['Archived', 'muted'], IN_PROCESS: ['Starting', 'wait'], WITH_ISSUES: ['Issues', 'down'] };
+  function drawCampaigns(data) {
+    var body = document.querySelector('[data-mk-campaigns]');
+    body.textContent = '';
+    var ads = data.ads;
+    if (!data.meta.adsReady) emptyRow(body, 6, 'Meta Ads is not connected yet.');
+    else if (ads.error) emptyRow(body, 6, 'Meta Ads could not be read: ' + ads.error);
+    else if (!ads.campaigns.length) emptyRow(body, 6, 'No campaigns ran in this period.');
+    else ads.campaigns.forEach(function (c) {
+      var tr = el('tr');
+      var name = el('div', 'name-cell');
+      var text = el('div');
+      text.appendChild(el('p', 'name-cell__title', c.name));
+      text.appendChild(el('p', 'name-cell__sub', c.account + (c.stop ? ' · ends ' + dayText(c.stop) : '')));
+      name.appendChild(text);
+      cell(tr, name);
+      var st = CAMPAIGN_STATUS[c.status] || [String(c.status || '').toLowerCase().replace(/_/g, ' '), 'muted'];
+      cell(tr, pill(st[0], st[1]));
+      cell(tr, c.daily ? rm(c.daily).replace(/\.00$/, '') + '/day' : c.lifetime ? rm(c.lifetime).replace(/\.00$/, '') + ' total' : 'Ad set budget');
+      cell(tr, rm(c.spend), 'num grid-table__strong');
+      cell(tr, String(c.purchases), 'num');
+      cell(tr, c.spend && c.value ? (c.value / c.spend).toFixed(1) + 'x' : '—', 'num');
+      body.appendChild(tr);
     });
 
     var rBody = document.querySelector('[data-referrals]');
@@ -3817,19 +4034,80 @@
       cell(tr, dayText(r.last));
       rBody.appendChild(tr);
     });
-
     barList(document.querySelector('[data-mk-sources]'), data.sources.map(function (s) { return { name: s.name, count: s.visitors }; }), 'No visitors in this period yet.');
-
-    var pixel = data.meta && data.meta.pixelId;
-    var pixelPill = document.querySelector('[data-mk-pixel-pill]');
-    pixelPill.textContent = pixel ? 'Connected' : 'Not set';
-    pixelPill.className = 'pill ' + (pixel ? 'pill--up' : 'pill--down');
-    document.querySelector('[data-mk-pixel]').textContent = pixel
-      ? 'Pixel ' + pixel + ' is on every page: page views, product views, add to cart, checkout and purchases are sent to Meta.'
-      : 'No pixel ID yet, so Facebook and Instagram ads cannot see sales. Add it on the Settings page.';
   }
 
-  function loadMarketing() { return loadPage('marketing', '/api/admin/marketing?days=' + pageDays.marketing, drawMarketing); }
+  function drawMarketing(data) {
+    mkData = data;
+    drawPixel(data);
+    drawAds(data);
+    drawVouchers(data);
+    drawCatalog(data);
+    drawCampaigns(data);
+  }
+
+  /* Create or change a voucher (uses the product dialog box) */
+  function openVoucher(v) {
+    var editing = !!v;
+    v = v || { code: '', type: 'fixed', value: null, start: null, end: null, limit: null, off: false };
+    var shell = dialogShell(editing ? 'Edit voucher ' + v.code : 'Create voucher', 'Buyers tap an active voucher at checkout. One voucher per order.');
+    var grid = el('div', 'pform__grid mk-vform');
+    var code = input('code', v.code, { maxlength: '20', autocomplete: 'off', placeholder: 'e.g. RAYA10' });
+    code.addEventListener('input', function () { code.value = code.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); });
+    grid.appendChild(field('Code', code, 'Letters and numbers only'));
+    var type = el('select');
+    type.name = 'type';
+    Object.keys(VOUCHER_TYPES).forEach(function (k) {
+      var o = el('option', null, VOUCHER_TYPES[k]);
+      o.value = k;
+      type.appendChild(o);
+    });
+    type.value = v.type;
+    grid.appendChild(field('Type', type));
+    var value = input('value', v.type === 'fixed' && v.value ? (v.value / 100).toFixed(2).replace(/\.00$/, '') : v.type === 'percent' ? v.value : '', { inputmode: 'decimal' });
+    var valueField = field('Amount (RM)', value);
+    grid.appendChild(valueField);
+    var limit = input('limit', v.limit || '', { inputmode: 'numeric', placeholder: 'No limit' });
+    grid.appendChild(field('Usage limit', limit, 'Most paid orders that can use it'));
+    var start = input('start', v.start || '', { type: 'date' });
+    grid.appendChild(field('Starts', start, 'Empty: from today'));
+    var end = input('end', v.end || '', { type: 'date' });
+    grid.appendChild(field('Ends', end, 'Empty: no end date'));
+    function syncType() {
+      valueField.hidden = type.value === 'ship';
+      valueField.querySelector('.pform__label').textContent = type.value === 'percent' ? 'Percent off (%)' : 'Amount off (RM)';
+    }
+    type.addEventListener('change', syncType);
+    syncType();
+    shell.form.appendChild(grid);
+
+    var del = null;
+    if (editing) {
+      del = el('button', 'button button--soft mk-delete', 'Delete');
+      del.type = 'button';
+      del.addEventListener('click', function () {
+        if (!window.confirm('Delete voucher ' + v.code + '? Buyers can no longer use it. Orders that used it keep the code.')) return;
+        del.disabled = true;
+        request('/api/admin/marketing', 'POST', { action: 'delete', code: v.code }).then(function () {
+          productDialog.close();
+          showMessage(v.code + ' deleted.');
+          loadMarketing();
+        }, function (error) { del.disabled = false; shell.error.textContent = error.message; });
+      });
+    }
+    shell.finish(editing ? 'Save' : 'Create voucher', function () {
+      var amount = type.value === 'fixed' ? Math.round(Number(String(value.value).replace(/[^\d.]/g, '')) * 100)
+        : type.value === 'percent' ? Number(value.value) : 0;
+      return request('/api/admin/marketing', 'POST', {
+        action: 'voucher', was: editing ? v.code : '', code: code.value, type: type.value, value: amount,
+        start: start.value || null, end: end.value || null, limit: limit.value.trim() || null, off: v.off
+      }).then(function () {
+        mkTab = 'vouchers';
+        return (editing ? 'Saved ' : 'Created ') + code.value + '.';
+      });
+    }, del, function () { showMkTab('vouchers'); loadMarketing(); });
+  }
+  document.querySelector('[data-mk-create]').addEventListener('click', function () { openVoucher(null); });
 
   /* --- Customers --- */
   var customers = { list: [] };

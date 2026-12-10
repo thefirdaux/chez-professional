@@ -563,10 +563,17 @@
   function voucherOff() {
     return voucher ? CHEZ.voucherDiscount(voucher, cart.subtotal()) : 0;
   }
+  // A free-postage voucher takes the postage off within Malaysia (the server does the same)
+  function shipFee(q) {
+    var v = voucher && CHEZ.voucherFor ? CHEZ.voucherFor(voucher) : null;
+    return v && v.type === 'ship' && countrySelect.value === 'MY' ? 0 : q.fee;
+  }
   function renderVouchers() {
     voucherList.textContent = '';
     Object.keys(CHEZ.vouchers || {}).forEach(function (code) {
-      var amount = CHEZ.vouchers[code];
+      var v = CHEZ.voucherFor ? CHEZ.voucherFor(code) : null;
+      if (!v) return; // paused, not started or ended
+      var amount = v.type === 'percent' ? v.value + '%' : v.type === 'ship' ? 'Pos percuma' : rm(v.value);
       var li = el('li');
       var opt = el('label', 'co-voucher__opt');
       var main = el('span', 'co-ship__main');
@@ -586,10 +593,12 @@
       main.appendChild(tick);
       var textBox = el('span', 'co-ship__text');
       textBox.appendChild(el('span', 'co-ship__name', 'Baucar ' + code));
-      textBox.appendChild(el('span', 'co-ship__when', 'Diskaun ' + rm(amount).replace('.00', '') + ' daripada jumlah pembelian sempena pembelian di website kedai rasmi Chez Professional.'));
+      textBox.appendChild(el('span', 'co-ship__when', (v.type === 'ship' ? 'Penghantaran percuma ke seluruh Malaysia'
+        : 'Diskaun ' + amount.replace('.00', '') + ' daripada jumlah pembelian') + ' sempena pembelian di website kedai rasmi Chez Professional.'
+        + (v.end ? ' Sah sehingga ' + v.end.split('-').reverse().join('/') + '.' : '')));
       main.appendChild(textBox);
       opt.appendChild(main);
-      opt.appendChild(el('span', '', rm(amount)));
+      opt.appendChild(el('span', '', amount));
       li.appendChild(opt);
       voucherList.appendChild(li);
     });
@@ -597,7 +606,7 @@
   // A voucher claimed on the Live page, or chosen earlier, stays chosen
   try {
     var claimed = (sessionStorage.getItem('chez-voucher') || '').toUpperCase();
-    if (claimed && CHEZ.voucherDiscount(claimed, 1)) voucher = claimed;
+    if (claimed && CHEZ.voucherFor && CHEZ.voucherFor(claimed)) voucher = claimed;
   } catch (e) { /* ignore */ }
   renderVouchers();
 
@@ -629,10 +638,11 @@
     var priced = quote && !quote.error;
     var waiting = !quote && destination();
     var fee = CHEZ.paymentFee.fee;
-    var total = subtotal - discount + (priced ? quote.fee : 0) + fee;
+    var qfee = priced ? shipFee(quote) : 0;
+    var total = subtotal - discount + qfee + fee;
     var region = addrDone && countrySelect.value === 'MY' ? regionOf(stateSelect.value) : '';
 
-    renderShipOptions(region, priced ? quote.fee : null);
+    renderShipOptions(region, priced ? qfee : null);
     $('[data-shipping-info]').textContent = quote && quote.error ? quote.error
       : waiting ? 'Mengira kos penghantaran…'
         : !addrDone ? 'Tambah alamat penghantaran untuk melihat kos penghantaran.' : '';
@@ -643,7 +653,7 @@
     $('[data-sum-off]').textContent = '-' + rm(was - subtotal);
     $('[data-sum-voucher-row]').hidden = !discount;
     $('[data-sum-voucher]').textContent = '-' + rm(discount);
-    var shipText = priced ? (quote.fee === 0 ? 'Percuma' : rm(quote.fee)) : waiting ? 'Mengira…' : '—';
+    var shipText = priced ? (qfee === 0 ? 'Percuma' : rm(qfee)) : waiting ? 'Mengira…' : '—';
     $('[data-sum-ship]').textContent = shipText;
     $('[data-sum-ship-fee]').textContent = shipText;
     var regionInfo = REGIONS.filter(function (r) { return r.key === region; })[0];
@@ -1067,9 +1077,9 @@
       subtotal: cart.subtotal(),
       voucher: voucher,
       discount: voucherOff(),
-      shipping: shipping.fee,
+      shipping: shipFee(shipping),
       fee: CHEZ.paymentFee.fee,
-      total: cart.subtotal() - voucherOff() + shipping.fee + CHEZ.paymentFee.fee,
+      total: cart.subtotal() - voucherOff() + shipFee(shipping) + CHEZ.paymentFee.fee,
       shipTo: details
     };
 

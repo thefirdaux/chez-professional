@@ -143,14 +143,35 @@ var parcels = {
   'full-set': { weight: 2, box: [20, 15, 10] }
 };
 
-// Voucher codes buyers can type at checkout (any letter case), in sen. The discount comes off
-// the products only, never off postage or the payment fee. No minimum spend, usable on every order.
-var vouchers = { HELLOCHEZ: 300 };
+// Voucher codes buyers can pick at checkout (any letter case). The discount comes off the products only,
+// never off postage or the payment fee. The admin edits them on the Marketing page (catalog.vouchers).
+//   type   'fixed' (value = sen off), 'percent' (value = % off the products) or 'ship' (free postage in Malaysia)
+//   start, end   first and last day it works, 'YYYY-MM-DD' Malaysia time, or null
+//   limit  most paid orders that can use it, or null (checked by the server at checkout)
+//   off    true when the admin paused it
+var vouchers = { HELLOCHEZ: { type: 'fixed', value: 300, start: null, end: null, limit: null, off: false } };
 
-/** The discount in sen a voucher code gives on this product subtotal, or 0 if the code is unknown. */
-function voucherDiscount(code, subtotal) {
+function malaysiaToday(now) {
+  return new Date((now || Date.now()) + 8 * 3600 * 1000).toISOString().slice(0, 10);
+}
+
+/** The voucher for this code if it works today (not paused, within its dates), else null. */
+function voucherFor(code, now) {
   var key = String(code || '').trim().toUpperCase();
-  return Object.prototype.hasOwnProperty.call(vouchers, key) ? Math.min(vouchers[key], subtotal) : 0;
+  var v = Object.prototype.hasOwnProperty.call(vouchers, key) ? vouchers[key] : null;
+  if (!v || v.off) return null;
+  var today = malaysiaToday(now);
+  if ((v.start && today < v.start) || (v.end && today > v.end)) return null;
+  return v;
+}
+
+/** The discount in sen a voucher code gives on this product subtotal (0 for free postage or an unknown code). */
+function voucherDiscount(code, subtotal) {
+  var v = voucherFor(code);
+  if (!v || !(subtotal > 0)) return 0;
+  if (v.type === 'percent') return Math.min(subtotal, Math.round(subtotal * v.value / 100));
+  if (v.type === 'fixed') return Math.min(v.value, subtotal);
+  return 0;
 }
 
 // Payment processing fee in sen, listed as its own line on every order.
@@ -183,7 +204,7 @@ function formatRM(sen) {
  *   added:   [{ slug, name, cat, image, description, highlights, how, options: [{ id, size, price, was, units, weight }] }]
  * applyCatalog always starts again from this file's own values, so it can be applied many times.
  */
-var BUILT_IN = JSON.stringify({ products: products, parcels: parcels, shipping: shipping });
+var BUILT_IN = JSON.stringify({ products: products, parcels: parcels, shipping: shipping, vouchers: vouchers });
 
 function applyCatalog(catalog) {
   var cat = catalog && typeof catalog === 'object' ? catalog : {};
@@ -231,13 +252,29 @@ function applyCatalog(catalog) {
     if (typeof free === 'number' && free > 0) shipping.free[zone] = Math.round(free);
   });
   if (Array.isArray(ship.off)) shipping.off = ship.off.filter(function (n) { return typeof n === 'string'; });
+
+  // Vouchers from the Marketing page replace this file's list once the admin has saved any
+  Object.keys(vouchers).forEach(function (code) { delete vouchers[code]; });
+  var list = cat.vouchers && typeof cat.vouchers === 'object' ? cat.vouchers : base.vouchers;
+  var day = /^\d{4}-\d{2}-\d{2}$/;
+  Object.keys(list).forEach(function (code) {
+    var v = list[code];
+    if (!/^[A-Z0-9]{3,20}$/.test(code) || !v || ['fixed', 'percent', 'ship'].indexOf(v.type) < 0) return;
+    var value = v.type === 'ship' ? 0 : Math.round(Number(v.value) || 0);
+    if (v.type !== 'ship' && !(value > 0 && (v.type !== 'percent' || value <= 100))) return;
+    vouchers[code] = {
+      type: v.type, value: value,
+      start: day.test(v.start) ? v.start : null, end: day.test(v.end) ? v.end : null,
+      limit: v.limit > 0 ? Math.round(v.limit) : null, off: !!v.off
+    };
+  });
   return products;
 }
 
 if (typeof window !== 'undefined' && window.CHEZ_CATALOG) applyCatalog(window.CHEZ_CATALOG);
 
-export { products, shops, shipping, paymentFee, states, countries, districts, config, formatRM, parcels, voucherDiscount, vouchers, applyCatalog, zoneOf, postageFee };
+export { products, shops, shipping, paymentFee, states, countries, districts, config, formatRM, parcels, voucherDiscount, voucherFor, malaysiaToday, vouchers, applyCatalog, zoneOf, postageFee };
 
 if (typeof window !== 'undefined') {
-  window.CHEZ = { products: products, shops: shops, shipping: shipping, paymentFee: paymentFee, states: states, countries: countries, districts: districts, config: config, formatRM: formatRM, voucherDiscount: voucherDiscount, vouchers: vouchers, zoneOf: zoneOf, postageFee: postageFee };
+  window.CHEZ = { products: products, shops: shops, shipping: shipping, paymentFee: paymentFee, states: states, countries: countries, districts: districts, config: config, formatRM: formatRM, voucherDiscount: voucherDiscount, voucherFor: voucherFor, vouchers: vouchers, zoneOf: zoneOf, postageFee: postageFee };
 }

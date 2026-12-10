@@ -33,19 +33,25 @@ async function paymentChoice(env, key, bank) {
 
 /**
  * The products as CHIP lines. CHIP has no voucher field (total_discount_override is display-only),
- * so a voucher is a `discount` on one unit of the dearest product, on a line of its own.
+ * so a voucher is a `discount` on single units, dearest first, each on a line of its own.
  */
 export function productLines(order) {
-  const lines = order.items.map((item) => ({ name: item.name + ' (' + item.size + ')', quantity: String(item.qty), price: item.price }));
-  if (!order.discount) return lines;
-  const i = order.items.reduce((best, item, k) => (item.price > order.items[best].price ? k : best), 0);
-  const line = lines[i];
-  if (order.items[i].qty === 1) {
-    line.discount = order.discount;
-  } else {
-    line.quantity = String(order.items[i].qty - 1);
-    lines.splice(i + 1, 0, { name: line.name, quantity: '1', price: line.price, discount: order.discount });
-  }
+  let left = order.discount || 0;
+  const cut = order.items.map(() => []);
+  order.items.map((item, i) => i).sort((a, b) => order.items[b].price - order.items[a].price).forEach((i) => {
+    const item = order.items[i];
+    while (left > 0 && cut[i].length < item.qty) {
+      const off = Math.min(left, item.price);
+      cut[i].push(off);
+      left -= off;
+    }
+  });
+  const lines = [];
+  order.items.forEach((item, i) => {
+    const name = item.name + ' (' + item.size + ')';
+    if (item.qty > cut[i].length) lines.push({ name, quantity: String(item.qty - cut[i].length), price: item.price });
+    cut[i].forEach((off) => lines.push({ name, quantity: '1', price: item.price, discount: off }));
+  });
   return lines;
 }
 
@@ -78,7 +84,14 @@ export async function onRequestPost({ request, env }) {
     if (error instanceof PostageUnavailable) return json({ error: error.message }, 503);
     throw error;
   }
+  if (order.freeShip && c.country === 'MY') postage.fee = 0;
   order.total = order.subtotal - order.discount + postage.fee + order.fee;
+
+  // A voucher with a usage limit stops once that many paid orders have used it
+  if (order.voucher && order.voucherLimit) {
+    const used = await env.DB.prepare("SELECT COUNT(*) AS n FROM orders WHERE voucher = ? AND status = 'paid'").bind(order.voucher).first();
+    if (used && used.n >= order.voucherLimit) return json({ error: 'Baucar ' + order.voucher + ' sudah habis digunakan.' }, 400);
+  }
 
   const id = newOrderId();
   await env.DB.prepare(

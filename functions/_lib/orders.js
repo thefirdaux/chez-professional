@@ -2,7 +2,7 @@
  * Order rules shared by the checkout, callback and admin endpoints.
  * Prices and shipping always come from products.js, never from the browser.
  */
-import { products, paymentFee, states, countries, districts, voucherDiscount } from '../../products.js';
+import { products, paymentFee, states, countries, districts, voucherDiscount, voucherFor } from '../../products.js';
 import { paymentInfo } from './chip.js';
 
 export const MAX_QTY = 20;
@@ -66,9 +66,10 @@ export function priceOrder(input) {
 
   // A voucher comes off the products only (see products.js)
   const voucher = text(input && input.voucher, 30).toUpperCase();
-  // Never more than one unit of the dearest product, which is where CHIP takes it off (api/checkout.js)
-  const discount = voucher ? Math.min(voucherDiscount(voucher, subtotal), Math.max(...items.map((item) => item.price))) : 0;
-  if (voucher && !discount) throw new InputError('This voucher code is not valid.');
+  const spec = voucher ? voucherFor(voucher) : null;
+  if (voucher && !spec) throw new InputError('Baucar ini tidak sah atau sudah tamat.');
+  const discount = spec ? voucherDiscount(voucher, subtotal) : 0;
+  // a free-postage voucher: api/checkout.js sets postage to 0 within Malaysia
 
   // Notes for the seller, one per product on the checkout page ({ id: text }), kept as one text
   const notes = input && input.notes && typeof input.notes === 'object' ? input.notes : {};
@@ -80,7 +81,7 @@ export function priceOrder(input) {
   const referral = text(input && input.referral, 30).toUpperCase().replace(/[^A-Z0-9-]/g, '');
 
   // Postage is added by the caller (see _lib/postage.js), because it comes from EasyParcel
-  return { items, customer, subtotal, voucher: discount ? voucher : '', discount, fee: paymentFee.fee, feeLabel: paymentFee.label, note, referral };
+  return { items, customer, subtotal, voucher: spec ? voucher : '', voucherLimit: spec ? spec.limit : null, freeShip: !!(spec && spec.type === 'ship'), discount, fee: paymentFee.fee, feeLabel: paymentFee.label, note, referral };
 }
 
 /** Checks the delivery address only (used to quote postage before the rest is filled in). */
