@@ -1808,3 +1808,26 @@ a.panel__link { text-decoration: none; }
   .txcard__amount { margin: 0; color: #161823; font-size: 13px; font-weight: 600; white-space: nowrap; }
   .fin-tx .opager { padding: 14px 0 0; border: 0; }
 }
+
+/* Phones: refund requests as cards (Figma 65:2) */
+@media (max-width: 767px) {
+  [data-refunds-panel] { margin-top: 24px; padding: 0; border: 0; background: none; box-shadow: none; }
+  [data-refunds-panel] .panel__head { align-items: center; }
+  [data-refunds-panel] .panel__title { font-size: 16px; font-weight: 600; }
+  [data-refunds-panel] [data-refund-new] { height: 32px; padding: 0 14px; border-radius: 10px; font-size: 13px; font-weight: 500; }
+  [data-refunds-panel] [data-refund-new]::before { content: "+ "; }
+  [data-refunds-panel] .panel__hint { margin: 10px 0 14px; color: #6b7280; font-size: 12px; line-height: 16px; }
+  [data-refunds-panel] .table-scroll { display: none; }
+  [data-refunds-panel] .refund-form { flex-direction: column; align-items: stretch; margin: 0 0 14px; background: #fff; border: 1px solid #e5e7eb; }
+  [data-refunds-panel] .refund-form[hidden] { display: none; }
+  [data-refunds-panel] .refund-form label, [data-refunds-panel] .refund-form__wide { flex: none; width: 100%; }
+  [data-refunds-panel] .refund-form__actions .button { flex: 1; height: 44px; }
+  .rcard { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; }
+  .rcard__top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .rcard__order { padding: 0; border: 0; background: none; color: #161823; font: inherit; font-size: 13px; font-weight: 600; text-align: left; cursor: pointer; }
+  .rcard .status-select { flex: none; height: 26px; padding: 0 26px 0 10px; border-radius: 13px; font-size: 11px; -webkit-appearance: none; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23161823' stroke-opacity='.6' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 9px center; }
+  .rcard__who { margin: 0; color: #6b7280; font-size: 12px; }
+  .rcard__reason { margin: 0; padding: 10px 12px; border-radius: 10px; background: #f6f7f9; color: #4b5563; font-size: 12px; line-height: 16px; overflow-wrap: anywhere; }
+  .rcard__amount { display: flex; align-items: center; justify-content: space-between; color: #6b7280; font-size: 12px; }
+  .rcard__amount strong { color: #161823; font-size: 14px; font-weight: 700; }
+}

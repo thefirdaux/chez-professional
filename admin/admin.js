@@ -4763,7 +4763,52 @@
 
   var REFUND_STATUS = { open: ['New', 'wait'], approved: ['Approved', 'ship'], refunded: ['Refunded', 'up'], rejected: ['Rejected', 'muted'] };
 
+  // The status of one refund: a select coloured by status; changing it saves at once
+  function refundStatusSelect(r) {
+    var select = el('select', 'status-select status-select--' + r.status);
+    Object.keys(REFUND_STATUS).forEach(function (key) {
+      var option = el('option', null, REFUND_STATUS[key][0]);
+      option.value = key;
+      select.appendChild(option);
+    });
+    select.value = r.status;
+    select.setAttribute('aria-label', 'Status of the refund for ' + r.order_id);
+    select.addEventListener('change', function () {
+      select.disabled = true;
+      request('/api/admin/refunds', 'POST', { action: 'status', id: r.id, status: select.value }).then(function (res) {
+        drawRefunds(res);
+        if (select.value === 'refunded' || r.status === 'refunded') loadFinance(finance.month);
+      }, function (error) { select.disabled = false; select.value = r.status; handleError(error); });
+    });
+    return select;
+  }
+
+  // Phones (Figma 65:2): each refund request as a card, nothing to scroll sideways
+  function drawRefundCards(data) {
+    var list = document.querySelector('[data-refund-cards]');
+    list.textContent = '';
+    if (!data.refunds.length) list.appendChild(el('li', 'mcards__empty', 'No refund requests yet.'));
+    data.refunds.forEach(function (r) {
+      var card = el('li', 'rcard');
+      var top = el('div', 'rcard__top');
+      var link = el('button', 'rcard__order', r.order_id);
+      link.type = 'button';
+      link.addEventListener('click', function () { openOrdersFor(r.order_id); });
+      top.appendChild(link);
+      top.appendChild(refundStatusSelect(r));
+      card.appendChild(top);
+      card.appendChild(el('p', 'rcard__who', (r.name || 'No name') + ' \u00b7 ' + dayText(r.created_at)));
+      if (r.reason) card.appendChild(el('p', 'rcard__reason', r.reason));
+      var amount = el('div', 'rcard__amount');
+      amount.appendChild(el('span', null, 'Amount'));
+      amount.appendChild(el('strong', null, rm(r.amount)));
+      card.appendChild(amount);
+      list.appendChild(card);
+    });
+  }
+
   function drawRefunds(data) {
+    drawRefundCards(data);
     var body = document.querySelector('[data-refunds]');
     body.textContent = '';
     if (!data.refunds.length) emptyRow(body, 6, 'No refund requests yet.');
@@ -4777,22 +4822,7 @@
       cell(tr, r.name || '–');
       cell(tr, rm(r.amount), 'num grid-table__strong');
       cell(tr, r.reason || '–', 'grid-table__wrap');
-      var select = el('select', 'status-select status-select--' + r.status);
-      Object.keys(REFUND_STATUS).forEach(function (key) {
-        var option = el('option', null, REFUND_STATUS[key][0]);
-        option.value = key;
-        select.appendChild(option);
-      });
-      select.value = r.status;
-      select.setAttribute('aria-label', 'Status of the refund for ' + r.order_id);
-      select.addEventListener('change', function () {
-        select.disabled = true;
-        request('/api/admin/refunds', 'POST', { action: 'status', id: r.id, status: select.value }).then(function (res) {
-          drawRefunds(res);
-          if (select.value === 'refunded' || r.status === 'refunded') loadFinance(finance.month);
-        }, function (error) { select.disabled = false; select.value = r.status; handleError(error); });
-      });
-      cell(tr, select);
+      cell(tr, refundStatusSelect(r));
       body.appendChild(tr);
     });
   }
