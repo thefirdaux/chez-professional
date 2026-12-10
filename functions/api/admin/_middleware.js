@@ -4,6 +4,8 @@
  * Sign-ins are written too, never with the password. Nothing else from the request is kept.
  */
 let ready = null;
+// Requests that only look something up (no change): not written down
+const READ_ONLY = ['status', 'quote', 'rates', 'testChip', 'track', 'refresh'];
 
 export function ensureAuditLog(db) {
   if (!ready) {
@@ -39,6 +41,7 @@ export async function onRequest(context) {
   if (!login && /json/i.test(request.headers.get('Content-Type') || '')) {
     try { body = await request.clone().json(); } catch (e) { /* not JSON */ }
   }
+  if (body && READ_ONLY.includes(body.action)) return next();
   const response = await next();
   // A request turned away before signing in is not a change; failed sign-ins are kept
   if (response.status === 401 && !login) return response;
