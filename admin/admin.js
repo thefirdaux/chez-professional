@@ -4230,8 +4230,8 @@
       cell(tr, shortDay2(c.last));
       cell(tr, pill(c.tag, TAG_TONE[c.tag] || 'muted'));
       tr.tabIndex = 0;
-      tr.addEventListener('click', function () { openCustomer(c); });
-      tr.addEventListener('keydown', function (e) { if (e.key === 'Enter') openCustomer(c); });
+      tr.addEventListener('click', function () { openCustomer(c, true); });
+      tr.addEventListener('keydown', function (e) { if (e.key === 'Enter') openCustomer(c, true); });
       body.appendChild(tr);
     });
     document.querySelector('[data-cpager-text]').textContent = list.length ? (from + 1) + '–' + (from + shown.length) + ' of ' + list.length : '0 customers';
@@ -4244,8 +4244,10 @@
     }
   }
 
-  function openCustomer(c) {
+  function openCustomer(c, picked) {
     customers.open = c.key;
+    // narrow screens: the panel is under the table, so bring it into view
+    if (picked && window.innerWidth < 1200) setTimeout(function () { document.querySelector('[data-customer-detail]').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 0);
     document.querySelectorAll('.cu-row').forEach(function (r) { r.classList.remove('is-open'); });
     drawCustomerDetail(c);
     var rows = document.querySelectorAll('.cu-row');
