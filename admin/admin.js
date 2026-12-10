@@ -1851,7 +1851,7 @@
     });
   }
 
-  function drawShipping(data) {
+  function drawStShipping(data) {
     var ep = data.easyparcel;
     var f = spForm.elements;
     var states = settingsSection.querySelector('[data-sp-states]');
@@ -1938,7 +1938,7 @@
     request('/api/admin/settings', 'GET').then(function (data) {
       drawSettingsMain(data);
 
-      drawShipping(data);
+      drawStShipping(data);
 
       showPixel(data.meta || {});
 
