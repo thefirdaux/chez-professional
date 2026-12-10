@@ -2024,3 +2024,8 @@ a.panel__link { text-decoration: none; }
   .px-item:has(.nt-cols) > div:first-child { flex: 1; min-width: 0; }
   .nt-cols { grid-template-columns: 52px 52px; }
 }
+
+/* Notification switch saved: short note that fades */
+.nt-toast { position: fixed; left: 50%; bottom: 32px; z-index: 200; padding: 10px 16px; border-radius: 999px; background: #161823; color: #fff; font-size: 13px; font-weight: 500; opacity: 0; pointer-events: none; transform: translate(-50%, 8px); transition: opacity 0.2s, transform 0.2s; }
+.nt-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+@media (max-width: 767px) { .nt-toast { bottom: calc(96px + env(safe-area-inset-bottom)); } }

@@ -1767,11 +1767,21 @@
     });
     return v;
   }
+  // Short note at the bottom of the screen that fades by itself
+  var ntToastTimer;
+  function ntToast(text) {
+    var t = document.querySelector('.nt-toast');
+    if (!t) { t = el('div', 'nt-toast'); t.setAttribute('role', 'status'); document.body.appendChild(t); }
+    t.textContent = text;
+    t.classList.add('is-on');
+    clearTimeout(ntToastTimer);
+    ntToastTimer = setTimeout(function () { t.classList.remove('is-on'); }, 2000);
+  }
   function saveNotify(message) {
     return request('/api/admin/settings', 'POST', ntValue()).then(function (saved) {
       ntSaved = saved;
       ntForm.elements.to.value = saved.to.join(', ');
-      if (message) showMessage(message);
+      if (message) ntToast(message);
       return saved;
     }, function (error) { ntSay(error.message, false); throw error; });
   }
