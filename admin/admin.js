@@ -1881,7 +1881,7 @@
     products: { title: 'Products', sub: 'Manage catalogue, stock and pricing', load: function () { showPView(pView); return loadProducts(); } },
     shipping: { title: 'Shipping', sub: 'Couriers, rates and AWB fulfilment', load: function () { return loadShipping(); } },
     finance: { title: 'Finance', sub: 'Balances, settlements and reconciliation', load: function () { return loadFinance(); } },
-    marketing: { title: 'Marketing', sub: 'Pixel, catalogue, vouchers and campaigns', load: function () { return loadMarketing(); } },
+    marketing: { title: 'Marketing', sub: 'Pixel, catalogue, vouchers and campaigns', load: function () { showMkTab(mkTab); return loadMarketing(); } },
     analytics: { title: 'Analytics', sub: 'Sales, funnel and product performance', load: loadStats },
     customers: { title: 'Customers', sub: 'Buyers, loyalty and orders', load: function () { return loadCustomers(); } },
     settings: { title: 'Settings', sub: 'Store configuration and integrations', load: loadSettings }
@@ -4234,6 +4234,10 @@
     mkTab = name;
     document.querySelectorAll('[data-mk-tab]').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.mkTab === name)); });
     document.querySelectorAll('[data-mk-pane]').forEach(function (p) { p.hidden = p.dataset.mkPane !== name; });
+    document.querySelector('[data-mk-create]').hidden = name === 'catalog';
+    document.querySelector('[data-mkc-new-set]').hidden = name !== 'catalog';
+    document.querySelector('[data-mkc-new-ad]').hidden = name !== 'catalog';
+    document.querySelector('[data-page-sub]').textContent = name === 'catalog' ? 'Product sets, dynamic ads and catalogue campaigns' : SECTIONS.marketing.sub;
   }
   document.querySelectorAll('[data-mk-tab]').forEach(function (b) {
     b.addEventListener('click', function () { showMkTab(b.dataset.mkTab); });
@@ -4400,38 +4404,136 @@
     document.querySelector('[data-mk-vsub]').textContent = 'Orders, discount and sales: last ' + data.days + ' days';
   }
 
+  var OBJECTIVES = { OUTCOME_SALES: 'Sales', PRODUCT_CATALOG_SALES: 'Catalogue sales', CONVERSIONS: 'Conversions', OUTCOME_TRAFFIC: 'Traffic', LINK_CLICKS: 'Traffic', OUTCOME_AWARENESS: 'Reach', REACH: 'Reach', OUTCOME_ENGAGEMENT: 'Engagement', OUTCOME_LEADS: 'Leads', OUTCOME_APP_PROMOTION: 'App' };
+
   function drawCatalog(data) {
-    document.querySelector('[data-mk-feed]').value = SITE_URL.replace(/\/$/, '') + '/meta-catalog.csv';
-    var body = document.querySelector('[data-mk-catalog]');
+    // Product sets
+    var body = document.querySelector('[data-mkc-sets]');
     body.textContent = '';
-    if (!data.catalog.length) emptyRow(body, 4, 'No products in the feed.');
-    data.catalog.forEach(function (r) {
+    data.sets.forEach(function (set) {
       var tr = el('tr');
-      var name = el('div', 'name-cell');
-      var img = el('img', 'thumb');
-      img.src = r.image.replace(/^https?:\/\/[^/]+/, '');
-      img.alt = '';
-      img.loading = 'lazy';
-      name.appendChild(img);
-      var link = el('a', 'mk-link', r.title);
-      link.href = r.link;
-      link.target = '_blank';
-      link.rel = 'noopener';
-      name.appendChild(link);
-      cell(tr, name);
-      cell(tr, el('span', 'code-tag', r.id));
-      cell(tr, r.price.replace(' MYR', '').replace(/^/, 'RM '));
-      cell(tr, r.sale ? r.sale.replace(' MYR', '').replace(/^/, 'RM ') : '—');
+      var name = cell(tr, set.name, 'grid-table__strong');
+      if (set.auto) name.appendChild(el('span', 'mkc-auto', 'Automatic'));
+      cell(tr, String(set.ids.length));
+      cell(tr, set.auto ? (set.ids.length ? pill('Active', 'up') : pill('No sales yet', 'muted')) : set.on ? pill('Active', 'up') : pill('Draft', 'muted'));
+      var act = cell(tr, '');
+      if (!set.auto) {
+        var edit = el('button', 'panel__link', 'Edit');
+        edit.type = 'button';
+        edit.addEventListener('click', function () { openProductSet(set); });
+        act.appendChild(edit);
+      }
       body.appendChild(tr);
     });
+
+    // Dynamic ads: ready when the pixel sends the event and the catalogue has products
+    var list = document.querySelector('[data-mkc-dyn]');
+    list.textContent = '';
+    var events = {};
+    ((data.pixel && data.pixel.events) || []).forEach(function (e) { events[e.name] = e; });
+    var known = !!(data.pixel && data.pixel.events);
+    var catalogCamps = data.ads && data.ads.campaigns ? data.ads.campaigns.filter(function (c) { return c.catalog; }) : [];
+    var running = catalogCamps.some(function (c) { return c.status === 'ACTIVE'; });
+    [
+      ['Retarget cart viewers', 'Show items left in the cart (AddToCart, no Purchase)', 'AddToCart'],
+      ['Retarget past buyers', 'Suggest repeat purchases to people who bought (Purchase)', 'Purchase'],
+      ['Browse-based suggestions', 'Recommend similar products to people who viewed one (ViewContent)', 'ViewContent']
+    ].forEach(function (d) {
+      var li = el('li');
+      var text = el('div');
+      text.appendChild(el('p', 'mkc-dyn__name', d[0]));
+      text.appendChild(el('p', 'mkc-dyn__sub', d[1]));
+      li.appendChild(text);
+      var e = events[d[2]];
+      var status;
+      if (!data.meta.pixelId) status = pill('No pixel', 'down');
+      else if (running) status = pill('Catalogue ads running', 'up');
+      else if (!known) status = pill('Pixel on', 'wait');
+      else if (e && e.week) status = pill('Ready · ' + e.week + ' this week', 'up');
+      else status = pill('No events yet', 'wait');
+      li.appendChild(status);
+      list.appendChild(li);
+    });
+
+    // Campaigns that use the catalogue
+    var cb = document.querySelector('[data-mkc-campaigns]');
+    cb.textContent = '';
+    var sub = document.querySelector('[data-mkc-csub]');
+    sub.textContent = '';
+    if (!data.meta.adsReady) emptyRow(cb, 6, 'Meta Ads is not connected yet (META_ADS_TOKEN in Cloudflare).');
+    else if (data.ads.error) emptyRow(cb, 6, 'Meta Ads could not be read: ' + data.ads.error);
+    else if (!catalogCamps.length) {
+      emptyRow(cb, 6, 'No campaign uses the catalogue yet. Your other campaigns are on the Campaigns tab.');
+    }
+    else sub.textContent = 'Last ' + data.days + ' days';
+    var now = Date.now();
+    catalogCamps.forEach(function (c) {
+      var tr = el('tr');
+      cell(tr, c.name, 'grid-table__strong');
+      cell(tr, OBJECTIVES[c.objective] || (c.objective || '—').toLowerCase());
+      cell(tr, rm(c.spend), 'num');
+      cell(tr, rm(c.value), 'num');
+      cell(tr, c.spend ? (c.value / c.spend).toFixed(1) + 'x' : '—', 'num');
+      var st = c.start && Date.parse(c.start) > now ? ['Scheduled', 'ship']
+        : c.stop && Date.parse(c.stop) < now ? ['Ended', 'muted']
+        : CAMPAIGN_STATUS[c.status] || [String(c.status || '').toLowerCase(), 'muted'];
+      cell(tr, pill(st[0], st[1]));
+      cb.appendChild(tr);
+    });
   }
-  document.querySelector('[data-mk-feed-copy]').addEventListener('click', function () {
-    var button = this;
-    var input = document.querySelector('[data-mk-feed]');
-    function done() { button.textContent = 'Copied'; setTimeout(function () { button.textContent = 'Copy'; }, 1500); }
-    if (navigator.clipboard) navigator.clipboard.writeText(input.value).then(done, function () { input.select(); });
-    else { input.select(); document.execCommand('copy'); done(); }
-  });
+
+  function openProductSet(set) {
+    var editing = !!set;
+    set = set || { id: null, name: '', ids: [], on: true };
+    var d = dialogShell(editing ? 'Edit product set' : 'Create product set', 'A group of products for catalogue ads, e.g. Raya collection.');
+    var name = input('name', set.name, { maxlength: '40', placeholder: 'e.g. Raya collection', autocomplete: 'off' });
+    d.form.appendChild(field('Name', name));
+    var list = el('div', 'pm-pick');
+    var boxes = [];
+    mkData.catalog.forEach(function (r) {
+      var label = el('label', 'st-method');
+      var box = el('input');
+      box.type = 'checkbox';
+      box.value = r.id;
+      box.checked = set.ids.indexOf(r.id) !== -1;
+      boxes.push(box);
+      label.appendChild(box);
+      label.appendChild(el('span', null, r.title));
+      list.appendChild(label);
+    });
+    var products = el('div', 'pform__field');
+    products.appendChild(el('span', 'pform__label', 'Products'));
+    products.appendChild(list);
+    d.form.appendChild(products);
+    var on = el('label', 'st-method');
+    var onBox = el('input');
+    onBox.type = 'checkbox';
+    onBox.checked = set.on !== false;
+    on.appendChild(onBox);
+    on.appendChild(el('span', null, 'Active (written in the feed)'));
+    d.form.appendChild(on);
+    var extra = null;
+    if (editing) {
+      extra = el('button', 'button button--soft', 'Delete');
+      extra.type = 'button';
+      extra.addEventListener('click', function () {
+        if (!window.confirm('Delete the set ' + set.name + '? Ads using it in Meta will have no products from it.')) return;
+        request('/api/admin/marketing', 'POST', { action: 'deleteSet', id: set.id }).then(function () {
+          productDialog.close();
+          showMessage('Set deleted.');
+          loadMarketing();
+        }, function (error) { d.error.textContent = error.message; });
+      });
+    }
+    d.finish('Save', function () {
+      return request('/api/admin/marketing', 'POST', {
+        action: 'set', id: set.id, name: name.value,
+        ids: boxes.filter(function (b) { return b.checked; }).map(function (b) { return b.value; }),
+        on: onBox.checked
+      }).then(function () { return 'Product set saved. The feed has it now.'; });
+    }, extra, loadMarketing);
+  }
+  document.querySelector('[data-mkc-new-set]').addEventListener('click', function () { if (mkData) openProductSet(null); });
 
   var CAMPAIGN_STATUS = { ACTIVE: ['Active', 'up'], PAUSED: ['Paused', 'muted'], CAMPAIGN_PAUSED: ['Paused', 'muted'], ARCHIVED: ['Archived', 'muted'], IN_PROCESS: ['Starting', 'wait'], WITH_ISSUES: ['Issues', 'down'] };
   function drawCampaigns(data) {

@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=cb1b552d">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=1056d844">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=9d50453a">
-  <link rel="stylesheet" href="admin.css?v=2d27c13d">
+  <link rel="stylesheet" href="admin.css?v=70c5c82b">
 </head>
 <body>
   <!-- Sidebar (Figma 13:3 "HF Desktop - Dashboard"): a bar across the top on phones -->
@@ -138,6 +138,8 @@
         </label>
       </div>
       <div class="page-head__actions" data-mk-actions hidden>
+        <button type="button" class="button button--soft" data-mkc-new-set hidden>Create product set</button>
+        <a class="button button--pink" data-mkc-new-ad hidden target="_blank" rel="noopener" href="https://adsmanager.facebook.com/adsmanager/manage/campaigns?act=592506432639774">Create Dynamic Ad</a>
         <button type="button" class="button button--pink" data-mk-create>Create voucher</button>
       </div>
       <div class="page-head__actions" data-fin-actions hidden>
@@ -638,14 +640,28 @@
         </article>
       </div>
 
+      <!-- Catalog (Figma 15:697): product sets, dynamic ads readiness and campaigns that use the catalogue -->
       <div class="mk-pane" data-mk-pane="catalog" hidden>
+        <div class="mkc-grid">
+          <article class="panel mk-card">
+            <div class="mk-card__head"><h2 class="panel__title">Product sets</h2><a class="panel__link" href="/meta-catalog.csv" target="_blank" rel="noopener">Feed</a></div>
+            <div class="table-scroll"><table class="grid-table mk-table">
+              <thead><tr><th scope="col">Set</th><th scope="col">Products</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+              <tbody data-mkc-sets></tbody>
+            </table></div>
+            <p class="panel__foot">Each set is written in the feed as <b>custom_label_0</b>. In Commerce Manager, make a product set with the filter "Custom label 0 contains" and the set name, then use it in catalogue ads.</p>
+          </article>
+          <article class="panel mk-card">
+            <h2 class="panel__title">Dynamic Ads (retargeting)</h2>
+            <ul class="mkc-dyn" data-mkc-dyn></ul>
+            <p class="panel__foot">These ads are made and paid for in Ads Manager, never from here. The status shows whether the pixel and catalogue are ready for them.</p>
+          </article>
+        </div>
         <article class="panel mk-card">
-          <div class="mk-card__head"><h2 class="panel__title">Meta catalogue feed</h2><a class="panel__link" href="https://business.facebook.com/commerce/" target="_blank" rel="noopener">Commerce Manager</a></div>
-          <p class="mk-card__sub">Meta reads this list once a day for catalogue ads and Instagram product tags. Prices and drafts follow the Products page.</p>
-          <div class="share-link__out mk-feed"><input readonly data-mk-feed aria-label="Catalogue feed link"><button type="button" class="button button--primary" data-mk-feed-copy>Copy</button></div>
+          <div class="mk-card__head"><h2 class="panel__title">Campaigns using catalog</h2><span class="mk-card__sub" data-mkc-csub></span></div>
           <div class="table-scroll"><table class="grid-table mk-table">
-            <thead><tr><th scope="col">Product</th><th scope="col">Content ID</th><th scope="col">Price</th><th scope="col">Sale price</th></tr></thead>
-            <tbody data-mk-catalog></tbody>
+            <thead><tr><th scope="col">Campaign</th><th scope="col">Objective</th><th scope="col" class="num">Spend</th><th scope="col" class="num">Sales</th><th scope="col" class="num">ROAS</th><th scope="col">Status</th></tr></thead>
+            <tbody data-mkc-campaigns></tbody>
           </table></div>
         </article>
       </div>
@@ -958,6 +974,6 @@
 
   <div class="tooltip" data-tooltip role="status" hidden></div>
 
-  <script src="admin.js?v=8b9cdc3c"></script>
+  <script src="admin.js?v=8d0743d4"></script>
 </body>
 </html>

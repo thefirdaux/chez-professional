@@ -56,7 +56,7 @@ async function oneAccount(env, id, since, until) {
     get(env, act + '/insights', { fields: 'spend,actions,action_values,clicks,impressions', time_range }),
     get(env, act + '/insights', { fields: 'spend', time_range, time_increment: '1', limit: '120' }),
     get(env, act + '/insights', { fields: 'campaign_id,campaign_name,spend,actions,action_values,clicks,impressions', time_range, level: 'campaign', limit: '100' }),
-    get(env, act + '/campaigns', { fields: 'name,effective_status,daily_budget,lifetime_budget,start_time,stop_time', limit: '100' }),
+    get(env, act + '/campaigns', { fields: 'name,objective,effective_status,daily_budget,lifetime_budget,start_time,stop_time,promoted_object', limit: '100' }),
     get(env, act, { fields: 'name,currency' })
   ]);
   const results = {};
@@ -68,6 +68,9 @@ async function oneAccount(env, id, since, until) {
       account: info.name || id,
       name: c.name,
       status: c.effective_status,
+      objective: c.objective || null,
+      // a catalogue (Advantage+ catalogue ads / dynamic ads) campaign
+      catalog: c.objective === 'PRODUCT_CATALOG_SALES' || !!(c.promoted_object && (c.promoted_object.product_catalog_id || c.promoted_object.product_set_id)),
       daily: c.daily_budget ? Number(c.daily_budget) : null, // already in sen (the account's smallest unit)
       lifetime: c.lifetime_budget ? Number(c.lifetime_budget) : null,
       start: c.start_time || null,

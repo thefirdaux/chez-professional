@@ -13,7 +13,7 @@ import { malaysiaDay } from '../../_lib/visits.js';
 import { getPixelId } from '../../_lib/meta.js';
 import { metaAdsReady, adResults, pixelEvents } from '../../_lib/meta-ads.js';
 import { loadCatalog, saveCatalog } from '../../_lib/catalog-store.js';
-import { catalogRows } from '../../meta-catalog.csv.js';
+import { catalogRows, productSets, bestSellerIds, BEST_SET } from '../../meta-catalog.csv.js';
 import { vouchers, malaysiaToday } from '../../../products.js';
 import { guard, readBody, malaysiaMidnight, REAL_PAID } from '../../_lib/admin.js';
 
@@ -70,6 +70,12 @@ export async function onRequestGet({ request, env }) {
     });
   });
 
+  let best = [];
+  try {
+    best = await bestSellerIds(env.DB);
+  } catch (error) {
+    console.error('Best sellers', error.message);
+  }
   return json({
     days,
     since: sinceDay,
@@ -81,7 +87,8 @@ export async function onRequestGet({ request, env }) {
     meta: { pixelId, adsReady: ready },
     ads,
     pixel,
-    catalog: catalogRows().map((r) => ({ id: r.id, title: r.title, price: r.price, sale: r.sale_price, link: r.link, image: r.image_link, group: r.item_group_id }))
+    catalog: catalogRows().map((r) => ({ id: r.id, title: r.title, price: r.price, sale: r.sale_price, link: r.link, image: r.image_link, group: r.item_group_id })),
+    sets: [Object.assign({}, BEST_SET, { ids: best, on: true })].concat(productSets().map((x) => ({ id: x.id, name: x.name, ids: x.ids, on: x.on !== false })))
   });
 }
 
@@ -135,6 +142,25 @@ export async function onRequestPost({ request, env }) {
     } else if (body.action === 'delete') {
       if (!list[code]) throw new Error('No voucher ' + code + '.');
       delete list[code];
+    } else if (body.action === 'set') {
+      // A product set (Marketing > Catalog): goes into the feed as custom_label_0
+      const name = String(body.name || '').trim().replace(/,/g, ' ').slice(0, 40);
+      if (name.length < 2) throw new Error('Give the set a name.');
+      if (name.toLowerCase() === BEST_SET.name.toLowerCase()) throw new Error('That name is used by the automatic set.');
+      const known = catalogRows(null, true).map((r) => r.id);
+      const ids = (Array.isArray(body.ids) ? body.ids : []).filter((id) => known.includes(id));
+      if (!ids.length) throw new Error('Pick at least one product.');
+      catalog.meta = Object.assign({}, catalog.meta);
+      const sets = Array.isArray(catalog.meta.sets) ? catalog.meta.sets : [];
+      const id = body.id ? String(body.id) : 's' + Date.now().toString(36);
+      if (sets.some((x) => x.id !== id && x.name.toLowerCase() === name.toLowerCase())) throw new Error('There is already a set called ' + name + '.');
+      const spec = { id, name, ids, on: body.on !== false };
+      const at = sets.findIndex((x) => x.id === id);
+      if (at >= 0) sets[at] = spec; else sets.push(spec);
+      catalog.meta.sets = sets.slice(0, 20);
+    } else if (body.action === 'deleteSet') {
+      catalog.meta = Object.assign({}, catalog.meta);
+      catalog.meta.sets = (catalog.meta.sets || []).filter((x) => x.id !== String(body.id || ''));
     } else {
       return json({ error: 'Invalid request.' }, 400);
     }

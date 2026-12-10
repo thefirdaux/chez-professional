@@ -8,10 +8,36 @@
  */
 import { pages, SITE, imageFor, titleFor, product, rm } from './_lib/catalog.js';
 import { currentCatalog } from './_lib/catalog-store.js';
-import { stockLevels, bottlesIn } from './_lib/admin.js';
+import { stockLevels, bottlesIn, REAL_PAID, parseItems } from './_lib/admin.js';
 
 const COLUMNS = ['id', 'title', 'description', 'availability', 'condition', 'price', 'sale_price', 'link',
-  'image_link', 'brand', 'item_group_id', 'google_product_category', 'shipping'];
+  'image_link', 'brand', 'item_group_id', 'google_product_category', 'shipping', 'custom_label_0'];
+
+// The automatic product set: the options that sold most in the last 7 days (up to 6)
+export const BEST_SET = { id: 'best', name: 'Best sellers this week', auto: true };
+
+/** Product sets made on the admin Marketing > Catalog tab: [{ id, name, ids, on }]. */
+export function productSets() {
+  const sets = (currentCatalog().meta || {}).sets;
+  return Array.isArray(sets) ? sets.filter((s) => s && s.id && s.name && Array.isArray(s.ids)) : [];
+}
+
+/** The option ids that sold most in the last 7 days (paid, real orders). */
+export async function bestSellerIds(db) {
+  const since = new Date(Date.now() - 7 * 86400000).toISOString();
+  const { results } = await db.prepare(`SELECT items FROM orders WHERE ${REAL_PAID} AND paid_at >= ?`).bind(since).all();
+  const units = {};
+  results.forEach((o) => parseItems(o.items).forEach((l) => { units[l.id] = (units[l.id] || 0) + (l.qty || 0); }));
+  return Object.keys(units).filter((id) => product(id)).sort((a, b) => units[b] - units[a]).slice(0, 6);
+}
+
+/** custom_label_0 for one option: the names of the switched-on sets it is in (Meta filters on this). */
+function setLabel(id, best) {
+  const names = [];
+  if (best && best.includes(id)) names.push(BEST_SET.name);
+  productSets().forEach((s) => { if (s.on !== false && s.ids.includes(id)) names.push(s.name); });
+  return names.join(', ').slice(0, 100);
+}
 
 function cell(value) {
   const text = String(value == null ? '' : value);
@@ -38,8 +64,11 @@ export async function unitsLeftById(db) {
   return left;
 }
 
-/** The feed rows. `left` is unitsLeftById(); `all` keeps the options switched off (marked off: true). */
-export function catalogRows(left, all) {
+/**
+ * The feed rows. `left` is unitsLeftById(); `all` keeps the options switched off (marked off: true);
+ * `best` is bestSellerIds() for the product set label.
+ */
+export function catalogRows(left, all, best) {
   const rows = [];
   const off = feedOff();
   pages().forEach((page) => {
@@ -64,7 +93,8 @@ export function catalogRows(left, all) {
         brand: 'Chez Professional',
         item_group_id: page.slug,
         google_product_category: 'Health & Beauty > Personal Care > Hair Care',
-        shipping: 'MY::Standard:6.00 MYR'
+        shipping: 'MY::Standard:6.00 MYR',
+        custom_label_0: setLabel(id, best)
       });
     });
   });
@@ -73,12 +103,13 @@ export function catalogRows(left, all) {
 
 export async function onRequestGet({ env }) {
   let left = null;
+  let best = null;
   try {
-    if (env && env.DB) left = await unitsLeftById(env.DB);
+    if (env && env.DB) [left, best] = await Promise.all([unitsLeftById(env.DB), bestSellerIds(env.DB)]);
   } catch (error) {
     console.error('Feed stock', error.message);
   }
-  const lines = [COLUMNS.join(',')].concat(catalogRows(left).map((row) => COLUMNS.map((c) => cell(row[c])).join(',')));
+  const lines = [COLUMNS.join(',')].concat(catalogRows(left, false, best).map((row) => COLUMNS.map((c) => cell(row[c])).join(',')));
   return new Response(lines.join('\n') + '\n', {
     headers: {
       'Content-Type': 'text/csv; charset=utf-8',
