@@ -1822,7 +1822,7 @@
     updateStSave();
   });
 
-  function drawCouriers() {
+  function spDrawCouriers() {
     var list = settingsSection.querySelector('[data-sp-couriers]');
     list.textContent = '';
     spCouriers.forEach(function (c) {
@@ -1832,7 +1832,7 @@
       box.type = 'checkbox';
       box.checked = c.on;
       box.disabled = c.main;
-      box.addEventListener('change', function () { c.on = box.checked; drawCouriers(); updateStSave(); });
+      box.addEventListener('change', function () { c.on = box.checked; spDrawCouriers(); updateStSave(); });
       label.appendChild(box);
       label.appendChild(el('span', null, c.name));
       li.appendChild(label);
@@ -1842,7 +1842,7 @@
         make.type = 'button';
         make.addEventListener('click', function () {
           spCouriers.forEach(function (o) { o.main = o === c; });
-          drawCouriers();
+          spDrawCouriers();
           updateStSave();
         });
         li.appendChild(make);
@@ -1864,7 +1864,7 @@
     ['name', 'phone', 'address1', 'address2', 'postcode', 'city', 'state'].forEach(function (k) { f[k].value = ep.pickup[k] || ''; });
     spAuto.checked = ep.autoBook;
     spCouriers = ep.couriers.map(function (c) { return { name: c.name, on: c.on || c.main, main: c.main }; });
-    drawCouriers();
+    spDrawCouriers();
     spShip = JSON.stringify(shipValue());
 
     var p = data.postage;
