@@ -2136,7 +2136,15 @@
       ['Catalogue', 'prices, postage or vouchers changed', data.sync.catalogAt],
       ['Meta Pixel', 'pixel ID saved', data.sync.pixelAt]
     ].forEach(function (r) {
-      log.appendChild(el('li', null, r[0] + ' · ' + r[1] + ' · ' + (r[2] ? dayText(r[2]) + ', ' + timeOf(r[2]) : 'not yet')));
+      var tr = document.createElement('tr');
+      tr.appendChild(el('td', 'st-sync__service', r[0]));
+      tr.appendChild(el('td', 'st-sync__event', r[1].charAt(0).toUpperCase() + r[1].slice(1)));
+      var when = el('td', 'st-sync__when', r[2] ? dayText(r[2]) + ', ' + timeOf(r[2]) : '—');
+      tr.appendChild(when);
+      var st = el('td', 'st-sync__status');
+      st.appendChild(r[2] ? pill(timeAgo(r[2]), 'up') : pill('Not yet', 'muted'));
+      tr.appendChild(st);
+      log.appendChild(tr);
     });
 
     // Tracking

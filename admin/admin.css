@@ -2094,3 +2094,21 @@ img.an-src__icon--logo[src$="google.svg"] { box-sizing: border-box; border: 1px 
   .page-head > .page-head__icons { order: 1; }
   .page-head > .page-head__refresh { order: 2; }
 }
+
+/* Settings > Payments: Sync log as a table */
+.st-sync { margin-top: 12px; }
+.st-sync td { height: 48px; white-space: nowrap; }
+.st-sync__service { color: #161823; font-weight: 600; }
+.st-sync__event { color: #4b5563; }
+.st-sync__when { color: #6b7280; font-variant-numeric: tabular-nums; }
+@media (max-width: 767px) {
+  .st-sync, .st-sync tbody { display: block; min-width: 0 !important; }
+  .st-sync thead { display: none; }
+  .st-sync tr { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 12px 0; border-bottom: 1px solid #f0f1f3; }
+  .st-sync tr:last-child { border-bottom: 0; }
+  .st-sync td { display: block; height: auto; padding: 0 !important; border: 0 !important; white-space: normal; }
+  .st-sync__service { grid-column: 1; font-size: 14px; }
+  .st-sync__status { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+  .st-sync__event { grid-column: 1; font-size: 13px; }
+  .st-sync__when { grid-column: 1; font-size: 12px; }
+}

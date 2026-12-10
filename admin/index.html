@@ -14,7 +14,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Chez Admin">
   <meta name="theme-color" content="#ffffff">
-  <link rel="stylesheet" href="admin.css?v=c79ab6ca">
+  <link rel="stylesheet" href="admin.css?v=781620e1">
 </head>
 <body>
   <!-- Sidebar (Figma 13:3 "HF Desktop - Dashboard"): a bar across the top on phones -->
@@ -932,7 +932,10 @@
             <div class="share-link__out st-webhook"><input readonly data-st-webhook aria-label="Webhook URL"><button type="button" class="button button--soft" data-st-webhook-copy>Copy</button></div>
             <div class="st-status" data-st-webhook-status></div>
             <h3 class="st-sub st-sub--small">Sync log</h3>
-            <ul class="st-log" data-st-sync></ul>
+            <div class="table-scroll"><table class="grid-table mk-table st-sync">
+              <thead><tr><th scope="col">Service</th><th scope="col">Event</th><th scope="col">Last time</th><th scope="col">Status</th></tr></thead>
+              <tbody data-st-sync></tbody>
+            </table></div>
           </div>
 
           <div class="st-pane" data-st-pane="shipping" hidden>
@@ -1283,6 +1286,6 @@
 
   <div class="tooltip" data-tooltip role="status" hidden></div>
 
-  <script src="admin.js?v=5d404dc8"></script>
+  <script src="admin.js?v=03607bbd"></script>
 </body>
 </html>
