@@ -2779,8 +2779,8 @@
       sum.appendChild(name);
       [[m.visitors.toLocaleString('en-MY'), 'Visitors'], [m.views.toLocaleString('en-MY'), 'Page views'], [String(m.orders), 'Orders'], [rm(m.sales), 'Sales']].forEach(function (v) {
         var c = el('div', 'an-month__stat');
-        c.appendChild(el('p', 'an-month__value', v[0]));
         c.appendChild(el('p', 'an-month__label', v[1]));
+        c.appendChild(el('p', 'an-month__value', v[0]));
         sum.appendChild(c);
       });
       sum.appendChild(el('span', 'an-month__chev'));

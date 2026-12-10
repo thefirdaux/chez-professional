@@ -2068,3 +2068,5 @@ img.an-src__icon--logo[src$="google.svg"] { box-sizing: border-box; border: 1px 
   .an-month__chev { align-self: center; }
   .an-month__value, .an-month__label { white-space: nowrap; }
 }
+/* Month cards: label above the number */
+.an-month__stat .an-month__label { margin: 0 0 2px; }
