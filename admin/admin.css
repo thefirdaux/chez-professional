@@ -2117,3 +2117,9 @@ img.an-src__icon--logo[src$="google.svg"] { box-sizing: border-box; border: 1px 
   .st-sync { margin-top: 0; }
   .st-sync tr:first-child { padding-top: 4px; }
 }
+
+/* Needs attention: coloured icons from Figma (KBER3ux7m14QvOIiLf3U9D 394:2898), no tinted square */
+.task__tile, .task--alert .task__tile { background-color: transparent; background-size: 32px; }
+@media (max-width: 767px) {
+  .task__tile, .task--alert .task__tile { background-size: 28px; }
+}
