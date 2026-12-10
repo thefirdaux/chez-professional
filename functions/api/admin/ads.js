@@ -10,6 +10,7 @@
  */
 import { json } from '../../_lib/http.js';
 import { malaysiaDay } from '../../_lib/visits.js';
+import { visitRows, totalsBy } from '../../_lib/visit-stats.js';
 import { metaAdsReady, adResults } from '../../_lib/meta-ads.js';
 import { guard, readBody, malaysiaMidnight, REAL_PAID } from '../../_lib/admin.js';
 
@@ -46,7 +47,7 @@ export async function onRequestGet({ request, env }) {
   const [entries, orders, visits, tracked, meta] = await Promise.all([
     db.prepare('SELECT id, channel, start_day AS start, end_day AS "end", amount, note FROM ad_spend ORDER BY start_day DESC, id DESC LIMIT 200').all(),
     db.prepare(`SELECT paid_at, total, source FROM orders WHERE ${REAL_PAID} AND paid_at >= ?`).bind(malaysiaMidnight(p.since)).all(),
-    db.prepare('SELECT source, COUNT(DISTINCT visitor) AS visitors FROM page_views WHERE day >= ? GROUP BY source').bind(p.since).all(),
+    visitRows(db, p.since).then((rows) => ({ results: totalsBy(rows, 'source').map((r) => ({ source: r.name, visitors: r.visitors })) })),
     // the first order that has a source: orders before it can't be told apart
     db.prepare(`SELECT MIN(created_at) AS first FROM orders WHERE source IS NOT NULL`).first(),
     ready ? adResults(env, p.since, p.until).catch((error) => ({ error: error.message })) : null

@@ -3558,8 +3558,13 @@
     });
   });
   document.addEventListener('keydown', function (event) { if (event.key === 'Escape') closeNc(); });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) loadNotifications(); });
-  setInterval(function () { if (!document.hidden) loadNotifications(); }, 120000);
+  // Checked when the admin comes back on screen (at most once a minute), not on a timer: each check reads the database
+  var ncLastLoad = 0;
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden || Date.now() - ncLastLoad < 60000) return;
+    ncLastLoad = Date.now();
+    loadNotifications();
+  });
 
   // Phones: More in the tab bar holds Log Out
   var moreButton = document.querySelector('[data-more]');

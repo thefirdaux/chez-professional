@@ -8,6 +8,7 @@ import { ensureSchema, isConfigured } from '../../_lib/orders.js';
 import { requireAdmin } from '../../_lib/access.js';
 import { json } from '../../_lib/http.js';
 import { malaysiaDay } from '../../_lib/visits.js';
+import { visitRows, totalsBy, sumOf } from '../../_lib/visit-stats.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -45,21 +46,22 @@ export async function onRequestGet({ request, env }) {
   const prevUntilIso = new Date(Date.parse(prevUntil + 'T00:00:00Z') - 8 * 60 * 60 * 1000).toISOString();
 
   const db = env.DB;
-  const [prevVisits, prevPaid] = await Promise.all([
-    db.prepare('SELECT COUNT(DISTINCT visitor) AS visitors FROM page_views WHERE day >= ? AND day < ?').bind(prevSince, prevUntil).first(),
-    db.prepare("SELECT COUNT(*) AS orders, COALESCE(SUM(total), 0) AS sales FROM orders WHERE status = 'paid' AND (is_test IS NULL OR is_test = 0) AND deleted_at IS NULL AND paid_at >= ? AND paid_at < ?").bind(prevSinceIso, prevUntilIso).first()
-  ]);
-  const [daily, totals, sources, devices, pages, checkout, cart, paid] = await Promise.all([
-    db.prepare('SELECT day, COUNT(*) AS views, COUNT(DISTINCT visitor) AS visitors FROM page_views WHERE day >= ? GROUP BY day').bind(since).all(),
-    db.prepare('SELECT COUNT(*) AS views, COUNT(DISTINCT visitor) AS visitors FROM page_views WHERE day >= ?').bind(since).first(),
-    db.prepare("SELECT source AS name, COUNT(DISTINCT visitor) AS count FROM page_views WHERE day >= ? AND source != 'Internal' GROUP BY source ORDER BY count DESC").bind(since).all(),
-    db.prepare('SELECT device AS name, COUNT(DISTINCT visitor) AS count FROM page_views WHERE day >= ? GROUP BY device ORDER BY count DESC').bind(since).all(),
-    db.prepare('SELECT path AS name, COUNT(*) AS count FROM page_views WHERE day >= ? GROUP BY path ORDER BY count DESC').bind(since).all(),
-    db.prepare("SELECT COUNT(DISTINCT visitor) AS visitors FROM page_views WHERE day >= ? AND path = 'Checkout'").bind(since).first(),
-    // Add to cart: opened the cart or went straight to checkout (cart views are counted from 10 Dec 2026)
-    db.prepare("SELECT COUNT(DISTINCT visitor) AS visitors FROM page_views WHERE day >= ? AND path IN ('Cart', 'Checkout')").bind(since).first(),
+  // Visits per day, counted once per finished day (_lib/visit-stats.js), for this period and the one before
+  const [allRows, prevPaid, paid] = await Promise.all([
+    visitRows(db, prevSince < since ? prevSince : since),
+    db.prepare("SELECT COUNT(*) AS orders, COALESCE(SUM(total), 0) AS sales FROM orders WHERE status = 'paid' AND (is_test IS NULL OR is_test = 0) AND deleted_at IS NULL AND paid_at >= ? AND paid_at < ?").bind(prevSinceIso, prevUntilIso).first(),
     db.prepare("SELECT paid_at, total, items FROM orders WHERE status = 'paid' AND (is_test IS NULL OR is_test = 0) AND deleted_at IS NULL AND paid_at >= ?").bind(sinceIso).all()
   ]);
+  const rows = allRows.filter((r) => r.day >= since);
+  const prevVisits = sumOf(allRows.filter((r) => r.day >= prevSince && r.day < prevUntil), 'all');
+  const totals = sumOf(rows, 'all');
+  const checkout = sumOf(rows, 'path', 'Checkout');
+  // Add to cart: opened the cart or went straight to checkout (cart views are counted from 10 Dec 2026)
+  const cart = sumOf(rows, 'cart');
+  const sources = totalsBy(rows, 'source', ['Internal']).map((r) => ({ name: r.name, count: r.visitors }));
+  const devices = totalsBy(rows, 'device').map((r) => ({ name: r.name, count: r.visitors }));
+  const pages = totalsBy(rows, 'path').map((r) => ({ name: r.name, count: r.views })).sort((a, b) => b.count - a.count);
+  const daily = { results: rows.filter((r) => r.kind === 'all').map((r) => ({ day: r.day, views: r.views, visitors: r.visitors })) };
 
   const byDay = {};
   dayList.forEach((day) => { byDay[day] = { day, visitors: 0, views: 0, orders: 0, sales: 0 }; });

@@ -10,6 +10,7 @@
  */
 import { json } from '../../_lib/http.js';
 import { malaysiaDay } from '../../_lib/visits.js';
+import { visitRows, totalsBy } from '../../_lib/visit-stats.js';
 import { getPixelId } from '../../_lib/meta.js';
 import { metaAdsReady, adResults, pixelEvents } from '../../_lib/meta-ads.js';
 import { loadCatalog, saveCatalog } from '../../_lib/catalog-store.js';
@@ -49,7 +50,7 @@ export async function onRequestGet({ request, env }) {
     db.prepare("SELECT voucher AS code, COUNT(*) AS n FROM orders WHERE status = 'paid' AND voucher IS NOT NULL AND voucher != '' GROUP BY voucher").all(),
     db.prepare(`SELECT referral AS code, COUNT(*) AS orders, COALESCE(SUM(total), 0) AS sales, MAX(paid_at) AS last
       FROM orders WHERE ${REAL_PAID} AND referral IS NOT NULL AND referral != '' AND paid_at >= ? GROUP BY referral ORDER BY orders DESC, sales DESC LIMIT 50`).bind(since).all(),
-    db.prepare("SELECT source AS name, COUNT(DISTINCT visitor) AS visitors, COUNT(*) AS views FROM page_views WHERE day >= ? AND source != 'Internal' GROUP BY source ORDER BY visitors DESC").bind(sinceDay).all(),
+    visitRows(db, sinceDay).then((rows) => ({ results: totalsBy(rows, 'source', ['Internal']) })),
     db.prepare(`SELECT COUNT(*) AS orders, COALESCE(SUM(total), 0) AS sales FROM orders WHERE ${REAL_PAID} AND paid_at >= ?`).bind(since).first(),
     ready ? adResults(env, sinceDay, today).catch((error) => ({ error: error.message })) : null,
     ready && pixelId ? pixelEvents(env, pixelId).catch((error) => ({ error: error.message })) : null
