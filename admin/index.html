@@ -14,7 +14,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Chez Admin">
   <meta name="theme-color" content="#ffffff">
-  <link rel="stylesheet" href="admin.css?v=d364c330">
+  <link rel="stylesheet" href="admin.css?v=d659dec8">
 </head>
 <body>
   <!-- Sidebar (Figma 13:3 "HF Desktop - Dashboard"): a bar across the top on phones -->
@@ -1190,32 +1190,33 @@
           </article>
         </div>
 
-        <div class="analytics__grid">
-          <article class="card card--wide">
-            <h2 class="card__title">Visitors per day</h2>
-            <p class="card__sub">People who opened the shop each day</p>
-            <div class="chart" data-chart="visitors"></div>
+        <article class="panel mk-card an-visits">
+          <div class="mk-card__head"><div><h2 class="panel__title">Visitors per day</h2><p class="fin-sub" data-an-visits-sub></p></div></div>
+          <div class="an-vstats" data-an-vstats></div>
+          <div class="an-bars an-bars--visits" data-an-vbars></div>
+          <div class="an-axis" data-an-vaxis></div>
+        </article>
+
+        <div class="mk-grid">
+          <article class="panel mk-card">
+            <div class="mk-card__head"><h2 class="panel__title">Where visitors come from</h2><span class="mk-card__sub" data-an-src-total></span></div>
+            <ul class="an-src" data-an-sources></ul>
           </article>
-          <article class="card">
-            <h2 class="card__title">Where visitors come from</h2>
-            <ul class="bars" data-list="sources"></ul>
+          <article class="panel mk-card">
+            <div class="mk-card__head"><h2 class="panel__title">Devices</h2></div>
+            <div class="an-dev" data-an-devices></div>
           </article>
-          <article class="card">
-            <h2 class="card__title">Devices</h2>
-            <ul class="bars" data-list="devices"></ul>
-          </article>
-          <article class="card card--wide">
-            <h2 class="card__title">Pages viewed</h2>
-            <ul class="bars" data-list="pages"></ul>
-          </article>
-          <details class="card card--wide">
-            <summary class="card__title">Daily numbers</summary>
-            <table class="table" data-daily>
-              <thead><tr><th scope="col">Day</th><th scope="col" class="num">Visitors</th><th scope="col" class="num">Page views</th><th scope="col" class="num">Orders</th><th scope="col" class="num">Sales</th></tr></thead>
-              <tbody></tbody>
-            </table>
-          </details>
         </div>
+
+        <article class="panel mk-card">
+          <div class="mk-card__head"><h2 class="panel__title">Pages viewed</h2><span class="mk-card__sub" data-an-pages-total></span></div>
+          <ol class="an-pages" data-an-pages></ol>
+        </article>
+
+        <article class="panel mk-card an-months">
+          <div class="mk-card__head"><div><h2 class="panel__title">Daily numbers</h2><p class="fin-sub">By month, since the first visit. Tap a month to see its days.</p></div></div>
+          <div class="an-months__list" data-an-months><p class="an-empty">Loading…</p></div>
+        </article>
 
         <p class="analytics__note">Visitors are counted without cookies and without storing anything personal. Links opened from WhatsApp often show as “Direct”; to see WhatsApp separately, share links made on Marketing › Campaigns › Share link.</p>
       </div>
@@ -1244,6 +1245,6 @@
 
   <div class="tooltip" data-tooltip role="status" hidden></div>
 
-  <script src="admin.js?v=daec57bb"></script>
+  <script src="admin.js?v=5b1af039"></script>
 </body>
 </html>

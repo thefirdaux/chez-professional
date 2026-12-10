@@ -2572,27 +2572,230 @@
       body.appendChild(tr);
     });
 
-    columnChart(document.querySelector('[data-chart="visitors"]'), data.daily, function (d) { return d.visitors; }, {
-      format: function (v) { return v.toLocaleString('en-MY'); },
-      tick: compact,
-      empty: 'No visits recorded in this period yet.',
-      details: function (d) { return [[d.visitors.toLocaleString('en-MY'), 'visitors'], [d.views.toLocaleString('en-MY'), 'page views']]; }
+    drawVisitors(data);
+    drawSources(data.sources);
+    drawDevices(data.devices);
+    drawPages(data.pages);
+    if (!anHistoryLoaded) loadHistory();
+  }
+
+  /* --- Analytics: visitors, sources, devices, pages, daily numbers by month --- */
+  var FULL_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var anHistoryLoaded = false;
+
+  function anStat(box, label, value, sub) {
+    var c = el('div', 'an-vstat');
+    c.appendChild(el('p', 'an-vstat__label', label));
+    c.appendChild(el('p', 'an-vstat__value', value));
+    if (sub) c.appendChild(el('p', 'an-vstat__sub', sub));
+    box.appendChild(c);
+  }
+
+  function drawVisitors(data) {
+    var t = data.totals;
+    var days = data.daily;
+    document.querySelector('[data-an-visits-sub]').textContent = 'People who opened the shop each day · ' + shortDate(days[0].day) + ' – ' + shortDate(days[days.length - 1].day);
+    var stats = document.querySelector('[data-an-vstats]');
+    stats.textContent = '';
+    var sum = days.reduce(function (a, d) { return a + d.visitors; }, 0);
+    var best = days.reduce(function (a, d) { return d.visitors > a.visitors ? d : a; }, days[0]);
+    anStat(stats, 'Visitors', t.visitors.toLocaleString('en-MY'), 'counted once each');
+    anStat(stats, 'Page views', t.views.toLocaleString('en-MY'), t.visitors ? (t.views / t.visitors).toFixed(1) + ' per visitor' : '');
+    anStat(stats, 'Average a day', Math.round(sum / days.length).toLocaleString('en-MY'), 'visitors');
+    anStat(stats, 'Busiest day', best.visitors ? shortDate(best.day) : '—', best.visitors ? best.visitors.toLocaleString('en-MY') + ' visitors' : '');
+
+    var bars = document.querySelector('[data-an-vbars]');
+    bars.textContent = '';
+    bars.style.setProperty('--n', days.length);
+    var max = Math.max.apply(null, days.map(function (d) { return d.visitors; }).concat([1]));
+    days.forEach(function (d) {
+      var bar = el('span', 'an-bars__bar' + (d.visitors ? '' : ' is-zero'));
+      bar.style.height = d.visitors ? Math.max(3, Math.round(d.visitors / max * 100)) + '%' : '3px';
+      bar.tabIndex = 0;
+      bar.setAttribute('aria-label', shortDate(d.day) + ': ' + d.visitors + ' visitors, ' + d.views + ' page views');
+      var show = function (event) {
+        bars.querySelectorAll('.is-on').forEach(function (b) { b.classList.remove('is-on'); });
+        bar.classList.add('is-on');
+        showTooltip(event, WEEKDAYS[new Date(d.day + 'T00:00:00Z').getUTCDay()] + ', ' + shortDate(d.day), [[d.visitors.toLocaleString('en-MY'), 'visitors'], [d.views.toLocaleString('en-MY'), 'page views']]);
+      };
+      bar.addEventListener('pointerenter', show);
+      bar.addEventListener('click', show);
+      bar.addEventListener('focus', show);
+      bar.addEventListener('pointerleave', function () { bar.classList.remove('is-on'); hideTooltip(); });
+      bar.addEventListener('blur', function () { bar.classList.remove('is-on'); hideTooltip(); });
+      bars.appendChild(bar);
     });
+    if (!sum) bars.appendChild(el('p', 'mk-bars__empty', 'No visits recorded in this period yet.'));
+    var axis = document.querySelector('[data-an-vaxis]');
+    axis.textContent = '';
+    [days[0], days[Math.floor((days.length - 1) / 2)], days[days.length - 1]].forEach(function (d) { axis.appendChild(el('span', null, shortDate(d.day))); });
+  }
 
-    barList(document.querySelector('[data-list="sources"]'), data.sources, 'No visits yet.');
-    barList(document.querySelector('[data-list="devices"]'), data.devices, 'No visits yet.');
-    barList(document.querySelector('[data-list="pages"]'), data.pages, 'No visits yet.');
+  var SRC_ICONS = {
+    'Facebook': ['#1877f2', 'f'], 'Instagram': ['linear-gradient(135deg, #f58529, #dd2a7b 55%, #8134af)', 'IG'], 'TikTok': ['#161823', '♪'],
+    'Google': ['#ea4335', 'G'], 'WhatsApp': ['#25d366', 'W'], 'YouTube': ['#ff0000', '▶'], 'Threads': ['#161823', '@'],
+    'Direct': ['#6b7280', '→'], 'Other websites': ['#9ca3af', '◎'], 'Other': ['#d1d5db', '…']
+  };
 
-    var daily = document.querySelector('[data-daily] tbody');
-    daily.textContent = '';
-    data.daily.slice().reverse().forEach(function (d) {
-      var row = el('tr');
-      row.appendChild(el('td', null, shortDate(d.day)));
-      row.appendChild(el('td', 'num', String(d.visitors)));
-      row.appendChild(el('td', 'num', String(d.views)));
-      row.appendChild(el('td', 'num', String(d.orders)));
-      row.appendChild(el('td', 'num', rm(d.sales)));
-      daily.appendChild(row);
+  function drawSources(rows) {
+    var list = document.querySelector('[data-an-sources]');
+    list.textContent = '';
+    var total = rows.reduce(function (a, r) { return a + r.count; }, 0);
+    document.querySelector('[data-an-src-total]').textContent = total ? plural(total, 'visitor', 'visitors') : '';
+    if (!rows.length) { list.appendChild(el('li', 'an-empty', 'No visits yet.')); return; }
+    var max = rows[0].count;
+    rows.forEach(function (r) {
+      var li = el('li', 'an-src__item');
+      var icon = SRC_ICONS[r.name] || ['#fe2c55', (r.name || '?').charAt(0).toUpperCase()];
+      var badge = el('span', 'an-src__icon', icon[1]);
+      badge.style.background = icon[0];
+      li.appendChild(badge);
+      var body = el('div', 'an-src__body');
+      var head = el('div', 'an-src__head');
+      head.appendChild(el('span', 'an-src__name', r.name));
+      var val = el('span', 'an-src__val', r.count.toLocaleString('en-MY'));
+      val.appendChild(el('span', 'an-src__pct', percent(r.count / total)));
+      head.appendChild(val);
+      body.appendChild(head);
+      var track = el('div', 'an-track');
+      var fill = el('div', 'an-track__fill');
+      fill.style.width = Math.max(1.5, r.count / max * 100) + '%';
+      track.appendChild(fill);
+      body.appendChild(track);
+      li.appendChild(body);
+      list.appendChild(li);
+    });
+  }
+
+  var DEV_ICONS = {
+    Phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>',
+    Computer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
+    Tablet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>'
+  };
+  var DEV_COLORS = ['#fe2c55', '#ff8fa3', '#ffc9d4', '#d1d5db', '#9ca3af'];
+
+  function drawDevices(rows) {
+    var box = document.querySelector('[data-an-devices]');
+    box.textContent = '';
+    var total = rows.reduce(function (a, r) { return a + r.count; }, 0);
+    if (!total) { box.appendChild(el('p', 'an-empty', 'No visits yet.')); return; }
+    var ring = svg('svg', { viewBox: '0 0 120 120', class: 'an-dev__ring', role: 'img', 'aria-label': rows.map(function (r) { return r.name + ' ' + percent(r.count / total); }).join(', ') });
+    var C = 2 * Math.PI * 46;
+    var offset = 0;
+    ring.appendChild(svg('circle', { cx: 60, cy: 60, r: 46, fill: 'none', stroke: '#f3f4f6', 'stroke-width': 16 }));
+    rows.forEach(function (r, i) {
+      var len = r.count / total * C;
+      var gap = rows.length > 1 && len > 3 ? 2 : 0;
+      ring.appendChild(svg('circle', { cx: 60, cy: 60, r: 46, fill: 'none', stroke: DEV_COLORS[i % DEV_COLORS.length], 'stroke-width': 16, 'stroke-dasharray': Math.max(0, len - gap) + ' ' + C, 'stroke-dashoffset': -offset, transform: 'rotate(-90 60 60)' }));
+      offset += len;
+    });
+    var mid = svg('text', { x: 60, y: 58, 'text-anchor': 'middle', class: 'an-dev__total' });
+    mid.textContent = total.toLocaleString('en-MY');
+    ring.appendChild(mid);
+    var cap = svg('text', { x: 60, y: 74, 'text-anchor': 'middle', class: 'an-dev__cap' });
+    cap.textContent = 'visitors';
+    ring.appendChild(cap);
+    box.appendChild(ring);
+    var legend = el('ul', 'an-dev__legend');
+    rows.forEach(function (r, i) {
+      var li = el('li', 'an-dev__item');
+      var icon = el('span', 'an-dev__icon');
+      icon.innerHTML = DEV_ICONS[r.name] || DEV_ICONS.Computer;
+      icon.style.color = i === 0 ? '#fe2c55' : '#6b7280';
+      icon.style.setProperty('--dot', DEV_COLORS[i % DEV_COLORS.length]);
+      li.appendChild(icon);
+      var text = el('div', 'an-dev__text');
+      text.appendChild(el('p', 'an-dev__name', r.name));
+      text.appendChild(el('p', 'an-dev__count', plural(r.count, 'visitor', 'visitors')));
+      li.appendChild(text);
+      li.appendChild(el('span', 'an-dev__pct', percent(r.count / total)));
+      legend.appendChild(li);
+    });
+    box.appendChild(legend);
+  }
+
+  function drawPages(rows) {
+    var list = document.querySelector('[data-an-pages]');
+    list.textContent = '';
+    var total = rows.reduce(function (a, r) { return a + r.count; }, 0);
+    document.querySelector('[data-an-pages-total]').textContent = total ? plural(total, 'page view', 'page views') : '';
+    if (!rows.length) { list.appendChild(el('li', 'an-empty', 'No visits yet.')); return; }
+    var max = rows[0].count;
+    rows.forEach(function (r, i) {
+      var li = el('li', 'an-pages__item');
+      li.appendChild(el('span', 'an-pages__rank', String(i + 1)));
+      li.appendChild(el('span', 'an-pages__name', r.name));
+      var track = el('div', 'an-track');
+      var fill = el('div', 'an-track__fill');
+      fill.style.width = Math.max(1.5, r.count / max * 100) + '%';
+      track.appendChild(fill);
+      li.appendChild(track);
+      var val = el('span', 'an-src__val', r.count.toLocaleString('en-MY'));
+      val.appendChild(el('span', 'an-src__pct', percent(r.count / total)));
+      li.appendChild(val);
+      list.appendChild(li);
+    });
+  }
+
+  function loadHistory() {
+    anHistoryLoaded = true;
+    request('/api/admin/history', 'GET').then(drawMonths, function (error) {
+      anHistoryLoaded = false;
+      var box = document.querySelector('[data-an-months]');
+      box.textContent = '';
+      box.appendChild(el('p', 'an-empty', error.message));
+    });
+  }
+
+  function drawMonths(data) {
+    var box = document.querySelector('[data-an-months]');
+    box.textContent = '';
+    if (!data.months.length) { box.appendChild(el('p', 'an-empty', 'No visits recorded yet.')); return; }
+    data.months.forEach(function (m, i) {
+      var det = el('details', 'an-month');
+      if (i === 0) det.open = true;
+      var sum = el('summary', 'an-month__head');
+      var name = el('div', 'an-month__name');
+      name.appendChild(el('p', 'an-month__title', FULL_MONTHS[Number(m.month.slice(5, 7)) - 1] + ' ' + m.month.slice(0, 4)));
+      name.appendChild(el('p', 'an-month__sub', plural(m.days.length, 'day', 'days') + (i === 0 ? ' so far' : '')));
+      sum.appendChild(name);
+      [[m.visitors.toLocaleString('en-MY'), 'Visitors'], [m.views.toLocaleString('en-MY'), 'Page views'], [String(m.orders), 'Orders'], [rm(m.sales), 'Sales']].forEach(function (v) {
+        var c = el('div', 'an-month__stat');
+        c.appendChild(el('p', 'an-month__value', v[0]));
+        c.appendChild(el('p', 'an-month__label', v[1]));
+        sum.appendChild(c);
+      });
+      sum.appendChild(el('span', 'an-month__chev'));
+      det.appendChild(sum);
+      var table = el('table', 'an-mtable');
+      var head = el('thead');
+      var hr = el('tr');
+      ['Day', 'Visitors', 'Page views', 'Orders', 'Sales'].forEach(function (h, k) {
+        var th = el('th', k ? 'num' : null, h);
+        th.scope = 'col';
+        hr.appendChild(th);
+      });
+      head.appendChild(hr);
+      table.appendChild(head);
+      var body = el('tbody');
+      m.days.forEach(function (d) {
+        var tr = el('tr', d.visitors || d.orders ? null : 'is-quiet');
+        var day = el('td', 'an-mtable__day');
+        day.appendChild(el('span', 'an-mtable__wd', WEEKDAYS[new Date(d.day + 'T00:00:00Z').getUTCDay()]));
+        day.appendChild(document.createTextNode(String(Number(d.day.slice(8, 10)))));
+        tr.appendChild(day);
+        tr.appendChild(el('td', 'num', d.visitors.toLocaleString('en-MY')));
+        tr.appendChild(el('td', 'num', d.views.toLocaleString('en-MY')));
+        tr.appendChild(el('td', 'num' + (d.orders ? ' is-strong' : ''), String(d.orders)));
+        tr.appendChild(el('td', 'num' + (d.sales ? ' is-strong' : ''), d.sales ? rm(d.sales) : '—'));
+        body.appendChild(tr);
+      });
+      table.appendChild(body);
+      var wrap = el('div', 'an-month__days');
+      wrap.appendChild(table);
+      det.appendChild(wrap);
+      box.appendChild(det);
     });
   }
 
