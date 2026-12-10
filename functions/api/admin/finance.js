@@ -189,6 +189,19 @@ export async function onRequestPost({ request, env }) {
   const denied = await guard(request, env);
   if (denied) return denied;
   const body = await readBody(request);
+  if (body && body.action === 'debugTmp') {
+    const out = {};
+    try {
+      const pu = await chip.getPurchase(env, body.chipId);
+      out.keys = Object.keys(pu); out.td = pu.transaction_data; out.payment = pu.payment; out.status = pu.status; out.is_test = pu.is_test;
+    } catch (e) { out.err = e.message; }
+    try {
+      const q = new URLSearchParams({ currency: 'MYR', from: String(body.from), to: String(body.to) });
+      const res = await fetch('https://gate.chip-in.asia/api/v1/account/json/turnover/?' + q, { headers: { Authorization: 'Bearer ' + env.CHIP_SECRET_KEY } });
+      out.turn = [res.status, await res.text()];
+    } catch (e) { out.terr = e.message; }
+    return json(out);
+  }
   if (!body || body.action !== 'markPaid' || typeof body.id !== 'string') return json({ error: 'Invalid request.' }, 400);
   const order = await env.DB.prepare('SELECT * FROM orders WHERE id = ?').bind(body.id).first();
   if (!order || !order.chip_purchase_id) return json({ error: 'Order not found.' }, 404);
