@@ -1478,7 +1478,7 @@ a.panel__link { text-decoration: none; }
 /* Settings > Shipping (Figma 54:2) */
 .st-inline { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; }
 .st-inline .button { height: 36px; padding: 0 18px; font-size: 13px; font-weight: 500; }
-.sp-link { display: inline-flex; align-items: center; justify-content: center; line-height: 1; text-decoration: none; }
+.sp-link, .st-inline a.button { display: inline-flex; align-items: center; justify-content: center; line-height: 1; text-decoration: none; }
 .sp-credit { margin-top: 20px; }
 .sp-credit__label { margin: 0; }
 .sp-credit__value { margin: 4px 0 0; color: #161823; font-size: 20px; font-weight: 600; }
