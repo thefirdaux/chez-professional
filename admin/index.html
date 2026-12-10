@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=cb1b552d">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=1056d844">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=9d50453a">
-  <link rel="stylesheet" href="admin.css?v=9fc5f6e6">
+  <link rel="stylesheet" href="admin.css?v=38b186fb">
 </head>
 <body>
   <!-- Sidebar (Figma 13:3 "HF Desktop - Dashboard"): a bar across the top on phones -->
@@ -107,6 +107,10 @@
       <div>
         <h1 class="page-head__title" data-page-title>Sales Monitor</h1>
         <p class="page-head__sub" data-page-sub>Track your daily orders and fulfillment status.</p>
+      </div>
+      <div class="page-head__icons" data-om-icons hidden>
+        <button type="button" class="page-head__icon" data-om-print-icon aria-label="Print AWB" style="--icon: url(/admin/dash/printer.svg)"></button>
+        <button type="button" class="page-head__icon" data-om-search-icon aria-label="Search orders" aria-expanded="false" style="--icon: url(/admin/dash/search.svg)"></button>
       </div>
       <div class="page-head__actions" data-dash-actions>
         <button type="button" class="button button--soft" data-dash-export>Export</button>
@@ -293,6 +297,8 @@
 
     <div class="orders-layout">
       <article class="panel otable-card">
+        <!-- Phones (Figma 16:104): one card per order instead of the table -->
+        <ul class="ocards" data-order-cards></ul>
         <div class="otable-scroll">
           <table class="otable">
             <thead><tr>
@@ -313,6 +319,7 @@
 
       <aside class="panel odetail" data-order-detail hidden aria-label="Order details"></aside>
     </div>
+    <div class="om-print"><button type="button" class="button button--pink" data-om-print>Print AWB (0)</button></div>
     </div>
 
     <!-- Products: stock of each bottle and what every listing sold -->
@@ -974,6 +981,6 @@
 
   <div class="tooltip" data-tooltip role="status" hidden></div>
 
-  <script src="admin.js?v=5153d538"></script>
+  <script src="admin.js?v=f03a54bf"></script>
 </body>
 </html>

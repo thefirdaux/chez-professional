@@ -1548,3 +1548,43 @@ a.panel__link { text-decoration: none; }
   .tabbar__menu button { color: #161823; }
   .tabbar__menu .tabbar__logout { color: #b91c1c; }
 }
+
+/* Mobile orders (Figma 16:104) */
+.ocards, .om-print, .page-head__icons { display: none; }
+@media (max-width: 767px) {
+  body[data-section="orders"] .topbar { display: none; }
+  body[data-section="orders"] .page-head { display: flex; align-items: center; justify-content: space-between; margin: 0 0 14px; padding-top: 22px; }
+  body[data-section="orders"] .page-head__title { font-size: 24px; font-weight: 700; }
+  body[data-section="orders"] .page-head__sub,
+  body[data-section="orders"] [data-order-actions] { display: none !important; }
+  .page-head__icons:not([hidden]) { display: flex; gap: 18px; }
+  .page-head__icon { width: 22px; height: 22px; padding: 0; border: 0; background: #161823; cursor: pointer; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
+
+  .orders-page .otabs { gap: 8px; margin: 0 -20px; padding: 0 20px 2px; border: 0; }
+  .orders-page .otabs button { height: 32px; padding: 0 14px; border: 1px solid #e5e7eb; border-radius: 16px; background: #fff; color: #4b5563; font-size: 12px; font-weight: 500; }
+  .orders-page .otabs button[aria-pressed="true"] { border-color: #161823; background: #161823; color: #fff; font-weight: 600; }
+  .orders-page .otabs button[aria-pressed="true"]::after { display: none; }
+
+  .orders-page .ofilters { display: none; }
+  .om-search .orders-page .ofilters { display: flex; margin-top: 12px; }
+  .om-search .orders-page .ofilters > :not(.ofilters__search) { display: none; }
+  .om-search .orders-page .ofilters__search { flex: 1; }
+  .orders-page .bulk { display: none !important; }
+
+  .orders-page .otable-card { padding: 0; border: 0; background: none; box-shadow: none; }
+  .orders-page .otable-scroll { display: none; }
+  .ocards { display: flex; flex-direction: column; gap: 12px; margin: 18px 0 0; padding: 0; list-style: none; }
+  .ocard { padding: 14px 16px 12px; border: 1px solid #e5e7eb; border-radius: 16px; background: #fff; box-shadow: 0 2px 12px rgba(18, 23, 38, 0.08); cursor: pointer; }
+  .ocard.is-open { border-color: #fe2c55; }
+  .ocard__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .ocard__id { color: #161823; font-size: 14px; font-weight: 600; }
+  .ocard__name { margin: 8px 0 0; color: #161823; font-size: 13px; font-weight: 500; }
+  .ocard__sub { margin: 4px 0 0; color: #6b7280; font-size: 12px; }
+  .ocard__ship { margin: 10px 0 0; padding-top: 8px; border-top: 1px solid #e5e7eb; color: #4b5563; font-size: 12px; }
+  .ocards__empty { padding: 24px 0; color: #6b7280; font-size: 13px; text-align: center; }
+  .orders-page .opager { padding: 14px 0 0; border: 0; }
+
+  .om-print { display: block; position: sticky; bottom: calc(88px + env(safe-area-inset-bottom)); z-index: 3; margin-top: 20px; }
+  .om-print .button { width: 100%; height: 48px; border-radius: 10px; font-size: 13px; font-weight: 500; }
+  .om-print .button:disabled { opacity: 1; }
+}

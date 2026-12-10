@@ -291,6 +291,30 @@
     });
     syncTableAll(pageRows);
 
+    // Phones (Figma 16:104): the same orders as cards
+    var cards = document.querySelector('[data-order-cards]');
+    cards.textContent = '';
+    if (!pageRows.length) cards.appendChild(el('li', 'ocards__empty', orders.length ? 'No orders match.' : 'No orders yet.'));
+    pageRows.forEach(function (order) {
+      var card = el('li', 'ocard' + (order.id === detailId ? ' is-open' : ''));
+      card.tabIndex = 0;
+      var top = el('div', 'ocard__top');
+      top.appendChild(el('span', 'ocard__id', order.id));
+      top.appendChild(statusPill(order));
+      card.appendChild(top);
+      card.appendChild(el('p', 'ocard__name', order.name));
+      var n = itemCount(order);
+      card.appendChild(el('p', 'ocard__sub', n + (n === 1 ? ' item' : ' items') + ' \u00b7 ' + rm(order.total) + ' \u00b7 ' + dayText(order.paid_at || order.created_at)));
+      card.appendChild(el('p', 'ocard__ship', (courierOf(order) || 'No courier yet') + ' \u00b7 AWB ' + (order.ep_awb || '\u2014')));
+      card.addEventListener('click', function () { openDetail(order.id); });
+      card.addEventListener('keydown', function (event) { if (event.key === 'Enter') openDetail(order.id); });
+      cards.appendChild(card);
+    });
+    var printable = shown.filter(canPrint).length;
+    var omPrint = document.querySelector('[data-om-print]');
+    omPrint.textContent = 'Print AWB (' + printable + ')';
+    omPrint.disabled = !printable;
+
     document.querySelector('[data-pager-text]').textContent = shown.length
       ? (from + 1) + '–' + (from + pageRows.length) + ' of ' + shown.length : '0 orders';
     document.querySelector('[data-pager-prev]').disabled = orderPage === 0;
@@ -690,6 +714,18 @@
       render();
     }
     bulkPrint.click();
+  });
+
+  // Phones: Print AWB at the bottom and the printer icon do what the header button does
+  ['[data-om-print]', '[data-om-print-icon]'].forEach(function (sel) {
+    document.querySelector(sel).addEventListener('click', function () { document.querySelector('[data-head-print]').click(); });
+  });
+  // Phones: the search icon shows the search box above the cards
+  document.querySelector('[data-om-search-icon]').addEventListener('click', function () {
+    var open = !document.body.classList.contains('om-search');
+    document.body.classList.toggle('om-search', open);
+    this.setAttribute('aria-expanded', String(open));
+    if (open) orderSearch.focus();
   });
 
   // The search box is in the top bar on every page: typing jumps to All orders
@@ -1894,6 +1930,8 @@
     });
     currentSection = name;
     document.body.classList.toggle('is-dash', name === 'dashboard');
+    document.body.dataset.section = name;
+    document.querySelector('[data-om-icons]').hidden = name !== 'orders';
     var more = document.querySelector('[data-more]');
     if (more) more.setAttribute('aria-pressed', String(!!document.querySelector('[data-more-section="' + name + '"]')));
     window.scrollTo(0, 0);
