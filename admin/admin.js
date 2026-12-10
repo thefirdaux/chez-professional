@@ -4109,6 +4109,8 @@
   }
   document.querySelector('[data-mk-create]').addEventListener('click', function () { openVoucher(null); });
 
+  function loadMarketing() { return loadPage('marketing', '/api/admin/marketing?days=' + pageDays.marketing, drawMarketing); }
+
   /* --- Customers --- */
   var customers = { list: [] };
   var customerSearch = document.querySelector('[data-customer-search]');
