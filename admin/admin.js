@@ -2394,6 +2394,8 @@
     document.querySelector('[data-om-icons]').hidden = name !== 'orders';
     document.querySelectorAll('[data-m-icons]').forEach(function (g) { g.hidden = g.dataset.mIcons !== name; });
     document.body.classList.remove('st-m-pane', 'cu-sheet-open');
+    var tip = document.querySelector('[data-tooltip]');
+    if (tip) tip.hidden = true;
     var more = document.querySelector('[data-more]');
     if (more) more.setAttribute('aria-pressed', String(!!document.querySelector('[data-more-section="' + name + '"]')));
     window.scrollTo(0, 0);

@@ -2020,5 +2020,7 @@ a.panel__link { text-decoration: none; }
 .nt-icon:has(input:focus-visible) .nt-icon__box { outline: 2px solid #fe2c55; outline-offset: 2px; }
 .nt-icon:has(input:disabled) { opacity: 0.5; cursor: default; }
 @media (max-width: 767px) {
-  .px-item:has(.nt-cols) { flex-wrap: wrap; }
+  .px-item:has(.nt-cols), .nt-cols--head { flex-wrap: nowrap !important; align-items: center; gap: 12px; }
+  .px-item:has(.nt-cols) > div:first-child { flex: 1; min-width: 0; }
+  .nt-cols { grid-template-columns: 52px 52px; }
 }
