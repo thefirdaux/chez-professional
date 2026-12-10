@@ -13,11 +13,22 @@ export function malaysiaDay(ms) {
 export const PAGES = {
   '/': 'Home',
   '/index.html': 'Home',
+  '/shop': 'Shop',
+  '/shop.html': 'Shop',
+  '/cart': 'Cart',
+  '/cart.html': 'Cart',
   '/checkout': 'Checkout',
   '/checkout.html': 'Checkout',
   '/order-success': 'Thank you',
   '/order-success.html': 'Thank you'
 };
+
+/** The page name for a path: the list above, or 'Product' for a shop product page (/shop/<slug>). */
+export function pageName(path) {
+  const clean = String(path || '').split('?')[0].replace(/\/$/, '') || '/';
+  if (PAGES[clean]) return PAGES[clean];
+  return /^\/shop\/[a-z0-9-]{1,60}$/.test(clean) ? 'Product' : null;
+}
 
 const BOTS = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp\/|telegram|headless|lighthouse|curl|wget|python|monitor/i;
 

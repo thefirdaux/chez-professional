@@ -1704,7 +1704,7 @@
     shipping: { title: 'Shipping', sub: 'Couriers, rates and AWB fulfilment', load: function () { return loadShipping(); } },
     finance: { title: 'Finance', sub: 'Balances, settlements and reconciliation', load: function () { return loadFinance(); } },
     marketing: { title: 'Marketing', sub: 'Pixel, catalogue, vouchers and campaigns', load: function () { return loadMarketing(); } },
-    analytics: { title: 'Analytics', sub: 'Visitors, sales and best-selling products.', load: loadStats },
+    analytics: { title: 'Analytics', sub: 'Sales, funnel and product performance', load: loadStats },
     customers: { title: 'Customers', sub: 'Everyone who has bought, grouped by phone number.', load: function () { return loadCustomers(); } },
     settings: { title: 'Settings', sub: 'The payment and shipping services the shop is connected to.', load: loadSettings }
   };
@@ -1728,6 +1728,7 @@
     document.querySelector('[data-ship-actions]').hidden = name !== 'shipping';
     document.querySelector('[data-fin-actions]').hidden = name !== 'finance';
     document.querySelector('[data-mk-actions]').hidden = name !== 'marketing';
+    document.querySelector('[data-an-actions]').hidden = name !== 'analytics';
     document.querySelector('[data-dash-actions]').hidden = name !== 'dashboard';
     document.querySelector('[data-page-title]').textContent = section.title;
     document.querySelector('[data-page-sub]').textContent = name === 'dashboard' ? todayText() + ' \u00b7 Overview of your store' : section.sub;
@@ -1738,14 +1739,18 @@
     button.addEventListener('click', function () { showSection(button.dataset.section); });
   });
 
-  document.querySelectorAll('[data-days]').forEach(function (button) {
-    button.addEventListener('click', function () {
-      statsDays = Number(button.dataset.days);
-      document.querySelectorAll('[data-days]').forEach(function (b) {
-        b.setAttribute('aria-pressed', String(b === button));
-      });
-      loadStats();
-    });
+  document.querySelector('[data-an-days]').addEventListener('change', function () {
+    statsDays = this.value;
+    loadStats();
+  });
+  document.querySelector('[data-an-export]').addEventListener('click', function () {
+    if (!lastStats) return;
+    var rows = [['Day', 'Visitors', 'Page views', 'Orders', 'Sales (RM)']];
+    lastStats.daily.forEach(function (d) { rows.push([d.day, d.visitors, d.views, d.orders, (d.sales / 100).toFixed(2)]); });
+    rows.push([]);
+    rows.push(['Product', 'Size', 'Units', 'Revenue (RM)']);
+    lastStats.products.forEach(function (p) { rows.push([p.name, p.size, p.qty, (p.sales / 100).toFixed(2)]); });
+    downloadCsv(rows, 'chez-analytics-' + lastStats.since + '-' + lastStats.range + '.csv');
   });
 
   function loadStats() {
@@ -1787,23 +1792,89 @@
   }
 
   /* --- Render --- */
+  var AN_RANGE = { 7: 'Last 7 days', 30: 'Last 30 days', 90: 'Last 90 days', month: 'This month' };
+
   function renderStats(data) {
     var t = data.totals;
-    var kpis = document.querySelector('[data-kpis]');
-    kpis.textContent = '';
+    var prev = data.previous;
+    var prevAov = prev.orders ? prev.sales / prev.orders : 0;
+    var prevConv = prev.visitors ? prev.orders / prev.visitors : 0;
+    var cards = document.querySelector('[data-an-cards]');
+    cards.textContent = '';
     [
-      ['Visitors', t.visitors.toLocaleString('en-MY')],
-      ['Page views', t.views.toLocaleString('en-MY')],
-      ['Reached checkout', t.checkoutVisitors.toLocaleString('en-MY')],
-      ['Orders', t.orders.toLocaleString('en-MY')],
-      ['Sales', t.sales >= 100000 ? 'RM ' + Math.round(t.sales / 100).toLocaleString('en-MY') : rm(t.sales)],
-      ['Average order', t.orders ? rm(t.averageOrder) : '—'],
-      ['Visitors who bought', percent(t.conversion)]
-    ].forEach(function (kpi) {
-      var tile = el('div', 'kpi');
-      tile.appendChild(el('p', 'kpi__label', kpi[0]));
-      tile.appendChild(el('p', 'kpi__value', kpi[1]));
-      kpis.appendChild(tile);
+      ['Sales', t.sales >= 100000 ? 'RM ' + Math.round(t.sales / 100).toLocaleString('en-MY') : rm(t.sales), change(t.sales, prev.sales)],
+      ['Orders', t.orders.toLocaleString('en-MY'), change(t.orders, prev.orders)],
+      ['Avg. order value', t.orders ? rm(t.averageOrder) : '—', change(t.averageOrder, prevAov)],
+      ['Conversion rate', percent(t.conversion), change(t.conversion, prevConv)]
+    ].forEach(function (c) {
+      var card = el('article', 'fin-card');
+      card.title = 'Compared with the ' + (data.range === 'month' ? 'same days last month' : data.days + ' days before');
+      card.appendChild(el('p', 'fin-card__label', c[0]));
+      card.appendChild(el('p', 'fin-card__value', c[1]));
+      card.appendChild(changePill(c[2]));
+      cards.appendChild(card);
+    });
+
+    // Daily sales: one bar per day
+    var label = AN_RANGE[data.range] || ('Last ' + data.days + ' days');
+    document.querySelector('[data-an-daily-sub]').textContent = label + ' · ' + shortDate(data.daily[0].day) + ' – ' + shortDate(data.daily[data.daily.length - 1].day);
+    document.querySelector('[data-an-daily-total]').textContent = rm(t.sales) + ' from ' + plural(t.orders, 'order', 'orders');
+    var bars = document.querySelector('[data-an-bars]');
+    bars.textContent = '';
+    var max = Math.max.apply(null, data.daily.map(function (d) { return d.sales; }).concat([1]));
+    bars.style.setProperty('--n', data.daily.length);
+    data.daily.forEach(function (d) {
+      var bar = el('span', 'an-bars__bar' + (d.sales ? '' : ' is-zero'));
+      bar.style.height = d.sales ? Math.max(3, Math.round(d.sales / max * 100)) + '%' : '3px';
+      bar.title = shortDate(d.day) + ': ' + rm(d.sales) + ' · ' + plural(d.orders, 'order', 'orders');
+      bars.appendChild(bar);
+    });
+    if (!t.sales) bars.appendChild(el('p', 'mk-bars__empty', 'No paid orders in this period yet.'));
+
+    // Funnel: visitors → cart → checkout → paid
+    var funnel = document.querySelector('[data-an-funnel]');
+    funnel.textContent = '';
+    var steps = [['Visits', t.visitors], ['Add to cart', Math.max(t.cartVisitors || 0, t.checkoutVisitors)], ['Checkout', t.checkoutVisitors], ['Purchase', t.orders]];
+    steps.forEach(function (st) {
+      var share = t.visitors ? st[1] / t.visitors : 0;
+      var li = el('li', 'an-funnel__step');
+      var head = el('p', 'an-funnel__name');
+      head.appendChild(document.createTextNode(st[0] + '  '));
+      head.appendChild(el('span', 'an-funnel__count', st[1].toLocaleString('en-MY')));
+      li.appendChild(head);
+      var row = el('div', 'an-funnel__row');
+      var track = el('div', 'an-funnel__track');
+      var fill = el('div', 'an-funnel__fill');
+      fill.style.width = (st[1] ? Math.max(1.5, Math.min(100, share * 100)) : 0) + '%';
+      track.appendChild(fill);
+      row.appendChild(track);
+      row.appendChild(el('span', 'an-funnel__pct', t.visitors ? percent(share) : '—'));
+      li.appendChild(row);
+      funnel.appendChild(li);
+    });
+
+    // Top products, with their share of product sales
+    var body = document.querySelector('[data-an-products]');
+    body.textContent = '';
+    var productTotal = data.products.reduce(function (sum, p) { return sum + p.sales; }, 0);
+    if (!data.products.length) emptyRow(body, 4, 'No paid orders in this period yet.');
+    data.products.slice(0, 6).forEach(function (p) {
+      var tr = el('tr');
+      var name = el('div', 'name-cell');
+      var img = el('img', 'thumb');
+      img.src = productImage(p.id);
+      img.alt = '';
+      img.loading = 'lazy';
+      name.appendChild(img);
+      var text = el('div');
+      text.appendChild(el('p', 'name-cell__title', p.name));
+      if (p.size) text.appendChild(el('p', 'name-cell__sub', p.size));
+      name.appendChild(text);
+      cell(tr, name);
+      cell(tr, String(p.qty), 'num');
+      cell(tr, rm(p.sales), 'num');
+      cell(tr, productTotal ? Math.round(p.sales / productTotal * 100) + '%' : '—', 'num');
+      body.appendChild(tr);
     });
 
     columnChart(document.querySelector('[data-chart="visitors"]'), data.daily, function (d) { return d.visitors; }, {
@@ -1812,36 +1883,10 @@
       empty: 'No visits recorded in this period yet.',
       details: function (d) { return [[d.visitors.toLocaleString('en-MY'), 'visitors'], [d.views.toLocaleString('en-MY'), 'page views']]; }
     });
-    columnChart(document.querySelector('[data-chart="sales"]'), data.daily, function (d) { return d.sales; }, {
-      format: rm,
-      tick: rmCompact,
-      empty: 'No paid orders in this period yet.',
-      details: function (d) { return [[rm(d.sales), 'sales'], [String(d.orders), d.orders === 1 ? 'order' : 'orders']]; }
-    });
 
     barList(document.querySelector('[data-list="sources"]'), data.sources, 'No visits yet.');
     barList(document.querySelector('[data-list="devices"]'), data.devices, 'No visits yet.');
     barList(document.querySelector('[data-list="pages"]'), data.pages, 'No visits yet.');
-
-    var products = document.querySelector('[data-products] tbody');
-    products.textContent = '';
-    if (!data.products.length) {
-      var emptyRow = el('tr');
-      var cell = el('td', 'table__empty', 'No paid orders in this period yet.');
-      cell.colSpan = 3;
-      emptyRow.appendChild(cell);
-      products.appendChild(emptyRow);
-    }
-    data.products.forEach(function (p) {
-      var row = el('tr');
-      var name = el('td');
-      name.appendChild(el('span', 'table__name', p.name));
-      name.appendChild(el('span', 'table__size', p.size));
-      row.appendChild(name);
-      row.appendChild(el('td', 'num', String(p.qty)));
-      row.appendChild(el('td', 'num', rm(p.sales)));
-      products.appendChild(row);
-    });
 
     var daily = document.querySelector('[data-daily] tbody');
     daily.textContent = '';

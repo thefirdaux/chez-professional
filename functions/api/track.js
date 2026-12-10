@@ -3,7 +3,7 @@
  * Sent by assets/track.js with navigator.sendBeacon; always answers 204.
  */
 import { ensureSchema } from '../_lib/orders.js';
-import { PAGES, isBot, deviceOf, sourceOf, visitorId, malaysiaDay } from '../_lib/visits.js';
+import { pageName, isBot, deviceOf, sourceOf, visitorId, malaysiaDay } from '../_lib/visits.js';
 
 const done = () => new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
 
@@ -20,7 +20,7 @@ export async function onRequestPost({ request, env }) {
   } catch (e) {
     return done();
   }
-  const page = PAGES[String(body && body.path || '').split('?')[0]];
+  const page = pageName(body && body.path);
   if (!page) return done();
 
   const now = Date.now();

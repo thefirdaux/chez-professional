@@ -49,13 +49,15 @@ export async function onRequestGet({ request, env }) {
     db.prepare('SELECT COUNT(DISTINCT visitor) AS visitors FROM page_views WHERE day >= ? AND day < ?').bind(prevSince, prevUntil).first(),
     db.prepare("SELECT COUNT(*) AS orders, COALESCE(SUM(total), 0) AS sales FROM orders WHERE status = 'paid' AND (is_test IS NULL OR is_test = 0) AND deleted_at IS NULL AND paid_at >= ? AND paid_at < ?").bind(prevSinceIso, prevUntilIso).first()
   ]);
-  const [daily, totals, sources, devices, pages, checkout, paid] = await Promise.all([
+  const [daily, totals, sources, devices, pages, checkout, cart, paid] = await Promise.all([
     db.prepare('SELECT day, COUNT(*) AS views, COUNT(DISTINCT visitor) AS visitors FROM page_views WHERE day >= ? GROUP BY day').bind(since).all(),
     db.prepare('SELECT COUNT(*) AS views, COUNT(DISTINCT visitor) AS visitors FROM page_views WHERE day >= ?').bind(since).first(),
     db.prepare("SELECT source AS name, COUNT(DISTINCT visitor) AS count FROM page_views WHERE day >= ? AND source != 'Internal' GROUP BY source ORDER BY count DESC").bind(since).all(),
     db.prepare('SELECT device AS name, COUNT(DISTINCT visitor) AS count FROM page_views WHERE day >= ? GROUP BY device ORDER BY count DESC').bind(since).all(),
     db.prepare('SELECT path AS name, COUNT(*) AS count FROM page_views WHERE day >= ? GROUP BY path ORDER BY count DESC').bind(since).all(),
     db.prepare("SELECT COUNT(DISTINCT visitor) AS visitors FROM page_views WHERE day >= ? AND path = 'Checkout'").bind(since).first(),
+    // Add to cart: opened the cart or went straight to checkout (cart views are counted from 10 Dec 2026)
+    db.prepare("SELECT COUNT(DISTINCT visitor) AS visitors FROM page_views WHERE day >= ? AND path IN ('Cart', 'Checkout')").bind(since).first(),
     db.prepare("SELECT paid_at, total, items FROM orders WHERE status = 'paid' AND (is_test IS NULL OR is_test = 0) AND deleted_at IS NULL AND paid_at >= ?").bind(sinceIso).all()
   ]);
 
@@ -91,6 +93,7 @@ export async function onRequestGet({ request, env }) {
       visitors,
       views: (totals && totals.views) || 0,
       checkoutVisitors: (checkout && checkout.visitors) || 0,
+      cartVisitors: (cart && cart.visitors) || 0,
       orders,
       sales,
       averageOrder: orders ? Math.round(sales / orders) : 0,
