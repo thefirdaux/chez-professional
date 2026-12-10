@@ -1628,13 +1628,20 @@
   }
   function updateStSave() {
     var pixelChanged = stData && pixelForm.elements.pixelId.value.replace(/\s/g, '') !== ((stData.meta && stData.meta.pixelId) || '');
-    stSave.disabled = !(stTab === 'payments' ? methodsChanged() : stTab === 'pixel' ? pixelChanged : false);
-    stSave.hidden = stTab !== 'payments' && stTab !== 'pixel';
+    stSave.disabled = !(stTab === 'payments' ? methodsChanged() : stTab === 'pixel' ? pixelChanged : stTab === 'shipping' ? shipChanged() : false);
+    stSave.hidden = stTab !== 'payments' && stTab !== 'pixel' && stTab !== 'shipping';
   }
   pixelForm.elements.pixelId.addEventListener('input', updateStSave);
   stSave.addEventListener('click', function () {
     if (stTab === 'pixel') { pixelForm.requestSubmit(); return; }
     stSave.disabled = true;
+    if (stTab === 'shipping') {
+      request('/api/admin/settings', 'POST', shipValue()).then(function () {
+        showMessage('Shipping settings saved.');
+        loadSettings();
+      }, function (error) { handleError(error); updateStSave(); });
+      return;
+    }
     request('/api/admin/settings', 'POST', { action: 'payments', off: stOff }).then(function () {
       showMessage('Payment methods saved. The checkout page shows the change within a minute.');
       loadSettings();
@@ -1787,71 +1794,154 @@
     else { input.select(); document.execCommand('copy'); done(); }
   });
 
+  /* Settings > Shipping (Figma 54:2): connection, credit, pickup address, couriers, postage, Auto-book */
+  var spForm = settingsSection.querySelector('[data-sp-form]');
+  var spAuto = settingsSection.querySelector('[data-sp-auto]');
+  var spShip = null;     // what was last saved
+  var spCouriers = null; // couriers as shown now: [{ name, on, main }]
+
+  function shipValue() {
+    var f = spForm.elements;
+    var main = spCouriers.filter(function (c) { return c.main; })[0];
+    return {
+      action: 'shipping',
+      pickup: { name: f.name.value, phone: f.phone.value, address1: f.address1.value, address2: f.address2.value, postcode: f.postcode.value, city: f.city.value, state: f.state.value },
+      courier: main ? main.name : '',
+      off: spCouriers.filter(function (c) { return !c.on; }).map(function (c) { return c.name; }),
+      autoBook: spAuto.checked
+    };
+  }
+  function shipChanged() {
+    return Boolean(spShip && spCouriers) && JSON.stringify(shipValue()) !== spShip;
+  }
+  spForm.addEventListener('input', updateStSave);
+  spForm.addEventListener('change', updateStSave);
+  spForm.addEventListener('submit', function (event) { event.preventDefault(); });
+  spAuto.addEventListener('change', function () {
+    if (spAuto.checked && !window.confirm('Book a courier automatically for every paid order? Each booking is paid from EasyParcel credit straight away.')) spAuto.checked = false;
+    updateStSave();
+  });
+
+  function drawCouriers() {
+    var list = settingsSection.querySelector('[data-sp-couriers]');
+    list.textContent = '';
+    spCouriers.forEach(function (c) {
+      var li = el('li', 'sp-courier');
+      var label = el('label', 'st-method');
+      var box = el('input');
+      box.type = 'checkbox';
+      box.checked = c.on;
+      box.disabled = c.main;
+      box.addEventListener('change', function () { c.on = box.checked; drawCouriers(); updateStSave(); });
+      label.appendChild(box);
+      label.appendChild(el('span', null, c.name));
+      li.appendChild(label);
+      if (c.main) li.appendChild(pill('Default', 'muted'));
+      else if (c.on) {
+        var make = el('button', 'sp-default', 'Make default');
+        make.type = 'button';
+        make.addEventListener('click', function () {
+          spCouriers.forEach(function (o) { o.main = o === c; });
+          drawCouriers();
+          updateStSave();
+        });
+        li.appendChild(make);
+      }
+      list.appendChild(li);
+    });
+  }
+
+  function drawShipping(data) {
+    var ep = data.easyparcel;
+    var f = spForm.elements;
+    var states = settingsSection.querySelector('[data-sp-states]');
+    states.textContent = '';
+    (ep.states || []).forEach(function (s) {
+      var o = el('option', null, s[1]);
+      o.value = s[0];
+      states.appendChild(o);
+    });
+    ['name', 'phone', 'address1', 'address2', 'postcode', 'city', 'state'].forEach(function (k) { f[k].value = ep.pickup[k] || ''; });
+    spAuto.checked = ep.autoBook;
+    spCouriers = ep.couriers.map(function (c) { return { name: c.name, on: c.on || c.main, main: c.main }; });
+    drawCouriers();
+    spShip = JSON.stringify(shipValue());
+
+    var p = data.postage;
+    var rows = [['Peninsular Malaysia', p.flat.west, p.free && p.free.west], ['Sabah & Sarawak', p.flat.east, p.free && p.free.east], ['Labuan', p.flat.labuan, p.free && p.free.labuan]];
+    var body = settingsSection.querySelector('[data-sp-postage]');
+    body.textContent = '';
+    rows.forEach(function (r) {
+      var tr = el('tr');
+      tr.appendChild(el('td', null, r[0]));
+      tr.appendChild(el('td', null, rm(r[1]) + (r[2] ? ' · free from ' + rm(r[2]) : '')));
+      body.appendChild(tr);
+    });
+    var abroad = el('tr');
+    abroad.appendChild(el('td', null, 'Singapore & Brunei'));
+    var cell = el('td');
+    cell.appendChild(p.countries.length > 1 ? document.createTextNode('Courier rate') : pill('Closed', 'muted'));
+    abroad.appendChild(cell);
+    body.appendChild(abroad);
+
+    drawShipConnection(ep);
+    updateStSave();
+  }
+
+  function drawShipConnection(ep) {
+    var text = settingsSection.querySelector('[data-sp-conn]');
+    var actions = settingsSection.querySelector('[data-sp-conn-actions]');
+    var credit = settingsSection.querySelector('[data-sp-credit]');
+    actions.textContent = '';
+    credit.hidden = true;
+    if (!ep.configured) {
+      text.textContent = 'Add the EasyParcel app\u2019s client ID and secret in Cloudflare to switch this on.';
+      actions.appendChild(pill('Not set up', 'muted'));
+      return;
+    }
+    text.textContent = 'Checking…';
+    shipApi({ action: 'status' }).then(function (status) {
+      actions.textContent = '';
+      if (status.connected) {
+        text.textContent = (status.demo ? 'Sandbox account (nothing is really shipped)' : 'Live account') + (status.connectedAt ? ' · connected ' + dayText(status.connectedAt) : '');
+        actions.appendChild(pill('Connected', 'up'));
+        var disconnect = el('button', 'button button--soft', 'Disconnect');
+        disconnect.type = 'button';
+        disconnect.addEventListener('click', function () {
+          if (!window.confirm('Disconnect EasyParcel? Couriers can\u2019t be booked until it is connected again.')) return;
+          shipApi({ action: 'disconnect' }).then(loadSettings, handleError);
+        });
+        actions.appendChild(disconnect);
+        credit.hidden = false;
+        settingsSection.querySelector('[data-sp-balance]').textContent = status.balance != null ? rm(status.balance) : '—';
+      } else {
+        text.textContent = 'Sign in to the shop\u2019s EasyParcel account to book couriers.';
+        actions.appendChild(pill('Not connected', 'wait'));
+        var connect = el('a', 'button button--primary sp-link', 'Connect EasyParcel');
+        connect.href = '/api/admin/easyparcel-connect';
+        actions.appendChild(connect);
+      }
+    }, function (error) {
+      text.textContent = error.message;
+      actions.appendChild(pill('Error', 'down'));
+    });
+  }
+  settingsSection.querySelector('[data-sp-refresh]').addEventListener('click', function () {
+    var value = settingsSection.querySelector('[data-sp-balance]');
+    value.textContent = '…';
+    shipApi({ action: 'status' }).then(function (status) {
+      value.textContent = status.balance != null ? rm(status.balance) : '—';
+    }, handleError);
+  });
+
   function loadSettings() {
     request('/api/admin/settings', 'GET').then(function (data) {
       drawSettingsMain(data);
 
-      var ep = service('easyparcel');
-      var note = ep.card.querySelector('[data-service-note]');
-      var actions = ep.card.querySelector('[data-service-actions]');
-      var shipFrom = ['Collect from', data.easyparcel.shipFrom];
-      actions.textContent = '';
-      var site = el('a', 'button', 'Open EasyParcel');
-      site.href = 'https://app.easyparcel.com/my/en/';
-      site.target = '_blank';
-      site.rel = 'noopener';
-      if (!data.easyparcel.configured) {
-        ep.status('Not set up', false);
-        ep.facts([shipFrom]);
-        note.textContent = 'Add the EasyParcel app\u2019s client ID and secret in Cloudflare to switch this on.';
-        actions.appendChild(site);
-        return;
-      }
-      ep.status('Checking…');
-      note.textContent = '';
-      shipApi({ action: 'status' }).then(function (status) {
-        actions.textContent = '';
-        if (status.connected) {
-          ep.status('Connected', true);
-          ep.facts([
-            ['Account', status.demo ? 'Sandbox (nothing is really shipped)' : 'Live'],
-            ['Credit', status.balance != null ? rm(status.balance) : ''],
-            shipFrom
-          ]);
-          note.textContent = 'Stays connected while the admin is opened at least once every 30 days.';
-          var disconnect = button('Disconnect');
-          disconnect.addEventListener('click', function () {
-            if (!window.confirm('Disconnect EasyParcel? Couriers can\u2019t be booked until it is connected again.')) return;
-            shipApi({ action: 'disconnect' }).then(loadSettings, handleError);
-          });
-          actions.appendChild(disconnect);
-        } else {
-          ep.status('Not connected', false);
-          ep.facts([shipFrom]);
-          note.textContent = 'Sign in to the shop\u2019s EasyParcel account to book couriers from the Orders page.';
-          var connect = el('a', 'button button--primary', 'Connect EasyParcel');
-          connect.href = '/api/admin/easyparcel-connect';
-          actions.appendChild(connect);
-        }
-        actions.appendChild(site);
-      }, function (error) {
-        ep.status('Error', false);
-        note.textContent = error.message;
-        actions.appendChild(site);
-      });
+      drawShipping(data);
 
       showPixel(data.meta || {});
 
-      var p = data.postage;
-      service('postage').facts([
-        ['Delivers to', p.countries.join(', ')],
-        ['Malaysia', 'Flat ' + rm(p.flat.west) + ' to Peninsular Malaysia, ' + rm(p.flat.east) + ' to Sabah and Sarawak, ' + rm(p.flat.labuan) + ' to Labuan, once per order (change it on the Shipping page)'],
-        ['Courier', p.courier + ' first; the cheapest other courier if ' + p.courier + ' can\u2019t take a parcel'],
-        ['Singapore and Brunei', p.countries.length > 1
-          ? 'Full courier rate; any import duty is paid by the buyer'
-          : 'Closed until CHIP card payments are approved (FPX and DuitNow only work with Malaysian banks)'],
-        ['If EasyParcel can\u2019t be reached', 'Malaysia still pays the flat fee; abroad the buyer is asked to try again']
-      ]);
     }, handleError);
   }
 

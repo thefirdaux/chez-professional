@@ -4,8 +4,9 @@
  */
 import { ensureSchema, isConfigured, applyPaidPurchase } from '../_lib/orders.js';
 import { verifySignature } from '../_lib/chip.js';
+import { autoBookPaid } from '../_lib/auto-book.js';
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, waitUntil }) {
   if (!isConfigured(env)) return new Response('Not configured', { status: 503 });
 
   const raw = await request.arrayBuffer();
@@ -27,6 +28,8 @@ export async function onRequestPost({ request, env }) {
   if (purchase.status === 'paid') {
     const applied = await applyPaidPurchase(env, order, purchase);
     if (!applied) console.error('Paid callback did not match order', order.id, purchase.id);
+    // Settings > Shipping > Auto-book: book the courier now (after CHIP has its answer)
+    else if (order.status !== 'paid' && waitUntil) waitUntil(autoBookPaid(env, order.id));
   }
   return new Response('OK');
 }

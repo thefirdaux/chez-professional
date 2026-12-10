@@ -1475,6 +1475,34 @@ a.panel__link { text-decoration: none; }
 .st-notes .st-hint { grid-column: 1; }
 .st-notes .pill { grid-column: 2; grid-row: 1 / span 2; }
 .st-audit td { height: 44px; white-space: nowrap; }
+/* Settings > Shipping (Figma 54:2) */
+.st-inline { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; }
+.st-inline .button { height: 36px; padding: 0 18px; font-size: 13px; font-weight: 500; }
+.sp-link { display: inline-flex; align-items: center; text-decoration: none; }
+.sp-credit { margin-top: 20px; }
+.sp-credit__label { margin: 0; }
+.sp-credit__value { margin: 4px 0 0; color: #161823; font-size: 20px; font-weight: 600; }
+.sp-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+.sp-form__wide { grid-column: 1 / -1; }
+.sp-form__three { display: grid; grid-template-columns: 140px minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.sp-form .st-field input, .sp-form .st-field select { height: 40px; padding: 0 12px; border: 1px solid #e5e7eb; border-radius: 10px; background: #fff; color: #161823; font: inherit; font-size: 13px; }
+.sp-form .st-field input:focus, .sp-form .st-field select:focus { border-color: #fe2c55; outline: none; }
+.sp-cols { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 32px; }
+.sp-cols .st-methods { margin-top: 14px; }
+.sp-courier { display: flex; align-items: center; gap: 10px; }
+.sp-courier .st-method { flex: none; }
+.sp-default { padding: 0; border: 0; background: none; color: #9ca3af; font: inherit; font-size: 11px; cursor: pointer; }
+.sp-default:hover { color: #fe2c55; }
+.sp-table { width: 100%; margin-top: 12px; border-collapse: collapse; font-size: 13px; }
+.sp-table th { height: 36px; padding: 0 12px; background: #f9fafb; color: #6b7280; font-size: 12px; font-weight: 500; text-align: left; }
+.sp-table td { height: 40px; padding: 0 12px; border-bottom: 1px solid #e5e7eb; color: #4b5563; }
+.sp-table td:first-child { color: #161823; font-weight: 500; }
+.sp-table + .st-hint { margin-top: 8px; }
+.sp-auto { margin-top: 24px; }
+@media (max-width: 899px) {
+  .sp-cols, .sp-form, .sp-form__three { grid-template-columns: 1fr; }
+  .st-row { flex-wrap: wrap; }
+}
 @media (max-width: 899px) {
   .st-layout { grid-template-columns: 1fr; }
   .st-nav { position: static; flex-direction: row; overflow-x: auto; padding: 8px; }

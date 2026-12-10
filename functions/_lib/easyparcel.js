@@ -28,6 +28,24 @@ export const SHIP_FROM = {
   state: 'MY-14',
   postcode: '53300'
 };
+const SHIP_FROM_BASE = Object.assign({}, SHIP_FROM);
+
+/**
+ * The pickup address saved in Settings > Shipping (catalog.shipping.pickup), or the one above.
+ * Called by catalog-store whenever the catalogue is read or saved.
+ */
+export function applyPickup(pickup) {
+  Object.assign(SHIP_FROM, SHIP_FROM_BASE);
+  if (!pickup || typeof pickup !== 'object') return;
+  ['name', 'phone', 'address1', 'address2', 'city', 'state', 'postcode'].forEach((k) => {
+    if (typeof pickup[k] === 'string' && pickup[k].trim()) SHIP_FROM[k] = pickup[k].trim();
+  });
+}
+
+/** Malaysian state names and their codes, for the pickup address form. */
+export function pickupStates() {
+  return Object.keys(STATE_CODES).filter((n) => /^MY-/.test(STATE_CODES[n])).map((n) => [STATE_CODES[n], n]);
+}
 
 // Checkout state names (products.js) → ISO 3166-2 codes used by the API
 const STATE_CODES = {
@@ -191,6 +209,12 @@ export async function finishConnect(env, { code, state, redirectUri }) {
   if (!code) throw new EasyParcelError('EasyParcel did not allow the connection.');
   const token = await tokenRequest(env, { grant_type: 'authorization_code', code, redirect_uri: redirectUri, state });
   await putSetting(env.DB, tokenKey(env), Object.assign(token, { redirectUri, connectedAt: new Date().toISOString() }));
+}
+
+/** When the shop signed in to EasyParcel (null if not connected). */
+export async function connectedAt(env) {
+  const token = await getSetting(env.DB, tokenKey(env));
+  return (token && token.connectedAt) || null;
 }
 
 export async function disconnect(env) {

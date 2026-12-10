@@ -6,8 +6,9 @@
 import { ensureSchema, isConfigured, applyPaidPurchase } from '../_lib/orders.js';
 import { getPurchase } from '../_lib/chip.js';
 import { json } from '../_lib/http.js';
+import { autoBookPaid } from '../_lib/auto-book.js';
 
-export async function onRequestGet({ request, env }) {
+export async function onRequestGet({ request, env, waitUntil }) {
   const id = new URL(request.url).searchParams.get('order') || '';
   if (!/^CP\d{6}-[A-Z0-9]{4}$/.test(id)) return json({ error: 'Order not found.' }, 404);
   if (!isConfigured(env)) return json({ error: 'Not available.' }, 503);
@@ -20,7 +21,10 @@ export async function onRequestGet({ request, env }) {
   if (status === 'pending' && order.chip_purchase_id) {
     try {
       const purchase = await getPurchase(env, order.chip_purchase_id);
-      if (await applyPaidPurchase(env, order, purchase)) status = 'paid';
+      if (await applyPaidPurchase(env, order, purchase)) {
+        status = 'paid';
+        if (waitUntil) waitUntil(autoBookPaid(env, order.id));
+      }
     } catch (error) {
       console.error(error);
     }

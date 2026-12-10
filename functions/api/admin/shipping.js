@@ -11,10 +11,8 @@
 import { ensureSchema, isConfigured } from '../../_lib/orders.js';
 import { requireAdmin } from '../../_lib/access.js';
 import { json } from '../../_lib/http.js';
-import { malaysiaDay } from '../../_lib/visits.js';
 import * as easyparcel from '../../_lib/easyparcel.js';
-
-const LOCK_MS = 60 * 1000;
+import { bookOrder, BookingBusyError } from '../../_lib/auto-book.js';
 
 function readWeight(value, fallback) {
   if (value === undefined || value === null || value === '') return fallback;
@@ -31,7 +29,7 @@ function saveShipment(env, id, shipment) {
 async function handle(env, body) {
   if (body.action === 'status') {
     try {
-      return json({ connected: true, demo: easyparcel.isDemo(env), balance: await easyparcel.balance(env) });
+      return json({ connected: true, demo: easyparcel.isDemo(env), balance: await easyparcel.balance(env), connectedAt: await easyparcel.connectedAt(env) });
     } catch (error) {
       if (error instanceof easyparcel.NotConnectedError) return json({ connected: false, demo: easyparcel.isDemo(env) });
       throw error;
@@ -61,33 +59,13 @@ async function handle(env, body) {
     const weight = readWeight(body.weight, null);
     if (!weight) return json({ error: 'Please enter a weight between 0.01 and ' + easyparcel.MAX_WEIGHT + ' kg.' }, 400);
     if (typeof body.serviceId !== 'string' || !/^[\w-]{1,20}$/.test(body.serviceId)) return json({ error: 'Please choose a courier.' }, 400);
-    const today = malaysiaDay(Date.now());
-    const collectDate = typeof body.collectDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.collectDate) && body.collectDate >= today
-      ? body.collectDate : today;
-
-    // Only one booking per order, even if the button is pressed twice
-    const now = Date.now();
-    const lock = await env.DB.prepare('UPDATE orders SET ep_lock = ? WHERE id = ? AND ep_order_no IS NULL AND (ep_lock IS NULL OR ep_lock < ?)')
-      .bind(now, order.id, now - LOCK_MS)
-      .run();
-    if (!lock.meta || lock.meta.changes !== 1) return json({ error: 'This order is already booked or being booked.' }, 409);
-
     let shipment;
     try {
-      shipment = await easyparcel.book(env, order, { serviceId: body.serviceId, weight, box: easyparcel.parcelBox(JSON.parse(order.items)), collectDate });
+      shipment = await bookOrder(env, order, { serviceId: body.serviceId, weight, collectDate: body.collectDate });
     } catch (error) {
-      // EasyParcel refused it, so nothing was booked and it can be tried again straight away
-      // and the reason is kept for the dashboard's "AWB failed" card
-      if (error instanceof easyparcel.EasyParcelError) {
-        const reason = error instanceof easyparcel.NotConnectedError ? null : String(error.message || 'Booking failed').slice(0, 300);
-        await env.DB.prepare('UPDATE orders SET ep_lock = NULL, ep_error = COALESCE(?, ep_error) WHERE id = ?').bind(reason, order.id).run();
-      }
+      if (error instanceof BookingBusyError) return json({ error: error.message }, 409);
       throw error;
     }
-    await env.DB.prepare('UPDATE orders SET ep_order_no = ?, ep_courier = ?, ep_price = ?, ep_paid_at = ?, ep_collect = ?, ep_lock = NULL, ep_error = NULL WHERE id = ?')
-      .bind(shipment.shipmentNo || 'booked', shipment.courier, shipment.price, new Date().toISOString(), collectDate, order.id)
-      .run();
-    await saveShipment(env, order.id, shipment);
     return json(Object.assign({ ok: true }, shipment));
   }
 

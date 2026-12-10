@@ -11,6 +11,8 @@
  *   { action: 'metaPixel', pixelId }   saves the Meta Pixel ID ('' removes it)
  *   { action: 'payments', off: [keys] } hides payment options at checkout (at least one stays on)
  *   { action: 'testChip' }              checks the CHIP keys work (balance and payment methods)
+ *   { action: 'shipping', pickup: { name, phone, address1, address2, postcode, city, state },
+ *     courier, off: [names], autoBook }  Settings > Shipping (Figma 54:2): pickup address, couriers, Auto-book
  */
 import { isConfigured } from '../../_lib/orders.js';
 import { requireAdmin } from '../../_lib/access.js';
@@ -20,7 +22,8 @@ import { chipMethods, optionsFor, hiddenOptions, forgetChipMethods } from '../..
 import { loadCatalog, saveCatalog } from '../../_lib/catalog-store.js';
 import { metaAdsReady } from '../../_lib/meta-ads.js';
 import { ensureAuditLog } from './_middleware.js';
-import { easyParcelReady, isDemo, SHIP_FROM } from '../../_lib/easyparcel.js';
+import { easyParcelReady, isDemo, SHIP_FROM, pickupStates } from '../../_lib/easyparcel.js';
+import { COURIERS, courierKey } from './shipments.js';
 import { shipping, countries } from '../../../products.js';
 import { getPixelId, setPixelId, validPixelId } from '../../_lib/meta.js';
 
@@ -78,9 +81,13 @@ export async function onRequestGet({ request, env }) {
     easyparcel: {
       configured: easyParcelReady(env),
       demo: isDemo(env),
-      shipFrom: [SHIP_FROM.address1, SHIP_FROM.address2, SHIP_FROM.postcode + ' ' + SHIP_FROM.city].join(', ')
+      shipFrom: [SHIP_FROM.address1, SHIP_FROM.address2, SHIP_FROM.postcode + ' ' + SHIP_FROM.city].join(', '),
+      pickup: Object.assign({}, SHIP_FROM, { phone: '0' + SHIP_FROM.phone }),
+      states: pickupStates(),
+      autoBook: (await loadCatalog(env)).shipping.autoBook === true,
+      couriers: COURIERS.map((name) => ({ name, on: !shipping.off.some((o) => courierKey(o) === courierKey(name)), main: courierKey(name) === courierKey(shipping.courier) }))
     },
-    postage: { flat: shipping.flat, courier: shipping.courier, countries: countries.filter((c) => c[3]).map((c) => c[1]) },
+    postage: { flat: shipping.flat, free: shipping.free, courier: shipping.courier, countries: countries.filter((c) => c[3]).map((c) => c[1]) },
     meta: { pixelId: await getPixelId(env) }
   });
 }
@@ -118,6 +125,27 @@ export async function onRequestPost({ request, env }) {
     await saveCatalog(env.DB, catalog);
     forgetChipMethods();
     return json({ ok: true, off: keys });
+  }
+  if (body && body.action === 'shipping') {
+    const p = body.pickup || {};
+    const text = (v, max) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max);
+    const pickup = {
+      name: text(p.name, 60), address1: text(p.address1, 100), address2: text(p.address2, 100),
+      city: text(p.city, 50), postcode: text(p.postcode, 5), state: text(p.state, 6),
+      phone: String(p.phone || '').replace(/\D/g, '').replace(/^60/, '').replace(/^0/, '')
+    };
+    if (!pickup.name || !pickup.address1 || !pickup.city) return json({ error: 'Pickup address: fill in the sender name, address and city.' }, 400);
+    if (!/^\d{5}$/.test(pickup.postcode)) return json({ error: 'Pickup address: the postcode is 5 digits.' }, 400);
+    if (!pickupStates().some((s) => s[0] === pickup.state)) return json({ error: 'Pickup address: choose a state.' }, 400);
+    if (!/^1\d{7,9}$/.test(pickup.phone)) return json({ error: 'Pickup phone: enter a Malaysian mobile number, e.g. 011-5950 0464.' }, 400);
+    const off = Array.isArray(body.off) ? body.off.filter((n) => typeof n === 'string' && n.length <= 60) : [];
+    const courier = typeof body.courier === 'string' ? body.courier : shipping.courier;
+    if (!COURIERS.some((n) => courierKey(n) === courierKey(courier))) return json({ error: 'Choose the courier to book first.' }, 400);
+    if (off.some((n) => courierKey(n) === courierKey(courier))) return json({ error: 'The default courier has to stay ticked.' }, 400);
+    const catalog = JSON.parse(JSON.stringify(await loadCatalog(env, true)));
+    catalog.shipping = Object.assign({}, catalog.shipping, { pickup, courier, off, autoBook: body.autoBook === true });
+    await saveCatalog(env.DB, catalog);
+    return json({ ok: true });
   }
   if (!body || body.action !== 'metaPixel') return json({ error: 'Invalid request.' }, 400);
   const id = String(body.pixelId || '').replace(/\s/g, '');

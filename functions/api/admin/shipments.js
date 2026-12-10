@@ -16,13 +16,14 @@ import { loadCatalog, saveCatalog } from '../../_lib/catalog-store.js';
 import { shipping } from '../../../products.js';
 
 // Couriers EasyParcel offers in Malaysia, listed on the Shipping page even before one is used
-const COURIERS = ['J&T Express', 'Pos Laju', 'Ninja Van', 'DHL eCommerce', 'Flash Express', 'City-Link Express', 'SPX Express', 'Best Express'];
-const key = (name) => {
+export const COURIERS = ['J&T Express', 'Pos Laju', 'Ninja Van', 'DHL eCommerce', 'Flash Express', 'City-Link Express', 'SPX Express', 'Best Express'];
+export const courierKey = (name) => {
   const k = String(name || '').toLowerCase().replace(/\([^)]*\)/g, '').replace(/\b(sdn\.?\s*bhd\.?|berhad|bhd\.?)/g, '')
     .replace(/[^a-z0-9]/g, '').replace(/express$/, '');
   // EasyParcel names Pos Laju several ways (Poslaju, Pos Malaysia)
   return /^pos(laju|malaysia)/.test(k) ? 'poslaju' : k;
 };
+const key = courierKey;
 const ZONES = ['west', 'east', 'labuan'];
 
 const DAY_MS = 24 * 60 * 60 * 1000;

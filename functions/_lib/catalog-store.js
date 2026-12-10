@@ -7,6 +7,7 @@
  * reused for up to 10 seconds per server instance; saving updates it at once.
  */
 import { applyCatalog } from '../../products.js';
+import { applyPickup } from './easyparcel.js';
 
 const KEY = 'catalog';
 const TTL_MS = 10 * 1000;
@@ -62,6 +63,7 @@ export async function loadCatalog(env, fresh) {
     currentRaw = raw;
     current = parse(raw);
     applyCatalog(current);
+    applyPickup(current.shipping.pickup);
   }
   return current;
 }
@@ -75,5 +77,6 @@ export async function saveCatalog(db, catalog) {
   current = parse(raw);
   readAt = Date.now();
   applyCatalog(current);
+  applyPickup(current.shipping.pickup);
   return current;
 }

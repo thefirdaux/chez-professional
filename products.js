@@ -244,6 +244,7 @@ function applyCatalog(catalog) {
   shipping.flat = base.shipping.flat;
   shipping.free = base.shipping.free;
   shipping.off = base.shipping.off;
+  shipping.courier = base.shipping.courier;
   var ship = cat.shipping && typeof cat.shipping === 'object' ? cat.shipping : {};
   ['west', 'east', 'labuan'].forEach(function (zone) {
     var rate = ship.rates && ship.rates[zone];
@@ -252,6 +253,8 @@ function applyCatalog(catalog) {
     if (typeof free === 'number' && free > 0) shipping.free[zone] = Math.round(free);
   });
   if (Array.isArray(ship.off)) shipping.off = ship.off.filter(function (n) { return typeof n === 'string'; });
+  // the courier booked first (Settings > Shipping)
+  if (typeof ship.courier === 'string' && ship.courier && ship.courier.length <= 60) shipping.courier = ship.courier;
 
   // Vouchers from the Marketing page replace this file's list once the admin has saved any
   Object.keys(vouchers).forEach(function (code) { delete vouchers[code]; });

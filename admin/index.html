@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=cb1b552d">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=1056d844">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=9d50453a">
-  <link rel="stylesheet" href="admin.css?v=04f22bc1">
+  <link rel="stylesheet" href="admin.css?v=2c6d44f4">
 </head>
 <body>
   <!-- Sidebar (Figma 13:3 "HF Desktop - Dashboard"): a bar across the top on phones -->
@@ -827,27 +827,60 @@
 
           <div class="st-pane" data-st-pane="shipping" hidden>
             <h2 class="st-title">Shipping · EasyParcel</h2>
-            <article class="service" data-service="easyparcel">
-              <div class="service__head">
-                <div>
-                  <h2 class="service__name">EasyParcel</h2>
-                  <p class="service__role">Couriers and airway bills</p>
-                </div>
-                <span class="badge" data-service-status>Checking…</span>
+            <div class="st-row">
+              <div>
+                <p class="st-label">Connection</p>
+                <p class="st-hint" data-sp-conn>Checking…</p>
               </div>
-              <dl class="service__facts" data-service-facts></dl>
-              <p class="service__note" data-service-note></p>
-              <div class="service__actions" data-service-actions></div>
-            </article>
-            <article class="service service--wide" data-service="postage">
-              <div class="service__head">
-                <div>
-                  <h2 class="service__name">Postage</h2>
-                  <p class="service__role">What buyers pay for delivery</p>
-                </div>
+              <div class="st-inline" data-sp-conn-actions></div>
+            </div>
+            <div class="st-row sp-credit" data-sp-credit hidden>
+              <div>
+                <p class="st-hint sp-credit__label">Credit balance</p>
+                <p class="sp-credit__value" data-sp-balance>…</p>
+                <p class="st-hint">Each AWB is paid from this credit. Top up before it runs low.</p>
               </div>
-              <dl class="service__facts" data-service-facts></dl>
-            </article>
+              <div class="st-inline">
+                <button type="button" class="button button--soft" data-sp-refresh>Refresh</button>
+                <a class="button button--dark sp-link" href="https://app.easyparcel.com/my/en/" target="_blank" rel="noopener">Top up credit</a>
+              </div>
+            </div>
+            <hr class="st-line">
+            <h3 class="st-sub">Pickup address</h3>
+            <form class="sp-form" data-sp-form novalidate>
+              <label class="st-field"><span class="st-label-sm">Sender name</span><input name="name" maxlength="60" autocomplete="off"></label>
+              <label class="st-field"><span class="st-label-sm">Phone</span><input name="phone" inputmode="tel" maxlength="16" autocomplete="off"></label>
+              <label class="st-field sp-form__wide"><span class="st-label-sm">Address</span><input name="address1" maxlength="100" autocomplete="off"></label>
+              <label class="st-field sp-form__wide"><span class="st-label-sm">Address line 2 (area)</span><input name="address2" maxlength="100" autocomplete="off"></label>
+              <div class="sp-form__wide sp-form__three">
+                <label class="st-field"><span class="st-label-sm">Postcode</span><input name="postcode" inputmode="numeric" maxlength="5" autocomplete="off"></label>
+                <label class="st-field"><span class="st-label-sm">City</span><input name="city" maxlength="50" autocomplete="off"></label>
+                <label class="st-field"><span class="st-label-sm">State</span><select name="state" data-sp-states></select></label>
+              </div>
+            </form>
+            <hr class="st-line">
+            <div class="sp-cols">
+              <div>
+                <h3 class="st-sub">Couriers</h3>
+                <p class="st-hint">Ticked couriers can be booked. The default one is booked first.</p>
+                <ul class="st-methods" data-sp-couriers></ul>
+              </div>
+              <div>
+                <h3 class="st-sub">Postage at checkout</h3>
+                <table class="sp-table">
+                  <thead><tr><th>Zone</th><th>Buyer pays</th></tr></thead>
+                  <tbody data-sp-postage></tbody>
+                </table>
+                <p class="st-hint">Change the rates on the Shipping page.</p>
+              </div>
+            </div>
+            <div class="st-row sp-auto">
+              <div>
+                <p class="st-label">Auto-book AWB when an order is paid</p>
+                <p class="st-hint">Uses the default courier (or the cheapest if it can’t take the parcel) and pays from EasyParcel credit. You can still check it on the order.</p>
+              </div>
+              <label class="switch"><input type="checkbox" data-sp-auto aria-label="Auto-book AWB when an order is paid"><span class="switch__track"></span></label>
+            </div>
           </div>
 
           <div class="st-pane" data-st-pane="pixel" hidden>
@@ -981,6 +1014,6 @@
 
   <div class="tooltip" data-tooltip role="status" hidden></div>
 
-  <script src="admin.js?v=f03a54bf"></script>
+  <script src="admin.js?v=df52e9da"></script>
 </body>
 </html>
