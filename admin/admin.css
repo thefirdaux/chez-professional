@@ -2112,3 +2112,8 @@ img.an-src__icon--logo[src$="google.svg"] { box-sizing: border-box; border: 1px 
   .st-sync__event { grid-column: 1; font-size: 13px; }
   .st-sync__when { grid-column: 1; font-size: 12px; }
 }
+@media (max-width: 767px) {
+  .table-scroll:has(> .st-sync) { margin-top: 4px; }
+  .st-sync { margin-top: 0; }
+  .st-sync tr:first-child { padding-top: 4px; }
+}
