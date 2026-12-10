@@ -3146,9 +3146,10 @@
 
   // Where a parcel is: [status, tone, pickup text]
   function batchStatus(s) {
-    if (s.shipped_at && /pick|transit|hub|depart|arriv|out for|sort|on the way|received by/i.test(s.ep_status || '')) return ['Picked up', 'up', 'Done'];
+    if (s.shipped_at && /pick|transit|hub|depart|arriv|out for|sort|on the way|received by|deliver/i.test(s.ep_status || '')) return ['Picked up', 'up', 'Done'];
+    if (s.shipped_at) return s.booked ? ['Printed', 'ship', pickupText(s.collect)] : ['Shipped', 'ship', '–'];
     if (!s.booked) return s.error ? ['AWB failed', 'down', '–'] : ['To book', 'muted', '–'];
-    if (s.printed_at || s.shipped_at) return ['Printed', 'ship', pickupText(s.collect)];
+    if (s.printed_at) return ['Printed', 'ship', pickupText(s.collect)];
     return ['Not printed', 'wait', pickupText(s.collect)];
   }
 
@@ -3397,6 +3398,22 @@
   document.querySelector('[data-bpager-prev]').addEventListener('click', function () { batchPage -= 1; renderBatch(); });
   document.querySelector('[data-bpager-next]').addEventListener('click', function () { batchPage += 1; renderBatch(); });
 
+  // Parcels handed over but not known to be picked up: ask the courier (a few at a time, once per visit)
+  var trackedAt = {};
+  function trackHanded(rows) {
+    if (!easyparcel.enabled) return;
+    var todo = rows.filter(function (s) {
+      return s.shipped_at && s.awb && batchStatus(s)[0] === 'Printed' && !(trackedAt[s.id] > Date.now() - 10 * 60 * 1000);
+    }).slice(0, 12);
+    if (!todo.length) return;
+    eachLimited(todo, 3, function (s) {
+      trackedAt[s.id] = Date.now();
+      return shipApi({ id: s.id, action: 'track' }).then(function (res) { s.ep_status = res.status; }, function () {});
+    }).then(function () {
+      if (shipData && shipData.batch === rows) renderBatch();
+    });
+  }
+
   function drawShipping(data) {
     shipData = data;
     Object.keys(batchPicked).forEach(function (id) {
@@ -3421,6 +3438,7 @@
     });
 
     drawCouriers(data.courierList);
+    trackHanded(data.batch);
     ratesEditing = false;
     document.querySelector('[data-rates-error]').textContent = '';
     drawRates(data.rates);

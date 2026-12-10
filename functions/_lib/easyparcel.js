@@ -292,7 +292,12 @@ export async function quote(env, order, weight, box) {
     .sort((a, b) => isShopCourier(b) - isShopCourier(a) || a.price - b.price || (a.detail === 'dropoff') - (b.detail === 'dropoff'));
 }
 
-const courierKey = (name) => String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '').replace(/express$/, '');
+const courierKey = (name) => {
+  const k = String(name || '').toLowerCase().replace(/\([^)]*\)/g, '').replace(/\b(sdn\.?\s*bhd\.?|berhad|bhd\.?)/g, '')
+    .replace(/[^a-z0-9]/g, '').replace(/express$/, '');
+  // EasyParcel names Pos Laju several ways (Poslaju, Pos Malaysia)
+  return /^pos(laju|malaysia)/.test(k) ? 'poslaju' : k;
+};
 
 /** Whether the admin switched this courier off (shipping.off, from the Shipping page). */
 export function isCourierOff(name) {
