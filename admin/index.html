@@ -14,7 +14,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Chez Admin">
   <meta name="theme-color" content="#ffffff">
-  <link rel="stylesheet" href="admin.css?v=eb70eabe">
+  <link rel="stylesheet" href="admin.css?v=65416818">
 </head>
 <body>
   <!-- Sidebar (Figma 13:3 "HF Desktop - Dashboard"): a bar across the top on phones -->
@@ -1041,10 +1041,25 @@
             <p class="st-result nt-result" data-nt-result role="status"></p>
             <hr class="st-line">
             <h3 class="st-sub">Phone notifications</h3>
-            <div class="st-hint px-howto nt-tip">
-              <p>On iPhone: open this admin in Safari → Share → <b>Add to Home Screen</b>, open it from the Home Screen icon, then tap Turn on.</p>
-              <p>Android and computers: tap Turn on in Chrome. Needs iOS 16.4 or newer on iPhone.</p>
-            </div>
+            <ol class="np-steps" aria-label="Turn on notifications on iPhone">
+              <li>
+                <svg viewBox="0 0 120 84" role="img" aria-hidden="true"><rect x="6" y="6" width="108" height="72" rx="12" fill="#f3f4f6"/><rect x="16" y="16" width="88" height="14" rx="7" fill="#fff"/><rect x="24" y="21" width="48" height="4" rx="2" fill="#d1d5db"/><path d="M22 56l-4 4 4 4" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="60" cy="58" r="12" fill="#fff1f3" stroke="#fe2c55" stroke-width="1.5"/><path d="M55 56v7h10v-7M60 51v9M57 54l3-3 3 3" fill="none" stroke="#fe2c55" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><rect x="88" y="53" width="10" height="10" rx="2" fill="none" stroke="#9ca3af" stroke-width="1.6"/></svg>
+                <p><b>1</b> Open the admin in <b>Safari</b> and tap <b>Share</b></p>
+              </li>
+              <li>
+                <svg viewBox="0 0 120 84" role="img" aria-hidden="true"><rect x="6" y="6" width="108" height="72" rx="12" fill="#f3f4f6"/><rect x="14" y="14" width="92" height="14" rx="5" fill="#fff"/><rect x="20" y="19" width="40" height="4" rx="2" fill="#d1d5db"/><rect x="14" y="33" width="92" height="20" rx="6" fill="#fff" stroke="#fe2c55" stroke-width="1.5"/><text x="20" y="46" font-family="Inter, -apple-system, sans-serif" font-size="7.5" font-weight="600" fill="#161823">Add to Home Screen</text><rect x="88" y="37" width="12" height="12" rx="3" fill="none" stroke="#fe2c55" stroke-width="1.5"/><path d="M94 40v6M91 43h6" stroke="#fe2c55" stroke-width="1.5" stroke-linecap="round"/><rect x="14" y="58" width="92" height="14" rx="5" fill="#fff"/><rect x="20" y="63" width="34" height="4" rx="2" fill="#d1d5db"/></svg>
+                <p><b>2</b> Choose <b>Add to Home Screen</b>, then Add</p>
+              </li>
+              <li>
+                <svg viewBox="0 0 120 84" role="img" aria-hidden="true"><rect x="6" y="6" width="108" height="72" rx="12" fill="#f3f4f6"/><rect x="18" y="14" width="18" height="18" rx="5" fill="#d1d5db"/><rect x="51" y="14" width="18" height="18" rx="5" fill="#d1d5db"/><rect x="84" y="14" width="18" height="18" rx="5" fill="#d1d5db"/><rect x="18" y="44" width="18" height="18" rx="5" fill="#d1d5db"/><rect x="48" y="41" width="24" height="24" rx="7" fill="#161823" stroke="#fe2c55" stroke-width="2"/><text x="60" y="56" text-anchor="middle" font-family="Inter, -apple-system, sans-serif" font-size="8" font-weight="700" fill="#fff">CH</text><text x="60" y="74" text-anchor="middle" font-family="Inter, -apple-system, sans-serif" font-size="6.5" font-weight="600" fill="#161823">Chez Admin</text><rect x="84" y="44" width="18" height="18" rx="5" fill="#d1d5db"/></svg>
+                <p><b>3</b> Open <b>Chez Admin</b> from the Home Screen</p>
+              </li>
+              <li>
+                <svg viewBox="0 0 120 84" role="img" aria-hidden="true"><rect x="6" y="6" width="108" height="72" rx="12" fill="#f3f4f6"/><rect x="14" y="13" width="92" height="20" rx="6" fill="#fff"/><rect x="20" y="21" width="30" height="4" rx="2" fill="#d1d5db"/><rect x="70" y="17" width="30" height="12" rx="4" fill="#fe2c55"/><text x="85" y="25.5" text-anchor="middle" font-family="Inter, -apple-system, sans-serif" font-size="6" font-weight="600" fill="#fff">Turn on</text><rect x="22" y="39" width="76" height="34" rx="8" fill="#fff" stroke="#e5e7eb"/><rect x="34" y="45" width="52" height="4" rx="2" fill="#d1d5db"/><path d="M22 58h76M60 58v15" stroke="#e5e7eb"/><text x="41" y="68.5" text-anchor="middle" font-family="Inter, -apple-system, sans-serif" font-size="6" fill="#6b7280">Don't Allow</text><text x="79" y="68.5" text-anchor="middle" font-family="Inter, -apple-system, sans-serif" font-size="6.5" font-weight="700" fill="#fe2c55">Allow</text></svg>
+                <p><b>4</b> Tap <b>Turn on</b> below, then <b>Allow</b></p>
+              </li>
+            </ol>
+            <p class="st-hint np-steps__note">Needs iOS 16.4 or newer. Android and computers: tap Turn on in Chrome.</p>
             <div class="st-row px-item">
               <div>
                 <p class="st-label">This device</p>
@@ -1217,6 +1232,6 @@
 
   <div class="tooltip" data-tooltip role="status" hidden></div>
 
-  <script src="admin.js?v=b8a1240d"></script>
+  <script src="admin.js?v=3c1471e9"></script>
 </body>
 </html>

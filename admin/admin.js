@@ -5622,6 +5622,11 @@
       window.scrollTo(0, 0);
     });
   });
+  // Back sits above the page title, as on iPhone
+  (function () {
+    var head = document.querySelector('.page-head');
+    head.insertBefore(document.querySelector('[data-st-mback]'), head.firstChild);
+  })();
   document.querySelector('[data-st-mback]').addEventListener('click', function () {
     document.body.classList.remove('st-m-pane');
     document.querySelector('[data-page-title]').textContent = 'Settings';
