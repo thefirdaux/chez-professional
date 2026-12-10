@@ -484,7 +484,7 @@
       detailBox.appendChild(el('h3', 'odetail__title', 'Shipping · EasyParcel'));
       var ship = el('div', 'odetail__box odetail__box--ship');
       var shipHead = cardHead.bind(null, ship, 'EasyParcel \u00b7 ' + (courierOf(order) || 'No courier yet'),
-        order.ep_awb ? 'AWB ' + order.ep_awb + (order.printed_at || order.shipped_at ? '' : ' \u00b7 not printed') + (order.ep_status ? ' \u00b7 ' + order.ep_status : '')
+        order.ep_awb ? 'AWB ' + order.ep_awb + (order.printed_at || order.shipped_at ? '' : ' \u00b7 not printed')
           : order.ep_order_no ? 'Booked, AWB not ready' : 'AWB not printed');
       detailRow(ship, 'Courier', courierOf(order) || '–');
       // As in Figma 13:696: the AWB number, and whether it has been printed yet
