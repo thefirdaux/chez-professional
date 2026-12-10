@@ -14,7 +14,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Chez Admin">
   <meta name="theme-color" content="#ffffff">
-  <link rel="stylesheet" href="admin.css?v=fa6c4fcc">
+  <link rel="stylesheet" href="admin.css?v=b860cf8b">
 </head>
 <body>
   <!-- Sidebar (Figma 13:3 "HF Desktop - Dashboard"): a bar across the top on phones -->
@@ -119,6 +119,24 @@
       <p class="login-screen__foot"><span class="login__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></span>Secure connection · © 2026 Chez Professional</p>
     </div>
   </section>
+
+  <!-- Notification centre: opens from the bell (api/admin/notifications.js) -->
+  <div class="nc" data-nc hidden>
+    <div class="nc__backdrop" data-nc-close></div>
+    <section class="nc__panel" role="dialog" aria-modal="true" aria-labelledby="nc-title">
+      <header class="nc__head">
+        <h2 class="nc__title" id="nc-title">Notifications</h2>
+        <button type="button" class="nc__read" data-nc-read>Mark all as read</button>
+        <button type="button" class="nc__x" data-nc-close aria-label="Close"></button>
+      </header>
+      <div class="nc__tabs" role="group" aria-label="Show">
+        <button type="button" data-nc-tab="all" aria-pressed="true">All</button>
+        <button type="button" data-nc-tab="orders" aria-pressed="false">Orders</button>
+        <button type="button" data-nc-tab="alerts" aria-pressed="false">Alerts</button>
+      </div>
+      <div class="nc__body" data-nc-body><p class="nc__empty">Loading…</p></div>
+    </section>
+  </div>
 
   <div class="update-note" data-update-note role="status" hidden>
     <span>A new version is ready.</span>
@@ -1313,6 +1331,6 @@
 
   <div class="tooltip" data-tooltip role="status" hidden></div>
 
-  <script src="admin.js?v=d3dbf0ed"></script>
+  <script src="admin.js?v=27576977"></script>
 </body>
 </html>

@@ -87,6 +87,7 @@
     app.hidden = false;
     logoutButton.hidden = false;
     sectionsNav.hidden = false;
+    setTimeout(loadNotifications, 0);
     if (pendingLink) {
       var link = pendingLink;
       pendingLink = null;
@@ -3276,7 +3277,6 @@
     document.querySelector('[data-task-value="ship"]').textContent = toShip.length;
     document.querySelector('[data-task-value="awb"]').textContent = awb.length;
     document.querySelector('[data-task="awb"]').classList.toggle('is-zero', !awb.length);
-    document.querySelectorAll('[data-bell-dot]').forEach(function (dot) { dot.hidden = !toShip.length; });
 
     var body = document.querySelector('[data-recent]');
     body.textContent = '';
@@ -3415,9 +3415,151 @@
   document.querySelector('[data-task="refund"]').addEventListener('click', function () { showSection('finance'); });
   document.querySelector('[data-task="stock"]').addEventListener('click', function () { showSection('products'); });
   document.querySelector('[data-task="awb"]').addEventListener('click', function () { showSection('shipping'); });
+  /* --- Notification centre (the bell) --- */
+  var nc = document.querySelector('[data-nc]');
+  var ncBody = nc.querySelector('[data-nc-body]');
+  var ncData = null;
+  var ncTab = 'all';
+  var ncSeenAtOpen = '';
+  var NC_SEEN = 'chez-nc-seen';
+  var NC_ICON = {
+    paid: '/admin/dash/nc-paid.svg', unpaid: '/admin/dash/nc-unpaid.svg', shipped: '/admin/dash/na-ship.svg?v=1',
+    delivered: '/admin/dash/nc-delivered.svg', refund: '/admin/dash/na-refund.svg?v=1', awb: '/admin/dash/na-awb.svg?v=1',
+    ship: '/admin/dash/na-ship.svg?v=1', stock: '/admin/dash/na-stock.svg?v=1'
+  };
+  var NC_ORDERS = { paid: 1, unpaid: 1, shipped: 1, delivered: 1 };
+
+  function ncSeen() {
+    try { return localStorage.getItem(NC_SEEN) || ''; } catch (e) { return ''; }
+  }
+  function ncMarkSeen(iso) {
+    try { localStorage.setItem(NC_SEEN, iso); } catch (e) { /* private mode */ }
+  }
+  function ncUnread(data, seen) {
+    if (!data) return 0;
+    if (!seen) return data.events.length ? Math.min(data.events.length, 9) : 0;
+    return data.events.filter(function (e) { return e.at > seen; }).length;
+  }
+  function ncDot() {
+    var n = ncUnread(ncData, ncSeen());
+    var show = n > 0 || Boolean(ncData && ncData.action.some(function (a) { return a.kind !== 'ship' || a.count; }));
+    document.querySelectorAll('[data-bell-dot]').forEach(function (dot) { dot.hidden = !show; });
+    document.querySelectorAll('[data-bell]').forEach(function (b) { b.setAttribute('aria-label', 'Notifications' + (n ? ', ' + n + ' new' : '')); });
+  }
+  function loadNotifications() {
+    if (app.hidden) return Promise.resolve();
+    return request('/api/admin/notifications', 'GET').then(function (data) {
+      ncData = data;
+      ncDot();
+      if (!nc.hidden) drawNc();
+    }, function () { /* the bell keeps its last state */ });
+  }
+
+  function ncDayLabel(iso) {
+    var day = new Date(Date.parse(iso) + 8 * 3600 * 1000).toISOString().slice(0, 10);
+    var today = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
+    var yesterday = new Date(Date.now() - 16 * 3600 * 1000).toISOString().slice(0, 10);
+    return day === today ? 'Today' : day === yesterday ? 'Yesterday' : 'Earlier';
+  }
+
+  function ncRow(item, unread) {
+    var b = el('button', 'nc-item nc-item--' + item.kind + (unread ? ' is-unread' : ''));
+    b.type = 'button';
+    var icon = el('span', 'nc-item__icon');
+    icon.style.setProperty('--icon', 'url(' + NC_ICON[item.kind] + ')');
+    b.appendChild(icon);
+    var text = el('span', 'nc-item__text');
+    text.appendChild(el('span', 'nc-item__title', item.title));
+    text.appendChild(el('span', 'nc-item__body', item.body));
+    b.appendChild(text);
+    if (item.at) b.appendChild(el('span', 'nc-item__time', timeAgo(item.at)));
+    else if (item.count) b.appendChild(el('span', 'nc-item__count', String(item.count)));
+    b.addEventListener('click', function () { ncGo(item); });
+    return b;
+  }
+
+  function ncGo(item) {
+    closeNc();
+    if (item.target === 'ship') openOrders('paid');
+    else if (item.target === 'refund' || (item.kind === 'refund' && !item.order)) showSection('finance');
+    else if (item.target === 'stock') showSection('products');
+    else if (item.order) openOrdersFor(item.order, 'all');
+  }
+
+  function drawNc() {
+    ncBody.textContent = '';
+    if (!ncData) { ncBody.appendChild(el('p', 'nc__empty', 'Loading…')); return; }
+    var actions = ncTab === 'orders' ? ncData.action.filter(function (a) { return a.kind === 'ship'; })
+      : ncData.action;
+    var events = ncData.events.filter(function (e) {
+      return ncTab === 'all' || (ncTab === 'orders' ? NC_ORDERS[e.kind] : !NC_ORDERS[e.kind] || e.kind === 'unpaid');
+    });
+    if (actions.length) {
+      var box = el('div', 'nc-group nc-group--action');
+      box.appendChild(el('h3', 'nc-group__label', 'Needs action'));
+      actions.forEach(function (a) { box.appendChild(ncRow(a, false)); });
+      ncBody.appendChild(box);
+    }
+    var current = null;
+    var group = null;
+    events.forEach(function (e) {
+      var label = ncDayLabel(e.at);
+      if (label !== current) {
+        current = label;
+        group = el('div', 'nc-group');
+        group.appendChild(el('h3', 'nc-group__label', label));
+        ncBody.appendChild(group);
+      }
+      group.appendChild(ncRow(e, !ncSeenAtOpen || e.at > ncSeenAtOpen));
+    });
+    if (!actions.length && !events.length) {
+      var empty = el('div', 'nc__empty');
+      empty.appendChild(el('p', 'nc__empty-title', 'You are all caught up'));
+      empty.appendChild(el('p', null, 'New orders, shipping and stock alerts from the last 14 days show here.'));
+      ncBody.appendChild(empty);
+    }
+    nc.querySelector('[data-nc-read]').hidden = !ncUnread(ncData, ncSeenAtOpen);
+  }
+
+  function openNc() {
+    ncSeenAtOpen = ncSeen();
+    nc.hidden = false;
+    document.body.classList.add('nc-open');
+    drawNc();
+    loadNotifications();
+    setTimeout(function () { nc.classList.add('is-open'); }, 10);
+    nc.querySelector('.nc__x').focus();
+  }
+  function closeNc() {
+    if (nc.hidden) return;
+    // everything shown is now read
+    if (ncData) ncMarkSeen(ncData.now);
+    nc.classList.remove('is-open');
+    document.body.classList.remove('nc-open');
+    nc.hidden = true;
+    ncDot();
+  }
   document.querySelectorAll('[data-bell]').forEach(function (bell) {
-    bell.addEventListener('click', function () { openOrders('paid'); });
+    bell.addEventListener('click', function () { if (nc.hidden) openNc(); else closeNc(); });
   });
+  nc.querySelectorAll('[data-nc-close]').forEach(function (b) { b.addEventListener('click', closeNc); });
+  nc.querySelector('[data-nc-read]').addEventListener('click', function () {
+    if (!ncData) return;
+    ncMarkSeen(ncData.now);
+    ncSeenAtOpen = ncData.now;
+    drawNc();
+    ncDot();
+  });
+  nc.querySelectorAll('[data-nc-tab]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      ncTab = b.dataset.ncTab;
+      nc.querySelectorAll('[data-nc-tab]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      drawNc();
+    });
+  });
+  document.addEventListener('keydown', function (event) { if (event.key === 'Escape') closeNc(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) loadNotifications(); });
+  setInterval(function () { if (!document.hidden) loadNotifications(); }, 120000);
 
   // Phones: More in the tab bar holds Log Out
   var moreButton = document.querySelector('[data-more]');
