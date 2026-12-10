@@ -31,8 +31,22 @@ function targetOf(body) {
   return null;
 }
 
+// An error in an admin request comes back as a short message the admin can show, not Cloudflare's error page
+async function safely(next) {
+  try {
+    return await next();
+  } catch (error) {
+    const message = String((error && error.message) || error);
+    console.error('Admin request failed', message);
+    return new Response(JSON.stringify({ error: 'Server error: ' + message.slice(0, 300) }), {
+      status: 500, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
+    });
+  }
+}
+
 export async function onRequest(context) {
-  const { request, env, next } = context;
+  const { request, env } = context;
+  const next = () => safely(context.next);
   if (request.method !== 'POST' || !env.DB) return next();
   const area = new URL(request.url).pathname.replace(/^\/api\/admin\//, '').replace(/\/$/, '') || 'admin';
   const login = area === 'login';
