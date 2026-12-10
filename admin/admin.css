@@ -2168,3 +2168,6 @@ img.an-src__icon--logo[src$="google.svg"] { box-sizing: border-box; border: 1px 
   .roas-table td:nth-child(5)::before { content: "Sales"; }
   .roas-table td:nth-child(n+2):not(.roas-table__roas)::before { display: block; color: #9ca3af; font-size: 11px; }
 }
+@media (max-width: 767px) {
+  .an-roas .table-scroll { margin: 14px 6px 0; }
+}
