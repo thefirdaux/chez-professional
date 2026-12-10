@@ -1139,6 +1139,11 @@ a.panel__link { text-decoration: none; }
 .odetail__items img { flex: none; width: 36px; height: 36px; border-radius: 8px; object-fit: cover; background: #f6f7f9; }
 .odetail__items div { flex: 1; min-width: 0; }
 .odetail__items strong { font-size: 13px; font-weight: 600; white-space: nowrap; }
+/* What is inside a set (Pakej Lengkap 4 Langkah: shampoo, mask, tonic, spray) */
+.odetail__items li:has(.odetail__parts) { align-items: flex-start; }
+.odetail__parts { display: flex; flex-direction: column; gap: 4px; margin: 8px 0 0; padding: 8px 10px; border-radius: 8px; background: #f9fafb; list-style: none; }
+.odetail__items .odetail__parts li { display: block; color: #161823; font-size: 12px; line-height: 16px; }
+.odetail__parts li::before { content: '• '; color: #fe2c55; }
 .odetail__item-name { font-size: 13px; font-weight: 500; }
 .odetail__foot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; padding-top: 18px; border-top: 1px solid #e5e7eb; }
 .odetail__foot .button { flex: 1 1 auto; }

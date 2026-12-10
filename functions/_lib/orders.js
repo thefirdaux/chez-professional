@@ -26,6 +26,34 @@ const PHONES = {
 };
 
 /** The number without its country code, e.g. "+60 12-345 6789" → "123456789". */
+/**
+ * What is inside a set, for the admin and emails: [{ name, size, qty }] for one order line
+ * (qty already multiplied by the line's qty), or null if the line is a single product.
+ * Uses products.js as it is now, so a set changed later shows its current bottles.
+ */
+export function itemParts(line) {
+  const p = products[line && line.id];
+  if (!p || !Array.isArray(p.parts) || !p.parts.length) return null;
+  const counts = {};
+  const order = [];
+  const add = (id, times) => {
+    const part = products[id];
+    if (part && Array.isArray(part.parts) && part.parts.length) { part.parts.forEach((inner) => add(inner, times)); return; }
+    // shampoo-2 ("280ml x 2 botol") is two bottles of shampoo-1
+    const m = /^([a-z]+)-(\d+)$/.exec(id);
+    const many = /\sx\s(\d+)\s/.exec(((part && part.size) || '') + ' ');
+    if (m && m[2] !== '1' && many && products[m[1] + '-1']) { add(m[1] + '-1', times * Number(many[1])); return; }
+    if (!counts[id]) order.push(id);
+    counts[id] = (counts[id] || 0) + times;
+  };
+  p.parts.forEach((id) => add(id, 1));
+  return order.map((id) => {
+    const part = products[id] || {};
+    const size = String(part.size || '').split(' x ')[0];
+    return { name: part.name || id, size: /ml$/.test(size) ? size : '', qty: counts[id] * (line.qty || 1) };
+  });
+}
+
 export function nationalNumber(phone, country = 'MY') {
   const code = PHONES[country] ? PHONES[country].code : '60';
   let digits = normalizePhone(phone).replace(/^\+/, '');

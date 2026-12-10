@@ -12,6 +12,7 @@
  */
 import { stockLevels, bottlesIn } from './admin.js';
 import { sendPush } from './push.js';
+import { itemParts } from './orders.js';
 
 const KEY = 'notify';
 const STATE_KEY = 'notify_state';
@@ -103,6 +104,7 @@ function itemsOf(order) {
 
 function itemsTable(order) {
   const rows = itemsOf(order).map((l) => '<tr><td style="padding:8px 0;border-bottom:1px solid #e5e7eb;font-size:14px">' + esc(l.name) + (l.size ? ' (' + esc(l.size) + ')' : '') + ' × ' + esc(l.qty) +
+    (itemParts(l) || []).map((p) => '<br><span style="color:#6b7280;font-size:13px">· ' + esc(p.name) + (p.size ? ' (' + esc(p.size) + ')' : '') + ' × ' + p.qty + '</span>').join('') +
     '</td><td style="padding:8px 0;border-bottom:1px solid #e5e7eb;font-size:14px;text-align:right">' + rm(l.price * l.qty) + '</td></tr>').join('');
   const line = (label, value, bold) => '<tr><td style="padding:6px 0;font-size:14px' + (bold ? ';font-weight:700' : ';color:#4b5563') + '">' + label + '</td><td style="padding:6px 0;font-size:14px;text-align:right' + (bold ? ';font-weight:700' : '') + '">' + value + '</td></tr>';
   return '<table style="width:100%;border-collapse:collapse">' + rows +
@@ -111,7 +113,8 @@ function itemsTable(order) {
 }
 
 function itemsText(order) {
-  return itemsOf(order).map((l) => '- ' + l.name + (l.size ? ' (' + l.size + ')' : '') + ' x ' + l.qty + '  ' + rm(l.price * l.qty)).join('\n') + '\nJumlah: ' + rm(order.total);
+  return itemsOf(order).map((l) => '- ' + l.name + (l.size ? ' (' + l.size + ')' : '') + ' x ' + l.qty + '  ' + rm(l.price * l.qty) +
+    (itemParts(l) || []).map((p) => '\n    · ' + p.name + (p.size ? ' (' + p.size + ')' : '') + ' x ' + p.qty).join('')).join('\n') + '\nJumlah: ' + rm(order.total);
 }
 
 /* ---------- Alerts to the shop ---------- */

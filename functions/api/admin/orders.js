@@ -6,7 +6,7 @@
  *   delete hides the order from every list and from the sales numbers (deleted_at); the row itself stays.
  * Both require a signed-in admin (see _lib/access.js and login.js).
  */
-import { ensureSchema, isConfigured } from '../../_lib/orders.js';
+import { ensureSchema, isConfigured, itemParts } from '../../_lib/orders.js';
 import { requireAdmin } from '../../_lib/access.js';
 import { json } from '../../_lib/http.js';
 import { easyParcelReady, isDemo } from '../../_lib/easyparcel.js';
@@ -35,7 +35,8 @@ export async function onRequestGet({ request, env }) {
   const { results } = await env.DB.prepare(`SELECT * FROM orders WHERE ${where} ORDER BY created_at DESC LIMIT ${view === 'all' ? 1000 : 200}`).all();
   return json({
     easyparcel: { enabled: easyParcelReady(env), demo: isDemo(env) },
-    orders: results.map((order) => Object.assign({}, order, { items: JSON.parse(order.items) }))
+    // sets carry `parts` (what is inside), so the admin shows each bottle to pack
+    orders: results.map((order) => Object.assign({}, order, { items: JSON.parse(order.items).map((line) => Object.assign({}, line, { parts: itemParts(line) })) }))
   });
 }
 

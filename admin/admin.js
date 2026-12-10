@@ -537,6 +537,14 @@
       var text = el('div');
       text.appendChild(el('p', 'odetail__item-name', line.name));
       text.appendChild(el('p', 'odetail__muted', 'Qty ' + line.qty + ' · ' + line.size));
+      // A set: each bottle inside, so the right products are packed
+      if (line.parts && line.parts.length) {
+        var parts = el('ul', 'odetail__parts');
+        line.parts.forEach(function (p) {
+          parts.appendChild(el('li', null, p.name + (p.size ? ' (' + p.size + ')' : '') + ' \u00d7 ' + p.qty));
+        });
+        text.appendChild(parts);
+      }
       li.appendChild(text);
       li.appendChild(el('strong', null, rm(line.price * line.qty)));
       items.appendChild(li);
@@ -683,7 +691,8 @@
     if (!win) { showMessage('Allow pop-ups for this page to open the invoice.'); return; }
     function esc(text) { return String(text == null ? '' : text).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
     var rows = order.items.map(function (line) {
-      return '<tr><td>' + esc(line.name) + '<br><small>' + esc(line.size) + '</small></td><td class="n">' + line.qty + '</td><td class="n">' + rm(line.price) + '</td><td class="n">' + rm(line.price * line.qty) + '</td></tr>';
+      var inside = (line.parts || []).map(function (p) { return '<br><small>\u00b7 ' + esc(p.name) + (p.size ? ' (' + esc(p.size) + ')' : '') + ' \u00d7 ' + p.qty + '</small>'; }).join('');
+      return '<tr><td>' + esc(line.name) + '<br><small>' + esc(line.size) + '</small>' + inside + '</td><td class="n">' + line.qty + '</td><td class="n">' + rm(line.price) + '</td><td class="n">' + rm(line.price * line.qty) + '</td></tr>';
     }).join('');
     var sums = [['Products', rm(order.subtotal)]];
     if (order.discount) sums.push(['Voucher ' + esc(order.voucher), '\u2212 ' + rm(order.discount)]);
