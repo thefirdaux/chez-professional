@@ -9,6 +9,11 @@
 
   // Shop items and their product page links come from shop-data.js
   var SHOP = window.CHEZ_SHOP;
+  // Peninsular postage as short text, e.g. "RM6" (from the admin Shipping page)
+  function westPost() {
+    var sen = CHEZ.shipping.flat.west;
+    return sen === 0 ? 'percuma' : 'RM' + (sen % 100 ? (sen / 100).toFixed(2) : sen / 100);
+  }
   var ITEMS = SHOP.items;
   var IMG_V = '?v=1';
 
@@ -111,7 +116,7 @@
     var tags = el('div', 'kd-tags');
     if (p.was) tags.appendChild(el('span', 'kd-tag kd-tag--off', '-' + offPct(p) + '%'));
     if (item.isNew) tags.appendChild(el('span', 'kd-tag kd-tag--new', 'Baru'));
-    tags.appendChild(el('span', 'kd-tag kd-tag--post', 'Pos RM6'));
+    tags.appendChild(el('span', 'kd-tag kd-tag--post', 'Pos ' + westPost()));
     body.appendChild(tags);
 
     if (item.rating || p.sold) {

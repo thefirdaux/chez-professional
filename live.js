@@ -10,6 +10,22 @@
   var viewer = document.getElementById('live-viewer');
   if (!pip || !viewer || typeof viewer.showModal !== 'function') return;
   var CHEZ = window.CHEZ || {};
+
+  // Postage from the admin Shipping page (products.js), e.g. post('west') → "RM6"
+  var SHIP = CHEZ.shipping || { flat: { west: 600, east: 1500, labuan: 1500 }, free: {} };
+  function post(zone) {
+    var sen = SHIP.flat[zone];
+    return sen === 0 ? 'percuma' : 'RM' + (sen % 100 ? (sen / 100).toFixed(2) : sen / 100);
+  }
+  function eastZones() { return SHIP.flat.labuan === SHIP.flat.east ? 'Sabah, Sarawak dan Labuan' : 'Sabah dan Sarawak'; }
+  function labuanNote() { return SHIP.flat.labuan === SHIP.flat.east ? '' : ' (Labuan ' + post('labuan') + ')'; }
+  function freeNote() {
+    var names = { west: 'Semenanjung', east: 'Sabah & Sarawak', labuan: 'Labuan' };
+    var parts = ['west', 'east', 'labuan'].filter(function (z) { return SHIP.free && SHIP.free[z] != null; }).map(function (z) {
+      return names[z] + ' untuk belian RM' + (SHIP.free[z] / 100) + ' ke atas';
+    });
+    return parts.length ? '\nPos percuma: ' + parts.join(', ') + '.' : '';
+  }
   var PRODUCT_ID = 'spray-1';
   var pipVideo = pip.querySelector('video');
   var video = viewer.querySelector('[data-live-video]');
@@ -906,10 +922,10 @@
     { q: [W.size], a: 'Saiz botol: Shampoo dan Mask 280ml, Keratin Spray dan Hair Tonic 135ml.' },
 
     // Orders and shipping
-    { q: [W.ship, W.east], a: 'Pos ke Sabah, Sarawak dan Labuan: RM15 satu pesanan, sampai dalam 3 hingga 7 hari bekerja 📦' },
-    { q: [W.east], a: 'Ya, kami hantar ke Sabah, Sarawak dan Labuan. Pos RM15 satu pesanan, 3 hingga 7 hari bekerja.' },
+    { q: [W.ship, W.east], a: function () { return 'Pos ke ' + eastZones() + ': ' + post('east') + ' satu pesanan' + labuanNote() + ', sampai dalam 3 hingga 7 hari bekerja 📦' + freeNote(); } },
+    { q: [W.east], a: function () { return 'Ya, kami hantar ke Sabah, Sarawak dan Labuan. Pos ' + post('east') + ' satu pesanan' + labuanNote() + ', 3 hingga 7 hari bekerja.' + freeNote(); } },
     { q: [W.abroad], a: 'Buat masa ini kami hanya hantar dalam Malaysia. Singapura dan Brunei akan dibuka tidak lama lagi.' },
-    { q: [W.ship], a: 'Kos pos satu kadar setiap pesanan:\n• Semenanjung: RM6 (1 hingga 3 hari bekerja)\n• Sabah, Sarawak, Labuan: RM15 (3 hingga 7 hari bekerja)\nPesanan dipos dalam 1 hingga 2 hari bekerja selepas bayaran disahkan, melalui J&T Express.' },
+    { q: [W.ship], a: function () { return 'Kos pos satu kadar setiap pesanan:\n• Semenanjung: ' + post('west') + ' (1 hingga 3 hari bekerja)\n• ' + eastZones() + ': ' + post('east') + ' (3 hingga 7 hari bekerja)' + (labuanNote() ? '\n• Labuan: ' + post('labuan') : '') + '\nPesanan dipos dalam 1 hingga 2 hari bekerja selepas bayaran disahkan, melalui J&T Express.' + freeNote(); } },
     { q: [W.pay], a: 'Bayaran online melalui FPX (online banking) atau DuitNow QR, diproses oleh CHIP. Caj pemprosesan RM1 setiap pesanan. Buat masa ini tiada COD.' },
     { q: [W.voucher], a: 'Guna kod HELLOCHEZ semasa checkout untuk potongan RM3 🎉' },
     { q: [W.track], a: 'Pesanan dipos dalam 1 hingga 2 hari bekerja selepas bayaran disahkan. Untuk semak status pesanan, WhatsApp pasukan kami dengan nombor pesanan anda: ' + WHATSAPP },

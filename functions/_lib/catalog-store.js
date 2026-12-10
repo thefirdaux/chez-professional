@@ -1,5 +1,5 @@
 /*
- * The admin's changes to the catalogue (prices, drafts, added products), kept in the settings table
+ * The admin's changes to the catalogue (prices, drafts, added products) and postage (Shipping page), kept in the settings table
  * under 'catalog' and applied to products.js with applyCatalog (see the note there).
  *
  * functions/_middleware.js calls loadCatalog before every API call and every page, so checkout,
@@ -16,7 +16,7 @@ let currentRaw = '';
 let readAt = 0;
 
 export function empty() {
-  return { options: {}, drafts: [], added: [] };
+  return { options: {}, drafts: [], added: [], shipping: {} };
 }
 
 function parse(raw) {
@@ -25,7 +25,9 @@ function parse(raw) {
     return {
       options: cat.options && typeof cat.options === 'object' ? cat.options : {},
       drafts: Array.isArray(cat.drafts) ? cat.drafts : [],
-      added: Array.isArray(cat.added) ? cat.added : []
+      added: Array.isArray(cat.added) ? cat.added : [],
+      // postage rates, free-postage amounts and couriers switched off (admin Shipping page)
+      shipping: cat.shipping && typeof cat.shipping === 'object' ? cat.shipping : {}
     };
   } catch (e) {
     console.error('Bad catalog setting', e);

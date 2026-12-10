@@ -1083,7 +1083,7 @@
     if (targets.length) openBulkBooking(targets);
   });
 
-  function openBulkBooking(targets) {
+  function openBulkBooking(targets, after) {
     var quotes = {};
     var options = [];
     var balance = null;
@@ -1281,7 +1281,7 @@
         fillIssues(issues, failed.length ? ['Not booked:'].concat(failed) : []);
         bulkDialog.addEventListener('close', function () {
           if (stop === 'signed out') return showLogin();
-          load(booked.length ? plural(booked.length, 'courier') + ' booked. The booked orders are still ticked: press Print AWB to print all their labels.' : '');
+          (after || load)(booked.length ? plural(booked.length, 'courier') + ' booked. The booked orders are still ticked: press Print AWB to print all their labels.' : '');
         }, { once: true });
       });
     });
@@ -1348,6 +1348,14 @@
   bulkPrint.addEventListener('click', function () {
     var targets = selectedShown().filter(canPrint);
     if (!targets.length) return;
+    printAwbs(targets, function (notice) {
+      selected = {};
+      load(notice);
+    });
+  });
+
+  // Used by the Orders page and the Shipping page (Figma 14:203); after(notice) runs when done
+  function printAwbs(targets, after) {
     // Open the tab now, while it still counts as a click (pop-up blockers)
     var tab = window.open('', '_blank');
     if (tab) tab.document.write('<title>AWB</title><p style="font:16px -apple-system,sans-serif;padding:24px">Preparing ' + plural(targets.length, 'AWB') + '…</p>');
@@ -1406,8 +1414,7 @@
       }).map(function (file) { return file.order; });
       return markShipped(printedOrders).then(function (failed) {
         bulkBusy = false;
-        selected = {};
-        load(plural(printed, 'AWB') + ' opened in a new tab: print from there on the A6 label printer. ' +
+        after(plural(printed, 'AWB') + ' opened in a new tab: print from there on the A6 label printer. ' +
           plural(printedOrders.length - failed.length, 'order') + ' moved to Shipped.' +
           (failed.length ? ' Not moved: ' + failed.join(', ') + '.' : '') +
           (skipped.length ? ' Not included: ' + skipped.join('; ') + '.' : ''));
@@ -1418,7 +1425,7 @@
       renderBulk();
       handleError(error);
     });
-  });
+  }
 
   /* Delete: take test orders and own bookings off the list. They stay in the database, so a mistake can be undone. */
   bulkDelete.addEventListener('click', function () {
@@ -1624,7 +1631,7 @@
       var p = data.postage;
       service('postage').facts([
         ['Delivers to', p.countries.join(', ')],
-        ['Malaysia', 'Flat ' + rm(p.flat.west) + ' to Peninsular Malaysia, ' + rm(p.flat.east) + ' to Sabah, Sarawak and Labuan, once per order'],
+        ['Malaysia', 'Flat ' + rm(p.flat.west) + ' to Peninsular Malaysia, ' + rm(p.flat.east) + ' to Sabah and Sarawak, ' + rm(p.flat.labuan) + ' to Labuan, once per order (change it on the Shipping page)'],
         ['Courier', p.courier + ' first; the cheapest other courier if ' + p.courier + ' can\u2019t take a parcel'],
         ['Singapore and Brunei', p.countries.length > 1
           ? 'Full courier rate; any import duty is paid by the buyer'
@@ -1694,7 +1701,7 @@
     dashboard: { title: 'Dashboard', sub: '', load: loadDashboard },
     orders: { title: 'Orders', sub: 'Manage and fulfil customer orders', load: load },
     products: { title: 'Products', sub: 'Manage catalogue, stock and pricing', load: function () { return loadProducts(); } },
-    shipping: { title: 'Shipping', sub: 'Couriers to book, parcels waiting for pickup and what postage cost.', load: function () { return loadShipping(); } },
+    shipping: { title: 'Shipping', sub: 'Couriers, rates and AWB fulfilment', load: function () { return loadShipping(); } },
     finance: { title: 'Finance', sub: 'Money in and out each month, and refund requests.', load: function () { return loadFinance(); } },
     marketing: { title: 'Marketing', sub: 'Voucher and referral codes, where visitors come from, share links.', load: function () { return loadMarketing(); } },
     analytics: { title: 'Analytics', sub: 'Visitors, sales and best-selling products.', load: loadStats },
@@ -1718,6 +1725,7 @@
     showMessage('');
     document.querySelector('[data-order-actions]').hidden = name !== 'orders';
     document.querySelector('[data-product-actions]').hidden = name !== 'products';
+    document.querySelector('[data-ship-actions]').hidden = name !== 'shipping';
     document.querySelector('[data-dash-actions]').hidden = name !== 'dashboard';
     document.querySelector('[data-page-title]').textContent = section.title;
     document.querySelector('[data-page-sub]').textContent = name === 'dashboard' ? todayText() + ' \u00b7 Overview of your store' : section.sub;
@@ -3115,22 +3123,285 @@
 
   function loadProducts() { return loadPage('products', '/api/admin/products?days=' + pageDays.products, drawProducts); }
 
-  /* --- Shipping --- */
-  function shipmentStatus(s) {
-    if (s.shipped_at && /deliver/i.test(s.tracking || '')) return ['Completed', 'up'];
-    if (s.shipped_at) return ['Shipped', 'ship'];
-    if (s.booked) return ['Waiting pickup', 'wait'];
-    return ['To book', 'muted'];
+  /* --- Shipping (Figma 14:203) --- */
+  var shipData = null;
+  var batchPage = 0;
+  var batchPicked = {};
+  var ZONE_NAMES = { west: 'Peninsular Malaysia', east: 'Sabah & Sarawak', labuan: 'Labuan' };
+  var shipPrint = document.querySelector('[data-ship-print]');
+  var shipPickup = document.querySelector('[data-ship-pickup]');
+  var ratesForm = document.querySelector('[data-rates-form]');
+  var ratesEditing = false;
+
+  function shipCourierName(name) {
+    return String(name || '').replace(/\s*\([^)]*\)/g, '').replace(/\s*\b(Sdn\.?\s*Bhd\.?|Berhad|Bhd\.?)\s*$/i, '').trim();
   }
 
+  // Two-letter tile for a courier: "J&T Express" → JT, "Pos Laju" → PL
+  function courierInitials(name) {
+    var words = String(name).replace(/[^A-Za-z0-9 ]/g, '').split(/\s+/).filter(function (w) { return w && !/^express$/i.test(w); });
+    var text = words.length > 1 ? words[0][0] + words[1][0] : (words[0] || '?').slice(0, 2);
+    return text.toUpperCase();
+  }
+
+  // Where a parcel is: [status, tone, pickup text]
+  function batchStatus(s) {
+    if (s.shipped_at && /pick|transit|hub|depart|arriv|out for|sort|on the way|received by/i.test(s.ep_status || '')) return ['Picked up', 'up', 'Done'];
+    if (!s.booked) return s.error ? ['AWB failed', 'down', '–'] : ['To book', 'muted', '–'];
+    if (s.printed_at || s.shipped_at) return ['Printed', 'ship', pickupText(s.collect)];
+    return ['Not printed', 'wait', pickupText(s.collect)];
+  }
+
+  function pickupText(day) {
+    if (!day) return '–';
+    var today = malaysiaToday();
+    var tomorrow = new Date(Date.parse(today + 'T00:00:00Z') + 24 * 3600 * 1000).toISOString().slice(0, 10);
+    if (day === today) return 'Today';
+    if (day === tomorrow) return 'Tomorrow';
+    if (day < today) return dayText(day + 'T00:00:00+08:00') + ' (passed)';
+    return dayText(day + 'T00:00:00+08:00');
+  }
+
+  function batchPickedRows() {
+    return shipData ? shipData.batch.filter(function (s) { return batchPicked[s.id]; }) : [];
+  }
+
+  // Print AWB: the ticked parcels, or every booked parcel not printed yet
+  function printTargets() {
+    var picked = batchPickedRows();
+    var from = picked.length ? picked : (shipData ? shipData.batch.filter(function (s) { return !s.printed_at; }) : []);
+    return from.filter(canPrint);
+  }
+
+  // Schedule pickup: book the courier (with its pickup date) for the ticked parcels, or every one not booked
+  function pickupTargets() {
+    var picked = batchPickedRows();
+    return (picked.length ? picked : (shipData ? shipData.batch : [])).filter(canBook);
+  }
+
+  function renderShipActions() {
+    var print = printTargets().length;
+    var book = pickupTargets().length;
+    shipPrint.textContent = 'Print AWB' + (print ? ' (' + print + ')' : '');
+    shipPrint.disabled = bulkBusy || !print;
+    shipPickup.textContent = 'Schedule pickup' + (book ? ' (' + book + ')' : '');
+    shipPickup.disabled = bulkBusy || !book;
+    shipPickup.hidden = !easyparcel.enabled;
+  }
+
+  function afterShipAction(notice) {
+    batchPicked = {};
+    showMessage(String(notice || '').replace(/ The booked orders are still ticked: press Print AWB to print all their labels\./, ' Press Print AWB to print their labels.'));
+    loadShipping();
+  }
+
+  shipPrint.addEventListener('click', function () {
+    var targets = printTargets();
+    if (targets.length) printAwbs(targets, afterShipAction);
+  });
+  shipPickup.addEventListener('click', function () {
+    var targets = pickupTargets();
+    if (targets.length) openBulkBooking(targets, afterShipAction);
+  });
+
+  function drawCouriers(list) {
+    var box = document.querySelector('[data-courier-list]');
+    box.textContent = '';
+    list.forEach(function (c) {
+      var li = el('li', 'couriers__row');
+      li.appendChild(el('span', 'couriers__tile', courierInitials(c.name)));
+      var text = el('div', 'couriers__text');
+      var name = el('p', 'couriers__name', c.name);
+      if (c.main) name.appendChild(el('span', 'couriers__main', 'Main'));
+      text.appendChild(name);
+      text.appendChild(el('p', 'couriers__sub', c.parcels ? plural(c.parcels, 'parcel') + ' · ' + rm(c.cost) + ' postage' : 'Not used yet'));
+      li.appendChild(text);
+      var label = el('label', 'switch');
+      var box2 = el('input');
+      box2.type = 'checkbox';
+      box2.checked = c.on;
+      box2.setAttribute('role', 'switch');
+      box2.setAttribute('aria-label', c.name + (c.on ? ' is on' : ' is off'));
+      box2.addEventListener('change', function () {
+        var on = box2.checked;
+        var left = list.filter(function (x) { return x.on && x !== c; }).length;
+        if (!on && !left) {
+          box2.checked = true;
+          showMessage('Keep at least one courier on, or no parcel can be booked.');
+          return;
+        }
+        if (!on && c.main && !window.confirm(c.name + ' is the courier the shop books first. Switch it off? Bookings will use the cheapest courier still on.')) {
+          box2.checked = true;
+          return;
+        }
+        box2.disabled = true;
+        request('/api/admin/shipments', 'POST', { action: 'courier', name: c.name, on: on }).then(function () {
+          c.on = on;
+          box2.disabled = false;
+          box2.setAttribute('aria-label', c.name + (on ? ' is on' : ' is off'));
+          showMessage(c.name + (on ? ' switched on.' : ' switched off: it won’t be booked.'));
+        }, function (error) {
+          box2.disabled = false;
+          box2.checked = !on;
+          handleError(error);
+        });
+      });
+      label.appendChild(box2);
+      label.appendChild(el('span', 'switch__track'));
+      li.appendChild(label);
+      box.appendChild(li);
+    });
+  }
+
+  function drawRates(rates) {
+    var body = document.querySelector('[data-rates]');
+    body.textContent = '';
+    ['west', 'east', 'labuan'].forEach(function (zone) {
+      var tr = el('tr');
+      tr.appendChild(el('td', 'zones__name', ZONE_NAMES[zone]));
+      [['rate', rates.flat[zone]], ['free', rates.free[zone]]].forEach(function (f) {
+        var td = el('td');
+        if (ratesEditing) {
+          var i = el('input');
+          i.name = f[0] + '-' + zone;
+          i.inputMode = 'decimal';
+          i.value = f[1] == null ? '' : fromSen(f[1]);
+          i.placeholder = f[0] === 'free' ? 'never' : '';
+          i.setAttribute('aria-label', ZONE_NAMES[zone] + (f[0] === 'rate' ? ' rate (RM)' : ' free above (RM)'));
+          td.appendChild(i);
+        } else {
+          td.textContent = f[1] == null ? '–' : f[1] === 0 && f[0] === 'rate' ? 'Free' : rm(f[1]);
+        }
+        tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    });
+    document.querySelector('[data-rates-actions]').hidden = !ratesEditing;
+    document.querySelector('[data-rates-edit]').hidden = ratesEditing;
+  }
+
+  document.querySelector('[data-rates-edit]').addEventListener('click', function () {
+    if (!shipData) return;
+    ratesEditing = true;
+    drawRates(shipData.rates);
+    ratesForm.querySelector('input').focus();
+  });
+  document.querySelector('[data-rates-cancel]').addEventListener('click', function () {
+    ratesEditing = false;
+    document.querySelector('[data-rates-error]').textContent = '';
+    drawRates(shipData.rates);
+  });
+  ratesForm.addEventListener('submit', function (event) {
+    event.preventDefault();
+    var error = document.querySelector('[data-rates-error]');
+    error.textContent = '';
+    var rates = {};
+    var free = {};
+    try {
+      ['west', 'east', 'labuan'].forEach(function (zone) {
+        var rate = toSen(ratesForm.elements['rate-' + zone].value);
+        var above = toSen(ratesForm.elements['free-' + zone].value);
+        if (rate === null || isNaN(rate)) throw new Error(ZONE_NAMES[zone] + ': enter the rate, for example 6.00.');
+        if (isNaN(above)) throw new Error(ZONE_NAMES[zone] + ': Free above should look like 150.00, or be left empty.');
+        rates[zone] = rate;
+        free[zone] = above;
+      });
+    } catch (err) {
+      error.textContent = err.message;
+      return;
+    }
+    var save = ratesForm.querySelector('[type="submit"]');
+    save.disabled = true;
+    request('/api/admin/shipments', 'POST', { action: 'rates', rates: rates, free: free }).then(function (res) {
+      save.disabled = false;
+      ratesEditing = false;
+      shipData.rates = res.rates;
+      drawRates(res.rates);
+      showMessage('Postage saved. Checkout and the shop pages use the new rates now.');
+    }, function (err) {
+      save.disabled = false;
+      if (err.status === 401) return handleError(err);
+      error.textContent = err.message;
+    });
+  });
+
+  function renderBatch() {
+    var rows = shipData.batch;
+    var pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+    if (batchPage >= pages) batchPage = pages - 1;
+    var from = batchPage * PAGE_SIZE;
+    var shown = rows.slice(from, from + PAGE_SIZE);
+    var body = document.querySelector('[data-batch-rows]');
+    body.textContent = '';
+    if (!shown.length) emptyRow(body, 6, 'Nothing to print or hand over. Paid orders show here until the courier has them.');
+    shown.forEach(function (s) {
+      var st = batchStatus(s);
+      var tr = el('tr', 'otable__row' + (batchPicked[s.id] ? ' is-selected' : ''));
+      var check = el('td', 'otable__check');
+      var pick = el('input');
+      pick.type = 'checkbox';
+      pick.checked = Boolean(batchPicked[s.id]);
+      pick.setAttribute('aria-label', 'Select ' + s.id);
+      pick.addEventListener('click', function (event) { event.stopPropagation(); });
+      pick.addEventListener('change', function () {
+        if (pick.checked) batchPicked[s.id] = true;
+        else delete batchPicked[s.id];
+        tr.classList.toggle('is-selected', pick.checked);
+        syncBatchPicks(shown);
+      });
+      check.appendChild(pick);
+      tr.appendChild(check);
+      var idCell = el('td', 'batch-table__id', s.id);
+      if (s.is_test) idCell.appendChild(el('span', 'batch-table__test', 'Test'));
+      tr.appendChild(idCell);
+      tr.appendChild(el('td', null, shipCourierName(s.courier) || '–'));
+      var awb = s.awb || (s.booked ? 'Not ready' : '–');
+      if (s.awb && !(s.printed_at || s.shipped_at)) awb = 'Not printed';
+      var awbCell = el('td', 'batch-table__awb', awb);
+      if (s.awb) awbCell.title = 'AWB ' + s.awb;
+      tr.appendChild(awbCell);
+      var statusCell = el('td');
+      statusCell.appendChild(pill(st[0], st[1]));
+      if (s.error && !s.booked) statusCell.title = s.error;
+      else if (s.ep_status) statusCell.title = s.ep_status;
+      tr.appendChild(statusCell);
+      tr.appendChild(el('td', null, st[2]));
+      tr.tabIndex = 0;
+      tr.title = 'Open ' + s.id + ' in Orders';
+      var open = function () { openOrdersFor(s.id, s.shipped_at ? 'shipped' : 'paid'); };
+      tr.addEventListener('click', open);
+      tr.addEventListener('keydown', function (event) { if (event.key === 'Enter') open(); });
+      body.appendChild(tr);
+    });
+    document.querySelector('[data-bpager-text]').textContent = rows.length ? (from + 1) + '–' + (from + shown.length) + ' of ' + rows.length : '0 parcels';
+    document.querySelector('[data-bpager-prev]').disabled = batchPage === 0;
+    document.querySelector('[data-bpager-next]').disabled = batchPage >= pages - 1;
+    syncBatchPicks(shown);
+  }
+
+  var batchAll = document.querySelector('[data-batch-all]');
+  function syncBatchPicks(shown) {
+    var picked = shown.filter(function (s) { return batchPicked[s.id]; }).length;
+    batchAll.checked = shown.length > 0 && picked === shown.length;
+    batchAll.indeterminate = picked > 0 && picked < shown.length;
+    renderShipActions();
+  }
+  batchAll.addEventListener('change', function () {
+    var from = batchPage * PAGE_SIZE;
+    shipData.batch.slice(from, from + PAGE_SIZE).forEach(function (s) {
+      if (batchAll.checked) batchPicked[s.id] = true;
+      else delete batchPicked[s.id];
+    });
+    renderBatch();
+  });
+  document.querySelector('[data-bpager-prev]').addEventListener('click', function () { batchPage -= 1; renderBatch(); });
+  document.querySelector('[data-bpager-next]').addEventListener('click', function () { batchPage += 1; renderBatch(); });
+
   function drawShipping(data) {
-    var c = data.counts;
-    statCards(document.querySelector('[data-ship-stats]'), [
-      ['To book', String(c.toBook), 'Paid, courier not booked yet'],
-      ['Waiting pickup', String(c.toPickUp), 'Booked, not marked shipped'],
-      ['AWB failed', String(c.failed), c.failed ? 'Needs a look, see below' : 'All bookings went through', c.failed ? 'alert' : null],
-      ['Shipped', String(c.shipped), 'Last ' + data.days + ' days']
-    ]);
+    shipData = data;
+    Object.keys(batchPicked).forEach(function (id) {
+      if (!data.batch.some(function (s) { return s.id === id; })) delete batchPicked[id];
+    });
 
     var panel = document.querySelector('[data-ship-failed-panel]');
     var failed = document.querySelector('[data-ship-failed]');
@@ -3149,50 +3420,11 @@
       failed.appendChild(li);
     });
 
-    var body = document.querySelector('[data-shipments]');
-    body.textContent = '';
-    if (!data.shipments.length) emptyRow(body, 5, 'No shipments in this period yet.');
-    data.shipments.forEach(function (s) {
-      var tr = el('tr');
-      cell(tr, s.id, 'grid-table__strong');
-      cell(tr, nameCell(null, s.name, [s.state, s.country && s.country !== 'MY' ? s.country : ''].filter(Boolean).join(', ')));
-      cell(tr, s.courier || '–');
-      var track = s.awb || '–';
-      if (s.awb && s.tracking_url) {
-        track = el('a', 'panel__link', s.awb);
-        track.href = s.tracking_url;
-        track.target = '_blank';
-        track.rel = 'noopener';
-      }
-      cell(tr, track);
-      var st = shipmentStatus(s);
-      var statusCell = cell(tr, pill(st[0], st[1]));
-      if (s.tracking) { statusCell.title = s.tracking; }
-      body.appendChild(tr);
-    });
-
-    var p = data.postage;
-    var facts = document.querySelector('[data-postage]');
-    facts.textContent = '';
-    var diff = p.charged - p.cost;
-    [['Parcels booked', String(p.parcels)], ['Postage paid by buyers', rm(p.charged)], ['Paid to EasyParcel', rm(p.cost)],
-      [diff >= 0 ? 'Postage left over' : 'Postage short', rm(Math.abs(diff))]].forEach(function (row, i) {
-      facts.appendChild(el('dt', i === 3 ? 'facts__total' : null, row[0]));
-      facts.appendChild(el('dd', i === 3 ? 'facts__total' + (diff < 0 ? ' facts__neg' : '') : null, row[1]));
-    });
-
-    var couriers = document.querySelector('[data-couriers]');
-    couriers.textContent = '';
-    if (!data.couriers.length) couriers.appendChild(el('li', 'top__empty', 'No couriers booked in this period yet.'));
-    data.couriers.forEach(function (c) {
-      var li = el('li', 'top__row');
-      var text = el('div', 'top__text');
-      text.appendChild(el('p', 'top__name', c.name));
-      text.appendChild(el('p', 'top__sub', plural(c.parcels, 'parcel') + ' · average ' + rm(Math.round(c.cost / c.parcels))));
-      li.appendChild(text);
-      li.appendChild(el('p', 'top__amount', rm(c.cost)));
-      couriers.appendChild(li);
-    });
+    drawCouriers(data.courierList);
+    ratesEditing = false;
+    document.querySelector('[data-rates-error]').textContent = '';
+    drawRates(data.rates);
+    renderBatch();
   }
 
   function loadShipping() {
@@ -3200,10 +3432,10 @@
     credit.textContent = '';
     if (easyparcel.enabled) {
       shipApi({ action: 'status' }).then(function (status) {
-        credit.textContent = status.connected ? 'EasyParcel credit: ' + (status.balance != null ? rm(status.balance) : '–') : 'EasyParcel is not connected';
+        credit.textContent = status.connected ? 'EasyParcel credit ' + (status.balance != null ? rm(status.balance) : '–') : 'EasyParcel not connected';
       }, function () {});
     }
-    return loadPage('shipping', '/api/admin/shipments?days=' + pageDays.shipping, drawShipping);
+    return loadPage('shipping', '/api/admin/shipments?days=30', drawShipping);
   }
 
   /* --- Finance --- */

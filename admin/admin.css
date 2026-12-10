@@ -1210,3 +1210,44 @@ a.panel__link { text-decoration: none; }
 }
 .bulk-dialog { margin: auto; }
 .pform > .panel__link { align-self: flex-start; }
+
+/* ---------- Shipping (Figma 14:203) ---------- */
+.ship-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.ship-card .panel__title, .ship-batch .panel__title { font-size: 16px; font-weight: 600; }
+.ship-card__note { color: #6b7280; font-size: 12px; }
+.couriers { margin: 12px 0 0; padding: 0; list-style: none; }
+.couriers__row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #e5e7eb; }
+.couriers__row:last-child { border-bottom: 0; }
+.couriers__tile { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: #fff1f3; color: #fe2c55; font-size: 12px; font-weight: 700; }
+.couriers__text { flex: 1; min-width: 0; }
+.couriers__name { display: flex; align-items: center; gap: 8px; color: #161823; font-size: 14px; font-weight: 600; }
+.couriers__main { padding: 2px 6px; border-radius: 6px; background: #f3f4f6; color: #4b5563; font-size: 10px; font-weight: 600; }
+.couriers__sub { margin-top: 2px; color: #6b7280; font-size: 12px; }
+.switch { position: relative; flex: none; width: 40px; height: 22px; cursor: pointer; }
+.switch input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.switch__track { position: absolute; inset: 0; border-radius: 11px; background: #d1d5db; transition: background 0.15s ease; }
+.switch__track::after { content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 9px; background: #fff; box-shadow: 0 2px 12px rgba(18, 23, 38, 0.08); transition: transform 0.15s ease; }
+.switch input:checked + .switch__track { background: #fe2c55; }
+.switch input:checked + .switch__track::after { transform: translateX(18px); }
+.switch input:focus-visible + .switch__track { outline: 2px solid #fe2c55; outline-offset: 2px; }
+.switch input:disabled + .switch__track { opacity: 0.5; }
+.zones { margin-top: 16px; }
+.zones__table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.zones__table th { height: 40px; padding: 0 16px; background: #f9fafb; color: #6b7280; font-size: 12px; font-weight: 500; text-align: left; }
+.zones__table td { height: 48px; padding: 0 16px; border-bottom: 1px solid #e5e7eb; color: #4b5563; }
+.zones__table .zones__name { color: #161823; font-weight: 500; }
+.zones__table input { width: 100%; max-width: 110px; height: 32px; padding: 0 8px; border: 1px solid #e5e7eb; border-radius: 8px; font: inherit; font-size: 13px; }
+.zones__table input:focus { outline: 2px solid #fe2c55; outline-offset: -1px; border-color: transparent; }
+.zones .pform__error { margin-top: 8px; }
+.zones__actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.zones__actions[hidden] { display: none; }
+.zones__actions .button { height: 34px; padding: 0 14px; font-size: 13px; }
+.ship-batch__sub { margin-top: 4px; color: #6b7280; font-size: 12px; }
+.ship-batch .otable-scroll { margin-top: 16px; }
+.batch-table td { height: 52px; }
+.batch-table__id { color: #161823 !important; font-weight: 500; }
+.batch-table__test { margin-left: 6px; padding: 2px 6px; border-radius: 6px; background: #f3f4f6; color: #6b7280; font-size: 10px; font-weight: 600; }
+.ship-page .opager { padding: 12px 0 0; }
+@media (max-width: 1023px) {
+  .ship-grid { grid-template-columns: 1fr; }
+}

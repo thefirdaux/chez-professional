@@ -5,6 +5,11 @@
 (function () {
   var CHEZ = window.CHEZ;
   var products = CHEZ.products;
+  // Peninsular postage as short text, e.g. "RM6" (from the admin Shipping page)
+  function westPost() {
+    var sen = CHEZ.shipping.flat.west;
+    return sen === 0 ? 'percuma' : 'RM' + (sen % 100 ? (sen / 100).toFixed(2) : sen / 100);
+  }
   var cart = CHEZ.cart;
   var SHOP = window.CHEZ_SHOP;
 
@@ -225,7 +230,7 @@
     var tags = el('div', 'kd-tags');
     if (p.was) tags.appendChild(el('span', 'kd-tag kd-tag--off', '-' + offPct(p) + '%'));
     if (i.isNew) tags.appendChild(el('span', 'kd-tag kd-tag--new', 'Baru'));
-    tags.appendChild(el('span', 'kd-tag kd-tag--post', 'Pos RM6'));
+    tags.appendChild(el('span', 'kd-tag kd-tag--post', 'Pos ' + westPost()));
     body.appendChild(tags);
     if (i.rating || p.sold) {
       var bits2 = [];
@@ -315,7 +320,7 @@
     sizeCell.textContent = p.size;
     $('[data-opt-current]').textContent = (item.variants.length > 1 ? optLabel(state.id) : 'x1') + (state.qty > 1 ? ' · x' + state.qty : '');
     var total = rm(p.price * state.qty);
-    $('[data-bar-price]').textContent = total + ' · Pos RM6';
+    $('[data-bar-price]').textContent = total + ' · Pos ' + westPost();
     // compact header
   }
 

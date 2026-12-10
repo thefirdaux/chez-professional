@@ -93,10 +93,30 @@ var shops = {
 // 27 November 2026): `flat.west` to Peninsular Malaysia, `flat.east` to Sabah, Sarawak and Labuan.
 // The shop books `courier` through EasyParcel; if it can't take a parcel, the cheapest other courier.
 // Abroad the buyer pays EasyParcel's rate, and if EasyParcel can't be reached is asked to try again.
+// `flat.labuan` is Labuan's own fee (the same as Sabah and Sarawak unless the admin changes it).
+// `free`: per zone, the products total (sen) from which postage is free; null means never free.
+// `off`: couriers the admin switched off on the Shipping page, never booked or offered.
+// The admin changes all of these on the Shipping page (catalog.shipping, see applyCatalog).
 var shipping = {
-  flat: { west: 600, east: 1500 },
-  courier: 'J&T Express'
+  flat: { west: 600, east: 1500, labuan: 1500 },
+  free: { west: null, east: null, labuan: null },
+  courier: 'J&T Express',
+  off: []
 };
+
+/** The postage zone of a Malaysian state: 'west' (Peninsular), 'east' (Sabah, Sarawak) or 'labuan'. */
+function zoneOf(stateName) {
+  if (/labuan/i.test(stateName || '')) return 'labuan';
+  var state = states.filter(function (s) { return s[0] === stateName; })[0];
+  return state && state[1] === 'east' ? 'east' : 'west';
+}
+
+/** Postage in sen within Malaysia for a products total (sen): the zone's flat fee, or 0 above its free amount. */
+function postageFee(stateName, subtotal) {
+  var zone = zoneOf(stateName);
+  var free = shipping.free[zone];
+  return free != null && subtotal >= free ? 0 : shipping.flat[zone];
+}
 
 // Countries the shop delivers to: code, name, phone country code, open for orders.
 // Singapore and Brunei stay closed until CHIP card payments are approved, because FPX and
@@ -163,7 +183,7 @@ function formatRM(sen) {
  *   added:   [{ slug, name, cat, image, description, highlights, how, options: [{ id, size, price, was, units, weight }] }]
  * applyCatalog always starts again from this file's own values, so it can be applied many times.
  */
-var BUILT_IN = JSON.stringify({ products: products, parcels: parcels });
+var BUILT_IN = JSON.stringify({ products: products, parcels: parcels, shipping: shipping });
 
 function applyCatalog(catalog) {
   var cat = catalog && typeof catalog === 'object' ? catalog : {};
@@ -198,13 +218,26 @@ function applyCatalog(catalog) {
   (Array.isArray(cat.drafts) ? cat.drafts : []).forEach(function (id) {
     if (products[id]) products[id].draft = true;
   });
+
+  // Postage from the Shipping page: rates and free-from amounts per zone, couriers switched off
+  shipping.flat = base.shipping.flat;
+  shipping.free = base.shipping.free;
+  shipping.off = base.shipping.off;
+  var ship = cat.shipping && typeof cat.shipping === 'object' ? cat.shipping : {};
+  ['west', 'east', 'labuan'].forEach(function (zone) {
+    var rate = ship.rates && ship.rates[zone];
+    if (typeof rate === 'number' && rate >= 0 && rate <= 100000) shipping.flat[zone] = Math.round(rate);
+    var free = ship.free && ship.free[zone];
+    if (typeof free === 'number' && free > 0) shipping.free[zone] = Math.round(free);
+  });
+  if (Array.isArray(ship.off)) shipping.off = ship.off.filter(function (n) { return typeof n === 'string'; });
   return products;
 }
 
 if (typeof window !== 'undefined' && window.CHEZ_CATALOG) applyCatalog(window.CHEZ_CATALOG);
 
-export { products, shops, shipping, paymentFee, states, countries, districts, config, formatRM, parcels, voucherDiscount, vouchers, applyCatalog };
+export { products, shops, shipping, paymentFee, states, countries, districts, config, formatRM, parcels, voucherDiscount, vouchers, applyCatalog, zoneOf, postageFee };
 
 if (typeof window !== 'undefined') {
-  window.CHEZ = { products: products, shops: shops, shipping: shipping, paymentFee: paymentFee, states: states, countries: countries, districts: districts, config: config, formatRM: formatRM, voucherDiscount: voucherDiscount, vouchers: vouchers };
+  window.CHEZ = { products: products, shops: shops, shipping: shipping, paymentFee: paymentFee, states: states, countries: countries, districts: districts, config: config, formatRM: formatRM, voucherDiscount: voucherDiscount, vouchers: vouchers, zoneOf: zoneOf, postageFee: postageFee };
 }

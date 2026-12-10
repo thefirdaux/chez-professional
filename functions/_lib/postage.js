@@ -1,10 +1,10 @@
 /*
- * Postage for an order. Within Malaysia the buyer pays the flat fee in shipping.flat (products.js),
- * one per order; EasyParcel is still asked, for the courier to book (J&T first, see easyparcel.quote)
+ * Postage for an order. Within Malaysia the buyer pays the zone's flat fee (postageFee in products.js),
+ * one per order, or nothing above the zone's free-postage amount; EasyParcel is still asked, for the courier to book (J&T first, see easyparcel.quote)
  * and what it will cost the shop. Singapore and Brunei pay EasyParcel's rate; if EasyParcel can't be
  * reached, postageFor throws PostageUnavailable and the buyer is asked to try again.
  */
-import { shipping, states } from '../../products.js';
+import { postageFee } from '../../products.js';
 import * as easyparcel from './easyparcel.js';
 
 const NAMES = { MY: 'Malaysia', SG: 'Singapore', BN: 'Brunei' };
@@ -15,10 +15,6 @@ export class PostageUnavailable extends Error {
   }
 }
 
-function flatFee(destination) {
-  const state = states.filter((s) => s[0] === destination.state)[0];
-  return shipping.flat[state && state[1] === 'east' ? 'east' : 'west'];
-}
 
 /**
  * destination: { country, postcode, state } (already checked by readDestination)
@@ -40,7 +36,7 @@ export async function postageFor(env, destination, items, subtotal) {
   const live = cost !== null;
   const domestic = destination.country === 'MY';
   if (!live && !domestic) throw new PostageUnavailable(destination.country);
-  const fee = domestic ? flatFee(destination) : cost;
+  const fee = domestic ? postageFee(destination.state, subtotal) : cost;
   if (!live) cost = fee;
   const where = domestic ? destination.state : NAMES[destination.country];
   return {

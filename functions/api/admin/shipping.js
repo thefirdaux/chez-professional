@@ -84,8 +84,8 @@ async function handle(env, body) {
       }
       throw error;
     }
-    await env.DB.prepare('UPDATE orders SET ep_order_no = ?, ep_courier = ?, ep_price = ?, ep_paid_at = ?, ep_lock = NULL, ep_error = NULL WHERE id = ?')
-      .bind(shipment.shipmentNo || 'booked', shipment.courier, shipment.price, new Date().toISOString(), order.id)
+    await env.DB.prepare('UPDATE orders SET ep_order_no = ?, ep_courier = ?, ep_price = ?, ep_paid_at = ?, ep_collect = ?, ep_lock = NULL, ep_error = NULL WHERE id = ?')
+      .bind(shipment.shipmentNo || 'booked', shipment.courier, shipment.price, new Date().toISOString(), collectDate, order.id)
       .run();
     await saveShipment(env, order.id, shipment);
     return json(Object.assign({ ok: true }, shipment));

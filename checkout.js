@@ -519,7 +519,7 @@
     if (where.country !== 'MY') {
       return { error: 'Kos penghantaran ke ' + countrySelect.selectedOptions[0].textContent + ' tidak dapat dikira sekarang. Sila cuba lagi dalam beberapa minit.' };
     }
-    return { fee: CHEZ.shipping.flat[regionOf(where.state) === 'east' ? 'east' : 'west'], label: 'Delivery to ' + where.state };
+    return { fee: CHEZ.postageFee(where.state, cart.subtotal()), label: 'Delivery to ' + where.state };
   }
 
   function updateQuote() {

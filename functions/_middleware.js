@@ -5,10 +5,11 @@
  * 2. Shop pages (HTML): writes those changes into the page as window.CHEZ_CATALOG before any script
  *    runs (products.js applies it), and updates prices written in the page text, marked
  *    data-cp="spray-1 price int" (see priceText in _lib/catalog.js).
+ *    Postage written in the text is marked data-cs (see shipText), from the admin Shipping page.
  *    These pages are always fetched fresh, so a price change shows on the next visit.
  */
 import { loadCatalog, currentCatalog } from './_lib/catalog-store.js';
-import { priceText } from './_lib/catalog.js';
+import { priceText, shipText } from './_lib/catalog.js';
 
 function isPage(path) {
   if (path.startsWith('/admin') || path.startsWith('/api/')) return false;
@@ -51,6 +52,23 @@ export async function onRequest(context) {
     .on('head', {
       element(el) {
         el.prepend(`<script>window.CHEZ_CATALOG=${scriptJson(catalog)};</script>`, { html: true });
+      }
+    })
+    .on('[data-cs]', {
+      element(el) {
+        const text = shipText(el.getAttribute('data-cs'));
+        if (text === '') el.remove();
+        else if (text !== null) {
+          el.setInnerContent(text);
+          el.removeAttribute('hidden');
+        }
+      }
+    })
+    // "Pos RM6 ke Semenanjung" in the search and share descriptions
+    .on('meta[name="description"], meta[property="og:description"]', {
+      element(el) {
+        const content = el.getAttribute('content') || '';
+        if (/Pos RM\d/.test(content)) el.setAttribute('content', content.replace(/Pos RM\d+(\.\d\d)?/, 'Pos ' + shipText('west int')));
       }
     })
     .on('[data-cp]', {

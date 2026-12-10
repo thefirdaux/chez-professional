@@ -4,7 +4,7 @@
  * products.js; the page list below must match the items in shop-data.js (slug, name, variants).
  * Products added on the admin Products page are added to the list by pages(); drafts are left out.
  */
-import { products } from '../../products.js';
+import { products, shipping } from '../../products.js';
 import { currentCatalog } from './catalog-store.js';
 
 export const SITE = 'https://www.chezprofessional.com';
@@ -88,4 +88,38 @@ export function priceText(spec) {
   if (style === 'sp') return `RM ${whole}.${cents}`;
   if (style === 'dec') return `RM${whole}.${cents}`;
   return cents === '00' ? `RM${whole}` : `RM${whole}.${cents}`;
+}
+
+function rmText(sen, style) {
+  const whole = Math.floor(sen / 100);
+  const cents = String(sen % 100).padStart(2, '0');
+  if (style === 'sp') return `RM ${whole}${cents === '00' ? '' : '.' + cents}`;
+  if (style === 'dec') return `RM${whole}.${cents}`;
+  return cents === '00' ? `RM${whole}` : `RM${whole}.${cents}`;
+}
+
+/**
+ * Postage written in page text, marked data-cs="<spec>", from the admin Shipping page (plain text).
+ *   west|east|labuan [int|dec|sp]  the zone's flat fee, e.g. "RM6"
+ *   eastline                       "RM15 Sabah, Sarawak & Labuan", or each with its own fee when they differ
+ *   eastzones                      "Sabah, Sarawak & Labuan" or "Sabah & Sarawak" (when Labuan has its own fee)
+ *   labuanline                     "Labuan : RM10.00 setiap pesanan." when Labuan has its own fee, else ''
+ *   freeline                       a sentence on free postage, or '' when there is none (the element is removed)
+ */
+export function shipText(spec) {
+  const [what, style] = String(spec || '').trim().split(/\s+/);
+  const flat = shipping.flat;
+  if (what === 'west' || what === 'east' || what === 'labuan') return rmText(flat[what], style);
+  const same = flat.labuan === flat.east;
+  if (what === 'eastline') {
+    return same ? `${rmText(flat.east, style)} Sabah, Sarawak & Labuan` : `${rmText(flat.east, style)} Sabah & Sarawak · ${rmText(flat.labuan, style)} Labuan`;
+  }
+  if (what === 'labuanline') return same ? '' : `Labuan : ${rmText(flat.labuan, 'dec')} setiap pesanan.`;
+  if (what === 'eastzones') return same ? 'Sabah, Sarawak & Labuan' : 'Sabah & Sarawak';
+  if (what === 'freeline') {
+    const names = { west: 'Semenanjung', east: 'Sabah & Sarawak', labuan: 'Labuan' };
+    const parts = ['west', 'east', 'labuan'].filter((z) => shipping.free[z] != null).map((z) => `${names[z]} untuk belian ${rmText(shipping.free[z], 'int')} ke atas`);
+    return parts.length ? 'Pos percuma: ' + parts.join(', ') + '.' : '';
+  }
+  return null;
 }

@@ -286,8 +286,18 @@ export async function quote(env, order, weight, box) {
       };
     })
     .filter((rate) => rate.serviceId && Number.isFinite(rate.price))
+    // Couriers switched off on the admin Shipping page are never offered
+    .filter((rate) => !isCourierOff(rate.courier))
     // The shop's courier first; then cheapest first; at the same price, a courier who collects beats a drop-off
     .sort((a, b) => isShopCourier(b) - isShopCourier(a) || a.price - b.price || (a.detail === 'dropoff') - (b.detail === 'dropoff'));
+}
+
+const courierKey = (name) => String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '').replace(/express$/, '');
+
+/** Whether the admin switched this courier off (shipping.off, from the Shipping page). */
+export function isCourierOff(name) {
+  const key = courierKey(name);
+  return shipping.off.some((off) => courierKey(off) === key);
 }
 
 /** Whether a quoted service is the courier the shop uses (J&T Express), whatever EasyParcel calls it exactly. */

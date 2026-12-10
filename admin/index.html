@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=cb1b552d">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=1056d844">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=9d50453a">
-  <link rel="stylesheet" href="admin.css?v=64ebf2a4">
+  <link rel="stylesheet" href="admin.css?v=4d505916">
 </head>
 <body>
   <!-- Sidebar (Figma 13:3 "HF Desktop - Dashboard"): a bar across the top on phones -->
@@ -119,6 +119,10 @@
             <option value="90">Last 90 days</option>
           </select>
         </label>
+      </div>
+      <div class="page-head__actions" data-ship-actions hidden>
+        <button type="button" class="button button--soft" data-ship-pickup>Schedule pickup</button>
+        <button type="button" class="button button--pink" data-ship-print>Print AWB</button>
       </div>
       <div class="page-head__actions" data-product-actions hidden>
         <button type="button" class="button button--soft" data-product-import>Import CSV</button>
@@ -343,40 +347,65 @@
     <dialog class="bulk-dialog pdialog" data-product-dialog aria-label="Product"></dialog>
     <input type="file" accept=".csv,text/csv" hidden data-import-file>
 
-    <!-- Shipping: what needs booking or picking up, failed bookings, recent shipments, courier costs -->
-    <section class="page" data-page-section="shipping" aria-label="Shipping" hidden>
-      <div class="page__bar">
-        <div class="range-chips" role="group" aria-label="Period" data-period="shipping">
-          <button type="button" data-period-days="7" aria-pressed="false">7 days</button>
-          <button type="button" data-period-days="30" aria-pressed="true">30 days</button>
-          <button type="button" data-period-days="90" aria-pressed="false">90 days</button>
-        </div>
-        <p class="page__credit" data-ship-credit></p>
-      </div>
-      <div class="stat-row" data-ship-stats></div>
+    <!-- Shipping (Figma 14:203): couriers on/off, postage zones and rates, and the AWB batch.
+         Rates and couriers changed here apply to checkout and every shop page at once. -->
+    <section class="page ship-page" data-page-section="shipping" aria-label="Shipping" hidden>
       <article class="panel" data-ship-failed-panel hidden>
         <div class="panel__head"><h2 class="panel__title panel__title--alert">AWB failed</h2><button type="button" class="panel__link" data-open-orders="paid">Open To Ship</button></div>
         <ul class="issue-list" data-ship-failed></ul>
       </article>
-      <div class="page__grid">
-        <article class="panel">
-          <div class="panel__head"><h2 class="panel__title">Recent shipments</h2><button type="button" class="panel__link" data-open-orders="shipped">View all</button></div>
-          <div class="table-scroll"><table class="grid-table">
-            <thead><tr><th scope="col">Order</th><th scope="col">Customer</th><th scope="col">Courier</th><th scope="col">Tracking</th><th scope="col">Status</th></tr></thead>
-            <tbody data-shipments></tbody>
-          </table></div>
+      <div class="ship-grid">
+        <article class="panel ship-card">
+          <div class="panel__head"><h2 class="panel__title">Couriers</h2><p class="ship-card__note" data-ship-credit></p></div>
+          <ul class="couriers" data-courier-list></ul>
+          <p class="panel__foot">Couriers switched off are never booked. Postage costs are the last 30 days.</p>
         </article>
-        <div class="page__side">
-          <article class="panel">
-            <h2 class="panel__title">Postage</h2>
-            <dl class="facts" data-postage></dl>
-          </article>
-          <article class="panel">
-            <h2 class="panel__title">Couriers used</h2>
-            <ul class="top" data-couriers></ul>
-          </article>
-        </div>
+        <article class="panel ship-card">
+          <div class="panel__head"><h2 class="panel__title">Zones &amp; rates</h2><button type="button" class="panel__link" data-rates-edit>Edit</button></div>
+          <form class="zones" data-rates-form novalidate>
+            <table class="zones__table">
+              <thead><tr><th scope="col">Zone</th><th scope="col">Rate</th><th scope="col">Free above</th></tr></thead>
+              <tbody data-rates></tbody>
+            </table>
+            <p class="pform__error" data-rates-error role="alert"></p>
+            <div class="zones__actions" data-rates-actions hidden>
+              <button type="button" class="button button--soft" data-rates-cancel>Cancel</button>
+              <button type="submit" class="button button--pink">Save rates</button>
+            </div>
+          </form>
+          <p class="panel__foot">One fee per order within Malaysia. Free above: products total from which postage is free; empty means never.</p>
+        </article>
       </div>
+      <article class="panel ship-batch">
+        <div class="panel__head">
+          <div>
+            <h2 class="panel__title">AWB batch</h2>
+            <p class="ship-batch__sub">Ready to print or hand over to courier</p>
+          </div>
+        </div>
+        <div class="otable-scroll">
+          <table class="otable batch-table">
+            <thead>
+              <tr>
+                <th scope="col" class="otable__check"><input type="checkbox" aria-label="Select every parcel on this page" data-batch-all></th>
+                <th scope="col">Order</th>
+                <th scope="col">Courier</th>
+                <th scope="col">AWB</th>
+                <th scope="col">Status</th>
+                <th scope="col">Pickup</th>
+              </tr>
+            </thead>
+            <tbody data-batch-rows></tbody>
+          </table>
+        </div>
+        <div class="opager">
+          <p class="opager__text" data-bpager-text></p>
+          <div class="opager__buttons">
+            <button type="button" class="button button--soft" data-bpager-prev>Prev</button>
+            <button type="button" class="button button--soft" data-bpager-next>Next</button>
+          </div>
+        </div>
+      </article>
     </section>
 
     <!-- Finance: money in and out by month, and refund requests -->
@@ -631,6 +660,6 @@
 
   <div class="tooltip" data-tooltip role="status" hidden></div>
 
-  <script src="admin.js?v=6e85dcf2"></script>
+  <script src="admin.js?v=b51e7362"></script>
 </body>
 </html>
