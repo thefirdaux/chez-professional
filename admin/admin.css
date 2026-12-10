@@ -2123,3 +2123,48 @@ img.an-src__icon--logo[src$="google.svg"] { box-sizing: border-box; border: 1px 
 @media (max-width: 767px) {
   .task__tile, .task--alert .task__tile { background-size: 28px; }
 }
+
+/* Analytics > Ad return (ROAS) */
+.an-roas .mk-card__head .button { flex: none; }
+.roas-form { margin: 16px 6px 0; }
+.roas-form select { height: 40px; padding: 0 10px; border: 1px solid #e5e7eb; border-radius: 8px; background: #fff; font: inherit; font-size: 14px; }
+.roas-form__hint { flex-basis: 100%; margin: 0; color: #6b7280; font-size: 12px; }
+.roas-stats .an-vstat.is-good { background: #ecfdf3; }
+.roas-stats .an-vstat.is-good .an-vstat__value { color: #067647; }
+.roas-stats .an-vstat.is-bad { background: #fef2f2; }
+.roas-stats .an-vstat.is-bad .an-vstat__value { color: #b42318; }
+.roas-table td { height: 48px; white-space: nowrap; }
+.roas-table__name { color: #161823; font-weight: 600; }
+.roas-table__name img, .roas-table__name .pill { vertical-align: middle; }
+.roas-table__name img { margin-right: 10px; border-radius: 5px; }
+.roas-table__name .pill { margin-left: 8px; }
+.roas-table__roas { font-weight: 700; }
+.roas-table__roas.is-good { color: #067647; }
+.roas-table__roas.is-bad { color: #b42318; }
+.roas-entries { margin: 12px 6px 0; }
+.roas-entries summary { color: #4b5563; font-size: 13px; font-weight: 600; cursor: pointer; }
+.roas-entries__list { margin: 10px 0 0; padding: 0; list-style: none; }
+.roas-entry { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid #f0f1f3; }
+.roas-entry__title { margin: 0; color: #161823; font-size: 14px; font-weight: 600; }
+.roas-entry__sub { margin: 2px 0 0; color: #6b7280; font-size: 12px; }
+.roas-entry__del { height: 32px; padding: 0 12px; font-size: 13px; }
+@media (max-width: 767px) {
+  .an-roas .mk-card__head { align-items: flex-start; }
+  .an-roas .mk-card__head .button { height: 34px; padding: 0 12px; font-size: 13px; }
+  .roas-form { flex-direction: column; align-items: stretch; margin: 14px 0 0; }
+  .roas-form label, .roas-form .refund-form__wide { flex: none; width: 100%; }
+  .roas-form input, .roas-form select { width: 100%; height: 44px; font-size: 16px; }
+  .roas-form .refund-form__actions .button { flex: 1; height: 44px; }
+  /* channels as rows of cards instead of a wide table */
+  .roas-table, .roas-table tbody { display: block; min-width: 0 !important; }
+  .roas-table thead { display: none; }
+  .roas-table tr { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px 8px; padding: 12px 0; border-bottom: 1px solid #f0f1f3; }
+  .roas-table td { display: block; height: auto; padding: 0 !important; border: 0 !important; text-align: left !important; font-size: 13px; }
+  .roas-table td.roas-table__name { grid-column: 1 / span 3; font-size: 14px; }
+  .roas-table td.roas-table__roas { grid-column: 4; grid-row: 1; text-align: right !important; font-size: 15px; }
+  .roas-table td:nth-child(2)::before { content: "Spend"; }
+  .roas-table td:nth-child(3)::before { content: "Visitors"; }
+  .roas-table td:nth-child(4)::before { content: "Orders"; }
+  .roas-table td:nth-child(5)::before { content: "Sales"; }
+  .roas-table td:nth-child(n+2):not(.roas-table__roas)::before { display: block; color: #9ca3af; font-size: 11px; }
+}

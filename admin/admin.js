@@ -2471,6 +2471,7 @@
       showMessage('');
       lastStats = data;
       renderStats(data);
+      loadRoas();
     }, function (error) {
       analyticsBody.classList.remove('is-loading');
       handleError(error);
@@ -2598,6 +2599,119 @@
   var FULL_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   var WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   var anHistoryLoaded = false;
+
+  /* --- Ad return (ROAS) --- */
+  var roasBox = document.querySelector('[data-an-roas]');
+  var roasForm = roasBox.querySelector('[data-roas-form]');
+  var ROAS_NAMES = { Meta: 'Facebook & Instagram', TikTok: 'TikTok', Google: 'Google', Other: 'Other' };
+  var ROAS_LOGO = { Meta: 'facebook', TikTok: 'tiktok', Google: 'google' };
+
+  function roasText(value) {
+    return value === null || value === undefined ? '—' : value.toFixed(2) + 'x';
+  }
+
+  function loadRoas() {
+    request('/api/admin/ads?days=' + statsDays, 'GET').then(drawRoas, function (error) {
+      roasBox.querySelector('[data-roas-foot]').textContent = 'Ad return could not be loaded: ' + error.message;
+    });
+  }
+
+  function drawRoas(data) {
+    var t = data.totals;
+    roasBox.querySelector('[data-roas-sub]').textContent = 'Ad spend against the sales it brought in · ' + shortDate(data.since) + ' – ' + shortDate(data.until);
+    var stats = roasBox.querySelector('[data-roas-stats]');
+    stats.textContent = '';
+    anStat(stats, 'Ad spend', t.spend ? rm(t.spend) : 'RM 0', data.meta.live ? 'Meta read live' : 'From what you entered');
+    anStat(stats, 'Sales from ads', rm(t.adSales), plural(t.adOrders, 'order', 'orders'));
+    anStat(stats, 'ROAS', roasText(t.roas), t.roas === null ? 'Add ad spend to see it' : 'RM ' + t.roas.toFixed(2) + ' back for every RM 1');
+    anStat(stats, 'All sales ÷ ad spend', roasText(t.blended), t.perOrder ? rm(t.perOrder) + ' ad cost per ad order' : rm(t.sales) + ' total sales');
+    var good = t.roas !== null && t.roas >= 1;
+    stats.children[2].classList.toggle('is-good', t.roas !== null && good);
+    stats.children[2].classList.toggle('is-bad', t.roas !== null && !good);
+
+    var body = roasBox.querySelector('[data-roas-channels]');
+    body.textContent = '';
+    data.channels.forEach(function (c) {
+      var tr = document.createElement('tr');
+      var name = el('td', 'roas-table__name');
+      if (ROAS_LOGO[c.name]) {
+        var img = el('img');
+        img.src = '/admin/dash/src-' + ROAS_LOGO[c.name] + '.svg';
+        img.alt = '';
+        img.width = 20;
+        img.height = 20;
+        name.appendChild(img);
+      }
+      name.appendChild(el('span', null, ROAS_NAMES[c.name] || c.name));
+      if (c.live) name.appendChild(pill('Live', 'up'));
+      tr.appendChild(name);
+      tr.appendChild(el('td', 'num', c.spend ? rm(c.spend) : '—'));
+      tr.appendChild(el('td', 'num', c.visitors.toLocaleString('en-MY')));
+      tr.appendChild(el('td', 'num', c.orders.toLocaleString('en-MY')));
+      tr.appendChild(el('td', 'num', rm(c.sales)));
+      var r = el('td', 'num roas-table__roas' + (c.roas === null ? '' : c.roas >= 1 ? ' is-good' : ' is-bad'), roasText(c.roas));
+      tr.appendChild(r);
+      body.appendChild(tr);
+    });
+
+    var notes = [];
+    if (data.tracking) notes.push('Orders are matched to the ad channel the buyer came from, counted from ' + dayText(data.tracking) + '.');
+    else notes.push('Orders are matched to the ad channel the buyer came from, starting with the next order.');
+    notes.push('“All sales ÷ ad spend” counts every paid order, including buyers who saw an ad and came back later.');
+    if (data.meta.live && data.meta.reported) notes.push('Meta itself counts ' + plural(data.meta.reported.purchases, 'purchase', 'purchases') + ' worth ' + rm(data.meta.reported.value) + ' (ROAS ' + roasText(data.meta.reported.roas) + ').');
+    else if (data.meta.error) notes.push('Meta could not be read: ' + data.meta.error);
+    else notes.push('Meta spend is typed in for now; once the Meta ads key is added it is read automatically.');
+    roasBox.querySelector('[data-roas-foot]').textContent = notes.join(' ');
+
+    var list = roasBox.querySelector('[data-roas-entries]');
+    list.textContent = '';
+    data.entries.forEach(function (e) {
+      var li = el('li', 'roas-entry');
+      var text = el('div');
+      text.appendChild(el('p', 'roas-entry__title', (ROAS_NAMES[e.channel] || e.channel) + ' · ' + rm(e.amount)));
+      text.appendChild(el('p', 'roas-entry__sub', shortDate(e.start) + (e.end !== e.start ? ' – ' + shortDate(e.end) : '') + ' ' + e.start.slice(0, 4) + (e.note ? ' · ' + e.note : '')));
+      li.appendChild(text);
+      var del = el('button', 'button button--soft roas-entry__del', 'Remove');
+      del.type = 'button';
+      del.addEventListener('click', function () {
+        if (!window.confirm('Remove this ad spend (' + rm(e.amount) + ')?')) return;
+        del.disabled = true;
+        request('/api/admin/ads', 'POST', { action: 'delete', id: e.id }).then(loadRoas, function (error) { del.disabled = false; handleError(error); });
+      });
+      li.appendChild(del);
+      list.appendChild(li);
+    });
+    roasBox.querySelector('[data-roas-entries-n]').textContent = data.entries.length;
+    roasBox.querySelector('[data-roas-entries-box]').hidden = !data.entries.length;
+  }
+
+  roasBox.querySelector('[data-roas-new]').addEventListener('click', function () {
+    roasForm.hidden = !roasForm.hidden;
+    if (!roasForm.hidden) {
+      var today = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
+      if (!roasForm.elements.end.value) roasForm.elements.end.value = today;
+      if (!roasForm.elements.start.value) roasForm.elements.start.value = today;
+      roasForm.elements.amount.focus();
+    }
+  });
+  roasBox.querySelector('[data-roas-cancel]').addEventListener('click', function () { roasForm.hidden = true; });
+  roasForm.addEventListener('submit', function (event) {
+    event.preventDefault();
+    var f = roasForm.elements;
+    var amount = Math.round(parseFloat(String(f.amount.value).replace(/[^0-9.]/g, '')) * 100);
+    if (!amount || amount < 1) { showMessage('Type the amount spent, for example 350.00.', 'error'); f.amount.focus(); return; }
+    var save = roasForm.querySelector('[type="submit"]');
+    save.disabled = true;
+    request('/api/admin/ads', 'POST', { action: 'add', channel: f.channel.value, start: f.start.value, end: f.end.value || f.start.value, amount: amount, note: f.note.value })
+      .then(function () {
+        save.disabled = false;
+        roasForm.hidden = true;
+        f.amount.value = '';
+        f.note.value = '';
+        showMessage('Ad spend saved.');
+        loadRoas();
+      }, function (error) { save.disabled = false; handleError(error); });
+  });
 
   function anStat(box, label, value, sub) {
     var c = el('div', 'an-vstat');

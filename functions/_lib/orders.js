@@ -184,7 +184,9 @@ const LATER_COLUMNS = [
   // Removed from the admin list (test orders, own bookings). Kept in the database so a mistake can be undone.
   'deleted_at TEXT',
   // The last EasyParcel booking error, cleared once a booking goes through (the dashboard's "AWB failed")
-  'ep_error TEXT'
+  'ep_error TEXT',
+  // Where the buyer came from (Facebook, TikTok, Google…), from their page views that day: see _lib/visits.js orderSource
+  'source TEXT'
 ];
 
 /** Creates the orders table on first use, so no separate migration step is needed. */
@@ -221,6 +223,16 @@ export function ensureSchema(db) {
       db.prepare('CREATE INDEX IF NOT EXISTS page_views_day ON page_views (day)'),
       db.prepare('CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL)'),
       // Refund requests the admin logs (from WhatsApp for now); the money itself is refunded in the CHIP portal
+      // Ad spend typed in the admin (Analytics > Ad return), for channels Meta can't be read for
+      db.prepare(`CREATE TABLE IF NOT EXISTS ad_spend (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        channel TEXT NOT NULL,
+        start_day TEXT NOT NULL,
+        end_day TEXT NOT NULL,
+        amount INTEGER NOT NULL,
+        note TEXT,
+        created_at TEXT NOT NULL
+      )`),
       db.prepare(`CREATE TABLE IF NOT EXISTS refunds (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         order_id TEXT NOT NULL,

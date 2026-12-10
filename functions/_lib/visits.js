@@ -69,3 +69,27 @@ export async function visitorId(secret, day, ip, userAgent) {
   const sig = await crypto.subtle.sign('HMAC', key, encoder.encode(day + '|' + ip + '|' + userAgent));
   return Array.from(new Uint8Array(sig).slice(0, 8), (b) => b.toString(16).padStart(2, '0')).join('');
 }
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Where a buyer came from, worked out at checkout without cookies: an in-app browser (Facebook,
+ * Instagram, TikTok) says so itself; otherwise the first outside source in this visitor's page views
+ * today or yesterday (the same day-based visitor id as the page view counter). 'Direct' if none.
+ */
+export async function orderSource(db, secret, ip, userAgent, siteHost) {
+  const own = sourceOf({ utm: '', referrer: '', userAgent, siteHost });
+  if (own !== 'Direct' && own !== 'Internal') return own;
+  const now = Date.now();
+  try {
+    for (const at of [now, now - DAY_MS]) {
+      const day = malaysiaDay(at);
+      const row = await db.prepare("SELECT source FROM page_views WHERE day = ? AND visitor = ? AND source NOT IN ('Direct', 'Internal') ORDER BY at LIMIT 1")
+        .bind(day, await visitorId(secret, day, ip, userAgent)).first();
+      if (row && row.source) return row.source;
+    }
+  } catch (error) {
+    console.error('Order source', error.message);
+  }
+  return 'Direct';
+}

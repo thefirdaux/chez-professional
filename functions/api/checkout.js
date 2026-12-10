@@ -11,6 +11,7 @@ import { createPurchase } from '../_lib/chip.js';
 import { json } from '../_lib/http.js';
 import { postageFor, PostageUnavailable } from '../_lib/postage.js';
 import { chipMethods, optionsFor, checkoutUrlFor, FPX_BANKS } from '../_lib/payment.js';
+import { orderSource } from '../_lib/visits.js';
 
 /**
  * The payment option the buyer picked, or null to let CHIP offer every method (no option sent,
@@ -94,14 +95,16 @@ export async function onRequestPost({ request, env }) {
   }
 
   const id = newOrderId();
+  const source = await orderSource(env.DB, env.ADMIN_PASSWORD || env.CHIP_SECRET_KEY || 'chez-professional',
+    request.headers.get('CF-Connecting-IP') || '', request.headers.get('User-Agent') || '', new URL(request.url).hostname);
   await env.DB.prepare(
     `INSERT INTO orders (id, created_at, status, items, subtotal, voucher, discount, shipping, fee, total,
-       name, phone, email, address1, address2, postcode, city, state, country, ship_cost, ship_service, ship_courier, note, referral)
-     VALUES (?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+       name, phone, email, address1, address2, postcode, city, state, country, ship_cost, ship_service, ship_courier, note, referral, source)
+     VALUES (?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
   )
     .bind(id, new Date().toISOString(), JSON.stringify(order.items), order.subtotal, order.voucher || null, order.discount, postage.fee, order.fee, order.total,
       c.name, c.phone, c.email, c.address1, c.address2, c.postcode, c.city, c.state,
-      c.country, postage.cost, postage.serviceId, postage.courier, order.note || null, order.referral || null)
+      c.country, postage.cost, postage.serviceId, postage.courier, order.note || null, order.referral || null, source)
     .run();
 
   const origin = new URL(request.url).origin;

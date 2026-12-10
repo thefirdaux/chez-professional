@@ -14,7 +14,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Chez Admin">
   <meta name="theme-color" content="#ffffff">
-  <link rel="stylesheet" href="admin.css?v=f3952f2a">
+  <link rel="stylesheet" href="admin.css?v=a56fb0bb">
 </head>
 <body>
   <!-- Sidebar (Figma 13:3 "HF Desktop - Dashboard"): a bar across the top on phones -->
@@ -1216,6 +1216,33 @@
           <div class="an-bars" data-an-bars></div>
         </article>
 
+        <!-- Ad return (ROAS): ad spend against the sales it brought in (api/admin/ads.js) -->
+        <article class="panel mk-card an-roas" data-an-roas>
+          <div class="mk-card__head">
+            <div><h2 class="panel__title">Ad return (ROAS)</h2><p class="fin-sub" data-roas-sub>Ad spend against the sales it brought in</p></div>
+            <button type="button" class="button button--soft" data-roas-new>Add ad spend</button>
+          </div>
+          <form class="refund-form roas-form" data-roas-form novalidate hidden>
+            <label><span>Where the ads ran</span><select name="channel"><option value="Meta">Facebook &amp; Instagram (Meta)</option><option value="TikTok">TikTok</option><option value="Google">Google</option><option value="Other">Other</option></select></label>
+            <label><span>From</span><input type="date" name="start" required></label>
+            <label><span>To</span><input type="date" name="end" required></label>
+            <label><span>Amount spent (RM)</span><input name="amount" inputmode="decimal" placeholder="350.00" required></label>
+            <label class="refund-form__wide"><span>Note</span><input name="note" maxlength="80" placeholder="For example: TikTok Top 5 Video campaign"></label>
+            <div class="refund-form__actions"><button type="submit" class="button button--primary">Save</button><button type="button" class="button" data-roas-cancel>Cancel</button></div>
+            <p class="roas-form__hint">Use the total from the ads manager for these dates. It is spread evenly over the days.</p>
+          </form>
+          <div class="an-vstats roas-stats" data-roas-stats></div>
+          <div class="table-scroll"><table class="grid-table mk-table roas-table">
+            <thead><tr><th scope="col">Channel</th><th scope="col" class="num">Ad spend</th><th scope="col" class="num">Visitors</th><th scope="col" class="num">Orders</th><th scope="col" class="num">Sales</th><th scope="col" class="num">ROAS</th></tr></thead>
+            <tbody data-roas-channels></tbody>
+          </table></div>
+          <p class="panel__foot" data-roas-foot></p>
+          <details class="roas-entries" data-roas-entries-box hidden>
+            <summary>Ad spend entered (<span data-roas-entries-n>0</span>)</summary>
+            <ul class="roas-entries__list" data-roas-entries></ul>
+          </details>
+        </article>
+
         <div class="mk-grid">
           <article class="panel mk-card">
             <div class="mk-card__head"><h2 class="panel__title">Conversion funnel</h2></div>
@@ -1286,6 +1313,6 @@
 
   <div class="tooltip" data-tooltip role="status" hidden></div>
 
-  <script src="admin.js?v=03607bbd"></script>
+  <script src="admin.js?v=d3dbf0ed"></script>
 </body>
 </html>
