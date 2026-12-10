@@ -1668,6 +1668,9 @@ a.panel__link { text-decoration: none; }
   html.osheet-open, html.osheet-open body { overflow: hidden; }
   .osheet-dim:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 30; background: rgba(22, 24, 35, 0.36); animation: osheet-fade 0.2s ease; }
   .odetail.panel { position: fixed; inset: auto 0 0; top: auto; z-index: 31; max-height: calc(100dvh - 56px); margin: 0; padding: 14px 20px calc(24px + env(safe-area-inset-bottom)); border: 0; border-radius: 24px 24px 0 0; box-shadow: 0 2px 12px rgba(18, 23, 38, 0.08); overflow-y: auto; overscroll-behavior: contain; animation: osheet-up 0.25s ease; transition: transform 0.15s ease; }
+  .odetail.panel { padding-top: 0; }
+  .odetail__top { position: sticky; top: 0; z-index: 2; margin: 0 -20px; padding: 14px 20px 14px; background: #fff; touch-action: none; }
+  .odetail__top + .odetail__title + .odetail__box--pay { margin-top: 10px; }
   .osheet-handle { display: block; width: 40px; height: 5px; margin: 0 auto 17px; border-radius: 3px; background: #d1d5db; }
   .odetail__id { font-size: 18px; }
   .odetail__close::before { background: #161823; }

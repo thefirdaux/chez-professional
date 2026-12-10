@@ -386,7 +386,8 @@
   (function () {
     var startY = null;
     detailBox.addEventListener('touchstart', function (event) {
-      if (!isPhone() || detailBox.scrollTop > 0) { startY = null; return; }
+      // Only the fixed top drags the sheet; the rest scrolls as usual
+      if (!isPhone() || !event.target.closest('.odetail__top') || event.target.closest('button')) { startY = null; return; }
       startY = event.touches[0].clientY;
     }, { passive: true });
     detailBox.addEventListener('touchmove', function (event) {
@@ -445,7 +446,10 @@
     syncSheet(Boolean(order));
     detailBox.textContent = '';
     if (!order) return;
-    detailBox.appendChild(el('div', 'osheet-handle'));
+    // The top (id, status, steps) stays in place on phones while the rest scrolls
+    var top = el('div', 'odetail__top');
+    top.appendChild(el('div', 'osheet-handle'));
+    detailBox.appendChild(top);
 
     var head = el('div', 'odetail__head');
     head.appendChild(el('h2', 'odetail__id', order.id));
@@ -454,12 +458,12 @@
     close.setAttribute('aria-label', 'Close order details');
     close.addEventListener('click', function () { detailId = null; render(); });
     head.appendChild(close);
-    detailBox.appendChild(head);
+    top.appendChild(head);
     var pills = el('div', 'odetail__pills');
     pills.appendChild(statusPill(order));
     if (order.is_test) pills.appendChild(pill('Test', 'muted'));
-    detailBox.appendChild(pills);
-    detailBox.appendChild(steps(order));
+    top.appendChild(pills);
+    top.appendChild(steps(order));
 
     // Payment
     detailBox.appendChild(el('h3', 'odetail__title', 'Payment · Chip'));
