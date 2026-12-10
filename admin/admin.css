@@ -1981,3 +1981,10 @@ a.panel__link { text-decoration: none; }
   [data-pview-pane="meta"] .pm-grid > .pm-card:nth-child(2) { display: none; }
   [data-pview-pane="meta"] .pm-grid .pm-title { margin-bottom: 12px; font-size: 16px; }
 }
+@media (max-width: 767px) {
+  table.m-cards, .mk-page table:has([data-mk-events]) { min-width: 0 !important; width: 100% !important; }
+  table.m-cards td, [data-mk-events] td { height: auto !important; padding: 0 !important; }
+  table.m-cards tr:has(.m-pill) td.m-title { padding-right: 104px !important; }
+  table.m-cards td.m-act { padding-top: 10px !important; }
+  [data-mk-events] tr { height: auto !important; border: 0 !important; }
+}
