@@ -1499,6 +1499,25 @@ a.panel__link { text-decoration: none; }
 .sp-table td:first-child { color: #161823; font-weight: 500; }
 .sp-table + .st-hint { margin-top: 8px; }
 .sp-auto { margin-top: 24px; }
+/* Settings > Pixel & tracking (Figma 54:220) */
+.px-form { display: flex; align-items: flex-end; gap: 12px; margin-top: 16px; }
+.px-form .st-field { width: 400px; max-width: 100%; }
+.px-form .st-field input { color: #161823; }
+.px-form .st-field input:focus { border-color: #fe2c55; outline: none; }
+.px-form .button { height: 40px; padding: 0 18px; font-size: 13px; font-weight: 500; }
+.px-note:empty { display: none; }
+.px-table { margin-top: 18px; }
+.px-table + .st-hint { margin-top: 8px; }
+.px-howto { margin-top: 10px; padding: 12px 14px; border-radius: 10px; background: #f9fafb; }
+.px-item { margin-top: 16px; }
+.st-sub + .px-item { margin-top: 12px; }
+.px-pill-link { text-decoration: none; }
+.px-tt-form { display: flex; gap: 8px; }
+.px-tt-form input { width: 230px; height: 36px; padding: 0 12px; border: 1px solid #e5e7eb; border-radius: 10px; font: inherit; font-size: 13px; }
+@media (max-width: 899px) {
+  .px-form { flex-wrap: wrap; }
+  .px-table th:nth-child(4), .px-table td:nth-child(4) { display: none; }
+}
 @media (max-width: 899px) {
   .sp-cols, .sp-form, .sp-form__three { grid-template-columns: 1fr; }
   .st-row { flex-wrap: wrap; }

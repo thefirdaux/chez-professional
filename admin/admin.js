@@ -1558,46 +1558,121 @@
   /* Meta Pixel: the ID every page uses for Facebook and Instagram ads tracking (assets/pixel.js) */
   var pixelForm = settingsSection.querySelector('[data-pixel-form]');
 
+  // Settings > Pixel & tracking (Figma 54:220)
   function showPixel(meta) {
-    var card = service('meta');
-    var note = card.card.querySelector('[data-service-note]');
-    var actions = card.card.querySelector('[data-service-actions]');
-    actions.textContent = '';
     pixelForm.elements.pixelId.value = meta.pixelId || '';
-    if (meta.pixelId) {
-      card.status('Connected', true);
-      card.facts([
-        ['Pixel ID', meta.pixelId],
-        ['Events sent', 'PageView on every page, ViewContent, AddToCart, InitiateCheckout'],
-        ['Purchase', 'Once per order, only after CHIP confirms the payment, with the total paid in MYR']
-      ]);
-      note.textContent = 'Visitors get a new ID within 5 minutes. Test with Meta Events Manager \u2192 Test events.';
-      var remove = button('Remove');
-      remove.addEventListener('click', function () {
-        if (!window.confirm('Remove the Meta Pixel? Facebook and Instagram ads will stop seeing visits and purchases.')) return;
-        savePixel('');
-      });
-      actions.appendChild(remove);
-    } else {
-      card.status('Not set up', false);
-      card.facts([]);
-      note.textContent = 'Paste the Pixel ID from Meta Events Manager (Data sources \u2192 your pixel \u2192 Settings). The pixel must belong to the ad account the shop advertises with.';
-    }
-    var site = el('a', 'button', 'Open Events Manager');
-    site.href = 'https://business.facebook.com/events_manager2';
-    site.target = '_blank';
-    site.rel = 'noopener';
-    actions.appendChild(site);
+    var status = settingsSection.querySelector('[data-px-status]');
+    status.textContent = '';
+    status.appendChild(meta.pixelId ? pill('Connected', 'up') : pill('Not set up', 'muted'));
+    settingsSection.querySelector('[data-px-test]').href = meta.pixelId
+      ? 'https://business.facebook.com/events_manager2/list/pixel/' + meta.pixelId + '/test_events'
+      : 'https://business.facebook.com/events_manager2';
+    settingsSection.querySelector('[data-px-note]').textContent = meta.pixelId
+      ? 'To remove the pixel, empty the box and save.'
+      : 'Paste the Pixel ID from Meta Events Manager (Data sources → your pixel → Settings).';
+    var body = settingsSection.querySelector('[data-px-events]');
+    body.textContent = '';
+    var week = Date.now() - 7 * 24 * 3600 * 1000;
+    (meta.events || []).forEach(function (e) {
+      var tr = el('tr');
+      tr.appendChild(el('td', null, e.name));
+      tr.appendChild(el('td', null, e.d1.toLocaleString('en-MY')));
+      tr.appendChild(el('td', null, e.d7.toLocaleString('en-MY')));
+      tr.appendChild(el('td', null, e.last ? timeAgo(e.last) : '—'));
+      var cell = el('td');
+      cell.appendChild(!meta.pixelId ? pill('Off', 'muted') : e.last && Date.parse(e.last) > week ? pill('Receiving', 'up') : pill('No events yet', 'wait'));
+      tr.appendChild(cell);
+      body.appendChild(tr);
+    });
   }
 
   function savePixel(id) {
-    request('/api/admin/settings', 'POST', { action: 'metaPixel', pixelId: id }).then(function (result) {
-      showPixel({ pixelId: result.pixelId });
-      if (stData) { stData.meta = { pixelId: result.pixelId }; updateStSave(); }
+    request('/api/admin/settings', 'POST', { action: 'metaPixel', pixelId: id }).then(function () {
+      showMessage(id ? 'Meta Pixel saved. Visitors get it within 5 minutes.' : 'Meta Pixel removed.');
+      loadSettings();
     }, function (error) {
-      service('meta').card.querySelector('[data-service-note]').textContent = error.message;
+      settingsSection.querySelector('[data-px-note]').textContent = error.message;
+      handleError(error);
     });
   }
+
+  function drawTracking(data) {
+    var t = data.tracking || {};
+    var visits = settingsSection.querySelector('[data-px-visits]');
+    visits.checked = t.visits !== false;
+    settingsSection.querySelector('[data-px-domain]').textContent = data.site.replace(/^https?:\/\//, '') + ' · domain verified';
+
+    var ads = settingsSection.querySelector('[data-px-ads]');
+    ads.textContent = '';
+    var howto = settingsSection.querySelector('[data-px-howto]');
+    howto.hidden = true;
+    if (data.adsReady) ads.appendChild(pill('Connected', 'up'));
+    else {
+      ads.appendChild(pill('Not connected', 'wait'));
+      var how = el('button', 'button button--soft', 'How to connect');
+      how.type = 'button';
+      how.addEventListener('click', function () { howto.hidden = !howto.hidden; });
+      ads.appendChild(how);
+    }
+
+    var tt = settingsSection.querySelector('[data-px-tt]');
+    var hint = settingsSection.querySelector('[data-px-tt-hint]');
+    tt.textContent = '';
+    if (t.tiktokPixelId) {
+      hint.textContent = 'Pixel ID ' + t.tiktokPixelId + ' · ViewContent, AddToCart, InitiateCheckout, CompletePayment';
+      tt.appendChild(pill('Connected', 'up'));
+      var remove = el('button', 'button button--soft', 'Remove');
+      remove.type = 'button';
+      remove.addEventListener('click', function () {
+        if (!window.confirm('Remove the TikTok Pixel? TikTok ads will stop seeing visits and purchases.')) return;
+        saveTiktok('');
+      });
+      tt.appendChild(remove);
+    } else {
+      hint.textContent = 'Optional · for TikTok ads';
+      tt.appendChild(pill('Not set up', 'muted'));
+      var add = el('button', 'button button--soft', 'Add');
+      add.type = 'button';
+      add.addEventListener('click', function () {
+        tt.textContent = '';
+        var form = el('form', 'px-tt-form');
+        var input = el('input');
+        input.placeholder = 'TikTok Pixel ID';
+        input.autocomplete = 'off';
+        input.setAttribute('aria-label', 'TikTok Pixel ID');
+        var save = el('button', 'button button--dark', 'Save');
+        save.type = 'submit';
+        var cancel = el('button', 'button button--soft', 'Cancel');
+        cancel.type = 'button';
+        cancel.addEventListener('click', function () { drawTracking(data); });
+        form.appendChild(input);
+        form.appendChild(save);
+        form.appendChild(cancel);
+        form.addEventListener('submit', function (event) {
+          event.preventDefault();
+          if (input.value.trim()) saveTiktok(input.value.trim());
+        });
+        tt.appendChild(form);
+        input.focus();
+      });
+      tt.appendChild(add);
+    }
+  }
+
+  function saveTiktok(id) {
+    request('/api/admin/settings', 'POST', { action: 'tiktokPixel', pixelId: id }).then(function () {
+      showMessage(id ? 'TikTok Pixel saved. Visitors get it within 5 minutes.' : 'TikTok Pixel removed.');
+      loadSettings();
+    }, handleError);
+  }
+
+  settingsSection.querySelector('[data-px-visits]').addEventListener('change', function (event) {
+    var box = event.target;
+    if (!box.checked && !window.confirm('Stop counting visitors? The Analytics page will show no new visits until it is switched on again.')) { box.checked = true; return; }
+    request('/api/admin/settings', 'POST', { action: 'tracking', visits: box.checked }).then(function () {
+      showMessage(box.checked ? 'Visitor counting is on.' : 'Visitor counting is off.');
+    }, function (error) { box.checked = !box.checked; handleError(error); });
+  });
 
   pixelForm.addEventListener('submit', function (event) {
     event.preventDefault();
@@ -1752,11 +1827,7 @@
     });
 
     // Tracking
-    facts(settingsSection.querySelector('[data-st-tracking]'), [
-      ['Meta Ads results', data.adsReady ? 'Connected (Marketing page)' : 'Not connected — add META_ADS_TOKEN in Cloudflare'],
-      ['Visitor counting', 'Built in, no cookies; see Analytics'],
-      ['Search Console', 'Set up']
-    ]);
+    drawTracking(data);
 
     // Audit log
     var body = settingsSection.querySelector('[data-st-audit]');

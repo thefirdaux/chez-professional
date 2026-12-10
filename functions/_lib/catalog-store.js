@@ -17,7 +17,7 @@ let currentRaw = '';
 let readAt = 0;
 
 export function empty() {
-  return { options: {}, drafts: [], added: [], shipping: {}, vouchers: null, payments: {}, meta: {} };
+  return { options: {}, drafts: [], added: [], shipping: {}, vouchers: null, payments: {}, meta: {}, tracking: {} };
 }
 
 function parse(raw) {
@@ -34,7 +34,9 @@ function parse(raw) {
       // payment options hidden at checkout (admin Settings > Payments): { off: ['atome'] }
       payments: cat.payments && typeof cat.payments === 'object' ? cat.payments : {},
       // Meta catalogue (admin Products > Meta Catalog): { off: ['tonic-3'] } options left out of the feed
-      meta: cat.meta && typeof cat.meta === 'object' ? cat.meta : {}
+      meta: cat.meta && typeof cat.meta === 'object' ? cat.meta : {},
+      // Settings > Pixel & tracking: { visits: false } stops the built-in visitor counting
+      tracking: cat.tracking && typeof cat.tracking === 'object' ? cat.tracking : {}
     };
   } catch (e) {
     console.error('Bad catalog setting', e);

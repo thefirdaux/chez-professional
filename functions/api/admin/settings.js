@@ -10,6 +10,8 @@
  * POST /api/admin/settings
  *   { action: 'metaPixel', pixelId }   saves the Meta Pixel ID ('' removes it)
  *   { action: 'payments', off: [keys] } hides payment options at checkout (at least one stays on)
+ *   { action: 'tracking', visits }      Settings > Pixel & tracking (Figma 54:220): visitor counting on/off
+ *   { action: 'tiktokPixel', pixelId }  saves the TikTok Pixel ID ('' removes it)
  *   { action: 'testChip' }              checks the CHIP keys work (balance and payment methods)
  *   { action: 'shipping', pickup: { name, phone, address1, address2, postcode, city, state },
  *     courier, off: [names], autoBook }  Settings > Shipping (Figma 54:2): pickup address, couriers, Auto-book
@@ -25,7 +27,7 @@ import { ensureAuditLog } from './_middleware.js';
 import { easyParcelReady, isDemo, SHIP_FROM, pickupStates } from '../../_lib/easyparcel.js';
 import { COURIERS, courierKey } from './shipments.js';
 import { shipping, countries } from '../../../products.js';
-import { getPixelId, setPixelId, validPixelId } from '../../_lib/meta.js';
+import { getPixelId, setPixelId, validPixelId, pixelEventStats, getTiktokId, setTiktokId, validTiktokId } from '../../_lib/meta.js';
 
 function masked(id) {
   return id && id.length > 12 ? id.slice(0, 8) + '…' + id.slice(-4) : id || '';
@@ -88,7 +90,8 @@ export async function onRequestGet({ request, env }) {
       couriers: COURIERS.map((name) => ({ name, on: !shipping.off.some((o) => courierKey(o) === courierKey(name)), main: courierKey(name) === courierKey(shipping.courier) }))
     },
     postage: { flat: shipping.flat, free: shipping.free, courier: shipping.courier, countries: countries.filter((c) => c[3]).map((c) => c[1]) },
-    meta: { pixelId: await getPixelId(env) }
+    meta: { pixelId: await getPixelId(env), events: await pixelEventStats(db).catch(() => []) },
+    tracking: { visits: (await loadCatalog(env)).tracking.visits !== false, tiktokPixelId: await getTiktokId(env) }
   });
 }
 
@@ -146,6 +149,18 @@ export async function onRequestPost({ request, env }) {
     catalog.shipping = Object.assign({}, catalog.shipping, { pickup, courier, off, autoBook: body.autoBook === true });
     await saveCatalog(env.DB, catalog);
     return json({ ok: true });
+  }
+  if (body && body.action === 'tracking') {
+    const catalog = JSON.parse(JSON.stringify(await loadCatalog(env, true)));
+    catalog.tracking = Object.assign({}, catalog.tracking, { visits: body.visits !== false });
+    await saveCatalog(env.DB, catalog);
+    return json({ ok: true });
+  }
+  if (body && body.action === 'tiktokPixel') {
+    const tid = String(body.pixelId || '').replace(/\s/g, '').toUpperCase();
+    if (tid && !validTiktokId(tid)) return json({ error: 'A TikTok Pixel ID is about 20 letters and digits. Copy it from TikTok Events Manager.' }, 400);
+    await setTiktokId(env, tid);
+    return json({ ok: true, pixelId: tid || null });
   }
   if (!body || body.action !== 'metaPixel') return json({ error: 'Invalid request.' }, 400);
   const id = String(body.pixelId || '').replace(/\s/g, '');

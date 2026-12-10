@@ -3,12 +3,15 @@
  * Sent by assets/track.js with navigator.sendBeacon; always answers 204.
  */
 import { ensureSchema } from '../_lib/orders.js';
+import { currentCatalog } from '../_lib/catalog-store.js';
 import { pageName, isBot, deviceOf, sourceOf, visitorId, malaysiaDay } from '../_lib/visits.js';
 
 const done = () => new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
 
 export async function onRequestPost({ request, env }) {
   if (!env.DB) return done();
+  // switched off in Settings > Pixel & tracking
+  if (currentCatalog().tracking.visits === false) return done();
   const url = new URL(request.url);
   if (request.headers.get('Origin') !== url.origin) return done();
   const userAgent = request.headers.get('User-Agent') || '';
