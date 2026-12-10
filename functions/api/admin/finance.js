@@ -88,8 +88,9 @@ export async function onRequestGet({ request, env }) {
     openIssues(env, month, from, to, testMode)
   ]);
   if (chipData) {
-    // CHIP's month total against the orders paid in the month (test payments only count in test mode)
-    const orders = await env.DB.prepare("SELECT COALESCE(SUM(total), 0) AS total, COUNT(*) AS n FROM orders WHERE status = 'paid' AND deleted_at IS NULL AND paid_at >= ? AND paid_at < ? AND COALESCE(is_test, 0) = ?")
+    // CHIP's month total against the orders paid in the month (test payments only count in test mode;
+    // orders taken off the list still count, their money did arrive)
+    const orders = await env.DB.prepare("SELECT COALESCE(SUM(total), 0) AS total, COUNT(*) AS n FROM orders WHERE status = 'paid' AND paid_at >= ? AND paid_at < ? AND COALESCE(is_test, 0) = ?")
       .bind(from, to, testMode ? 1 : 0).first();
     const diff = chipData.turnover.amount - ((orders && orders.total) || 0);
     if (diff !== 0) {
