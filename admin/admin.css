@@ -1560,7 +1560,7 @@ a.panel__link { text-decoration: none; }
   .page-head__icons:not([hidden]) { display: flex; gap: 18px; }
   .page-head__icon { width: 22px; height: 22px; padding: 0; border: 0; background: #161823; cursor: pointer; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
 
-  .orders-page .otabs { gap: 8px; margin: 0 -20px; padding: 0 20px 2px; border: 0; }
+  .orders-page .otabs { gap: 8px; margin: 0 -16px; padding: 0 16px 2px; border: 0; }
   .orders-page .otabs button { height: 32px; padding: 0 14px; border: 1px solid #e5e7eb; border-radius: 16px; background: #fff; color: #4b5563; font-size: 12px; font-weight: 500; }
   .orders-page .otabs button[aria-pressed="true"] { border-color: #161823; background: #161823; color: #fff; font-weight: 600; }
   .orders-page .otabs button[aria-pressed="true"]::after { display: none; }
@@ -1573,7 +1573,7 @@ a.panel__link { text-decoration: none; }
 
   .orders-page .otable-card { padding: 0; border: 0; background: none; box-shadow: none; }
   .orders-page .otable-scroll { display: none; }
-  .ocards { display: flex; flex-direction: column; gap: 12px; margin: 18px 0 0; padding: 0; list-style: none; }
+  .ocards { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
   .ocard { padding: 14px 16px 12px; border: 1px solid #e5e7eb; border-radius: 16px; background: #fff; box-shadow: 0 2px 12px rgba(18, 23, 38, 0.08); cursor: pointer; }
   .ocard.is-open { border-color: #fe2c55; }
   .ocard__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
