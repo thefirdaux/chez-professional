@@ -2132,3 +2132,6 @@ a.panel__link { text-decoration: none; }
 @media (max-width: 767px) { .an-mtable__wd { width: 31px; } }
 .an-src__icon--logo { display: block; object-fit: cover; background: none; }
 img.an-src__icon--logo[src$="google.svg"] { box-sizing: border-box; border: 1px solid #e5e7eb; border-radius: 10px; }
+/* Black and white logo tile in the sidebar */
+.sidebar__logo { box-sizing: border-box; border: 1px solid #e5e7eb; }
+.sidebar__logo img { width: 100%; height: 100%; object-fit: contain; }
