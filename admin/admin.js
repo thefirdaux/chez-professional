@@ -1666,6 +1666,77 @@
     }, handleError);
   }
 
+  /* Settings > Notifications (Figma 56:2): where alerts go and which emails are sent */
+  var ntForm = settingsSection.querySelector('[data-nt-form]');
+  var ntResult = settingsSection.querySelector('[data-nt-result]');
+  var ntSaved = null;
+
+  function ntSay(text, ok) {
+    ntResult.textContent = text || '';
+    ntResult.className = 'st-result nt-result' + (text ? (ok ? ' nt-result--ok' : ' nt-result--bad') : '');
+  }
+  function ntValue() {
+    var v = { action: 'notify', to: ntForm.elements.to.value.split(/[,;\s]+/).filter(Boolean), alerts: {}, buyer: {} };
+    settingsSection.querySelectorAll('[data-nt]').forEach(function (box) {
+      var k = box.dataset.nt.split('.');
+      v[k[0]][k[1]] = box.checked;
+    });
+    return v;
+  }
+  function saveNotify(message) {
+    return request('/api/admin/settings', 'POST', ntValue()).then(function (saved) {
+      ntSaved = saved;
+      ntForm.elements.to.value = saved.to.join(', ');
+      if (message) showMessage(message);
+      return saved;
+    }, function (error) { ntSay(error.message, false); throw error; });
+  }
+  function drawNotify(n) {
+    ntSaved = n;
+    ntSay('');
+    ntForm.elements.to.value = (n.to || []).join(', ');
+    settingsSection.querySelectorAll('[data-nt]').forEach(function (box) {
+      var k = box.dataset.nt.split('.');
+      box.checked = Boolean(n[k[0]] && n[k[0]][k[1]]);
+    });
+    var conn = settingsSection.querySelector('[data-nt-conn]');
+    var howto = settingsSection.querySelector('[data-nt-howto]');
+    conn.textContent = '';
+    howto.hidden = true;
+    if (n.ready) conn.appendChild(pill('Connected', 'up'));
+    else {
+      conn.appendChild(pill('Not connected', 'wait'));
+      var how = el('button', 'button button--soft', 'How to connect');
+      how.type = 'button';
+      how.addEventListener('click', function () { howto.hidden = !howto.hidden; });
+      conn.appendChild(how);
+    }
+    settingsSection.querySelector('[data-nt-test]').disabled = !n.ready;
+  }
+  ntForm.addEventListener('submit', function (event) {
+    event.preventDefault();
+    ntSay('');
+    saveNotify('Alert address saved.').catch(function () {});
+  });
+  settingsSection.querySelectorAll('[data-nt]').forEach(function (box) {
+    box.addEventListener('change', function () {
+      ntSay('');
+      saveNotify(box.checked ? 'Switched on.' : 'Switched off.').catch(function () { box.checked = !box.checked; });
+    });
+  });
+  settingsSection.querySelector('[data-nt-test]').addEventListener('click', function () {
+    var btn = this;
+    btn.disabled = true;
+    ntSay('Sending…', true);
+    var typed = ntValue().to.join(',');
+    var saving = ntSaved && typed === (ntSaved.to || []).join(',') ? Promise.resolve() : saveNotify();
+    saving.then(function () {
+      return request('/api/admin/settings', 'POST', { action: 'testEmail' });
+    }).then(function (r) {
+      ntSay('Test email sent to ' + r.to.join(', ') + '. Check the inbox (and spam).', true);
+    }, function (error) { ntSay(error.message, false); }).then(function () { btn.disabled = false; });
+  });
+
   settingsSection.querySelector('[data-px-visits]').addEventListener('change', function (event) {
     var box = event.target;
     if (!box.checked && !window.confirm('Stop counting visitors? The Analytics page will show no new visits until it is switched on again.')) { box.checked = true; return; }
@@ -1828,6 +1899,7 @@
 
     // Tracking
     drawTracking(data);
+    if (data.notify) drawNotify(data.notify);
 
     // Audit log
     var body = settingsSection.querySelector('[data-st-audit]');

@@ -7,6 +7,7 @@ import { ensureSchema, isConfigured, applyPaidPurchase } from '../_lib/orders.js
 import { getPurchase } from '../_lib/chip.js';
 import { json } from '../_lib/http.js';
 import { autoBookPaid } from '../_lib/auto-book.js';
+import { notifyPaid } from '../_lib/notify.js';
 
 export async function onRequestGet({ request, env, waitUntil }) {
   const id = new URL(request.url).searchParams.get('order') || '';
@@ -21,9 +22,10 @@ export async function onRequestGet({ request, env, waitUntil }) {
   if (status === 'pending' && order.chip_purchase_id) {
     try {
       const purchase = await getPurchase(env, order.chip_purchase_id);
-      if (await applyPaidPurchase(env, order, purchase)) {
+      const applied = await applyPaidPurchase(env, order, purchase);
+      if (applied) {
         status = 'paid';
-        if (waitUntil) waitUntil(autoBookPaid(env, order.id));
+        if (applied === 'new' && waitUntil) waitUntil(Promise.all([notifyPaid(env, order.id), autoBookPaid(env, order.id)]));
       }
     } catch (error) {
       console.error(error);

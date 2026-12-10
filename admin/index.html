@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=cb1b552d">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=1056d844">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=9d50453a">
-  <link rel="stylesheet" href="admin.css?v=dc8ee977">
+  <link rel="stylesheet" href="admin.css?v=b557ee23">
 </head>
 <body>
   <!-- Sidebar (Figma 13:3 "HF Desktop - Dashboard"): a bar across the top on phones -->
@@ -947,12 +947,81 @@
 
           <div class="st-pane" data-st-pane="notifications" hidden>
             <h2 class="st-title">Notifications</h2>
-            <ul class="st-notes">
-              <li><p class="st-label">Payment receipt to the buyer</p><p class="st-hint">CHIP emails the buyer a receipt after every paid order.</p><span class="pill pill--up">On</span></li>
-              <li><p class="st-label">Order alerts in the admin</p><p class="st-hint">The bell at the top shows orders to ship, refund requests, low stock and failed AWBs.</p><span class="pill pill--up">On</span></li>
-              <li><p class="st-label">Tracking for the buyer</p><p class="st-hint">The order page shows the courier and tracking number once the AWB is booked.</p><span class="pill pill--up">On</span></li>
-              <li><p class="st-label">Email or WhatsApp alert to you for each new order</p><p class="st-hint">Not set up yet. Ask your developer if you want one.</p><span class="pill pill--muted">Off</span></li>
-            </ul>
+            <div class="st-row">
+              <div>
+                <p class="st-label">Email sending</p>
+                <p class="st-hint">Sent from order@chezprofessional.com through Resend</p>
+              </div>
+              <div class="st-inline" data-nt-conn></div>
+            </div>
+            <div class="st-hint px-howto" data-nt-howto hidden>
+              <p>1. Sign up free at resend.com (3,000 emails a month).</p>
+              <p>2. In Resend → Domains, add <b>chezprofessional.com</b> and copy the DNS records it shows into Cloudflare → chezprofessional.com → DNS. Wait until Resend shows Verified.</p>
+              <p>3. In Resend → API Keys, create a key with “Sending access”.</p>
+              <p>4. In Cloudflare Pages → chez-professional → Settings → Variables and secrets, add it as <b>RESEND_API_KEY</b> (type Secret) for Production and Preview, then redeploy.</p>
+            </div>
+            <hr class="st-line">
+            <h3 class="st-sub">Send alerts to</h3>
+            <form class="px-form nt-form" data-nt-form novalidate>
+              <label class="st-field"><span class="st-label-sm">Email address</span><input name="to" type="text" inputmode="email" autocomplete="email" placeholder="you@example.com"></label>
+              <button class="button button--dark" type="submit">Save</button>
+              <button class="button button--soft" type="button" data-nt-test>Send test email</button>
+            </form>
+            <p class="st-hint">Up to 3 addresses, separated by commas. Each alert goes to all of them.</p>
+            <p class="st-result nt-result" data-nt-result role="status"></p>
+            <hr class="st-line">
+            <h3 class="st-sub">Alerts to you</h3>
+            <div class="st-row px-item">
+              <div>
+                <p class="st-label">New paid order</p>
+                <p class="st-hint">Buyer, products, total and a link to the order</p>
+              </div>
+              <label class="switch"><input type="checkbox" data-nt="alerts.paid" aria-label="New paid order"><span class="switch__track"></span></label>
+            </div>
+            <div class="st-row px-item">
+              <div>
+                <p class="st-label">AWB booking failed</p>
+                <p class="st-hint">When Auto-book cannot book a courier for a paid order</p>
+              </div>
+              <label class="switch"><input type="checkbox" data-nt="alerts.awbFailed" aria-label="AWB booking failed"><span class="switch__track"></span></label>
+            </div>
+            <div class="st-row px-item">
+              <div>
+                <p class="st-label">EasyParcel credit low</p>
+                <p class="st-hint">When credit falls below RM 50 after a booking (once a day at most)</p>
+              </div>
+              <label class="switch"><input type="checkbox" data-nt="alerts.creditLow" aria-label="EasyParcel credit low"><span class="switch__track"></span></label>
+            </div>
+            <div class="st-row px-item">
+              <div>
+                <p class="st-label">Low stock</p>
+                <p class="st-hint">When a paid order takes a product to its low-stock level (set on the Products page)</p>
+              </div>
+              <label class="switch"><input type="checkbox" data-nt="alerts.lowStock" aria-label="Low stock"><span class="switch__track"></span></label>
+            </div>
+            <hr class="st-line">
+            <h3 class="st-sub">Emails to buyers</h3>
+            <div class="st-row px-item">
+              <div>
+                <p class="st-label">Order received</p>
+                <p class="st-hint">Order summary in Bahasa Melayu, sent after CHIP confirms the payment</p>
+              </div>
+              <label class="switch"><input type="checkbox" data-nt="buyer.received" aria-label="Order received"><span class="switch__track"></span></label>
+            </div>
+            <div class="st-row px-item">
+              <div>
+                <p class="st-label">Order shipped</p>
+                <p class="st-hint">Courier, tracking number and a tracking link, sent when the AWB is booked</p>
+              </div>
+              <label class="switch"><input type="checkbox" data-nt="buyer.shipped" aria-label="Order shipped"><span class="switch__track"></span></label>
+            </div>
+            <div class="st-row px-item">
+              <div>
+                <p class="st-label">Payment receipt</p>
+                <p class="st-hint">Sent by CHIP after every paid order</p>
+              </div>
+              <span class="pill pill--muted">Always on</span>
+            </div>
           </div>
 
           <div class="st-pane" data-st-pane="audit" hidden>
@@ -1044,6 +1113,6 @@
 
   <div class="tooltip" data-tooltip role="status" hidden></div>
 
-  <script src="admin.js?v=b45d5065"></script>
+  <script src="admin.js?v=e33231cb"></script>
 </body>
 </html>

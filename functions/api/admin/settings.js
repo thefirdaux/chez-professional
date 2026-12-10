@@ -12,6 +12,8 @@
  *   { action: 'payments', off: [keys] } hides payment options at checkout (at least one stays on)
  *   { action: 'tracking', visits }      Settings > Pixel & tracking (Figma 54:220): visitor counting on/off
  *   { action: 'tiktokPixel', pixelId }  saves the TikTok Pixel ID ('' removes it)
+ *   { action: 'notify', to: [emails], alerts: {...}, buyer: {...} }  Settings > Notifications (Figma 56:2)
+ *   { action: 'testEmail' }             sends a test email to the saved addresses
  *   { action: 'testChip' }              checks the CHIP keys work (balance and payment methods)
  *   { action: 'shipping', pickup: { name, phone, address1, address2, postcode, city, state },
  *     courier, off: [names], autoBook }  Settings > Shipping (Figma 54:2): pickup address, couriers, Auto-book
@@ -24,6 +26,7 @@ import { chipMethods, optionsFor, hiddenOptions, forgetChipMethods } from '../..
 import { loadCatalog, saveCatalog } from '../../_lib/catalog-store.js';
 import { metaAdsReady } from '../../_lib/meta-ads.js';
 import { ensureAuditLog } from './_middleware.js';
+import { notifySettings, saveNotifySettings, emailReady, validEmail, sendTest, DEFAULTS, CREDIT_LOW } from '../../_lib/notify.js';
 import { easyParcelReady, isDemo, SHIP_FROM, pickupStates } from '../../_lib/easyparcel.js';
 import { COURIERS, courierKey } from './shipments.js';
 import { shipping, countries } from '../../../products.js';
@@ -91,6 +94,7 @@ export async function onRequestGet({ request, env }) {
     },
     postage: { flat: shipping.flat, free: shipping.free, courier: shipping.courier, countries: countries.filter((c) => c[3]).map((c) => c[1]) },
     meta: { pixelId: await getPixelId(env), events: await pixelEventStats(db).catch(() => []) },
+    notify: Object.assign(await notifySettings(db), { ready: emailReady(env), creditLow: CREDIT_LOW }),
     tracking: { visits: (await loadCatalog(env)).tracking.visits !== false, tiktokPixelId: await getTiktokId(env) }
   });
 }
@@ -149,6 +153,30 @@ export async function onRequestPost({ request, env }) {
     catalog.shipping = Object.assign({}, catalog.shipping, { pickup, courier, off, autoBook: body.autoBook === true });
     await saveCatalog(env.DB, catalog);
     return json({ ok: true });
+  }
+  if (body && body.action === 'notify') {
+    const to = (Array.isArray(body.to) ? body.to : []).map((a) => String(a).trim().toLowerCase()).filter(Boolean);
+    if (to.length > 3) return json({ error: 'Up to 3 email addresses.' }, 400);
+    const bad = to.find((a) => !validEmail(a));
+    if (bad) return json({ error: bad + ' is not an email address.' }, 400);
+    const pick = (given, defaults) => {
+      const out = {};
+      Object.keys(defaults).forEach((k) => { out[k] = given && typeof given[k] === 'boolean' ? given[k] : defaults[k]; });
+      return out;
+    };
+    const value = { to: Array.from(new Set(to)), alerts: pick(body.alerts, DEFAULTS.alerts), buyer: pick(body.buyer, DEFAULTS.buyer) };
+    await saveNotifySettings(env.DB, value);
+    return json(Object.assign({ ok: true }, value));
+  }
+  if (body && body.action === 'testEmail') {
+    const s = await notifySettings(env.DB);
+    if (!s.to.length) return json({ error: 'Save an email address first.' }, 400);
+    try {
+      await sendTest(env, s.to);
+      return json({ ok: true, to: s.to });
+    } catch (error) {
+      return json({ error: error.message }, 502);
+    }
   }
   if (body && body.action === 'tracking') {
     const catalog = JSON.parse(JSON.stringify(await loadCatalog(env, true)));

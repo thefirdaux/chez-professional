@@ -220,7 +220,7 @@ export function ensureSchema(db) {
 
 /**
  * Marks an order paid if the CHIP purchase really is paid for this order's exact amount.
- * Safe to call more than once (CHIP may resend callbacks).
+ * Safe to call more than once (CHIP may resend callbacks). Returns 'new' when this call marked it paid.
  */
 export async function applyPaidPurchase(env, order, purchase) {
   if (order.status === 'paid') return true;
@@ -234,10 +234,11 @@ export async function applyPaidPurchase(env, order, purchase) {
     (!env.CHIP_BRAND_ID || purchase.brand_id === env.CHIP_BRAND_ID);
   if (!matches) return false;
   const info = paymentInfo(purchase);
-  await env.DB.prepare("UPDATE orders SET status = 'paid', paid_at = ?, is_test = ?, chip_method = ?, chip_fee = ? WHERE id = ? AND status != 'paid'")
+  const result = await env.DB.prepare("UPDATE orders SET status = 'paid', paid_at = ?, is_test = ?, chip_method = ?, chip_fee = ? WHERE id = ? AND status != 'paid'")
     .bind(new Date().toISOString(), purchase.is_test ? 1 : 0, info.method || null, info.fee, order.id)
     .run();
-  return true;
+  // 'new' only for the call that marked it paid (callback and thank-you page can race), so emails go once
+  return result.meta && result.meta.changes === 1 ? 'new' : true;
 }
 
 export function isConfigured(env) {

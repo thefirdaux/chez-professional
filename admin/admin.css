@@ -1499,6 +1499,15 @@ a.panel__link { text-decoration: none; }
 .sp-table td:first-child { color: #161823; font-weight: 500; }
 .sp-table + .st-hint { margin-top: 8px; }
 .sp-auto { margin-top: 24px; }
+/* Settings > Notifications (Figma 56:2) */
+.nt-form .st-field { width: 420px; }
+.nt-result { margin-top: 8px; font-size: 12px; }
+.nt-result:empty { display: none; }
+.nt-result--ok { color: #15803d; }
+.nt-result--bad { color: #b91c1c; }
+[data-nt-howto] p { margin: 0 0 6px; }
+[data-nt-howto] p:last-child { margin: 0; }
+
 /* Settings > Pixel & tracking (Figma 54:220) */
 .px-form { display: flex; align-items: flex-end; gap: 12px; margin-top: 16px; }
 .px-form .st-field { width: 400px; max-width: 100%; }

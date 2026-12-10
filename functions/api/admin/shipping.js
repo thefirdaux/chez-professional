@@ -26,7 +26,7 @@ function saveShipment(env, id, shipment) {
     .run();
 }
 
-async function handle(env, body) {
+async function handle(env, body, waitUntil) {
   if (body.action === 'status') {
     try {
       return json({ connected: true, demo: easyparcel.isDemo(env), balance: await easyparcel.balance(env), connectedAt: await easyparcel.connectedAt(env) });
@@ -61,7 +61,7 @@ async function handle(env, body) {
     if (typeof body.serviceId !== 'string' || !/^[\w-]{1,20}$/.test(body.serviceId)) return json({ error: 'Please choose a courier.' }, 400);
     let shipment;
     try {
-      shipment = await bookOrder(env, order, { serviceId: body.serviceId, weight, collectDate: body.collectDate });
+      shipment = await bookOrder(env, order, { serviceId: body.serviceId, weight, collectDate: body.collectDate }, waitUntil);
     } catch (error) {
       if (error instanceof BookingBusyError) return json({ error: error.message }, 409);
       throw error;
@@ -86,7 +86,7 @@ async function handle(env, body) {
   return json({ error: 'Invalid request.' }, 400);
 }
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, waitUntil }) {
   if (!isConfigured(env)) return json({ error: 'Orders are not set up yet.' }, 503);
   const admin = await requireAdmin(request, env);
   if (admin.error) return json({ error: admin.error }, admin.status);
@@ -102,7 +102,7 @@ export async function onRequestPost({ request, env }) {
   if (!body || typeof body.action !== 'string') return json({ error: 'Invalid request.' }, 400);
 
   try {
-    return await handle(env, body);
+    return await handle(env, body, waitUntil);
   } catch (error) {
     if (error instanceof easyparcel.NotConnectedError) return json({ error: error.message, connect: true }, 409);
     if (error instanceof easyparcel.EasyParcelError) return json({ error: error.message }, 502);

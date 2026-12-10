@@ -16,6 +16,8 @@ import { json } from '../../_lib/http.js';
 import { malaysiaDay } from '../../_lib/visits.js';
 import { guard, readBody, malaysiaMidnight, REAL_PAID } from '../../_lib/admin.js';
 import { applyPaidPurchase } from '../../_lib/orders.js';
+import { notifyPaid } from '../../_lib/notify.js';
+import { autoBookPaid } from '../../_lib/auto-book.js';
 import * as chip from '../../_lib/chip.js';
 
 function monthKey(year, month) {
@@ -188,7 +190,7 @@ async function openIssues(env, month, from, to, testMode) {
   return issues;
 }
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, waitUntil }) {
   const denied = await guard(request, env);
   if (denied) return denied;
   const body = await readBody(request);
@@ -198,8 +200,10 @@ export async function onRequestPost({ request, env }) {
   if (order.status === 'paid') return json({ ok: true, status: 'paid' });
   const purchase = await chip.getPurchase(env, order.chip_purchase_id);
   if (purchase.status !== 'paid') return json({ error: 'CHIP does not show this payment as paid (status: ' + purchase.status + ').' }, 400);
-  if (!(await applyPaidPurchase(env, order, purchase))) {
+  const applied = await applyPaidPurchase(env, order, purchase);
+  if (!applied) {
     return json({ error: 'CHIP has a payment, but its amount or reference does not match this order. Check it in the CHIP portal.' }, 400);
   }
+  if (applied === 'new' && waitUntil) waitUntil(Promise.all([notifyPaid(env, order.id), autoBookPaid(env, order.id)]));
   return json({ ok: true, status: 'paid' });
 }

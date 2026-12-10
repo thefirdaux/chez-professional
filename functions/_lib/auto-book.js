@@ -5,13 +5,14 @@
 import * as easyparcel from './easyparcel.js';
 import { malaysiaDay } from './visits.js';
 import { currentCatalog, loadCatalog } from './catalog-store.js';
+import { notifyShipped, notifyCredit, notifyAwbFailed } from './notify.js';
 
 const LOCK_MS = 60 * 1000;
 
 export class BookingBusyError extends Error {}
 
 /** Books the courier (paid from EasyParcel credit) and saves it on the order. */
-export async function bookOrder(env, order, { serviceId, weight, collectDate }) {
+export async function bookOrder(env, order, { serviceId, weight, collectDate }, waitUntil) {
   const today = malaysiaDay(Date.now());
   const day = typeof collectDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(collectDate) && collectDate >= today ? collectDate : today;
 
@@ -42,6 +43,12 @@ export async function bookOrder(env, order, { serviceId, weight, collectDate }) 
   await env.DB.prepare('UPDATE orders SET ep_awb = ?, ep_awb_link = ?, ep_tracking_url = ? WHERE id = ?')
     .bind(shipment.awb, shipment.awbLink, shipment.trackingUrl, order.id)
     .run();
+  // Emails (Settings > Notifications): tracking to the buyer, and a warning if the credit is now low
+  const after = Promise.all([
+    notifyShipped(env, order.id),
+    easyparcel.balance(env).then((b) => notifyCredit(env, b), () => {})
+  ]);
+  if (waitUntil) waitUntil(after); else await after;
   return shipment;
 }
 
@@ -69,6 +76,7 @@ export async function autoBookPaid(env, orderId) {
     const rates = await easyparcel.quote(env, order, weight, easyparcel.parcelBox(items));
     if (!rates.length) {
       await env.DB.prepare('UPDATE orders SET ep_error = ? WHERE id = ?').bind('Auto-book: no courier could take this parcel.', order.id).run();
+      await notifyAwbFailed(env, order, 'No courier could take this parcel.');
       return;
     }
     await bookOrder(env, order, { serviceId: rates[0].serviceId, weight });
@@ -77,6 +85,10 @@ export async function autoBookPaid(env, orderId) {
     try {
       await env.DB.prepare('UPDATE orders SET ep_error = COALESCE(ep_error, ?) WHERE id = ? AND ep_order_no IS NULL')
         .bind('Auto-book failed: ' + String((error && error.message) || 'unknown error').slice(0, 250), orderId).run();
+    } catch (e) { /* nothing more to do */ }
+    try {
+      const order = await env.DB.prepare('SELECT id, name FROM orders WHERE id = ?').bind(orderId).first();
+      if (order) await notifyAwbFailed(env, order, String((error && error.message) || 'unknown error'));
     } catch (e) { /* nothing more to do */ }
   }
 }
