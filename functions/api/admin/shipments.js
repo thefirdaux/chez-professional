@@ -43,6 +43,8 @@ function shipment(o) {
 export async function onRequestGet({ request, env }) {
   const denied = await guard(request, env);
   if (denied) return denied;
+  // the latest rates and couriers, not this server's 10-second copy
+  await loadCatalog(env, true);
 
   const requested = Number(new URL(request.url).searchParams.get('days'));
   const days = [7, 30, 90].includes(requested) ? requested : 30;
