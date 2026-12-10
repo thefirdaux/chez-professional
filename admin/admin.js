@@ -1557,6 +1557,7 @@
   function savePixel(id) {
     request('/api/admin/settings', 'POST', { action: 'metaPixel', pixelId: id }).then(function (result) {
       showPixel({ pixelId: result.pixelId });
+      if (stData) { stData.meta = { pixelId: result.pixelId }; updateStSave(); }
     }, function (error) {
       service('meta').card.querySelector('[data-service-note]').textContent = error.message;
     });
@@ -1567,15 +1568,192 @@
     savePixel(pixelForm.elements.pixelId.value.replace(/\s/g, ''));
   });
 
+  /* Settings (Figma 15:387): menu on the left, one part shown at a time */
+  var stTab = 'payments';
+  var stData = null;
+  var stOff = null; // payment options switched off, while being changed
+
+  function showStTab(name) {
+    stTab = name;
+    settingsSection.querySelectorAll('[data-st-tab]').forEach(function (b) { b.setAttribute('aria-current', String(b.dataset.stTab === name)); });
+    settingsSection.querySelectorAll('[data-st-pane]').forEach(function (p) { p.hidden = p.dataset.stPane !== name; });
+    updateStSave();
+  }
+  settingsSection.querySelectorAll('[data-st-tab]').forEach(function (b) {
+    b.addEventListener('click', function () { showStTab(b.dataset.stTab); });
+  });
+
+  // Save changes: payment methods (Payments) or the pixel ID (Pixel & tracking)
+  var stSave = document.querySelector('[data-st-save]');
+  function methodsChanged() {
+    if (!stData || !stData.chip.options || !stOff) return false;
+    var saved = stData.chip.options.filter(function (o) { return !o.on; }).map(function (o) { return o.key; }).sort().join(',');
+    return saved !== stOff.slice().sort().join(',');
+  }
+  function updateStSave() {
+    var pixelChanged = stData && pixelForm.elements.pixelId.value.replace(/\s/g, '') !== ((stData.meta && stData.meta.pixelId) || '');
+    stSave.disabled = !(stTab === 'payments' ? methodsChanged() : stTab === 'pixel' ? pixelChanged : false);
+    stSave.hidden = stTab !== 'payments' && stTab !== 'pixel';
+  }
+  pixelForm.elements.pixelId.addEventListener('input', updateStSave);
+  stSave.addEventListener('click', function () {
+    if (stTab === 'pixel') { pixelForm.requestSubmit(); return; }
+    stSave.disabled = true;
+    request('/api/admin/settings', 'POST', { action: 'payments', off: stOff }).then(function () {
+      showMessage('Payment methods saved. The checkout page shows the change within a minute.');
+      loadSettings();
+    }, function (error) { handleError(error); updateStSave(); });
+  });
+
+  function timeAgo(iso) {
+    if (!iso) return 'never';
+    var mins = Math.round((Date.now() - Date.parse(iso)) / 60000);
+    if (mins < 1) return 'just now';
+    if (mins < 60) return mins + ' min ago';
+    if (mins < 48 * 60) return Math.round(mins / 60) + ' h ago';
+    return dayText(iso);
+  }
+
+  function facts(box, rows) {
+    box.textContent = '';
+    rows.forEach(function (r) {
+      if (r[1] == null || r[1] === '') return;
+      box.appendChild(el('dt', null, r[0]));
+      var dd = el('dd');
+      if (r[1] instanceof Node) dd.appendChild(r[1]); else dd.textContent = r[1];
+      box.appendChild(dd);
+    });
+  }
+  function link(text, href) {
+    var a = el('a', 'panel__link', text);
+    a.href = href;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    return a;
+  }
+
+  function drawSettingsMain(data) {
+    stData = data;
+    var c = data.chip;
+    var site = SITE_URL.replace(/\/$/, '');
+
+    facts(settingsSection.querySelector('[data-st-profile]'), [
+      ['Store name', 'Chez Professional'],
+      ['Website', link(site.replace(/^https?:\/\//, ''), site)],
+      ['Phone / WhatsApp', data.shipFromPhone.replace(/^(\d{3})(\d{4})(\d+)$/, '$1-$2 $3')],
+      ['Ships from', data.easyparcel.shipFrom],
+      ['Currency', 'Malaysian ringgit (RM)'],
+      ['Delivers to', data.postage.countries.join(', ')]
+    ]);
+    facts(settingsSection.querySelector('[data-st-seo]'), [
+      ['Domain', link(site.replace(/^https?:\/\//, ''), site)],
+      ['This preview', data.site.indexOf(site.replace(/^https?:\/\/(www\.)?/, '')) === -1 ? data.site.replace(/^https?:\/\//, '') : ''],
+      ['Sitemap', link('/sitemap.xml', site + '/sitemap.xml')],
+      ['Robots', link('/robots.txt', site + '/robots.txt')],
+      ['Meta catalogue feed', link('/meta-catalog.csv', site + '/meta-catalog.csv')],
+      ['Search Console', 'Set up (domain verified 29 Oct 2026)']
+    ]);
+
+    // Payments
+    var live = settingsSection.querySelector('[data-st-live]');
+    live.checked = !c.testMode;
+    settingsSection.querySelector('[data-st-live-text]').textContent = c.testMode ? 'Off — using test keys (no real money)' : 'On — using live keys';
+    settingsSection.querySelector('[data-st-brand]').value = c.brand || 'Not set';
+    settingsSection.querySelector('[data-st-secret]').value = c.secretSet ? (c.testMode ? 'test_' : 'live_') + '•••••••••••• (saved in Cloudflare)' : 'Not set';
+    var list = settingsSection.querySelector('[data-st-methods]');
+    list.textContent = '';
+    if (!c.options) list.appendChild(el('li', 'st-hint', 'CHIP could not be asked right now. Try again in a minute.'));
+    else {
+      stOff = c.options.filter(function (o) { return !o.on; }).map(function (o) { return o.key; });
+      c.options.forEach(function (o) {
+        var li = el('li');
+        var label = el('label', 'st-method');
+        var box = el('input');
+        box.type = 'checkbox';
+        box.checked = o.on;
+        box.addEventListener('change', function () {
+          stOff = stOff.filter(function (k) { return k !== o.key; });
+          if (!box.checked) stOff.push(o.key);
+          updateStSave();
+        });
+        label.appendChild(box);
+        var logos = el('span', 'st-method__logos');
+        (o.logos || []).slice(0, 2).forEach(function (src) {
+          var img = el('img');
+          img.src = src;
+          img.alt = '';
+          logos.appendChild(img);
+        });
+        label.appendChild(logos);
+        label.appendChild(el('span', null, o.name));
+        li.appendChild(label);
+        list.appendChild(li);
+      });
+    }
+    settingsSection.querySelector('[data-st-webhook]').value = data.webhook;
+    var status = settingsSection.querySelector('[data-st-webhook-status]');
+    status.textContent = '';
+    var recent = data.sync.lastPaid && Date.now() - Date.parse(data.sync.lastPaid) < 7 * 86400000;
+    status.appendChild(pill(recent ? 'Receiving payments' : 'No payment this week', recent ? 'up' : 'muted'));
+    status.appendChild(el('span', 'st-hint', 'Last payment confirmed ' + timeAgo(data.sync.lastPaid)));
+    var log = settingsSection.querySelector('[data-st-sync]');
+    log.textContent = '';
+    [
+      ['Chip', 'payment confirmed', data.sync.lastPaid],
+      ['EasyParcel', 'courier booked', data.sync.lastBooked],
+      ['EasyParcel', 'parcel shipped', data.sync.lastShipped],
+      ['Catalogue', 'prices, postage or vouchers changed', data.sync.catalogAt],
+      ['Meta Pixel', 'pixel ID saved', data.sync.pixelAt]
+    ].forEach(function (r) {
+      log.appendChild(el('li', null, r[0] + ' · ' + r[1] + ' · ' + (r[2] ? dayText(r[2]) + ', ' + timeOf(r[2]) : 'not yet')));
+    });
+
+    // Tracking
+    facts(settingsSection.querySelector('[data-st-tracking]'), [
+      ['Meta Ads results', data.adsReady ? 'Connected (Marketing page)' : 'Not connected — add META_ADS_TOKEN in Cloudflare'],
+      ['Visitor counting', 'Built in, no cookies; see Analytics'],
+      ['Search Console', 'Set up']
+    ]);
+
+    // Audit log
+    var body = settingsSection.querySelector('[data-st-audit]');
+    body.textContent = '';
+    if (!data.audit.length) emptyRow(body, 5, 'Nothing recorded yet. Changes made from now on show here.');
+    data.audit.forEach(function (a) {
+      var tr = el('tr');
+      cell(tr, dayText(a.at) + ', ' + timeOf(a.at));
+      cell(tr, a.area.replace(/-/g, ' ').replace(/^./, function (x) { return x.toUpperCase(); }));
+      cell(tr, a.action ? a.action.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase() : '—');
+      cell(tr, a.target || '—');
+      cell(tr, pill(a.ok ? 'Done' : 'Failed', a.ok ? 'up' : 'down'));
+      body.appendChild(tr);
+    });
+    updateStSave();
+  }
+
+  settingsSection.querySelector('[data-st-test]').addEventListener('click', function () {
+    var button = this;
+    var out = settingsSection.querySelector('[data-st-test-result]');
+    button.disabled = true;
+    out.textContent = 'Checking…';
+    out.className = 'st-result';
+    request('/api/admin/settings', 'POST', { action: 'testChip' }).then(function (r) {
+      button.disabled = false;
+      out.textContent = r.ok ? 'Connected (' + (r.testMode ? 'test' : 'live') + ') · ' + r.methods + ' payment methods · ' + rm(r.available) + ' available · ' + r.ms + ' ms' : 'Failed: ' + r.error;
+      out.className = 'st-result ' + (r.ok ? 'is-ok' : 'is-bad');
+    }, function (error) { button.disabled = false; out.textContent = error.message; out.className = 'st-result is-bad'; });
+  });
+  settingsSection.querySelector('[data-st-webhook-copy]').addEventListener('click', function () {
+    var button = this;
+    var input = settingsSection.querySelector('[data-st-webhook]');
+    function done() { button.textContent = 'Copied'; setTimeout(function () { button.textContent = 'Copy'; }, 1500); }
+    if (navigator.clipboard) navigator.clipboard.writeText(input.value).then(done, function () { input.select(); });
+    else { input.select(); document.execCommand('copy'); done(); }
+  });
+
   function loadSettings() {
     request('/api/admin/settings', 'GET').then(function (data) {
-      var chip = service('chip');
-      chip.status(data.chip.testMode ? 'Test mode' : 'Connected', !data.chip.testMode);
-      chip.facts([
-        ['Mode', data.chip.testMode ? 'Test (no real money)' : 'Live'],
-        ['Brand', data.chip.brand],
-        ['Payment methods', data.chip.methods ? (data.chip.methods.join(', ') || 'None switched on') : 'Couldn\u2019t check right now']
-      ]);
+      drawSettingsMain(data);
 
       var ep = service('easyparcel');
       var note = ep.card.querySelector('[data-service-note]');
@@ -1706,7 +1884,7 @@
     marketing: { title: 'Marketing', sub: 'Pixel, catalogue, vouchers and campaigns', load: function () { return loadMarketing(); } },
     analytics: { title: 'Analytics', sub: 'Sales, funnel and product performance', load: loadStats },
     customers: { title: 'Customers', sub: 'Buyers, loyalty and orders', load: function () { return loadCustomers(); } },
-    settings: { title: 'Settings', sub: 'The payment and shipping services the shop is connected to.', load: loadSettings }
+    settings: { title: 'Settings', sub: 'Store configuration and integrations', load: loadSettings }
   };
 
   function showSection(name) {
@@ -1730,6 +1908,7 @@
     document.querySelector('[data-mk-actions]').hidden = name !== 'marketing';
     document.querySelector('[data-an-actions]').hidden = name !== 'analytics';
     document.querySelector('[data-cu-actions]').hidden = name !== 'customers';
+    document.querySelector('[data-st-actions]').hidden = name !== 'settings';
     document.querySelector('[data-dash-actions]').hidden = name !== 'dashboard';
     document.querySelector('[data-page-title]').textContent = section.title;
     document.querySelector('[data-page-sub]').textContent = name === 'dashboard' ? todayText() + ' \u00b7 Overview of your store' : section.sub;
@@ -2450,6 +2629,12 @@
     if (!iso) return '–';
     var d = new Date(new Date(iso).getTime() + 8 * 3600 * 1000);
     return d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
+  }
+
+  // '14:32', Malaysia time
+  function timeOf(iso) {
+    var d = new Date(new Date(iso).getTime() + 8 * 3600 * 1000);
+    return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0');
   }
 
   function monthText(key) {

@@ -16,7 +16,7 @@ let currentRaw = '';
 let readAt = 0;
 
 export function empty() {
-  return { options: {}, drafts: [], added: [], shipping: {}, vouchers: null };
+  return { options: {}, drafts: [], added: [], shipping: {}, vouchers: null, payments: {} };
 }
 
 function parse(raw) {
@@ -29,7 +29,9 @@ function parse(raw) {
       // postage rates, free-postage amounts and couriers switched off (admin Shipping page)
       shipping: cat.shipping && typeof cat.shipping === 'object' ? cat.shipping : {},
       // voucher codes (admin Marketing page); null until saved once, then products.js's list is replaced
-      vouchers: cat.vouchers && typeof cat.vouchers === 'object' ? cat.vouchers : null
+      vouchers: cat.vouchers && typeof cat.vouchers === 'object' ? cat.vouchers : null,
+      // payment options hidden at checkout (admin Settings > Payments): { off: ['atome'] }
+      payments: cat.payments && typeof cat.payments === 'object' ? cat.payments : {}
     };
   } catch (e) {
     console.error('Bad catalog setting', e);

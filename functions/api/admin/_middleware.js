@@ -1,0 +1,56 @@
+/*
+ * Audit log for the admin (Settings > Audit log): every change made in the admin (a POST to
+ * /api/admin/...) is written down with when, which page, what and on what, and whether it worked.
+ * Sign-ins are written too, never with the password. Nothing else from the request is kept.
+ */
+let ready = null;
+
+export function ensureAuditLog(db) {
+  if (!ready) {
+    ready = db.prepare(`CREATE TABLE IF NOT EXISTS audit_log (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      at TEXT NOT NULL,
+      area TEXT NOT NULL,
+      action TEXT,
+      target TEXT,
+      ok INTEGER NOT NULL
+    )`).run().catch((error) => { ready = null; throw error; });
+  }
+  return ready;
+}
+
+// What the change was about: an order number, a code, a product, or how many were picked
+function targetOf(body) {
+  if (!body || typeof body !== 'object') return null;
+  const one = body.id || body.orderId || body.code || body.slug || body.name || body.pixelId;
+  if (typeof one === 'string' || typeof one === 'number') return String(one).slice(0, 80);
+  const many = body.ids || body.orders || body.items;
+  if (Array.isArray(many)) return many.length + ' selected';
+  return null;
+}
+
+export async function onRequest(context) {
+  const { request, env, next } = context;
+  if (request.method !== 'POST' || !env.DB) return next();
+  const area = new URL(request.url).pathname.replace(/^\/api\/admin\//, '').replace(/\/$/, '') || 'admin';
+  const login = area === 'login';
+
+  let body = null;
+  if (!login && /json/i.test(request.headers.get('Content-Type') || '')) {
+    try { body = await request.clone().json(); } catch (e) { /* not JSON */ }
+  }
+  const response = await next();
+  // A request turned away before signing in is not a change; failed sign-ins are kept
+  if (response.status === 401 && !login) return response;
+  const action = login ? 'sign in' : body && typeof body.action === 'string' ? body.action.slice(0, 40) : null;
+  const write = ensureAuditLog(env.DB).then(() => env.DB.prepare('INSERT INTO audit_log (at, area, action, target, ok) VALUES (?, ?, ?, ?, ?)')
+    .bind(new Date().toISOString(), area.slice(0, 40), action, login ? null : targetOf(body), response.ok ? 1 : 0).run())
+    .then(() => {
+      // Keep about a year
+      if (Math.random() < 0.02) return env.DB.prepare('DELETE FROM audit_log WHERE at < ?').bind(new Date(Date.now() - 400 * 86400000).toISOString()).run();
+      return null;
+    })
+    .catch((error) => console.error('Audit log not written', error.message));
+  if (context.waitUntil) context.waitUntil(write); else await write;
+  return response;
+}

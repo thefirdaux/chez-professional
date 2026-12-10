@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=cb1b552d">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=1056d844">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=9d50453a">
-  <link rel="stylesheet" href="admin.css?v=3e258d9d">
+  <link rel="stylesheet" href="admin.css?v=3fe3af8b">
 </head>
 <body>
   <!-- Sidebar (Figma 13:3 "HF Desktop - Dashboard"): a bar across the top on phones -->
@@ -119,6 +119,9 @@
             <option value="90">Last 90 days</option>
           </select>
         </label>
+      </div>
+      <div class="page-head__actions" data-st-actions hidden>
+        <button type="button" class="button button--pink" data-st-save disabled>Save changes</button>
       </div>
       <div class="page-head__actions" data-cu-actions hidden>
         <button type="button" class="button button--soft" data-customer-export>Export</button>
@@ -662,60 +665,140 @@
 
     <!-- Settings: the payment and shipping services the shop is connected to -->
     <section class="settings" data-settings-section aria-label="Settings" hidden>
-      <div class="settings__grid">
-        <article class="service" data-service="chip">
-          <div class="service__head">
-            <div>
-              <h2 class="service__name">CHIP</h2>
-              <p class="service__role">Online payments</p>
-            </div>
-            <span class="badge" data-service-status>Checking…</span>
+      <div class="st-layout">
+        <nav class="panel st-nav" aria-label="Settings sections">
+          <button type="button" data-st-tab="profile" aria-current="false">Store profile</button>
+          <button type="button" data-st-tab="seo" aria-current="false">Domain &amp; SEO</button>
+          <button type="button" data-st-tab="payments" aria-current="true">Payments (Chip)</button>
+          <button type="button" data-st-tab="shipping" aria-current="false">Shipping (EasyParcel)</button>
+          <button type="button" data-st-tab="pixel" aria-current="false">Pixel &amp; tracking</button>
+          <button type="button" data-st-tab="staff" aria-current="false">Staff &amp; roles</button>
+          <button type="button" data-st-tab="notifications" aria-current="false">Notifications</button>
+          <button type="button" data-st-tab="audit" aria-current="false">Audit log</button>
+        </nav>
+
+        <div class="panel st-body">
+          <div class="st-pane" data-st-pane="profile" hidden>
+            <h2 class="st-title">Store profile</h2>
+            <dl class="st-facts" data-st-profile></dl>
+            <p class="st-note">These are used on receipts, courier labels and the shop pages. Ask your developer to change them.</p>
           </div>
-          <dl class="service__facts" data-service-facts></dl>
-          <div class="service__actions">
-            <a class="button" href="https://portal.chip-in.asia" target="_blank" rel="noopener">Open CHIP</a>
-          </div>
-        </article>
-        <article class="service" data-service="easyparcel">
-          <div class="service__head">
-            <div>
-              <h2 class="service__name">EasyParcel</h2>
-              <p class="service__role">Couriers and airway bills</p>
-            </div>
-            <span class="badge" data-service-status>Checking…</span>
-          </div>
-          <dl class="service__facts" data-service-facts></dl>
-          <p class="service__note" data-service-note></p>
-          <div class="service__actions" data-service-actions></div>
-        </article>
-        <article class="service service--wide" data-service="meta">
-          <div class="service__head">
-            <div>
-              <h2 class="service__name">Meta Pixel</h2>
-              <p class="service__role">Facebook and Instagram ads tracking</p>
-            </div>
-            <span class="badge" data-service-status>Checking…</span>
-          </div>
-          <dl class="service__facts" data-service-facts></dl>
-          <form class="pixel-form" data-pixel-form>
-            <label class="pixel-form__label" for="pixel-id">Pixel ID</label>
-            <div class="pixel-form__row">
-              <input class="pixel-form__input" id="pixel-id" name="pixelId" inputmode="numeric" autocomplete="off" placeholder="15 or 16 digits from Meta Events Manager">
-              <button class="button button--primary" type="submit">Save</button>
-            </div>
-          </form>
-          <p class="service__note" data-service-note></p>
-          <div class="service__actions" data-service-actions></div>
-        </article>
-        <article class="service service--wide" data-service="postage">
-          <div class="service__head">
-            <div>
-              <h2 class="service__name">Postage</h2>
-              <p class="service__role">What buyers pay for delivery</p>
+
+          <div class="st-pane" data-st-pane="seo" hidden>
+            <h2 class="st-title">Domain &amp; SEO</h2>
+            <dl class="st-facts" data-st-seo></dl>
+            <div class="st-links">
+              <a class="button button--soft" href="https://search.google.com/search-console" target="_blank" rel="noopener">Google Search Console</a>
+              <a class="button button--soft" href="https://dash.cloudflare.com/" target="_blank" rel="noopener">Cloudflare</a>
             </div>
           </div>
-          <dl class="service__facts" data-service-facts></dl>
-        </article>
+
+          <div class="st-pane" data-st-pane="payments">
+            <h2 class="st-title">Payments · Chip</h2>
+            <div class="st-row">
+              <div>
+                <p class="st-label">Live mode</p>
+                <p class="st-hint" data-st-live-text>…</p>
+              </div>
+              <label class="switch" title="Set in Cloudflare, not here"><input type="checkbox" disabled data-st-live aria-label="Live mode"><span class="switch__track"></span></label>
+            </div>
+            <div class="st-keys">
+              <label class="st-field"><span class="st-label-sm">Brand ID</span><input readonly data-st-brand></label>
+              <label class="st-field"><span class="st-label-sm">Secret key</span><input readonly data-st-secret></label>
+            </div>
+            <p class="st-hint">For safety the keys are kept as Cloudflare secrets and are never shown or typed here. To change them, or to switch between test and live, update CHIP_SECRET_KEY, CHIP_BRAND_ID and CHIP_TEST_MODE in Cloudflare.</p>
+            <div class="st-buttons">
+              <button type="button" class="button button--soft" data-st-test>Test connection</button>
+              <span class="st-result" data-st-test-result role="status"></span>
+            </div>
+            <hr class="st-line">
+            <h3 class="st-sub">Payment methods</h3>
+            <p class="st-hint">Ticked methods show on the checkout page. CHIP decides which are available to the shop.</p>
+            <ul class="st-methods" data-st-methods></ul>
+            <hr class="st-line">
+            <h3 class="st-sub">Webhook URL</h3>
+            <div class="share-link__out st-webhook"><input readonly data-st-webhook aria-label="Webhook URL"><button type="button" class="button button--soft" data-st-webhook-copy>Copy</button></div>
+            <div class="st-status" data-st-webhook-status></div>
+            <h3 class="st-sub st-sub--small">Sync log</h3>
+            <ul class="st-log" data-st-sync></ul>
+          </div>
+
+          <div class="st-pane" data-st-pane="shipping" hidden>
+            <h2 class="st-title">Shipping · EasyParcel</h2>
+            <article class="service" data-service="easyparcel">
+              <div class="service__head">
+                <div>
+                  <h2 class="service__name">EasyParcel</h2>
+                  <p class="service__role">Couriers and airway bills</p>
+                </div>
+                <span class="badge" data-service-status>Checking…</span>
+              </div>
+              <dl class="service__facts" data-service-facts></dl>
+              <p class="service__note" data-service-note></p>
+              <div class="service__actions" data-service-actions></div>
+            </article>
+            <article class="service service--wide" data-service="postage">
+              <div class="service__head">
+                <div>
+                  <h2 class="service__name">Postage</h2>
+                  <p class="service__role">What buyers pay for delivery</p>
+                </div>
+              </div>
+              <dl class="service__facts" data-service-facts></dl>
+            </article>
+          </div>
+
+          <div class="st-pane" data-st-pane="pixel" hidden>
+            <h2 class="st-title">Pixel &amp; tracking</h2>
+            <article class="service service--wide" data-service="meta">
+              <div class="service__head">
+                <div>
+                  <h2 class="service__name">Meta Pixel</h2>
+                  <p class="service__role">Facebook and Instagram ads tracking</p>
+                </div>
+                <span class="badge" data-service-status>Checking…</span>
+              </div>
+              <dl class="service__facts" data-service-facts></dl>
+              <form class="pixel-form" data-pixel-form>
+                <label class="pixel-form__label" for="pixel-id">Pixel ID</label>
+                <div class="pixel-form__row">
+                  <input class="pixel-form__input" id="pixel-id" name="pixelId" inputmode="numeric" autocomplete="off" placeholder="15 or 16 digits from Meta Events Manager">
+                  <button class="button button--primary" type="submit">Save</button>
+                </div>
+              </form>
+              <p class="service__note" data-service-note></p>
+              <div class="service__actions" data-service-actions></div>
+            </article>
+            <dl class="st-facts" data-st-tracking></dl>
+          </div>
+
+          <div class="st-pane" data-st-pane="staff" hidden>
+            <h2 class="st-title">Staff &amp; roles</h2>
+            <ul class="st-people">
+              <li><span class="cu-avatar" style="background:#161823">CH</span><div><p class="st-label">Chez Hamdan</p><p class="st-hint">Store owner · full access</p></div><span class="pill pill--up">Owner</span></li>
+            </ul>
+            <p class="st-note">The admin has one sign-in, protected by the password kept in Cloudflare (ADMIN_PASSWORD). Anyone with that password has full access, so share it only with people you trust, and change it in Cloudflare if someone leaves. Separate staff logins with limited access are not set up yet.</p>
+          </div>
+
+          <div class="st-pane" data-st-pane="notifications" hidden>
+            <h2 class="st-title">Notifications</h2>
+            <ul class="st-notes">
+              <li><p class="st-label">Payment receipt to the buyer</p><p class="st-hint">CHIP emails the buyer a receipt after every paid order.</p><span class="pill pill--up">On</span></li>
+              <li><p class="st-label">Order alerts in the admin</p><p class="st-hint">The bell at the top shows orders to ship, refund requests, low stock and failed AWBs.</p><span class="pill pill--up">On</span></li>
+              <li><p class="st-label">Tracking for the buyer</p><p class="st-hint">The order page shows the courier and tracking number once the AWB is booked.</p><span class="pill pill--up">On</span></li>
+              <li><p class="st-label">Email or WhatsApp alert to you for each new order</p><p class="st-hint">Not set up yet. Ask your developer if you want one.</p><span class="pill pill--muted">Off</span></li>
+            </ul>
+          </div>
+
+          <div class="st-pane" data-st-pane="audit" hidden>
+            <h2 class="st-title">Audit log</h2>
+            <p class="st-hint">Every change made in this admin, newest first (last 100). Passwords are never kept.</p>
+            <div class="table-scroll"><table class="grid-table mk-table st-audit">
+              <thead><tr><th scope="col">When</th><th scope="col">Page</th><th scope="col">What</th><th scope="col">On</th><th scope="col">Result</th></tr></thead>
+              <tbody data-st-audit></tbody>
+            </table></div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -796,6 +879,6 @@
 
   <div class="tooltip" data-tooltip role="status" hidden></div>
 
-  <script src="admin.js?v=0b808ff8"></script>
+  <script src="admin.js?v=aff1aef7"></script>
 </body>
 </html>

@@ -6,6 +6,8 @@
  * checkout_url (for online banking, straight to the bank they picked), as CHIP's own
  * WooCommerce plugin does.
  */
+import { currentCatalog } from './catalog-store.js';
+
 const API = 'https://gate.chip-in.asia/api/v1';
 const HOST = 'https://gate.chip-in.asia';
 // Which FPX banks are up right now ("A" = online), as CHIP's WooCommerce plugin asks
@@ -96,9 +98,19 @@ export async function fpxBanks() {
   return banksCached;
 }
 
-/** The options the buyer can pick, each with the CHIP codes it allows and its logos. */
-export function optionsFor(chip) {
-  return OPTIONS.map((option) => {
+/** Option keys the admin hid at checkout (Settings > Payments). */
+export function hiddenOptions() {
+  const off = (currentCatalog().payments || {}).off;
+  return Array.isArray(off) ? off.filter((k) => typeof k === 'string') : [];
+}
+
+/**
+ * The options the buyer can pick, each with the CHIP codes it allows and its logos.
+ * `all` also returns the ones the admin hid (for the Settings page).
+ */
+export function optionsFor(chip, all) {
+  const hidden = all ? [] : hiddenOptions();
+  return OPTIONS.filter((option) => !hidden.includes(option.key)).map((option) => {
     const codes = option.codes.filter((code) => chip.codes.includes(code));
     if (!codes.length) return null;
     const fromChip = codes.map((code) => (chip.logos[code] || [])[0]).filter(Boolean);
