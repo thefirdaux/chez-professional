@@ -1167,7 +1167,7 @@ a.panel__link { text-decoration: none; }
 .ptable .name-cell__sub { font-size: 11px; }
 .products-page .page__note { margin-top: 12px; color: #6b7280; font-size: 12px; }
 
-.pdialog { width: min(720px, calc(100% - 32px)); }
+.pdialog { width: min(720px, calc(100% - 32px)); margin: auto; }
 .pform { gap: 14px; }
 .pform__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .pform__head .bulk-dialog__title { font-size: 18px; }
@@ -1208,3 +1208,5 @@ a.panel__link { text-decoration: none; }
   .pform__stock-row { grid-template-columns: 1fr 1fr; }
   .pform__stock-row .name-cell { grid-column: 1 / -1; }
 }
+.bulk-dialog { margin: auto; }
+.pform > .panel__link { align-self: flex-start; }
