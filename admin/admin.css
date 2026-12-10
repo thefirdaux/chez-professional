@@ -1988,3 +1988,8 @@ a.panel__link { text-decoration: none; }
   table.m-cards td.m-act { padding-top: 10px !important; }
   [data-mk-events] tr { height: auto !important; border: 0 !important; }
 }
+@media (max-width: 767px) {
+  body:has([data-pview-pane="meta"]:not([hidden])) [data-m-icons="products"] { display: none !important; }
+  [data-pview-pane="meta"] .pm-cards .fin-card > :nth-child(n+3) { display: none; }
+  [data-pview-pane="meta"] .pm-cards .fin-card__value { margin-top: 6px; }
+}
