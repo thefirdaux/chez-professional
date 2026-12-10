@@ -1894,6 +1894,8 @@
     });
     currentSection = name;
     document.body.classList.toggle('is-dash', name === 'dashboard');
+    var more = document.querySelector('[data-more]');
+    if (more) more.setAttribute('aria-pressed', String(!!document.querySelector('[data-more-section="' + name + '"]')));
     window.scrollTo(0, 0);
     dashboardSection.hidden = name !== 'dashboard';
     ordersSection.hidden = name !== 'orders';
@@ -2325,7 +2327,9 @@
     box.textContent = '';
     var points = salesPoints(data);
     var n = points.length;
-    var w = Math.max(280, box.clientWidth || 700), h = 190, top = 8, bottom = 28;
+    // Phones (Figma 16:2): a smaller chart with no grid lines or day labels
+    var phone = window.matchMedia('(max-width: 767px)').matches;
+    var w = Math.max(280, box.clientWidth || 700), h = phone ? 110 : 190, top = 8, bottom = phone ? 0 : 28;
     var plotH = h - top - bottom;
     var maxSales = Math.max.apply(null, points.map(function (p) { return p.sales; })) || 1;
     var maxOrders = Math.max.apply(null, points.map(function (p) { return p.orders; })) || 1;
@@ -2335,7 +2339,7 @@
     function cx(i) { return n > 1 ? pad + step * i : w / 2; }
     function y(v, max) { return top + plotH - v / max * plotH * 0.82; }
     var chart = svg('svg', { viewBox: '0 0 ' + w + ' ' + h, width: w, height: h, role: 'img', 'aria-label': 'Revenue and orders' });
-    for (var g = 1; g < 4; g++) chart.appendChild(svg('line', { x1: 0, x2: w, y1: top + g * plotH / 3, y2: top + g * plotH / 3, class: 'sales-chart__grid' }));
+    if (!phone) for (var g = 1; g < 4; g++) chart.appendChild(svg('line', { x1: 0, x2: w, y1: top + g * plotH / 3, y2: top + g * plotH / 3, class: 'sales-chart__grid' }));
     var rev = points.map(function (p, i) { return cx(i).toFixed(1) + ',' + y(p.sales, maxSales).toFixed(1); });
     var base = (top + plotH).toFixed(1);
     if (n > 1) {
@@ -2346,7 +2350,7 @@
       chart.appendChild(svg('circle', { cx: cx(0), cy: y(points[0].sales, maxSales), r: 4, class: 'sales-chart__dot' }));
     }
     // Labels: every day for a week, otherwise up to 7 evenly spaced (5 on phones); the ends line up with the edges
-    var count = n <= 7 ? n : w < 500 ? 5 : 7;
+    var count = phone ? 0 : n <= 7 ? n : 7;
     var shown = {};
     for (var k = 0; k < count; k++) shown[Math.round(k * (n - 1) / Math.max(1, count - 1))] = true;
     points.forEach(function (p, i) {

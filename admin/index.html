@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=cb1b552d">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=1056d844">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=9d50453a">
-  <link rel="stylesheet" href="admin.css?v=e28a38ab">
+  <link rel="stylesheet" href="admin.css?v=9fc5f6e6">
 </head>
 <body>
   <!-- Sidebar (Figma 13:3 "HF Desktop - Dashboard"): a bar across the top on phones -->
@@ -227,7 +227,7 @@
         <article class="panel panel--recent">
           <div class="panel__head">
             <h2 class="panel__title">Recent orders</h2>
-            <button type="button" class="panel__link" data-view-all>View all</button>
+            <button type="button" class="panel__link d-only" data-view-all>View all</button>
           </div>
           <div class="recent__scroll">
             <table class="recent">
@@ -959,21 +959,21 @@
   <nav class="tabbar" aria-label="Admin sections">
     <button type="button" class="tabbar__item" data-section="dashboard" aria-pressed="true"><span class="tabbar__icon" style="--icon: url(/admin/dash/home.svg)"></span>Home</button>
     <button type="button" class="tabbar__item" data-section="orders" aria-pressed="false"><span class="tabbar__icon" style="--icon: url(/admin/dash/orders.svg)"></span>Orders</button>
-    <button type="button" class="tabbar__item" data-section="analytics" aria-pressed="false"><span class="tabbar__icon" style="--icon: url(/admin/dash/analytics.svg)"></span>Analytics</button>
-    <button type="button" class="tabbar__item" data-section="settings" aria-pressed="false"><span class="tabbar__icon" style="--icon: url(/admin/dash/settings.svg)"></span>Settings</button>
-    <button type="button" class="tabbar__item" data-more aria-expanded="false"><span class="tabbar__icon tabbar__icon--more"></span>More</button>
+    <button type="button" class="tabbar__item" data-section="products" aria-pressed="false"><span class="tabbar__icon" style="--icon: url(/admin/dash/products.svg)"></span>Products</button>
+    <button type="button" class="tabbar__item" data-section="finance" aria-pressed="false"><span class="tabbar__icon" style="--icon: url(/admin/dash/finance.svg)"></span>Finance</button>
+    <button type="button" class="tabbar__item" data-more aria-expanded="false" aria-pressed="false"><span class="tabbar__icon" style="--icon: url(/admin/dash/settings.svg)"></span>More</button>
     <div class="tabbar__menu" data-more-menu hidden>
-      <button type="button" data-more-section="products">Products</button>
       <button type="button" data-more-section="shipping">Shipping</button>
-      <button type="button" data-more-section="finance">Finance</button>
       <button type="button" data-more-section="marketing">Marketing</button>
+      <button type="button" data-more-section="analytics">Analytics</button>
       <button type="button" data-more-section="customers">Customers</button>
+      <button type="button" data-more-section="settings">Settings</button>
       <button type="button" class="tabbar__logout" data-more-logout>Log Out</button>
     </div>
   </nav>
 
   <div class="tooltip" data-tooltip role="status" hidden></div>
 
-  <script src="admin.js?v=8d0743d4"></script>
+  <script src="admin.js?v=5153d538"></script>
 </body>
 </html>

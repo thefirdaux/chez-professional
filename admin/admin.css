@@ -1541,3 +1541,10 @@ a.panel__link { text-decoration: none; }
 [data-mk-actions] a.button { display: inline-flex; align-items: center; text-decoration: none; }
 [data-mk-actions] [hidden] { display: none; }
 @media (max-width: 1099px) { .mkc-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Mobile dashboard (Figma 16:2) */
+@media (max-width: 767px) {
+  .panel--sales .range-chips { display: none; }
+  .tabbar__menu button { color: #161823; }
+  .tabbar__menu .tabbar__logout { color: #b91c1c; }
+}
