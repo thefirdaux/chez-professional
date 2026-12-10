@@ -2329,35 +2329,51 @@
     var plotH = h - top - bottom;
     var maxSales = Math.max.apply(null, points.map(function (p) { return p.sales; })) || 1;
     var maxOrders = Math.max.apply(null, points.map(function (p) { return p.orders; })) || 1;
-    var slot = w / n;
-    var barW = Math.max(3, Math.min(36, slot * 0.62));
-    function cx(i) { return slot * i + slot / 2; }
-    function y(v, max) { return top + plotH - v / max * plotH * 0.92; }
+    // A line from edge to edge with a soft fill below (revenue); orders as a light line
+    var pad = 4;
+    var step = n > 1 ? (w - pad * 2) / (n - 1) : 0;
+    function cx(i) { return n > 1 ? pad + step * i : w / 2; }
+    function y(v, max) { return top + plotH - v / max * plotH * 0.82; }
     var chart = svg('svg', { viewBox: '0 0 ' + w + ' ' + h, width: w, height: h, role: 'img', 'aria-label': 'Revenue and orders' });
-    for (var g = 0; g < 4; g++) chart.appendChild(svg('line', { x1: 0, x2: w, y1: top + g * plotH / 3, y2: top + g * plotH / 3, class: 'sales-chart__grid' }));
-    points.forEach(function (p, i) {
-      var bh = top + plotH - y(p.sales, maxSales);
-      // A sliver for days with no sales, so the day still shows
-      chart.appendChild(svg('rect', { x: cx(i) - barW / 2, y: top + plotH - Math.max(bh, 2), width: barW, height: Math.max(bh, 2), rx: Math.min(4, barW / 3), class: p.sales ? 'sales-chart__bar' : 'sales-chart__bar is-zero' }));
-    });
-    if (n > 1) chart.appendChild(svg('polyline', { points: points.map(function (p, i) { return cx(i).toFixed(1) + ',' + y(p.orders, maxOrders).toFixed(1); }).join(' '), class: 'sales-chart__orders' }));
-    // Labels: every bar for a week, otherwise up to 7 evenly spaced (5 on phones)
+    for (var g = 1; g < 4; g++) chart.appendChild(svg('line', { x1: 0, x2: w, y1: top + g * plotH / 3, y2: top + g * plotH / 3, class: 'sales-chart__grid' }));
+    var rev = points.map(function (p, i) { return cx(i).toFixed(1) + ',' + y(p.sales, maxSales).toFixed(1); });
+    var base = (top + plotH).toFixed(1);
+    if (n > 1) {
+      chart.appendChild(svg('polygon', { points: cx(0).toFixed(1) + ',' + base + ' ' + rev.join(' ') + ' ' + cx(n - 1).toFixed(1) + ',' + base, class: 'sales-chart__area' }));
+      chart.appendChild(svg('polyline', { points: points.map(function (p, i) { return cx(i).toFixed(1) + ',' + y(p.orders, maxOrders).toFixed(1); }).join(' '), class: 'sales-chart__orders' }));
+      chart.appendChild(svg('polyline', { points: rev.join(' '), class: 'sales-chart__rev' }));
+    } else {
+      chart.appendChild(svg('circle', { cx: cx(0), cy: y(points[0].sales, maxSales), r: 4, class: 'sales-chart__dot' }));
+    }
+    // Labels: every day for a week, otherwise up to 7 evenly spaced (5 on phones); the ends line up with the edges
     var count = n <= 7 ? n : w < 500 ? 5 : 7;
     var shown = {};
     for (var k = 0; k < count; k++) shown[Math.round(k * (n - 1) / Math.max(1, count - 1))] = true;
     points.forEach(function (p, i) {
       if (!shown[i]) return;
-      var t = svg('text', { x: cx(i), y: h - 6, 'text-anchor': 'middle', class: 'sales-chart__day' });
+      var anchor = n > 1 && i === 0 ? 'start' : n > 1 && i === n - 1 ? 'end' : 'middle';
+      var t = svg('text', { x: n > 1 && i === 0 ? 0 : n > 1 && i === n - 1 ? w : cx(i), y: h - 6, 'text-anchor': anchor, class: 'sales-chart__day' });
       t.textContent = p.label;
       chart.appendChild(t);
     });
-    // Hover or tap a bar to see its numbers
+    // Hover or tap: a guide line and a dot on the day, with its numbers
+    var guide = svg('line', { x1: 0, x2: 0, y1: top, y2: top + plotH, class: 'sales-chart__guide' });
+    var dot = svg('circle', { cx: 0, cy: 0, r: 4.5, class: 'sales-chart__dot' });
+    guide.style.display = dot.style.display = 'none';
+    chart.appendChild(guide);
+    chart.appendChild(dot);
+    var half = n > 1 ? step / 2 : w / 2;
     points.forEach(function (p, i) {
-      var hit = svg('rect', { x: slot * i, y: 0, width: slot, height: h - bottom, fill: 'transparent' });
-      function show(event) { showTooltip(event, p.title, [[rm(p.sales), 'revenue'], [String(p.orders), p.orders === 1 ? 'order' : 'orders']]); }
+      var hit = svg('rect', { x: Math.max(0, cx(i) - half), y: 0, width: half * 2, height: h - bottom, fill: 'transparent' });
+      function show(event) {
+        guide.setAttribute('x1', cx(i)); guide.setAttribute('x2', cx(i));
+        dot.setAttribute('cx', cx(i)); dot.setAttribute('cy', y(p.sales, maxSales));
+        guide.style.display = dot.style.display = '';
+        showTooltip(event, p.title, [[rm(p.sales), 'revenue'], [String(p.orders), p.orders === 1 ? 'order' : 'orders']]);
+      }
       hit.addEventListener('mousemove', show);
       hit.addEventListener('click', show);
-      hit.addEventListener('mouseleave', hideTooltip);
+      hit.addEventListener('mouseleave', function () { guide.style.display = dot.style.display = 'none'; hideTooltip(); });
       chart.appendChild(hit);
     });
     box.appendChild(chart);
