@@ -14,7 +14,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Chez Admin">
   <meta name="theme-color" content="#ffffff">
-  <link rel="stylesheet" href="admin.css?v=fdddf31b">
+  <link rel="stylesheet" href="admin.css?v=07992fba">
 </head>
 <body>
   <!-- Sidebar (Figma 13:3 "HF Desktop - Dashboard"): a bar across the top on phones -->
@@ -116,6 +116,17 @@
       <div class="page-head__icons" data-om-icons hidden>
         <button type="button" class="page-head__icon" data-om-print-icon aria-label="Print AWB" style="--icon: url(/admin/dash/printer.svg)"></button>
         <button type="button" class="page-head__icon" data-om-search-icon aria-label="Search orders" aria-expanded="false" style="--icon: url(/admin/dash/search.svg)"></button>
+      </div>
+      <!-- Phones (Figma 16:234, 16:315, 16:408): icons in the page title row -->
+      <div class="page-head__icons" data-m-icons="products" hidden>
+        <button type="button" class="page-head__icon" data-pm-add-icon aria-label="Add product" style="--icon: url(/admin/dash/plus.svg)"></button>
+        <button type="button" class="page-head__icon" data-m-search="products" aria-label="Search products" aria-expanded="false" style="--icon: url(/admin/dash/search.svg)"></button>
+      </div>
+      <div class="page-head__icons" data-m-icons="shipping" hidden>
+        <button type="button" class="page-head__icon" data-sm-print-icon aria-label="Print AWB" style="--icon: url(/admin/dash/printer.svg)"></button>
+      </div>
+      <div class="page-head__icons" data-m-icons="finance" hidden>
+        <button type="button" class="page-head__icon" data-m-search="finance" aria-label="Filter transactions" aria-expanded="false" style="--icon: url(/admin/dash/search.svg)"></button>
       </div>
       <div class="page-head__actions" data-dash-actions>
         <button type="button" class="button button--soft" data-dash-export>Export</button>
@@ -383,6 +394,7 @@
             <tbody data-product-rows></tbody>
           </table>
         </div>
+        <ul class="mcards pcards" data-product-cards></ul>
         <div class="opager">
           <p class="opager__text" data-ppager-text></p>
           <div class="opager__buttons">
@@ -391,6 +403,7 @@
           </div>
         </div>
       </article>
+      <button type="button" class="m-fab" data-product-fab aria-label="Add product"></button>
       <p class="page__note">Click a product to change its prices, stock or status. Stock is counted on the single bottles; a set uses one of each. Draft hides a product from the shop and checkout.</p>
       </div>
 
@@ -466,7 +479,12 @@
 
     <!-- Shipping (Figma 14:203): couriers on/off, postage zones and rates, and the AWB batch.
          Rates and couriers changed here apply to checkout and every shop page at once. -->
-    <section class="page ship-page" data-page-section="shipping" aria-label="Shipping" hidden>
+    <section class="page ship-page" data-page-section="shipping" aria-label="Shipping" data-ship-seg="couriers" hidden>
+      <div class="mseg" role="group" aria-label="Shipping view">
+        <button type="button" data-ship-segment="couriers" aria-pressed="true">Couriers</button>
+        <button type="button" data-ship-segment="batch" aria-pressed="false">AWB batch</button>
+        <button type="button" data-ship-segment="pickup" aria-pressed="false">Pickup</button>
+      </div>
       <article class="panel" data-ship-failed-panel hidden>
         <div class="panel__head"><h2 class="panel__title panel__title--alert">AWB failed</h2><button type="button" class="panel__link" data-open-orders="paid">Open To Ship</button></div>
         <ul class="issue-list" data-ship-failed></ul>
@@ -515,6 +533,9 @@
             <tbody data-batch-rows></tbody>
           </table>
         </div>
+        <h2 class="mtitle" data-batch-mtitle>AWB batch</h2>
+        <p class="mnote" data-pickup-mnote>Parcels not booked yet. Schedule pickup books the courier for them; the pickup address is in Settings &gt; Shipping.</p>
+        <ul class="mcards bcards" data-batch-cards></ul>
         <div class="opager">
           <p class="opager__text" data-bpager-text></p>
           <div class="opager__buttons">
@@ -523,12 +544,17 @@
           </div>
         </div>
       </article>
+      <div class="om-print sm-print" data-sm-print-bar>
+        <button type="button" class="button button--pink" data-sm-print>Print AWB labels</button>
+        <button type="button" class="button button--pink" data-sm-pickup hidden>Schedule pickup</button>
+      </div>
     </section>
 
     <!-- Finance: money in and out by month, and refund requests -->
     <section class="page fin-page" data-page-section="finance" aria-label="Finance" hidden>
       <!-- Figma 14:387: CHIP balance, money held, refunds and fees; transactions; settlement; reconciliation -->
       <div class="fin-cards" data-fin-cards></div>
+      <div class="fin-m" data-fin-m></div>
       <div class="fin-grid">
         <article class="panel fin-tx">
           <div class="panel__head">
@@ -549,6 +575,7 @@
               <tbody data-fin-rows></tbody>
             </table>
           </div>
+          <ul class="txcards" data-tx-cards></ul>
           <div class="opager">
             <p class="opager__text" data-fpager-text></p>
             <div class="opager__buttons">
@@ -1149,6 +1176,6 @@
 
   <div class="tooltip" data-tooltip role="status" hidden></div>
 
-  <script src="admin.js?v=c5f779a9"></script>
+  <script src="admin.js?v=886d5fa8"></script>
 </body>
 </html>

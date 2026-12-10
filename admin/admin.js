@@ -2391,6 +2391,7 @@
     document.body.classList.toggle('is-dash', name === 'dashboard');
     document.body.dataset.section = name;
     document.querySelector('[data-om-icons]').hidden = name !== 'orders';
+    document.querySelectorAll('[data-m-icons]').forEach(function (g) { g.hidden = g.dataset.mIcons !== name; });
     var more = document.querySelector('[data-more]');
     if (more) more.setAttribute('aria-pressed', String(!!document.querySelector('[data-more-section="' + name + '"]')));
     window.scrollTo(0, 0);
@@ -3333,6 +3334,7 @@
       row.addEventListener('keydown', function (event) { if (event.key === 'Enter') openProduct(p); });
       body.appendChild(row);
     });
+    drawProductCards(rows);
     document.querySelector('[data-ppager-text]').textContent = shown.length ? (from + 1) + '–' + (from + rows.length) + ' of ' + shown.length : '0 products';
     document.querySelector('[data-ppager-prev]').disabled = productPage === 0;
     document.querySelector('[data-ppager-next]').disabled = productPage >= pages - 1;
@@ -3366,6 +3368,45 @@
   });
   [productSearch, productCat, productStatus].forEach(function (input) {
     input.addEventListener(input === productSearch ? 'input' : 'change', function () { productPage = 0; renderProducts(); });
+  });
+  // Phones (Figma 16:234): products as cards
+  function drawProductCards(rows) {
+    var list = document.querySelector('[data-product-cards]');
+    list.textContent = '';
+    if (!rows.length) list.appendChild(el('li', 'mcards__empty', 'No products match.'));
+    rows.forEach(function (p) {
+      var card = el('li', 'pcard');
+      var img = thumb(p.image);
+      img.width = 60;
+      img.height = 60;
+      card.appendChild(img);
+      var text = el('div', 'pcard__text');
+      var top = el('div', 'pcard__top');
+      top.appendChild(el('p', 'pcard__name', p.name));
+      top.appendChild(pill(PRODUCT_STATUS[p.status][0], PRODUCT_STATUS[p.status][1]));
+      text.appendChild(top);
+      text.appendChild(el('p', 'pcard__sku', p.options[0].id + (p.options.length > 1 ? ' +' + (p.options.length - 1) : '')));
+      var price = p.priceFrom === p.priceTo ? rm(p.priceFrom) : rm(p.priceFrom) + ' – ' + rm(p.priceTo);
+      text.appendChild(el('p', 'pcard__meta', price + '  \u00b7  ' + (p.stock == null ? 'stock not counted' : p.stock.toLocaleString('en-MY') + ' in stock')));
+      card.appendChild(text);
+      card.tabIndex = 0;
+      card.addEventListener('click', function () { openProduct(p); });
+      card.addEventListener('keydown', function (event) { if (event.key === 'Enter') openProduct(p); });
+      list.appendChild(card);
+    });
+  }
+  ['[data-pm-add-icon]', '[data-product-fab]'].forEach(function (sel) {
+    document.querySelector(sel).addEventListener('click', function () { document.querySelector('[data-product-add]').click(); });
+  });
+  // Phones: the search icon shows the page's search or filters
+  document.querySelectorAll('[data-m-search]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var cls = 'm-search-' + button.dataset.mSearch;
+      var open = !document.body.classList.contains(cls);
+      document.body.classList.toggle(cls, open);
+      button.setAttribute('aria-expanded', String(open));
+      if (open && button.dataset.mSearch === 'products') productSearch.focus();
+    });
   });
   document.querySelector('[data-ppager-prev]').addEventListener('click', function () { productPage -= 1; renderProducts(); });
   document.querySelector('[data-ppager-next]').addEventListener('click', function () { productPage += 1; renderProducts(); });
@@ -4126,6 +4167,65 @@
     shipPickup.textContent = 'Schedule pickup' + (book ? ' (' + book + ')' : '');
     shipPickup.disabled = bulkBusy || !book;
     shipPickup.hidden = !easyparcel.enabled;
+    // Phones (Figma 16:315): the button at the bottom and the list title follow the chosen view
+    var seg = shipPageEl.dataset.shipSeg;
+    var mPrint = document.querySelector('[data-sm-print]');
+    var mPickup = document.querySelector('[data-sm-pickup]');
+    mPrint.textContent = print ? 'Print ' + plural(print, 'AWB label') : 'No AWB to print';
+    mPrint.disabled = shipPrint.disabled;
+    mPrint.hidden = seg === 'pickup';
+    mPickup.textContent = book ? 'Schedule pickup (' + book + ')' : 'Nothing to book';
+    mPickup.disabled = shipPickup.disabled;
+    mPickup.hidden = seg !== 'pickup' || !easyparcel.enabled;
+    var batch = shipData ? shipData.batch : [];
+    document.querySelector('[data-batch-mtitle]').textContent = seg === 'pickup'
+      ? 'Pickup \u00b7 ' + batch.filter(canBook).length + ' to book'
+      : 'AWB batch \u00b7 ' + batch.length + ' ready';
+  }
+
+  var shipPageEl = document.querySelector('[data-page-section="shipping"]');
+  document.querySelectorAll('[data-ship-segment]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      shipPageEl.dataset.shipSeg = button.dataset.shipSegment;
+      document.querySelectorAll('[data-ship-segment]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === button)); });
+      renderShipActions();
+    });
+  });
+  document.querySelector('[data-sm-print]').addEventListener('click', function () { shipPrint.click(); });
+  document.querySelector('[data-sm-print-icon]').addEventListener('click', function () { shipPrint.click(); });
+  document.querySelector('[data-sm-pickup]').addEventListener('click', function () { shipPickup.click(); });
+
+  function drawBatchCards(shown) {
+    var list = document.querySelector('[data-batch-cards]');
+    list.textContent = '';
+    if (!shown.length) list.appendChild(el('li', 'mcards__empty', 'Nothing to print or hand over.'));
+    shown.forEach(function (s) {
+      var st = batchStatus(s);
+      var card = el('li', 'bcard' + (batchPicked[s.id] ? ' is-selected' : ''));
+      if (canBook(s)) card.dataset.book = '1';
+      var pick = el('input');
+      pick.type = 'checkbox';
+      pick.checked = Boolean(batchPicked[s.id]);
+      pick.setAttribute('aria-label', 'Select ' + s.id);
+      pick.addEventListener('click', function (event) { event.stopPropagation(); });
+      pick.addEventListener('change', function () {
+        if (pick.checked) batchPicked[s.id] = true;
+        else delete batchPicked[s.id];
+        renderBatch();
+      });
+      card.appendChild(pick);
+      var text = el('div', 'bcard__text');
+      var id = el('p', 'bcard__id', s.id);
+      if (s.is_test) id.appendChild(el('span', 'batch-table__test', 'Test'));
+      text.appendChild(id);
+      text.appendChild(el('p', 'bcard__sub', (shipCourierName(s.courier) || 'No courier yet') + (st[2] && st[2] !== '–' && st[2] !== 'Done' ? ' \u00b7 Pickup ' + st[2] : '')));
+      card.appendChild(text);
+      var status = pill(st[0], st[1]);
+      if (s.error && !s.booked) status.title = s.error;
+      card.appendChild(status);
+      card.addEventListener('click', function () { openOrdersFor(s.id, s.shipped_at ? 'shipped' : 'paid'); });
+      list.appendChild(card);
+    });
   }
 
   function afterShipAction(notice) {
@@ -4312,6 +4412,7 @@
       tr.addEventListener('keydown', function (event) { if (event.key === 'Enter') open(); });
       body.appendChild(tr);
     });
+    drawBatchCards(shown);
     document.querySelector('[data-bpager-text]').textContent = rows.length ? (from + 1) + '–' + (from + shown.length) + ' of ' + rows.length : '0 parcels';
     document.querySelector('[data-bpager-prev]').disabled = batchPage === 0;
     document.querySelector('[data-bpager-next]').disabled = batchPage >= pages - 1;
@@ -4479,6 +4580,7 @@
   }
 
   function drawFinCards(data) {
+    drawFinMobile(data);
     var box = document.querySelector('[data-fin-cards]');
     box.textContent = '';
     var c = data.chip;
@@ -4501,6 +4603,55 @@
     } else {
       finCard(box, 'Transaction fees', '–', 'CHIP not reachable', 'muted');
     }
+  }
+
+  // Phones (Figma 16:408): balance card, two small cards
+  function drawFinMobile(data) {
+    var box = document.querySelector('[data-fin-m]');
+    box.textContent = '';
+    var b = data.chip && data.chip.balance;
+    var card = el('article', 'fin-m__balance');
+    card.appendChild(el('p', 'fin-m__label', 'Available balance' + (data.testMode ? ' (test)' : '')));
+    card.appendChild(el('p', 'fin-m__value', b ? rm(b.available) : '–'));
+    card.appendChild(el('p', 'fin-m__sub', !b ? 'CHIP not reachable' : b.pending ? 'On its way to your bank: ' + rm(b.pending) : b.available > 0 ? 'Ready to withdraw' : 'Nothing to withdraw yet'));
+    var withdraw = el('a', 'button button--pink fin-m__withdraw', 'Withdraw');
+    withdraw.href = 'https://portal.chip-in.asia/';
+    withdraw.target = '_blank';
+    withdraw.rel = 'noopener';
+    card.appendChild(withdraw);
+    box.appendChild(card);
+    var row = el('div', 'fin-m__cards');
+    var month = MONTHS[Number(String(data.month).slice(5, 7)) - 1] || '';
+    [['Pending settlement', b ? rm(Math.max(0, b.balance - b.available)) : '–'], ['Refunds (' + month + ')', rm(data.current.refunded)]].forEach(function (c) {
+      var small = el('article', 'fin-m__card');
+      small.appendChild(el('p', 'fin-m__card-label', c[0]));
+      small.appendChild(el('p', 'fin-m__card-value', c[1]));
+      row.appendChild(small);
+    });
+    box.appendChild(row);
+  }
+
+  function drawTxCards(shown) {
+    var list = document.querySelector('[data-tx-cards]');
+    list.textContent = '';
+    if (!shown.length) list.appendChild(el('li', 'mcards__empty', 'No transactions in ' + monthText(finance.month) + '.'));
+    shown.forEach(function (r) {
+      var li = el('li', 'txcard');
+      li.appendChild(el('span', 'txcard__tile txcard__tile--' + r.status));
+      var text = el('div', 'txcard__text');
+      var id = el('p', 'txcard__id', r.order);
+      if (r.test) id.appendChild(el('span', 'batch-table__test', 'Test'));
+      text.appendChild(id);
+      text.appendChild(el('p', 'txcard__sub', methodName(r.method) + ' \u00b7 ' + txTime(r.at)));
+      li.appendChild(text);
+      var side = el('div', 'txcard__side');
+      side.appendChild(el('p', 'txcard__amount', (r.status === 'refund' ? '− ' : '') + rm(r.amount)));
+      side.appendChild(pill(TX_STATUS[r.status][0], TX_STATUS[r.status][1]));
+      li.appendChild(side);
+      li.tabIndex = 0;
+      li.addEventListener('click', function () { openOrdersFor(r.order); });
+      list.appendChild(li);
+    });
   }
 
   function shownTx() {
@@ -4539,6 +4690,7 @@
       tr.addEventListener('keydown', function (event) { if (event.key === 'Enter') open(); });
       body.appendChild(tr);
     });
+    drawTxCards(shown);
     document.querySelector('[data-fpager-text]').textContent = rows.length ? (from + 1) + '–' + (from + shown.length) + ' of ' + rows.length : '0 transactions';
     document.querySelector('[data-fpager-prev]').disabled = finPage === 0;
     document.querySelector('[data-fpager-next]').disabled = finPage >= pages - 1;
