@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=cb1b552d">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=1056d844">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=9d50453a">
-  <link rel="stylesheet" href="admin.css?v=b6fbaf2f">
+  <link rel="stylesheet" href="admin.css?v=3e258d9d">
 </head>
 <body>
   <!-- Sidebar (Figma 13:3 "HF Desktop - Dashboard"): a bar across the top on phones -->
@@ -119,6 +119,9 @@
             <option value="90">Last 90 days</option>
           </select>
         </label>
+      </div>
+      <div class="page-head__actions" data-cu-actions hidden>
+        <button type="button" class="button button--soft" data-customer-export>Export</button>
       </div>
       <div class="page-head__actions" data-an-actions hidden>
         <button type="button" class="button button--soft" data-an-export>Export</button>
@@ -613,26 +616,48 @@
     </section>
 
     <!-- Customers: buyers grouped by phone number -->
-    <section class="page" data-page-section="customers" aria-label="Customers" hidden>
-      <div class="page__bar">
-        <label class="page__search"><span class="visually-hidden">Search customers</span><input type="search" placeholder="Search name, phone, email or state" data-customer-search></label>
-        <label class="range">
-          <span class="visually-hidden">Sort</span>
-          <select data-customer-sort>
-            <option value="last">Latest order</option>
-            <option value="spent">Top spend</option>
-            <option value="orders">Most orders</option>
+    <section class="page cu-page" data-page-section="customers" aria-label="Customers" hidden>
+      <div class="page__bar cu-bar">
+        <label class="page__search"><span class="visually-hidden">Search customers</span><input type="search" placeholder="Search name, phone or email" data-customer-search></label>
+        <label class="range"><span class="visually-hidden">Tag</span>
+          <select data-customer-tag>
+            <option value="">All tags</option>
+            <option value="VIP">VIP</option>
+            <option value="New">New</option>
+            <option value="Regular">Regular</option>
           </select>
         </label>
-        <button type="button" class="button button--soft" data-customer-export>Export</button>
+        <label class="range"><span class="visually-hidden">Last purchase</span>
+          <select data-customer-since>
+            <option value="">Last purchase: any time</option>
+            <option value="30">Last purchase: 30 days</option>
+            <option value="90">Last purchase: 90 days</option>
+            <option value="180">Last purchase: 6 months</option>
+            <option value="365">Last purchase: 1 year</option>
+          </select>
+        </label>
+        <p class="cu-bar__sum" data-customer-sum></p>
       </div>
-      <div class="stat-row" data-customer-stats></div>
-      <article class="panel">
-        <div class="table-scroll"><table class="grid-table">
-          <thead><tr><th scope="col">Customer</th><th scope="col">Phone</th><th scope="col">State</th><th scope="col" class="num">Orders</th><th scope="col" class="num">Spent</th><th scope="col">Last order</th><th scope="col"></th></tr></thead>
-          <tbody data-customers></tbody>
-        </table></div>
-      </article>
+      <div class="cu-grid">
+        <article class="panel otable-card cu-table">
+          <div class="table-scroll"><table class="grid-table mk-table">
+            <thead><tr>
+              <th scope="col" class="cu-check"><input type="checkbox" aria-label="Select all shown" data-customer-all></th>
+              <th scope="col">Customer</th><th scope="col">Orders</th><th scope="col">Total spent</th><th scope="col">Last order</th><th scope="col">Tag</th>
+            </tr></thead>
+            <tbody data-customers></tbody>
+          </table></div>
+          <div class="opager">
+            <p class="opager__text" data-cpager-text></p>
+            <div class="opager__buttons">
+              <button type="button" class="button button--soft" data-cpager-prev>Prev</button>
+              <button type="button" class="button button--soft" data-cpager-next>Next</button>
+            </div>
+          </div>
+        </article>
+        <aside class="panel cu-detail" data-customer-detail aria-label="Customer"></aside>
+      </div>
+      <p class="page__note">VIP: 3 or more orders, or RM300 or more in all. New: one order in the last 30 days. Test payments are left out.</p>
     </section>
 
     <!-- Settings: the payment and shipping services the shop is connected to -->
@@ -771,6 +796,6 @@
 
   <div class="tooltip" data-tooltip role="status" hidden></div>
 
-  <script src="admin.js?v=58fb481a"></script>
+  <script src="admin.js?v=6052c3ac"></script>
 </body>
 </html>

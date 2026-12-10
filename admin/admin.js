@@ -1705,7 +1705,7 @@
     finance: { title: 'Finance', sub: 'Balances, settlements and reconciliation', load: function () { return loadFinance(); } },
     marketing: { title: 'Marketing', sub: 'Pixel, catalogue, vouchers and campaigns', load: function () { return loadMarketing(); } },
     analytics: { title: 'Analytics', sub: 'Sales, funnel and product performance', load: loadStats },
-    customers: { title: 'Customers', sub: 'Everyone who has bought, grouped by phone number.', load: function () { return loadCustomers(); } },
+    customers: { title: 'Customers', sub: 'Buyers, loyalty and orders', load: function () { return loadCustomers(); } },
     settings: { title: 'Settings', sub: 'The payment and shipping services the shop is connected to.', load: loadSettings }
   };
 
@@ -1729,6 +1729,7 @@
     document.querySelector('[data-fin-actions]').hidden = name !== 'finance';
     document.querySelector('[data-mk-actions]').hidden = name !== 'marketing';
     document.querySelector('[data-an-actions]').hidden = name !== 'analytics';
+    document.querySelector('[data-cu-actions]').hidden = name !== 'customers';
     document.querySelector('[data-dash-actions]').hidden = name !== 'dashboard';
     document.querySelector('[data-page-title]').textContent = section.title;
     document.querySelector('[data-page-sub]').textContent = name === 'dashboard' ? todayText() + ' \u00b7 Overview of your store' : section.sub;
@@ -4156,22 +4157,43 @@
 
   function loadMarketing() { return loadPage('marketing', '/api/admin/marketing?days=' + pageDays.marketing, drawMarketing); }
 
-  /* --- Customers --- */
-  var customers = { list: [] };
+  /* --- Customers (Figma 15:180) --- */
+  var customers = { list: [], page: 0, picked: {}, open: null };
   var customerSearch = document.querySelector('[data-customer-search]');
-  var customerSort = document.querySelector('[data-customer-sort]');
+  var customerTag = document.querySelector('[data-customer-tag]');
+  var customerSince = document.querySelector('[data-customer-since]');
+  var TAG_TONE = { VIP: 'up', New: 'ship', Regular: 'muted' };
+  var STAGE_TONE = { 'To ship': 'wait', Shipped: 'ship', Completed: 'up', Refunded: 'down' };
+  var AVATARS = [['#fdba74', '#fb7185'], ['#a5b4fc', '#6366f1'], ['#86efac', '#16a34a'], ['#f9a8d4', '#db2777']];
+
+  function initials(name) {
+    var parts = String(name || '?').trim().split(/\s+/);
+    return ((parts[0] || '?')[0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
+  }
+  function avatar(c, size) {
+    var n = 0;
+    String(c.key).split('').forEach(function (ch) { n = (n + ch.charCodeAt(0)) % AVATARS.length; });
+    var a = el('span', 'cu-avatar' + (size ? ' cu-avatar--' + size : ''), initials(c.name));
+    a.style.background = 'linear-gradient(90deg, ' + AVATARS[n][0] + ', ' + AVATARS[n][1] + ')';
+    a.setAttribute('aria-hidden', 'true');
+    return a;
+  }
+  function shortDay2(iso) {
+    var d = new Date(Date.parse(iso) + 8 * 3600 * 1000);
+    return String(d.getUTCDate()).padStart(2, '0') + ' ' + MONTHS[d.getUTCMonth()] + (d.getUTCFullYear() !== new Date().getUTCFullYear() ? ' ' + d.getUTCFullYear() : '');
+  }
 
   function shownCustomers() {
     var words = customerSearch.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    var list = customers.list.filter(function (c) {
+    var digits = customerSearch.value.replace(/\D/g, '');
+    var tag = customerTag.value;
+    var since = customerSince.value ? new Date(Date.now() - Number(customerSince.value) * 86400000).toISOString() : '';
+    return customers.list.filter(function (c) {
+      if (tag && c.tag !== tag) return false;
+      if (since && c.last < since) return false;
       var text = [c.name, c.phone, c.email, c.city, c.state].join(' ').toLowerCase();
-      return words.every(function (w) { return text.indexOf(w) !== -1; });
-    });
-    var by = customerSort.value;
-    return list.slice().sort(function (a, b) {
-      if (by === 'spent') return b.spent - a.spent;
-      if (by === 'orders') return b.orders - a.orders || b.spent - a.spent;
-      return a.last < b.last ? 1 : -1;
+      var phoneHit = digits.length >= 4 && String(c.phone || '').replace(/\D/g, '').indexOf(digits.replace(/^6?0/, '')) !== -1;
+      return phoneHit || words.every(function (w) { return text.indexOf(w) !== -1; });
     });
   }
 
@@ -4179,52 +4201,167 @@
     var body = document.querySelector('[data-customers]');
     body.textContent = '';
     var list = shownCustomers();
-    if (!list.length) emptyRow(body, 7, customers.list.length ? 'No customers match your search.' : 'No paid orders yet.');
-    list.slice(0, 300).forEach(function (c) {
-      var tr = el('tr');
-      var who = nameCell(null, c.name, c.email || '');
-      if (c.orders > 1) who.appendChild(pill('Repeat', 'ship'));
+    var pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+    customers.page = Math.min(customers.page, pages - 1);
+    var from = customers.page * PAGE_SIZE;
+    var shown = list.slice(from, from + PAGE_SIZE);
+    if (!list.length) emptyRow(body, 6, customers.list.length ? 'No customers match these filters.' : 'No paid orders yet.');
+    shown.forEach(function (c) {
+      var tr = el('tr', 'cu-row' + (customers.open === c.key ? ' is-open' : ''));
+      var check = el('input');
+      check.type = 'checkbox';
+      check.checked = !!customers.picked[c.key];
+      check.setAttribute('aria-label', 'Select ' + c.name);
+      check.addEventListener('click', function (e) { e.stopPropagation(); });
+      check.addEventListener('change', function () {
+        if (check.checked) customers.picked[c.key] = true; else delete customers.picked[c.key];
+        updateCustomerExport();
+      });
+      cell(tr, check, 'cu-check');
+      var who = el('div', 'name-cell');
+      who.appendChild(avatar(c));
+      var text = el('div');
+      text.appendChild(el('p', 'name-cell__title', c.name));
+      text.appendChild(el('p', 'name-cell__sub', c.phone || c.email || ''));
+      who.appendChild(text);
       cell(tr, who);
-      cell(tr, c.phone || '–');
-      cell(tr, [c.city, c.state].filter(Boolean).join(', ') || '–');
-      cell(tr, String(c.orders), 'num grid-table__strong');
-      cell(tr, rm(c.spent), 'num');
-      cell(tr, dayText(c.last));
-      var actions = el('div', 'row-actions');
-      if (c.whatsapp) {
-        var wa = el('a', 'panel__link', 'WhatsApp');
-        wa.href = 'https://wa.me/' + c.whatsapp;
-        wa.target = '_blank';
-        wa.rel = 'noopener';
-        actions.appendChild(wa);
-      }
-      var view = el('button', 'panel__link', 'Orders');
-      view.type = 'button';
-      view.addEventListener('click', function () { openOrdersFor(c.phone || c.email || c.lastOrder); });
-      actions.appendChild(view);
-      cell(tr, actions, 'grid-table__action');
+      cell(tr, String(c.orders));
+      cell(tr, rm(c.spent));
+      cell(tr, shortDay2(c.last));
+      cell(tr, pill(c.tag, TAG_TONE[c.tag] || 'muted'));
+      tr.tabIndex = 0;
+      tr.addEventListener('click', function () { openCustomer(c); });
+      tr.addEventListener('keydown', function (e) { if (e.key === 'Enter') openCustomer(c); });
       body.appendChild(tr);
     });
+    document.querySelector('[data-cpager-text]').textContent = list.length ? (from + 1) + '–' + (from + shown.length) + ' of ' + list.length : '0 customers';
+    document.querySelector('[data-cpager-prev]').disabled = customers.page === 0;
+    document.querySelector('[data-cpager-next]').disabled = customers.page >= pages - 1;
+    var all = document.querySelector('[data-customer-all]');
+    all.checked = list.length > 0 && list.every(function (c) { return customers.picked[c.key]; });
+    if (!customers.open || !list.some(function (c) { return c.key === customers.open; })) {
+      if (list.length) openCustomer(list[0]); else drawCustomerDetail(null);
+    }
+  }
+
+  function openCustomer(c) {
+    customers.open = c.key;
+    document.querySelectorAll('.cu-row').forEach(function (r) { r.classList.remove('is-open'); });
+    drawCustomerDetail(c);
+    var rows = document.querySelectorAll('.cu-row');
+    var shown = shownCustomers().slice(customers.page * PAGE_SIZE, customers.page * PAGE_SIZE + PAGE_SIZE);
+    shown.forEach(function (x, i) { if (x.key === c.key && rows[i]) rows[i].classList.add('is-open'); });
+  }
+
+  function drawCustomerDetail(c) {
+    var box = document.querySelector('[data-customer-detail]');
+    box.textContent = '';
+    if (!c) { box.appendChild(el('p', 'cu-detail__empty', 'Pick a customer to see their orders.')); return; }
+    var head = el('div', 'cu-detail__head');
+    head.appendChild(avatar(c, 'big'));
+    var t = el('div');
+    t.appendChild(el('h2', 'cu-detail__name', c.name));
+    var since = new Date(Date.parse(c.first) + 8 * 3600 * 1000);
+    t.appendChild(el('p', 'cu-detail__sub', 'Customer since ' + MONTHS[since.getUTCMonth()] + ' ' + since.getUTCFullYear() + ' · ' + c.tag));
+    head.appendChild(t);
+    box.appendChild(head);
+
+    var stats = el('div', 'cu-stats');
+    [['Orders', String(c.orders)], ['Spent', rm(c.spent).replace(/\.00$/, '')], ['Returns', Math.round((c.returned || 0) / c.orders * 100) + '%']].forEach(function (x) {
+      var tile = el('div', 'cu-stat');
+      tile.appendChild(el('p', 'cu-stat__label', x[0]));
+      tile.appendChild(el('p', 'cu-stat__value', x[1]));
+      stats.appendChild(tile);
+    });
+    box.appendChild(stats);
+
+    box.appendChild(el('h3', 'cu-detail__title', 'Recent orders'));
+    var orders = el('ul', 'cu-orders');
+    (c.recent || []).forEach(function (o) {
+      var li = el('li');
+      var b = el('button', 'cu-orders__row');
+      b.type = 'button';
+      b.title = 'Open order ' + o.id;
+      b.appendChild(el('span', 'cu-orders__id', o.id));
+      b.appendChild(el('span', 'cu-orders__day', shortDay2(o.at)));
+      b.appendChild(el('span', 'cu-orders__total', rm(o.total)));
+      b.appendChild(pill(o.stage, STAGE_TONE[o.stage] || 'muted'));
+      b.addEventListener('click', function () { openOrdersFor(o.id); });
+      li.appendChild(b);
+      orders.appendChild(li);
+    });
+    box.appendChild(orders);
+
+    box.appendChild(el('hr', 'cu-detail__line'));
+    box.appendChild(el('h3', 'cu-detail__title', 'Buys most'));
+    var buys = el('ul', 'cu-buys');
+    (c.products || []).forEach(function (p) {
+      var li = el('li', 'name-cell');
+      var img = el('img', 'thumb');
+      img.src = productImage(p.id);
+      img.alt = '';
+      li.appendChild(img);
+      var text = el('div');
+      text.appendChild(el('p', 'name-cell__title', p.name));
+      text.appendChild(el('p', 'name-cell__sub', (p.size ? p.size + ' · ' : '') + p.qty + ' bought'));
+      li.appendChild(text);
+      buys.appendChild(li);
+    });
+    box.appendChild(buys);
+
+    box.appendChild(el('hr', 'cu-detail__line'));
+    var contact = el('dl', 'cu-contact');
+    [['Phone', c.phone], ['Email', c.email], ['Ships to', [c.city, c.state].filter(Boolean).join(', ')]].forEach(function (x) {
+      if (!x[1]) return;
+      contact.appendChild(el('dt', null, x[0]));
+      contact.appendChild(el('dd', null, x[1]));
+    });
+    box.appendChild(contact);
+
+    var actions = el('div', 'cu-detail__actions');
+    if (c.whatsapp) {
+      var wa = el('a', 'button button--pink', 'Send message');
+      wa.href = 'https://wa.me/' + c.whatsapp;
+      wa.target = '_blank';
+      wa.rel = 'noopener';
+      actions.appendChild(wa);
+    }
+    var view = el('button', 'button button--soft', 'View orders');
+    view.type = 'button';
+    view.addEventListener('click', function () { openOrdersFor(c.phone || c.email || c.lastOrder); });
+    actions.appendChild(view);
+    box.appendChild(actions);
+  }
+
+  function updateCustomerExport() {
+    var n = Object.keys(customers.picked).length;
+    document.querySelector('[data-customer-export]').textContent = n ? 'Export (' + n + ')' : 'Export';
   }
 
   function drawCustomers(data) {
     customers.list = data.customers;
     var s = data.summary;
-    statCards(document.querySelector('[data-customer-stats]'), [
-      ['Customers', s.customers.toLocaleString('en-MY'), 'Bought at least once'],
-      ['Repeat customers', s.repeat.toLocaleString('en-MY'), s.customers ? percent(s.repeat / s.customers) + ' came back' : ''],
-      ['New this month', s.newThisMonth.toLocaleString('en-MY'), 'First order this month'],
-      ['Average spend', rm(s.averageSpend), 'Per customer, all time']
-    ]);
+    document.querySelector('[data-customer-sum]').textContent = s.customers.toLocaleString('en-MY') + ' customers · ' + s.vip + ' VIP · ' + s.repeat + ' came back · ' + s.newThisMonth + ' new this month';
     drawCustomerRows();
   }
 
-  customerSearch.addEventListener('input', drawCustomerRows);
-  customerSort.addEventListener('change', drawCustomerRows);
+  [customerSearch, customerTag, customerSince].forEach(function (input) {
+    input.addEventListener(input === customerSearch ? 'input' : 'change', function () { customers.page = 0; drawCustomerRows(); });
+  });
+  document.querySelector('[data-cpager-prev]').addEventListener('click', function () { customers.page -= 1; drawCustomerRows(); });
+  document.querySelector('[data-cpager-next]').addEventListener('click', function () { customers.page += 1; drawCustomerRows(); });
+  document.querySelector('[data-customer-all]').addEventListener('change', function () {
+    var on = this.checked;
+    shownCustomers().forEach(function (c) { if (on) customers.picked[c.key] = true; else delete customers.picked[c.key]; });
+    updateCustomerExport();
+    drawCustomerRows();
+  });
   document.querySelector('[data-customer-export]').addEventListener('click', function () {
-    var rows = [['Name', 'Phone', 'Email', 'City', 'State', 'Orders', 'Spent (RM)', 'First order', 'Last order']];
-    shownCustomers().forEach(function (c) {
-      rows.push([c.name, c.phone, c.email || '', c.city || '', c.state || '', c.orders, ringgit(c.spent), dayText(c.first), dayText(c.last)]);
+    var picked = Object.keys(customers.picked).length;
+    var list = picked ? customers.list.filter(function (c) { return customers.picked[c.key]; }) : shownCustomers();
+    var rows = [['Name', 'Phone', 'Email', 'City', 'State', 'Tag', 'Orders', 'Spent (RM)', 'First order', 'Last order']];
+    list.forEach(function (c) {
+      rows.push([c.name, c.phone, c.email || '', c.city || '', c.state || '', c.tag, c.orders, ringgit(c.spent), dayText(c.first), dayText(c.last)]);
     });
     downloadCsv(rows, 'chez-customers-' + new Date().toISOString().slice(0, 10) + '.csv');
   });
