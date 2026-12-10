@@ -9,7 +9,12 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=cb1b552d">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=1056d844">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=9d50453a">
-  <link rel="stylesheet" href="admin.css?v=b557ee23">
+  <link rel="manifest" href="/admin/manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Chez Admin">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="stylesheet" href="admin.css?v=368bc4e7">
 </head>
 <body>
   <!-- Sidebar (Figma 13:3 "HF Desktop - Dashboard"): a bar across the top on phones -->
@@ -960,44 +965,75 @@
               <p>3. In Resend → API Keys, create a key with “Sending access”.</p>
               <p>4. In Cloudflare Pages → chez-professional → Settings → Variables and secrets, add it as <b>RESEND_API_KEY</b> (type Secret) for Production and Preview, then redeploy.</p>
             </div>
-            <hr class="st-line">
-            <h3 class="st-sub">Send alerts to</h3>
             <form class="px-form nt-form" data-nt-form novalidate>
-              <label class="st-field"><span class="st-label-sm">Email address</span><input name="to" type="text" inputmode="email" autocomplete="email" placeholder="you@example.com"></label>
+              <label class="st-field"><span class="st-label-sm">Send email alerts to</span><input name="to" type="text" inputmode="email" autocomplete="email" placeholder="you@example.com"></label>
               <button class="button button--dark" type="submit">Save</button>
               <button class="button button--soft" type="button" data-nt-test>Send test email</button>
             </form>
-            <p class="st-hint">Up to 3 addresses, separated by commas. Each alert goes to all of them.</p>
+            <p class="st-hint">Up to 3 addresses, separated by commas.</p>
             <p class="st-result nt-result" data-nt-result role="status"></p>
             <hr class="st-line">
-            <h3 class="st-sub">Alerts to you</h3>
+            <h3 class="st-sub">Phone notifications</h3>
+            <div class="st-hint px-howto nt-tip">
+              <p>On iPhone: open this admin in Safari → Share → <b>Add to Home Screen</b>, open it from the Home Screen icon, then tap Turn on.</p>
+              <p>Android and computers: tap Turn on in Chrome. Needs iOS 16.4 or newer on iPhone.</p>
+            </div>
+            <div class="st-row px-item">
+              <div>
+                <p class="st-label">This device</p>
+                <p class="st-hint" data-np-hint>Checking…</p>
+              </div>
+              <div class="st-inline" data-np-this></div>
+            </div>
+            <ul class="nt-devices" data-np-devices hidden></ul>
+            <div class="nt-actions">
+              <button class="button button--soft" type="button" data-np-test hidden>Send test notification</button>
+              <p class="st-result nt-result" data-np-result role="status"></p>
+            </div>
+            <hr class="st-line">
+            <div class="st-row">
+              <h3 class="st-sub">Alerts to you</h3>
+              <div class="nt-cols nt-cols--head"><span>Email</span><span>Phone</span></div>
+            </div>
             <div class="st-row px-item">
               <div>
                 <p class="st-label">New paid order</p>
                 <p class="st-hint">Buyer, products, total and a link to the order</p>
               </div>
-              <label class="switch"><input type="checkbox" data-nt="alerts.paid" aria-label="New paid order"><span class="switch__track"></span></label>
+              <div class="nt-cols">
+                <label class="switch"><input type="checkbox" data-nt="alerts.paid" aria-label="New paid order by email"><span class="switch__track"></span></label>
+                <label class="switch"><input type="checkbox" data-nt="phone.paid" aria-label="New paid order on phone"><span class="switch__track"></span></label>
+              </div>
             </div>
             <div class="st-row px-item">
               <div>
                 <p class="st-label">AWB booking failed</p>
                 <p class="st-hint">When Auto-book cannot book a courier for a paid order</p>
               </div>
-              <label class="switch"><input type="checkbox" data-nt="alerts.awbFailed" aria-label="AWB booking failed"><span class="switch__track"></span></label>
+              <div class="nt-cols">
+                <label class="switch"><input type="checkbox" data-nt="alerts.awbFailed" aria-label="AWB booking failed by email"><span class="switch__track"></span></label>
+                <label class="switch"><input type="checkbox" data-nt="phone.awbFailed" aria-label="AWB booking failed on phone"><span class="switch__track"></span></label>
+              </div>
             </div>
             <div class="st-row px-item">
               <div>
                 <p class="st-label">EasyParcel credit low</p>
                 <p class="st-hint">When credit falls below RM 50 after a booking (once a day at most)</p>
               </div>
-              <label class="switch"><input type="checkbox" data-nt="alerts.creditLow" aria-label="EasyParcel credit low"><span class="switch__track"></span></label>
+              <div class="nt-cols">
+                <label class="switch"><input type="checkbox" data-nt="alerts.creditLow" aria-label="EasyParcel credit low by email"><span class="switch__track"></span></label>
+                <label class="switch"><input type="checkbox" data-nt="phone.creditLow" aria-label="EasyParcel credit low on phone"><span class="switch__track"></span></label>
+              </div>
             </div>
             <div class="st-row px-item">
               <div>
                 <p class="st-label">Low stock</p>
                 <p class="st-hint">When a paid order takes a product to its low-stock level (set on the Products page)</p>
               </div>
-              <label class="switch"><input type="checkbox" data-nt="alerts.lowStock" aria-label="Low stock"><span class="switch__track"></span></label>
+              <div class="nt-cols">
+                <label class="switch"><input type="checkbox" data-nt="alerts.lowStock" aria-label="Low stock by email"><span class="switch__track"></span></label>
+                <label class="switch"><input type="checkbox" data-nt="phone.lowStock" aria-label="Low stock on phone"><span class="switch__track"></span></label>
+              </div>
             </div>
             <hr class="st-line">
             <h3 class="st-sub">Emails to buyers</h3>
@@ -1113,6 +1149,6 @@
 
   <div class="tooltip" data-tooltip role="status" hidden></div>
 
-  <script src="admin.js?v=e33231cb"></script>
+  <script src="admin.js?v=d86f394f"></script>
 </body>
 </html>

@@ -1505,7 +1505,19 @@ a.panel__link { text-decoration: none; }
 .nt-result:empty { display: none; }
 .nt-result--ok { color: #15803d; }
 .nt-result--bad { color: #b91c1c; }
-[data-nt-howto] p { margin: 0 0 6px; }
+[data-nt-howto] p, .nt-tip p { margin: 0 0 6px; }
+.nt-tip p:last-child { margin: 0; color: #6b7280; }
+.nt-tip { margin-top: 12px; }
+.nt-cols { display: grid; grid-template-columns: 64px 64px; justify-items: center; align-items: center; flex: none; }
+.nt-cols .switch { margin: 0; }
+.nt-cols--head span { color: #6b7280; font-size: 12px; font-weight: 500; }
+.nt-devices { margin: 14px 0 0; padding: 0; border: 1px solid #e5e7eb; border-radius: 10px; list-style: none; }
+.nt-devices li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; }
+.nt-devices li + li { border-top: 1px solid #e5e7eb; }
+.nt-devices li > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.nt-devices .button, .nt-actions .button { height: 36px; padding: 0 18px; font-size: 13px; font-weight: 500; }
+.nt-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 14px; }
+.nt-actions .nt-result { margin: 0; }
 [data-nt-howto] p:last-child { margin: 0; }
 
 /* Settings > Pixel & tracking (Figma 54:220) */

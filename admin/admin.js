@@ -86,7 +86,13 @@
     app.hidden = false;
     logoutButton.hidden = false;
     sectionsNav.hidden = false;
+    if (pendingLink) {
+      var link = pendingLink;
+      pendingLink = null;
+      setTimeout(function () { openFromLink(link); }, 0);
+    }
   }
+  var pendingLink = null; // a notification's link, opened after sign-in
 
   function setPasswordVisible(visible) {
     loginForm.elements.password.type = visible ? 'text' : 'password';
@@ -1676,7 +1682,7 @@
     ntResult.className = 'st-result nt-result' + (text ? (ok ? ' nt-result--ok' : ' nt-result--bad') : '');
   }
   function ntValue() {
-    var v = { action: 'notify', to: ntForm.elements.to.value.split(/[,;\s]+/).filter(Boolean), alerts: {}, buyer: {} };
+    var v = { action: 'notify', to: ntForm.elements.to.value.split(/[,;\s]+/).filter(Boolean), alerts: {}, phone: {}, buyer: {} };
     settingsSection.querySelectorAll('[data-nt]').forEach(function (box) {
       var k = box.dataset.nt.split('.');
       v[k[0]][k[1]] = box.checked;
@@ -1735,6 +1741,147 @@
     }).then(function (r) {
       ntSay('Test email sent to ' + r.to.join(', ') + '. Check the inbox (and spam).', true);
     }, function (error) { ntSay(error.message, false); }).then(function () { btn.disabled = false; });
+  });
+
+  /* Phone notifications (Web Push, Figma 58:2). The service worker is admin/sw.js. */
+  var npPush = null; // { publicKey, devices }
+  var npSupported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  var npIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var npStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+  var npReg = npSupported ? navigator.serviceWorker.register('/admin/sw.js', { scope: '/admin/' }).catch(function (e) { console.error(e); return null; }) : Promise.resolve(null);
+
+  function npLabel() {
+    var ua = navigator.userAgent;
+    var device = /iPad/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'iPad' : /iPhone/.test(ua) ? 'iPhone'
+      : /Android/.test(ua) ? 'Android' : /Mac/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : 'Computer';
+    if ((device === 'iPhone' || device === 'iPad') && npStandalone) return device + ' (Home Screen)';
+    var browser = /Edg\//.test(ua) ? 'Edge' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Browser';
+    return browser + ' on ' + device + (npStandalone ? ' (app)' : '');
+  }
+  function npKey(text) {
+    var raw = atob(text.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((text.length + 3) % 4));
+    var out = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+  function npSay(text, ok) {
+    var r = settingsSection.querySelector('[data-np-result]');
+    r.textContent = text || '';
+    r.className = 'st-result nt-result' + (text ? (ok ? ' nt-result--ok' : ' nt-result--bad') : '');
+  }
+  function npMyId() {
+    try { return Number(localStorage.getItem('chez-push-id')) || null; } catch (e) { return null; }
+  }
+  function npSetMyId(id) {
+    try { if (id) localStorage.setItem('chez-push-id', String(id)); else localStorage.removeItem('chez-push-id'); } catch (e) { /* ignore */ }
+  }
+
+  function drawPush(push) {
+    npPush = push || { publicKey: null, devices: [] };
+    var mine = npMyId();
+    var list = settingsSection.querySelector('[data-np-devices]');
+    list.textContent = '';
+    list.hidden = !npPush.devices.length;
+    npPush.devices.forEach(function (d) {
+      var li = el('li');
+      var left = el('div');
+      var text = el('div');
+      text.style.display = 'block';
+      text.appendChild(el('p', 'st-label', d.label || 'Device'));
+      text.appendChild(el('p', 'st-hint', 'Added ' + dayText(d.created_at) + ' · ' + (d.last_at ? 'last alert ' + timeAgo(d.last_at) : 'no alerts yet')));
+      left.appendChild(text);
+      if (d.id === mine) left.appendChild(pill('This device', 'up'));
+      li.appendChild(left);
+      var remove = el('button', 'button button--soft', 'Remove');
+      remove.type = 'button';
+      remove.addEventListener('click', function () {
+        if (!window.confirm('Stop phone notifications on ' + (d.label || 'this device') + '?')) return;
+        npRemove(d.id);
+      });
+      li.appendChild(remove);
+      list.appendChild(li);
+    });
+    settingsSection.querySelector('[data-np-test]').hidden = !npPush.devices.length;
+    npDrawThis();
+  }
+
+  function npDrawThis() {
+    var hint = settingsSection.querySelector('[data-np-hint]');
+    var box = settingsSection.querySelector('[data-np-this]');
+    box.textContent = '';
+    hint.textContent = npLabel();
+    if (!npSupported) {
+      box.appendChild(pill('Not available', 'muted'));
+      hint.textContent = npIOS && !npStandalone
+        ? 'Open the admin from the Home Screen icon to turn this on (Safari → Share → Add to Home Screen).'
+        : 'This browser can\u2019t show notifications. Use Chrome, or the Home Screen app on iPhone (iOS 16.4+).';
+      return;
+    }
+    if (Notification.permission === 'denied') {
+      box.appendChild(pill('Blocked', 'down'));
+      hint.textContent = npIOS ? 'Allow it in iPhone Settings → Notifications → Chez Admin, then reopen the app.' : 'Notifications are blocked for this site. Allow them in the browser\u2019s site settings.';
+      return;
+    }
+    npReg.then(function (reg) { return reg ? reg.pushManager.getSubscription() : null; }).then(function (sub) {
+      var mine = npMyId();
+      var on = Boolean(sub && mine && npPush.devices.some(function (d) { return d.id === mine; }));
+      box.textContent = '';
+      box.appendChild(on ? pill('On', 'up') : pill('Off', 'muted'));
+      var b = el('button', 'button ' + (on ? 'button--soft' : 'button--dark'), on ? 'Turn off for this device' : 'Turn on for this device');
+      b.type = 'button';
+      b.addEventListener('click', function () { if (on) npRemove(mine); else npTurnOn(b); });
+      box.appendChild(b);
+    });
+  }
+
+  function npTurnOn(btn) {
+    npSay('');
+    btn.disabled = true;
+    // Asked straight from the tap: iPhone only allows the question then
+    Notification.requestPermission().then(function (permission) {
+      if (permission !== 'granted') throw new Error('Notifications were not allowed on this device.');
+      if (!npPush.publicKey) throw new Error('Phone notifications are not ready on the server. Try again in a minute.');
+      return npReg.then(function (reg) {
+        if (!reg) throw new Error('This browser could not start notifications.');
+        return navigator.serviceWorker.ready;
+      });
+    }).then(function (reg) {
+      return reg.pushManager.getSubscription().then(function (old) {
+        return old || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: npKey(npPush.publicKey) });
+      });
+    }).then(function (sub) {
+      return request('/api/admin/settings', 'POST', { action: 'pushSubscribe', subscription: sub.toJSON(), label: npLabel() });
+    }).then(function (r) {
+      npSetMyId(r.id);
+      drawPush(r.push);
+      npSay('Phone notifications are on for this device.', true);
+    }, function (error) {
+      npSay(error.message, false);
+      npDrawThis();
+    }).then(function () { btn.disabled = false; });
+  }
+
+  function npRemove(id) {
+    var mine = id === npMyId();
+    request('/api/admin/settings', 'POST', { action: 'pushRemove', id: id }).then(function (r) {
+      if (mine) {
+        npSetMyId(null);
+        npReg.then(function (reg) { return reg && reg.pushManager.getSubscription(); }).then(function (sub) { if (sub) sub.unsubscribe(); });
+      }
+      drawPush(r.push);
+      npSay('Removed.', true);
+    }, function (error) { npSay(error.message, false); });
+  }
+
+  settingsSection.querySelector('[data-np-test]').addEventListener('click', function () {
+    var btn = this;
+    btn.disabled = true;
+    npSay('Sending…', true);
+    request('/api/admin/settings', 'POST', { action: 'pushTest' }).then(function (r) {
+      drawPush(r.push);
+      npSay('Sent to ' + r.sent + ' device' + (r.sent === 1 ? '' : 's') + (r.failed ? ', ' + r.failed + ' failed' + (r.errors && r.errors[0] ? ' (' + r.errors[0] + ')' : '') : '') +
+        (r.removed ? ', ' + r.removed + ' removed (no longer subscribed)' : '') + '.', !r.failed);
+    }, function (error) { npSay(error.message, false); }).then(function () { btn.disabled = false; });
   });
 
   settingsSection.querySelector('[data-px-visits]').addEventListener('change', function (event) {
@@ -1900,6 +2047,7 @@
     // Tracking
     drawTracking(data);
     if (data.notify) drawNotify(data.notify);
+    drawPush(data.push);
 
     // Audit log
     var body = settingsSection.querySelector('[data-st-audit]');
@@ -5149,6 +5297,23 @@
   var connectResult = connectParams.get('easyparcel');
   if (connectResult) history.replaceState(null, '', window.location.pathname);
   showSection('dashboard');
+  // Opened from a phone notification: /admin/?order=CP… or /admin/?open=products
+  function openFromLink(href) {
+    var params = new URL(href, window.location.href).searchParams;
+    var order = params.get('order');
+    var open = params.get('open');
+    if (!order && !(open && SECTIONS[open])) return;
+    if (window.location.search) history.replaceState(null, '', window.location.pathname);
+    if (order) openOrdersFor(order, 'all'); else showSection(open);
+  }
+  // applied once signed in (showApp), as the order list must be loaded first
+  pendingLink = connectResult ? null : window.location.href;
+  if (!app.hidden && pendingLink) { openFromLink(pendingLink); pendingLink = null; }
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('message', function (event) {
+      if (event.data && event.data.open) openFromLink(event.data.open);
+    });
+  }
   // Back from connecting EasyParcel: show the result on the Settings page
   if (connectResult) {
     var notice = {

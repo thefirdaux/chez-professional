@@ -14,6 +14,9 @@
  *   { action: 'tiktokPixel', pixelId }  saves the TikTok Pixel ID ('' removes it)
  *   { action: 'notify', to: [emails], alerts: {...}, buyer: {...} }  Settings > Notifications (Figma 56:2)
  *   { action: 'testEmail' }             sends a test email to the saved addresses
+ *   { action: 'pushSubscribe', subscription, label }  this phone or browser gets phone notifications (Figma 58:2)
+ *   { action: 'pushRemove', id }        stops them for one device
+ *   { action: 'pushTest' }              sends a test notification to every device
  *   { action: 'testChip' }              checks the CHIP keys work (balance and payment methods)
  *   { action: 'shipping', pickup: { name, phone, address1, address2, postcode, city, state },
  *     courier, off: [names], autoBook }  Settings > Shipping (Figma 54:2): pickup address, couriers, Auto-book
@@ -26,6 +29,7 @@ import { chipMethods, optionsFor, hiddenOptions, forgetChipMethods } from '../..
 import { loadCatalog, saveCatalog } from '../../_lib/catalog-store.js';
 import { metaAdsReady } from '../../_lib/meta-ads.js';
 import { ensureAuditLog } from './_middleware.js';
+import { vapidKeys, listDevices, addDevice, removeDevice, sendPush } from '../../_lib/push.js';
 import { notifySettings, saveNotifySettings, emailReady, validEmail, sendTest, DEFAULTS, CREDIT_LOW } from '../../_lib/notify.js';
 import { easyParcelReady, isDemo, SHIP_FROM, pickupStates } from '../../_lib/easyparcel.js';
 import { COURIERS, courierKey } from './shipments.js';
@@ -34,6 +38,15 @@ import { getPixelId, setPixelId, validPixelId, pixelEventStats, getTiktokId, set
 
 function masked(id) {
   return id && id.length > 12 ? id.slice(0, 8) + '…' + id.slice(-4) : id || '';
+}
+
+async function pushInfo(db) {
+  try {
+    return { publicKey: (await vapidKeys(db)).publicKey, devices: await listDevices(db) };
+  } catch (error) {
+    console.error('Push info', error.message);
+    return { publicKey: null, devices: [] };
+  }
 }
 
 export async function onRequestGet({ request, env }) {
@@ -95,6 +108,7 @@ export async function onRequestGet({ request, env }) {
     postage: { flat: shipping.flat, free: shipping.free, courier: shipping.courier, countries: countries.filter((c) => c[3]).map((c) => c[1]) },
     meta: { pixelId: await getPixelId(env), events: await pixelEventStats(db).catch(() => []) },
     notify: Object.assign(await notifySettings(db), { ready: emailReady(env), creditLow: CREDIT_LOW }),
+    push: await pushInfo(db),
     tracking: { visits: (await loadCatalog(env)).tracking.visits !== false, tiktokPixelId: await getTiktokId(env) }
   });
 }
@@ -164,9 +178,29 @@ export async function onRequestPost({ request, env }) {
       Object.keys(defaults).forEach((k) => { out[k] = given && typeof given[k] === 'boolean' ? given[k] : defaults[k]; });
       return out;
     };
-    const value = { to: Array.from(new Set(to)), alerts: pick(body.alerts, DEFAULTS.alerts), buyer: pick(body.buyer, DEFAULTS.buyer) };
+    const value = { to: Array.from(new Set(to)), alerts: pick(body.alerts, DEFAULTS.alerts), phone: pick(body.phone, DEFAULTS.phone), buyer: pick(body.buyer, DEFAULTS.buyer) };
     await saveNotifySettings(env.DB, value);
     return json(Object.assign({ ok: true }, value));
+  }
+  if (body && body.action === 'pushSubscribe') {
+    try {
+      const row = await addDevice(env.DB, body.subscription, body.label);
+      return json({ ok: true, id: row.id, push: await pushInfo(env.DB) });
+    } catch (error) {
+      return json({ error: error.message }, 400);
+    }
+  }
+  if (body && body.action === 'pushRemove') {
+    const id = Number(body.id);
+    if (!Number.isInteger(id)) return json({ error: 'Invalid request.' }, 400);
+    await removeDevice(env.DB, id);
+    return json({ ok: true, push: await pushInfo(env.DB) });
+  }
+  if (body && body.action === 'pushTest') {
+    const ids = Array.isArray(body.ids) ? body.ids.map(Number).filter(Number.isInteger) : null;
+    const result = await sendPush(env, { title: 'Chez Professional', body: 'Phone notifications work. New orders will show here.', url: '/admin/?open=settings', tag: 'test' }, ids);
+    if (!result.sent && !result.failed && !result.removed) return json({ error: 'No device has phone notifications on yet.' }, 400);
+    return json({ ok: true, sent: result.sent, failed: result.failed, removed: result.removed, errors: result.errors.slice(0, 3), push: await pushInfo(env.DB) });
   }
   if (body && body.action === 'testEmail') {
     const s = await notifySettings(env.DB);

@@ -4,12 +4,14 @@
  * Optional: NOTIFY_FROM (default "Chez Professional <order@chezprofessional.com>").
  *
  * Settings (D1 settings, key 'notify'):
- *   { to: ['a@b.com'], alerts: { paid, awbFailed, creditLow, lowStock }, buyer: { received, shipped } }
+ *   { to: ['a@b.com'], alerts: { paid, awbFailed, creditLow, lowStock }, phone: { same keys }, buyer: { received, shipped } }
+ * alerts.* are the Email switches, phone.* the Phone switches (Web Push, _lib/push.js).
  * What was already alerted (credit low, low stock) is kept under 'notify_state' so each alert goes once.
  *
  * Every send* function never throws: a failed email is logged and the order goes on as normal.
  */
 import { stockLevels, bottlesIn } from './admin.js';
+import { sendPush } from './push.js';
 
 const KEY = 'notify';
 const STATE_KEY = 'notify_state';
@@ -19,6 +21,7 @@ export const CREDIT_LOW = 5000; // sen
 export const DEFAULTS = {
   to: [],
   alerts: { paid: true, awbFailed: true, creditLow: true, lowStock: false },
+  phone: { paid: true, awbFailed: true, creditLow: true, lowStock: true },
   buyer: { received: true, shipped: true }
 };
 
@@ -51,6 +54,7 @@ export async function notifySettings(db) {
   return {
     to: Array.isArray(saved.to) ? saved.to.filter((a) => typeof a === 'string') : [],
     alerts: Object.assign({}, DEFAULTS.alerts, saved.alerts),
+    phone: Object.assign({}, DEFAULTS.phone, saved.phone),
     buyer: Object.assign({}, DEFAULTS.buyer, saved.buyer)
   };
 }
@@ -111,36 +115,38 @@ function itemsText(order) {
 }
 
 /* ---------- Alerts to the shop ---------- */
-async function alertShop(env, kind, subject, html, text) {
+/** An alert by email (alerts[kind]) and/or to phones (phone[kind]). `push`: { title, body, url, tag }. */
+async function alertShop(env, kind, subject, html, text, push, settings) {
   try {
-    if (!emailReady(env)) return;
-    const s = await notifySettings(env.DB);
-    if (!s.to.length || !s.alerts[kind]) return;
-    await sendEmail(env, { to: s.to, subject, html, text });
+    const s = settings || await notifySettings(env.DB);
+    const jobs = [];
+    if (emailReady(env) && s.to.length && s.alerts[kind]) {
+      jobs.push(sendEmail(env, { to: s.to, subject, html, text }).catch((e) => console.error('Alert email', kind, e.message)));
+    }
+    if (push && s.phone[kind]) jobs.push(sendPush(env, push));
+    await Promise.all(jobs);
   } catch (error) {
-    console.error('Alert email', kind, error.message);
+    console.error('Alert', kind, error.message);
   }
 }
 
 /** A new paid order: to the shop (alerts.paid) and an order summary to the buyer (buyer.received). */
 export async function notifyPaid(env, orderId) {
   try {
-    if (!emailReady(env)) return;
     const order = await env.DB.prepare('SELECT * FROM orders WHERE id = ?').bind(orderId).first();
     if (!order || order.status !== 'paid') return;
     const s = await notifySettings(env.DB);
-    const admin = SITE + '/admin/#orders';
+    const admin = SITE + '/admin/?order=' + encodeURIComponent(order.id);
     const test = order.is_test ? ' (test payment)' : '';
-    if (s.to.length && s.alerts.paid) {
-      await sendEmail(env, {
-        to: s.to,
-        subject: 'New order ' + order.id + ' · ' + rm(order.total) + test,
-        html: page('New paid order' + test, '<p style="margin:0 0 12px;font-size:14px;color:#4b5563">' + esc(order.id) + ' · ' + esc(order.name) + ' · ' + esc(order.phone) + '<br>' +
-          esc([order.city, order.state].filter(Boolean).join(', ')) + '</p>' + itemsTable(order) + button(admin, 'Open in the admin')),
-        text: 'New paid order ' + order.id + test + '\n' + order.name + ' · ' + order.phone + '\n\n' + itemsText(order) + '\n\n' + admin
-      }).catch((e) => console.error('Paid alert', e.message));
-    }
-    if (s.buyer.received && order.email) {
+    const items = itemsOf(order).map((l) => l.qty + '× ' + l.name).join(', ');
+    await alertShop(env, 'paid',
+      'New order ' + order.id + ' · ' + rm(order.total) + test,
+      page('New paid order' + test, '<p style="margin:0 0 12px;font-size:14px;color:#4b5563">' + esc(order.id) + ' · ' + esc(order.name) + ' · ' + esc(order.phone) + '<br>' +
+        esc([order.city, order.state].filter(Boolean).join(', ')) + '</p>' + itemsTable(order) + button(admin, 'Open in the admin')),
+      'New paid order ' + order.id + test + '\n' + order.name + ' · ' + order.phone + '\n\n' + itemsText(order) + '\n\n' + admin,
+      { title: 'New order · ' + rm(order.total) + test, body: order.id + ' · ' + order.name + '\n' + items, url: '/admin/?order=' + encodeURIComponent(order.id), tag: 'order-' + order.id },
+      s);
+    if (emailReady(env) && s.buyer.received && order.email) {
       const link = SITE + '/order-success?order=' + encodeURIComponent(order.id);
       await sendEmail(env, {
         to: order.email,
@@ -161,20 +167,22 @@ export async function notifyPaid(env, orderId) {
 export function notifyAwbFailed(env, order, reason) {
   return alertShop(env, 'awbFailed', 'AWB not booked for ' + order.id,
     page('AWB booking failed', '<p style="margin:0;font-size:14px;color:#4b5563">Order <b>' + esc(order.id) + '</b> (' + esc(order.name) + ') was paid, but EasyParcel could not book a courier:</p><p style="margin:12px 0 0;font-size:14px">' + esc(reason) + '</p>' + button(SITE + '/admin/#orders', 'Book it in the admin')),
-    'Order ' + order.id + ' was paid, but EasyParcel could not book a courier: ' + reason + '\n' + SITE + '/admin/#orders');
+    'Order ' + order.id + ' was paid, but EasyParcel could not book a courier: ' + reason + '\n' + SITE + '/admin/#orders',
+    { title: 'AWB not booked · ' + order.id, body: String(reason).slice(0, 140), url: '/admin/?order=' + encodeURIComponent(order.id), tag: 'awb-' + order.id });
 }
 
 /** EasyParcel credit is low after a booking (alerts.creditLow), at most once a day. */
 export async function notifyCredit(env, balance) {
   try {
-    if (balance == null || balance >= CREDIT_LOW || !emailReady(env)) return;
+    if (balance == null || balance >= CREDIT_LOW) return;
     const state = (await readSetting(env.DB, STATE_KEY)) || {};
     if (state.creditAt && Date.now() - Date.parse(state.creditAt) < 24 * 3600 * 1000) return;
     state.creditAt = new Date().toISOString();
     await writeSetting(env.DB, STATE_KEY, state);
     await alertShop(env, 'creditLow', 'EasyParcel credit is low: ' + rm(balance),
       page('EasyParcel credit is low', '<p style="margin:0;font-size:14px;color:#4b5563">Only <b>' + rm(balance) + '</b> is left. Couriers can’t be booked once it runs out.</p>' + button('https://app.easyparcel.com/my/en/', 'Top up credit')),
-      'EasyParcel credit is low: ' + rm(balance) + '. Top up at https://app.easyparcel.com/my/en/');
+      'EasyParcel credit is low: ' + rm(balance) + '. Top up at https://app.easyparcel.com/my/en/',
+      { title: 'EasyParcel credit is low', body: 'Only ' + rm(balance) + ' left. Top up before it runs out.', url: '/admin/?open=shipping', tag: 'credit' });
   } catch (error) {
     console.error('notifyCredit', error.message);
   }
@@ -182,7 +190,8 @@ export async function notifyCredit(env, balance) {
 
 /** After a paid order: items it used that are now at or below their low-stock level (alerts.lowStock). */
 async function checkLowStock(env, order, s) {
-  if (!s.to.length || !s.alerts.lowStock || order.is_test) return;
+  const byEmail = emailReady(env) && s.to.length && s.alerts.lowStock;
+  if ((!byEmail && !s.phone.lowStock) || order.is_test) return;
   const used = {};
   itemsOf(order).forEach((l) => Object.keys(bottlesIn(l.id)).forEach((k) => { used[k] = true; }));
   const low = (await stockLevels(env.DB)).filter((i) => used[i.key] && (i.status === 'low' || i.status === 'out'));
@@ -195,12 +204,11 @@ async function checkLowStock(env, order, s) {
   fresh.forEach((i) => { state.stock[i.key] = today; });
   await writeSetting(env.DB, STATE_KEY, state);
   const list = fresh.map((i) => esc(i.name) + (i.size ? ' ' + esc(i.size) : '') + ': <b>' + Math.max(0, i.left) + ' left</b>').join('<br>');
-  await sendEmail(env, {
-    to: s.to,
-    subject: 'Low stock: ' + fresh.map((i) => i.name).join(', '),
-    html: page('Low stock', '<p style="margin:0;font-size:14px;color:#4b5563">' + list + '</p>' + button(SITE + '/admin/#products', 'Open Products')),
-    text: 'Low stock:\n' + fresh.map((i) => i.name + ': ' + Math.max(0, i.left) + ' left').join('\n')
-  }).catch((e) => console.error('Low stock email', e.message));
+  const plain = fresh.map((i) => i.name + ': ' + Math.max(0, i.left) + ' left').join('\n');
+  await alertShop(env, 'lowStock', 'Low stock: ' + fresh.map((i) => i.name).join(', '),
+    page('Low stock', '<p style="margin:0;font-size:14px;color:#4b5563">' + list + '</p>' + button(SITE + '/admin/?open=products', 'Open Products')),
+    'Low stock:\n' + plain,
+    { title: 'Low stock', body: plain, url: '/admin/?open=products', tag: 'stock' }, s);
 }
 
 /** The AWB is booked: courier and tracking to the buyer (buyer.shipped). */
