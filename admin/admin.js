@@ -74,6 +74,7 @@
     loginScreen.hidden = false;
     loginError.textContent = error || '';
     loginError.hidden = !error;
+    loginForm.classList.toggle('has-error', Boolean(error));
     showMessage('');
     (loginForm.elements.username.value ? loginForm.elements.password : loginForm.elements.username).focus();
   }
@@ -101,6 +102,12 @@
     passwordToggle.querySelector('img').src = visible ? '/admin/icon-eye-off.svg' : '/admin/icon-eye.svg';
   }
 
+  // Typing again clears the red wrong-password state
+  loginForm.addEventListener('input', function () {
+    if (!loginForm.classList.contains('has-error')) return;
+    loginForm.classList.remove('has-error');
+    loginError.hidden = true;
+  });
   passwordToggle.addEventListener('click', function () {
     setPasswordVisible(loginForm.elements.password.type === 'password');
     loginForm.elements.password.focus();
