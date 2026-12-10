@@ -3,6 +3,7 @@
  * Prices and shipping always come from products.js, never from the browser.
  */
 import { products, paymentFee, states, countries, districts, voucherDiscount } from '../../products.js';
+import { paymentInfo } from './chip.js';
 
 export const MAX_QTY = 20;
 const MAX_LINES = 20;
@@ -147,6 +148,8 @@ const LATER_COLUMNS = [
   'ep_awb TEXT', 'ep_awb_link TEXT', 'ep_tracking_url TEXT', 'ep_status TEXT', 'ep_lock INTEGER',
   // the pickup / drop-off date chosen when booking (YYYY-MM-DD)
   'ep_collect TEXT',
+  // how the buyer paid and CHIP's fee (sen), from the CHIP purchase (admin Finance page)
+  'chip_method TEXT', 'chip_fee INTEGER',
   // From the checkout page: notes for the seller and the referral code
   'note TEXT', 'referral TEXT',
   // Removed from the admin list (test orders, own bookings). Kept in the database so a mistake can be undone.
@@ -229,8 +232,9 @@ export async function applyPaidPurchase(env, order, purchase) {
     Number(details.total) === Number(order.total) &&
     (!env.CHIP_BRAND_ID || purchase.brand_id === env.CHIP_BRAND_ID);
   if (!matches) return false;
-  await env.DB.prepare("UPDATE orders SET status = 'paid', paid_at = ?, is_test = ? WHERE id = ? AND status != 'paid'")
-    .bind(new Date().toISOString(), purchase.is_test ? 1 : 0, order.id)
+  const info = paymentInfo(purchase);
+  await env.DB.prepare("UPDATE orders SET status = 'paid', paid_at = ?, is_test = ?, chip_method = ?, chip_fee = ? WHERE id = ? AND status != 'paid'")
+    .bind(new Date().toISOString(), purchase.is_test ? 1 : 0, info.method || null, info.fee, order.id)
     .run();
   return true;
 }

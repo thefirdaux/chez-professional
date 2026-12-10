@@ -34,6 +34,33 @@ export async function paymentMethods(env) {
   return (data.available_payment_methods || []).map((code) => names[code] || code);
 }
 
+/** The account balance in MYR (sen): { gross, balance, available, reserved, pending }. */
+export async function balance(env) {
+  const res = await fetch(API + '/account/json/balance/?currency=MYR', { headers: headers(env) });
+  if (!res.ok) throw new Error('CHIP balance failed: ' + res.status);
+  const data = (await res.json()).MYR || {};
+  return {
+    gross: data.gross_balance || 0, balance: data.balance || 0, available: data.available_balance || 0,
+    reserved: data.reserved || 0, pending: data.pending_outgoing || 0
+  };
+}
+
+/** Payments in MYR between two times (Unix seconds): { amount, fee, count } in sen. */
+export async function turnover(env, from, to) {
+  const query = new URLSearchParams({ currency: 'MYR', from: String(from), to: String(to) });
+  const res = await fetch(API + '/account/json/turnover/?' + query, { headers: headers(env) });
+  if (!res.ok) throw new Error('CHIP turnover failed: ' + res.status);
+  const data = (await res.json()).incoming || {};
+  return { amount: data.turnover || 0, fee: data.fee_sell || 0, count: (data.count && data.count.all) || 0 };
+}
+
+/** How the buyer paid ("fpx", "duitnow_qr", "visa"...) and CHIP's fee in sen, from a purchase. */
+export function paymentInfo(purchase) {
+  const method = (purchase.transaction_data && purchase.transaction_data.payment_method) || '';
+  const fee = purchase.payment && Number.isFinite(Number(purchase.payment.fee_amount)) ? Number(purchase.payment.fee_amount) : null;
+  return { method: String(method).slice(0, 40), fee };
+}
+
 export async function getPurchase(env, id) {
   const res = await fetch(API + '/purchases/' + encodeURIComponent(id) + '/', { headers: headers(env) });
   if (!res.ok) throw new Error('CHIP get purchase failed: ' + res.status);

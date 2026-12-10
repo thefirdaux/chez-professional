@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=cb1b552d">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=1056d844">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=9d50453a">
-  <link rel="stylesheet" href="admin.css?v=4d505916">
+  <link rel="stylesheet" href="admin.css?v=ad8c7063">
 </head>
 <body>
   <!-- Sidebar (Figma 13:3 "HF Desktop - Dashboard"): a bar across the top on phones -->
@@ -119,6 +119,10 @@
             <option value="90">Last 90 days</option>
           </select>
         </label>
+      </div>
+      <div class="page-head__actions" data-fin-actions hidden>
+        <button type="button" class="button button--soft" data-finance-export>Export</button>
+        <a class="button button--pink" href="https://portal.chip-in.asia/" target="_blank" rel="noopener" data-fin-withdraw>Withdraw funds</a>
       </div>
       <div class="page-head__actions" data-ship-actions hidden>
         <button type="button" class="button button--soft" data-ship-pickup>Schedule pickup</button>
@@ -409,28 +413,49 @@
     </section>
 
     <!-- Finance: money in and out by month, and refund requests -->
-    <section class="page" data-page-section="finance" aria-label="Finance" hidden>
-      <div class="page__bar">
-        <label class="range">
-          <span class="visually-hidden">Month</span>
-          <select data-finance-month></select>
-        </label>
-        <button type="button" class="button button--soft" data-finance-export>Export orders</button>
-      </div>
-      <div class="stat-row" data-finance-stats></div>
-      <div class="page__grid page__grid--even">
-        <article class="panel">
-          <h2 class="panel__title">Breakdown</h2>
-          <dl class="facts facts--money" data-finance-breakdown></dl>
-          <p class="panel__foot">CHIP’s own transaction fees are not included; see them in the CHIP portal.</p>
+    <section class="page fin-page" data-page-section="finance" aria-label="Finance" hidden>
+      <!-- Figma 14:387: CHIP balance, money held, refunds and fees; transactions; settlement; reconciliation -->
+      <div class="fin-cards" data-fin-cards></div>
+      <div class="fin-grid">
+        <article class="panel fin-tx">
+          <div class="panel__head">
+            <div>
+              <h2 class="panel__title">Transactions</h2>
+              <div class="fin-tabs" role="group" aria-label="Transaction status">
+                <button type="button" data-fin-tab="all" aria-pressed="true">All</button><span aria-hidden="true">·</span>
+                <button type="button" data-fin-tab="success" aria-pressed="false">Success</button><span aria-hidden="true">·</span>
+                <button type="button" data-fin-tab="failed" aria-pressed="false">Failed</button><span aria-hidden="true">·</span>
+                <button type="button" data-fin-tab="refund" aria-pressed="false">Refund</button>
+              </div>
+            </div>
+            <label class="range"><span class="visually-hidden">Month</span><select data-finance-month></select></label>
+          </div>
+          <div class="otable-scroll">
+            <table class="otable fin-table">
+              <thead><tr><th scope="col">Time</th><th scope="col">Transaction ID</th><th scope="col">Order</th><th scope="col">Method</th><th scope="col">Amount</th><th scope="col">Status</th></tr></thead>
+              <tbody data-fin-rows></tbody>
+            </table>
+          </div>
+          <div class="opager">
+            <p class="opager__text" data-fpager-text></p>
+            <div class="opager__buttons">
+              <button type="button" class="button button--soft" data-fpager-prev>Prev</button>
+              <button type="button" class="button button--soft" data-fpager-next>Next</button>
+            </div>
+          </div>
         </article>
-        <article class="panel">
-          <h2 class="panel__title">Last 6 months</h2>
-          <div class="table-scroll"><table class="grid-table">
-            <thead><tr><th scope="col">Month</th><th scope="col" class="num">Orders</th><th scope="col" class="num">Collected</th><th scope="col" class="num">Couriers</th><th scope="col" class="num">Refunds</th><th scope="col" class="num">Net</th></tr></thead>
-            <tbody data-finance-months></tbody>
-          </table></div>
-        </article>
+        <div class="fin-side">
+          <article class="panel">
+            <h2 class="panel__title">Settlement</h2>
+            <ul class="fin-list" data-fin-settle></ul>
+            <p class="panel__foot">CHIP pays the available balance out to your bank; payout dates are in the CHIP portal.</p>
+          </article>
+          <article class="panel">
+            <h2 class="panel__title">Reconciliation</h2>
+            <p class="fin-sub">Chip payments vs. orders</p>
+            <ul class="fin-list" data-fin-issues></ul>
+          </article>
+        </div>
       </div>
       <article class="panel" data-refunds-panel>
         <div class="panel__head">
@@ -449,6 +474,20 @@
           <tbody data-refunds></tbody>
         </table></div>
       </article>
+      <div class="page__grid page__grid--even">
+        <article class="panel">
+          <h2 class="panel__title">Breakdown</h2>
+          <dl class="facts facts--money" data-finance-breakdown></dl>
+          <p class="panel__foot">For the month chosen above. CHIP’s own fees are in the Transaction fees card.</p>
+        </article>
+        <article class="panel">
+          <h2 class="panel__title">Last 6 months</h2>
+          <div class="table-scroll"><table class="grid-table">
+            <thead><tr><th scope="col">Month</th><th scope="col" class="num">Orders</th><th scope="col" class="num">Collected</th><th scope="col" class="num">Couriers</th><th scope="col" class="num">Refunds</th><th scope="col" class="num">Net</th></tr></thead>
+            <tbody data-finance-months></tbody>
+          </table></div>
+        </article>
+      </div>
     </section>
 
     <!-- Marketing: vouchers, referral codes, traffic sources, share links, Meta Pixel -->
@@ -660,6 +699,6 @@
 
   <div class="tooltip" data-tooltip role="status" hidden></div>
 
-  <script src="admin.js?v=b06e6668"></script>
+  <script src="admin.js?v=a108c6ac"></script>
 </body>
 </html>

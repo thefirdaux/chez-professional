@@ -1702,7 +1702,7 @@
     orders: { title: 'Orders', sub: 'Manage and fulfil customer orders', load: load },
     products: { title: 'Products', sub: 'Manage catalogue, stock and pricing', load: function () { return loadProducts(); } },
     shipping: { title: 'Shipping', sub: 'Couriers, rates and AWB fulfilment', load: function () { return loadShipping(); } },
-    finance: { title: 'Finance', sub: 'Money in and out each month, and refund requests.', load: function () { return loadFinance(); } },
+    finance: { title: 'Finance', sub: 'Balances, settlements and reconciliation', load: function () { return loadFinance(); } },
     marketing: { title: 'Marketing', sub: 'Voucher and referral codes, where visitors come from, share links.', load: function () { return loadMarketing(); } },
     analytics: { title: 'Analytics', sub: 'Visitors, sales and best-selling products.', load: loadStats },
     customers: { title: 'Customers', sub: 'Everyone who has bought, grouped by phone number.', load: function () { return loadCustomers(); } },
@@ -1726,6 +1726,7 @@
     document.querySelector('[data-order-actions]').hidden = name !== 'orders';
     document.querySelector('[data-product-actions]').hidden = name !== 'products';
     document.querySelector('[data-ship-actions]').hidden = name !== 'shipping';
+    document.querySelector('[data-fin-actions]').hidden = name !== 'finance';
     document.querySelector('[data-dash-actions]').hidden = name !== 'dashboard';
     document.querySelector('[data-page-title]').textContent = section.title;
     document.querySelector('[data-page-sub]').textContent = name === 'dashboard' ? todayText() + ' \u00b7 Overview of your store' : section.sub;
@@ -3473,13 +3474,11 @@
     }
     monthSelect.value = data.month;
     var t = data.current;
-    var p = data.previous;
-    statCards(document.querySelector('[data-finance-stats]'), [
-      ['Collected', rm(t.collected), changePill(change(t.collected, p.collected))],
-      ['Orders', String(t.orders), changePill(change(t.orders, p.orders))],
-      ['Paid to couriers', rm(t.courier), plural(t.parcels, 'parcel')],
-      ['Net', rm(t.net), 'After couriers and refunds', t.net < 0 ? 'alert' : null]
-    ]);
+    drawFinCards(data);
+    finPage = 0;
+    renderTx();
+    drawSettlement(data);
+    drawIssues(data);
 
     var dl = document.querySelector('[data-finance-breakdown]');
     dl.textContent = '';
@@ -3510,6 +3509,166 @@
       cell(tr, rm(m.net), 'num grid-table__strong');
       tr.addEventListener('click', function () { loadFinance(m.month); });
       body.appendChild(tr);
+    });
+  }
+
+  /* Finance (Figma 14:387): CHIP cards, transactions, settlement and reconciliation */
+  var finTab = 'all';
+  var finPage = 0;
+  var METHOD_NAMES = { fpx: 'FPX', fpx_b2b1: 'FPX (business)', duitnow_qr: 'DuitNow QR', visa: 'Card', mastercard: 'Card', maestro: 'Card', card: 'Card',
+    razer_tng: 'eWallet', razer_grabpay: 'eWallet', razer_boost: 'eWallet', razer_shopeepay: 'eWallet', tng: 'eWallet', grabpay: 'eWallet', boost: 'eWallet', shopeepay: 'eWallet' };
+  var TX_STATUS = { success: ['Success', 'up'], failed: ['Failed', 'down'], refund: ['Refund', 'muted'] };
+
+  function methodName(code) {
+    if (!code) return '–';
+    var key = String(code).toLowerCase();
+    if (METHOD_NAMES[key]) return METHOD_NAMES[key];
+    if (/razer|wallet|tng|grab|boost|shopee/.test(key)) return 'eWallet';
+    return key.replace(/_/g, ' ').replace(/^\w/, function (c) { return c.toUpperCase(); });
+  }
+
+  function txTime(iso) {
+    var d = new Date(new Date(iso).getTime() + 8 * 3600 * 1000);
+    var pad = function (n) { return String(n).padStart(2, '0'); };
+    return pad(d.getUTCDate()) + ' ' + MONTHS[d.getUTCMonth()] + ' · ' + pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes());
+  }
+
+  function finCard(box, label, value, pillText, tone) {
+    var card = el('article', 'fin-card');
+    card.appendChild(el('p', 'fin-card__label', label));
+    card.appendChild(el('p', 'fin-card__value', value));
+    if (pillText) card.appendChild(pill(pillText, tone));
+    box.appendChild(card);
+  }
+
+  function drawFinCards(data) {
+    var box = document.querySelector('[data-fin-cards]');
+    box.textContent = '';
+    var c = data.chip;
+    var b = c && c.balance;
+    var mode = data.testMode ? ' (test)' : '';
+    if (b) {
+      finCard(box, 'Available balance' + mode, rm(b.available), b.available > 0 ? 'Ready to withdraw' : 'Nothing to withdraw', b.available > 0 ? 'up' : 'muted');
+      var held = Math.max(0, b.balance - b.available);
+      finCard(box, 'Pending settlement', rm(held), b.pending > 0 ? 'Withdrawing ' + rm(b.pending) : held > 0 ? 'Held by CHIP for now' : 'Nothing held', held > 0 ? 'ship' : 'muted');
+    } else {
+      finCard(box, 'Available balance', '–', 'CHIP not reachable', 'muted');
+      finCard(box, 'Pending settlement', '–', 'CHIP not reachable', 'muted');
+    }
+    var t = data.current;
+    var thisMonth = data.month === data.thisMonth;
+    finCard(box, thisMonth ? 'Refunds this month' : 'Refunds · ' + monthText(data.month), rm(t.refunded), plural(t.refunds, 'refund'), t.refunds ? 'down' : 'muted');
+    if (c) {
+      var rate = c.turnover.amount ? (c.turnover.fee / c.turnover.amount * 100).toFixed(1) + '% average fee' : 'No payments yet';
+      finCard(box, 'Transaction fees' + (thisMonth ? '' : ' · ' + monthText(data.month)), rm(c.turnover.fee), rate, 'muted');
+    } else {
+      finCard(box, 'Transaction fees', '–', 'CHIP not reachable', 'muted');
+    }
+  }
+
+  function shownTx() {
+    var rows = (finance.data && finance.data.transactions) || [];
+    return finTab === 'all' ? rows : rows.filter(function (r) { return r.status === finTab; });
+  }
+
+  function renderTx() {
+    var rows = shownTx();
+    var pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+    if (finPage >= pages) finPage = pages - 1;
+    var from = finPage * PAGE_SIZE;
+    var shown = rows.slice(from, from + PAGE_SIZE);
+    var body = document.querySelector('[data-fin-rows]');
+    body.textContent = '';
+    if (!shown.length) emptyRow(body, 6, 'No ' + (finTab === 'all' ? '' : TX_STATUS[finTab][0].toLowerCase() + ' ') + 'transactions in ' + monthText(finance.month) + '.');
+    shown.forEach(function (r) {
+      var tr = el('tr', 'otable__row');
+      tr.appendChild(el('td', null, txTime(r.at)));
+      var idCell = el('td', 'fin-table__id', r.chipId ? r.chipId.slice(0, 8) : '–');
+      if (r.chipId) idCell.title = 'CHIP ' + r.chipId;
+      if (r.test) idCell.appendChild(el('span', 'batch-table__test', 'Test'));
+      tr.appendChild(idCell);
+      tr.appendChild(el('td', null, r.order));
+      tr.appendChild(el('td', null, methodName(r.method)));
+      var amount = el('td', null, (r.status === 'refund' ? '− ' : '') + rm(r.amount));
+      if (r.fee != null) amount.title = 'CHIP fee ' + rm(r.fee);
+      tr.appendChild(amount);
+      var st = el('td');
+      st.appendChild(pill(TX_STATUS[r.status][0], TX_STATUS[r.status][1]));
+      tr.appendChild(st);
+      tr.tabIndex = 0;
+      tr.title = 'Open ' + r.order + ' in Orders';
+      var open = function () { openOrdersFor(r.order); };
+      tr.addEventListener('click', open);
+      tr.addEventListener('keydown', function (event) { if (event.key === 'Enter') open(); });
+      body.appendChild(tr);
+    });
+    document.querySelector('[data-fpager-text]').textContent = rows.length ? (from + 1) + '–' + (from + shown.length) + ' of ' + rows.length : '0 transactions';
+    document.querySelector('[data-fpager-prev]').disabled = finPage === 0;
+    document.querySelector('[data-fpager-next]').disabled = finPage >= pages - 1;
+  }
+
+  document.querySelectorAll('[data-fin-tab]').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      finTab = tab.dataset.finTab;
+      finPage = 0;
+      document.querySelectorAll('[data-fin-tab]').forEach(function (t) { t.setAttribute('aria-pressed', String(t === tab)); });
+      renderTx();
+    });
+  });
+  document.querySelector('[data-fpager-prev]').addEventListener('click', function () { finPage -= 1; renderTx(); });
+  document.querySelector('[data-fpager-next]').addEventListener('click', function () { finPage += 1; renderTx(); });
+
+  function finRow(list, title, sub, side) {
+    var li = el('li', 'fin-list__row');
+    var text = el('div', 'fin-list__text');
+    text.appendChild(el('p', 'fin-list__title', title));
+    if (sub) text.appendChild(el('p', 'fin-list__sub', sub));
+    li.appendChild(text);
+    if (side) li.appendChild(side);
+    list.appendChild(li);
+  }
+
+  function drawSettlement(data) {
+    var list = document.querySelector('[data-fin-settle]');
+    list.textContent = '';
+    var b = data.chip && data.chip.balance;
+    if (!b) {
+      finRow(list, 'CHIP could not be reached', 'Try again in a few minutes, or check the CHIP portal.');
+      return;
+    }
+    finRow(list, rm(b.gross), 'Collected in CHIP, before fees', pill('Collected', 'muted'));
+    finRow(list, rm(Math.max(0, b.gross - b.balance)), 'CHIP fees taken', pill('Fees', 'muted'));
+    if (b.reserved) finRow(list, rm(b.reserved), 'Held by CHIP for a while before release', pill('Held', 'wait'));
+    if (b.pending) finRow(list, rm(b.pending), 'On its way to your bank', pill('Scheduled', 'ship'));
+    finRow(list, rm(b.available), 'Can be paid out now', pill(b.available > 0 ? 'Available' : 'None', b.available > 0 ? 'up' : 'muted'));
+  }
+
+  function drawIssues(data) {
+    var list = document.querySelector('[data-fin-issues]');
+    list.textContent = '';
+    if (!data.issues.length) {
+      finRow(list, 'Everything matches', data.chip ? 'CHIP payments and orders agree for ' + monthText(data.month) + '.' : 'Orders checked; CHIP totals could not be read.', pill('OK', 'up'));
+      return;
+    }
+    data.issues.forEach(function (issue) {
+      var action = el('button', 'button button--soft', issue.type === 'unpaid' ? 'Mark paid' : 'Review');
+      action.type = 'button';
+      action.addEventListener('click', function () {
+        if (issue.type === 'unpaid') {
+          action.disabled = true;
+          request('/api/admin/finance', 'POST', { action: 'markPaid', id: issue.id }).then(function () {
+            showMessage(issue.id + ' marked paid: CHIP confirmed the payment. It is now in To ship.');
+            loadFinance(finance.month);
+          }, function (error) { action.disabled = false; handleError(error); });
+        } else if (issue.type === 'refund') {
+          document.querySelector('[data-refunds-panel]').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else if (issue.type === 'totals') {
+          window.open('https://portal.chip-in.asia/', '_blank', 'noopener');
+        } else {
+          openOrdersFor(issue.id);
+        }
+      });
+      finRow(list, issue.title, issue.text, action);
     });
   }
 
@@ -3596,12 +3755,13 @@
   document.querySelector('[data-finance-export]').addEventListener('click', function () {
     var key = finance.month;
     request('/api/admin/orders?status=all', 'GET').then(function (res) {
-      var rows = [['Order', 'Paid', 'Name', 'Products (RM)', 'Discount (RM)', 'Postage (RM)', 'Fee (RM)', 'Total (RM)', 'Courier cost (RM)', 'Courier']];
+      var rows = [['Order', 'Paid', 'Name', 'Products (RM)', 'Discount (RM)', 'Postage (RM)', 'Fee (RM)', 'Total (RM)', 'Paid by', 'CHIP fee (RM)', 'CHIP payment', 'Courier cost (RM)', 'Courier']];
       res.orders.forEach(function (o) {
         if (o.status !== 'paid' || o.is_test || !o.paid_at) return;
         var d = new Date(new Date(o.paid_at).getTime() + 8 * 3600 * 1000).toISOString();
         if (d.slice(0, 7) !== key) return;
         rows.push([o.id, d.slice(0, 10), o.name, ringgit(o.subtotal), ringgit(o.discount || 0), ringgit(o.shipping), ringgit(o.fee), ringgit(o.total),
+          o.chip_method ? methodName(o.chip_method) : '', o.chip_fee == null ? '' : ringgit(o.chip_fee), o.chip_purchase_id || '',
           o.ep_price == null ? '' : ringgit(o.ep_price), o.ep_courier || '']);
       });
       downloadCsv(rows, 'chez-finance-' + key + '.csv');

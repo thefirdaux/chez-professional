@@ -1251,3 +1251,36 @@ a.panel__link { text-decoration: none; }
 @media (max-width: 1023px) {
   .ship-grid { grid-template-columns: 1fr; }
 }
+
+/* ---------- Finance (Figma 14:387) ---------- */
+.page-head__actions a.button { display: inline-flex; align-items: center; text-decoration: none; }
+.fin-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.fin-card { padding: 20px; border: 1px solid #e5e7eb; border-radius: 14px; background: #fff; box-shadow: 0 2px 12px rgba(18, 23, 38, 0.08); }
+.fin-card__label { color: #6b7280; font-size: 12px; }
+.fin-card__value { margin: 6px 0 8px; color: #161823; font-size: 22px; font-weight: 600; }
+.fin-grid { display: grid; grid-template-columns: minmax(0, 752fr) minmax(0, 368fr); gap: 20px; align-items: start; }
+.fin-side { display: flex; flex-direction: column; gap: 16px; }
+.fin-page .panel__title { font-size: 16px; font-weight: 600; }
+.fin-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; color: #6b7280; font-size: 12px; }
+.fin-tabs button { padding: 0; border: 0; background: none; color: #6b7280; font: inherit; cursor: pointer; }
+.fin-tabs button[aria-pressed="true"] { color: #fe2c55; font-weight: 600; }
+.fin-tx .otable-scroll { margin-top: 16px; }
+.fin-table td { height: 52px; }
+.fin-table__id { color: #161823 !important; font-weight: 500; }
+.fin-tx .opager { padding: 12px 0 0; }
+.fin-sub { margin-top: 4px; color: #6b7280; font-size: 12px; }
+.fin-list { margin: 12px 0 0; padding: 0; list-style: none; }
+.fin-list__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid #e5e7eb; }
+.fin-list__row:last-child { border-bottom: 0; }
+.fin-list__title { color: #161823; font-size: 13px; font-weight: 600; }
+.fin-list__sub { margin-top: 2px; color: #6b7280; font-size: 11px; }
+.fin-list .button--soft { flex: none; height: 30px; padding: 0 16px; font-size: 13px; }
+@media (max-width: 1199px) {
+  .fin-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fin-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 599px) {
+  .fin-cards { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .fin-card { padding: 14px; }
+  .fin-card__value { font-size: 18px; }
+}
