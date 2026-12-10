@@ -5916,6 +5916,28 @@
     b.addEventListener('click', function () { showSection(b.dataset.sectionLink); });
   });
 
+  // Refresh: reopen the same page with the newest files. A Home Screen web app has no reload button,
+  // and iPhone keeps the old page in memory when the app is reopened.
+  function refreshAdmin() {
+    var section = document.body.dataset.section;
+    var url = '/admin/?' + (section && SECTIONS[section] ? 'open=' + section + '&' : '') + 'r=' + Date.now();
+    document.querySelectorAll('.page-refresh').forEach(function (b) { b.classList.add('is-spinning'); });
+    window.location.replace(url);
+  }
+  document.querySelectorAll('[data-refresh]').forEach(function (b) { b.addEventListener('click', refreshAdmin); });
+
+  // When the app comes back on screen, check whether a newer admin has gone live
+  var adminVersion = (document.querySelector('script[src*="admin.js?v="]') || { src: '' }).src.split('v=')[1] || '';
+  var lastVersionCheck = 0;
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden || !adminVersion || Date.now() - lastVersionCheck < 30000) return;
+    lastVersionCheck = Date.now();
+    fetch('/admin/?check=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (html) {
+      var m = html.match(/admin\.js\?v=([a-f0-9]+)/);
+      if (m && m[1] !== adminVersion) document.querySelector('[data-update-note]').hidden = false;
+    }).catch(function () {});
+  });
+
   // Coming back from the EasyParcel sign-in
   var connectParams = new URLSearchParams(window.location.search);
   var connectResult = connectParams.get('easyparcel');

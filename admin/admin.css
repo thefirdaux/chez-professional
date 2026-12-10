@@ -2070,3 +2070,20 @@ img.an-src__icon--logo[src$="google.svg"] { box-sizing: border-box; border: 1px 
 }
 /* Month cards: label above the number */
 .an-month__stat .an-month__label { margin: 0 0 2px; }
+
+/* Refresh button (phones) and the "new version" note */
+.page-refresh, .page-head__refresh, .dash__hello-icons .page-refresh { display: none; }
+.update-note { position: fixed; left: 50%; bottom: 24px; z-index: 60; display: flex; align-items: center; gap: 14px; padding: 10px 10px 10px 18px; border-radius: 999px; background: #161823; color: #fff; font-size: 14px; font-weight: 500; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2); transform: translateX(-50%); white-space: nowrap; }
+.update-note[hidden] { display: none; }
+.update-note button { height: 34px; padding: 0 16px; border: 0; border-radius: 999px; background: #fe2c55; color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+@keyframes page-refresh-spin { to { transform: rotate(360deg); } }
+@media (max-width: 767px) {
+  .page-head__refresh { display: flex; order: 9; }
+  .page-head__refresh .page-refresh, .dash__hello-icons .page-refresh { display: block; }
+  .page-head > div:has(> .page-head__title) { margin-right: auto; }
+  .page-head { column-gap: 18px; }
+  .dash__hello-icons { display: flex; align-items: center; gap: 14px; }
+  .dash__hello-icons .topbar__bell { margin: -4px -6px 0 0; }
+  .page-refresh.is-spinning { animation: page-refresh-spin 0.8s linear infinite; }
+  .update-note { bottom: calc(96px + env(safe-area-inset-bottom)); }
+}

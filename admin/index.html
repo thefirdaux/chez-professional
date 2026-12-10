@@ -14,7 +14,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Chez Admin">
   <meta name="theme-color" content="#ffffff">
-  <link rel="stylesheet" href="admin.css?v=9df35136">
+  <link rel="stylesheet" href="admin.css?v=ab82997e">
 </head>
 <body>
   <!-- Sidebar (Figma 13:3 "HF Desktop - Dashboard"): a bar across the top on phones -->
@@ -120,6 +120,11 @@
     </div>
   </section>
 
+  <div class="update-note" data-update-note role="status" hidden>
+    <span>A new version is ready.</span>
+    <button type="button" data-refresh>Refresh</button>
+  </div>
+
   <div data-app hidden>
     <!-- Top bar: search orders from any page, bell = orders still to ship -->
     <div class="topbar">
@@ -156,6 +161,10 @@
       </div>
       <div class="page-head__icons" data-m-icons="finance" hidden>
         <button type="button" class="page-head__icon" data-m-search="finance" aria-label="Filter transactions" aria-expanded="false" style="--icon: url(/admin/dash/search.svg)"></button>
+      </div>
+      <!-- Phones: refresh, as a Home Screen web app has no reload button -->
+      <div class="page-head__icons page-head__refresh">
+        <button type="button" class="page-head__icon page-refresh" data-refresh aria-label="Refresh" title="Refresh" style="--icon: url(/admin/dash/refresh.svg)"></button>
       </div>
       <div class="page-head__actions" data-dash-actions>
         <button type="button" class="button button--soft" data-dash-export>Export</button>
@@ -221,10 +230,13 @@
           <h2 class="dash__hi">Hi, Chez Hamdan</h2>
           <p class="dash__date" data-dash-date></p>
         </div>
-        <button type="button" class="topbar__bell" data-bell aria-label="Orders to ship">
-          <span class="topbar__bell-icon" aria-hidden="true"></span>
-          <span class="topbar__dot" data-bell-dot hidden></span>
-        </button>
+        <div class="dash__hello-icons">
+          <button type="button" class="page-head__icon page-refresh" data-refresh aria-label="Refresh" title="Refresh" style="--icon: url(/admin/dash/refresh.svg)"></button>
+          <button type="button" class="topbar__bell" data-bell aria-label="Orders to ship">
+            <span class="topbar__bell-icon" aria-hidden="true"></span>
+            <span class="topbar__dot" data-bell-dot hidden></span>
+          </button>
+        </div>
       </div>
       <h2 class="dash__label dash__label--tasks">Needs attention</h2>
       <div class="dash__tasks">
@@ -1271,6 +1283,6 @@
 
   <div class="tooltip" data-tooltip role="status" hidden></div>
 
-  <script src="admin.js?v=bffe7822"></script>
+  <script src="admin.js?v=5d404dc8"></script>
 </body>
 </html>
