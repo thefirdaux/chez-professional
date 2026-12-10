@@ -2062,3 +2062,9 @@ img.an-src__icon--logo[src$="google.svg"] { box-sizing: border-box; border: 1px 
 /* Black and white logo tile in the sidebar */
 .sidebar__logo { box-sizing: border-box; border: 1px solid #e5e7eb; }
 .sidebar__logo img { width: 100%; height: 100%; object-fit: contain; }
+/* Month cards on phones: numbers on one line, labels on one line, all lined up */
+@media (max-width: 767px) {
+  .an-month__head { grid-template-columns: repeat(4, max-content) 16px; justify-content: space-between; align-items: start; column-gap: 8px; }
+  .an-month__chev { align-self: center; }
+  .an-month__value, .an-month__label { white-space: nowrap; }
+}
