@@ -4180,7 +4180,7 @@
     var batch = shipData ? shipData.batch : [];
     document.querySelector('[data-batch-mtitle]').textContent = seg === 'pickup'
       ? 'Pickup \u00b7 ' + batch.filter(canBook).length + ' to book'
-      : 'AWB batch \u00b7 ' + batch.length + ' ready';
+      : 'AWB batch \u00b7 ' + batch.filter(function (x) { return !x.shipped_at; }).length + ' ready'; // ready = not handed to the courier yet
   }
 
   var shipPageEl = document.querySelector('[data-page-section="shipping"]');
