@@ -2771,7 +2771,7 @@
       var table = el('table', 'an-mtable');
       var head = el('thead');
       var hr = el('tr');
-      ['Day', 'Visitors', 'Page views', 'Orders', 'Sales'].forEach(function (h, k) {
+      ['Day', 'Visitors', 'Views', 'Orders', 'Sales'].forEach(function (h, k) {
         var th = el('th', k ? 'num' : null, h);
         th.scope = 'col';
         hr.appendChild(th);

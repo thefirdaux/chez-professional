@@ -2123,3 +2123,9 @@ a.panel__link { text-decoration: none; }
   .an-mtable th { font-size: 11px; }
   .an-mtable__wd { width: 28px; }
 }
+.an-mtable th, .an-mtable td { white-space: nowrap; }
+@media (max-width: 767px) {
+  .an-mtable { font-size: 12px; }
+  .an-mtable th, .an-mtable td { padding: 8px 6px; }
+  .an-mtable__wd { width: 26px; }
+}
