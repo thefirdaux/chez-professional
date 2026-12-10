@@ -5659,7 +5659,7 @@
           if (metas) td.classList.add('m-sep');
           metas += 1;
           td.dataset.pre = /^\d[\d,]*$/.test(text) || !head.num ? '' : head.label + ' ';
-          td.dataset.suf = /^\d[\d,]*$/.test(text) && head.label ? ' ' + head.label.toLowerCase() : '';
+          td.dataset.suf = /^\d[\d,]*$/.test(text) && head.label ? ' ' + (text === '1' ? head.label.toLowerCase().replace(/s$/, '') : head.label.toLowerCase()) : '';
         }
       });
     });
