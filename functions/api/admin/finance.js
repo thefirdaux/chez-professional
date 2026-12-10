@@ -118,7 +118,9 @@ async function chipNumbers(env, from, to) {
 
 /** Fetches how the buyer paid and CHIP's fee for paid orders that don't have them yet (a few per visit). */
 async function fillPaymentInfo(env, rows, issues) {
-  const missing = rows.filter((o) => o.status === 'paid' && o.chip_purchase_id && o.chip_method == null).slice(0, 10);
+  // Only payments made with the CHIP key in use (a test key can't see live payments, and the other way round)
+  const testMode = env.CHIP_TEST_MODE === '1';
+  const missing = rows.filter((o) => o.status === 'paid' && o.chip_purchase_id && o.chip_method == null && Boolean(o.is_test) === testMode).slice(0, 10);
   await Promise.all(missing.map(async (o) => {
     try {
       const purchase = await chip.getPurchase(env, o.chip_purchase_id);
@@ -173,7 +175,7 @@ async function openIssues(env, month, from, to, testMode) {
     }
   }));
   // Paid orders of the month whose CHIP amount was never checked
-  const paid = await env.DB.prepare(`SELECT id, status, total, chip_purchase_id, chip_method FROM orders WHERE deleted_at IS NULL AND status = 'paid'
+  const paid = await env.DB.prepare(`SELECT id, status, total, is_test, chip_purchase_id, chip_method FROM orders WHERE deleted_at IS NULL AND status = 'paid'
     AND chip_purchase_id IS NOT NULL AND chip_method IS NULL AND paid_at >= ? AND paid_at < ? LIMIT 10`).bind(from, to).all();
   await fillPaymentInfo(env, paid.results, issues);
   // Refund requests waiting more than 3 days
@@ -189,19 +191,6 @@ export async function onRequestPost({ request, env }) {
   const denied = await guard(request, env);
   if (denied) return denied;
   const body = await readBody(request);
-  if (body && body.action === 'debugTmp') {
-    const out = {};
-    try {
-      const pu = await chip.getPurchase(env, body.chipId);
-      out.keys = Object.keys(pu); out.td = pu.transaction_data; out.payment = pu.payment; out.status = pu.status; out.is_test = pu.is_test;
-    } catch (e) { out.err = e.message; }
-    try {
-      const q = new URLSearchParams({ currency: 'MYR', from: String(body.from), to: String(body.to) });
-      const res = await fetch('https://gate.chip-in.asia/api/v1/account/json/turnover/?' + q, { headers: { Authorization: 'Bearer ' + env.CHIP_SECRET_KEY } });
-      out.turn = [res.status, await res.text()];
-    } catch (e) { out.terr = e.message; }
-    return json(out);
-  }
   if (!body || body.action !== 'markPaid' || typeof body.id !== 'string') return json({ error: 'Invalid request.' }, 400);
   const order = await env.DB.prepare('SELECT * FROM orders WHERE id = ?').bind(body.id).first();
   if (!order || !order.chip_purchase_id) return json({ error: 'Order not found.' }, 404);
