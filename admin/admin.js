@@ -2306,6 +2306,7 @@
   function loadSettings() {
     request('/api/admin/settings', 'GET').then(function (data) {
       drawSettingsMain(data);
+      drawStHome(data);
 
       drawStShipping(data);
 
@@ -2392,6 +2393,7 @@
     document.body.dataset.section = name;
     document.querySelector('[data-om-icons]').hidden = name !== 'orders';
     document.querySelectorAll('[data-m-icons]').forEach(function (g) { g.hidden = g.dataset.mIcons !== name; });
+    document.body.classList.remove('st-m-pane', 'cu-sheet-open');
     var more = document.querySelector('[data-more]');
     if (more) more.setAttribute('aria-pressed', String(!!document.querySelector('[data-more-section="' + name + '"]')));
     window.scrollTo(0, 0);
@@ -3932,6 +3934,7 @@
       document.querySelector('[data-product-actions]').hidden = name !== 'all';
       document.querySelector('[data-pm-actions]').hidden = name !== 'meta' && name !== 'log';
       document.querySelector('[data-page-sub]').textContent = PVIEW_SUB[name];
+      if (isPhone()) document.querySelector('[data-page-title]').textContent = name === 'meta' ? 'Meta Catalog' : 'Products';
     }
     if (name !== 'all') loadMetaCatalog();
   }
@@ -5408,6 +5411,7 @@
       tr.addEventListener('keydown', function (e) { if (e.key === 'Enter') openCustomer(c, true); });
       body.appendChild(tr);
     });
+    drawCustomerCards(shown, list.length);
     document.querySelector('[data-cpager-text]').textContent = list.length ? (from + 1) + '–' + (from + shown.length) + ' of ' + list.length : '0 customers';
     document.querySelector('[data-cpager-prev]').disabled = customers.page === 0;
     document.querySelector('[data-cpager-next]').disabled = customers.page >= pages - 1;
@@ -5420,8 +5424,9 @@
 
   function openCustomer(c, picked) {
     customers.open = c.key;
+    if (picked && isPhone()) { document.body.classList.add('cu-sheet-open'); cuDim.hidden = false; }
     // narrow screens: the panel is under the table, so bring it into view
-    if (picked && window.innerWidth < 1200) setTimeout(function () { document.querySelector('[data-customer-detail]').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 0);
+    if (picked && window.innerWidth < 1200 && !isPhone()) setTimeout(function () { document.querySelector('[data-customer-detail]').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 0);
     document.querySelectorAll('.cu-row').forEach(function (r) { r.classList.remove('is-open'); });
     drawCustomerDetail(c);
     var rows = document.querySelectorAll('.cu-row');
@@ -5440,6 +5445,12 @@
     var since = new Date(Date.parse(c.first) + 8 * 3600 * 1000);
     t.appendChild(el('p', 'cu-detail__sub', 'Customer since ' + MONTHS[since.getUTCMonth()] + ' ' + since.getUTCFullYear() + ' · ' + c.tag));
     head.appendChild(t);
+    var shut = el('button', 'odetail__close cu-detail__close');
+    shut.type = 'button';
+    shut.setAttribute('aria-label', 'Close');
+    shut.addEventListener('click', closeCuSheet);
+    head.appendChild(shut);
+    box.insertBefore(el('div', 'osheet-handle'), box.firstChild);
     box.appendChild(head);
 
     var stats = el('div', 'cu-stats');
@@ -5543,6 +5554,122 @@
   });
 
   function loadCustomers() { return loadPage('customers', '/api/admin/customers', drawCustomers); }
+
+  /* ---------- Phones (Figma 17:2, 17:80, 17:162, 17:240, 17:319, 17:391) ---------- */
+  // Buttons that press another button (the header +, the bottom bars)
+  document.querySelectorAll('[data-m-click]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var target = document.querySelector(b.dataset.mClick);
+      if (target) target.click();
+    });
+  });
+
+  // Customers: tag chips, cards, and the detail as a sheet from the bottom
+  document.querySelectorAll('[data-cu-chip]').forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      customerTag.value = chip.dataset.cuChip;
+      document.querySelectorAll('[data-cu-chip]').forEach(function (c) { c.setAttribute('aria-pressed', String(c === chip)); });
+      customerTag.dispatchEvent(new Event('change'));
+    });
+  });
+  customerTag.addEventListener('change', function () {
+    document.querySelectorAll('[data-cu-chip]').forEach(function (c) { c.setAttribute('aria-pressed', String(c.dataset.cuChip === customerTag.value)); });
+  });
+  function drawCustomerCards(shown, total) {
+    var list = document.querySelector('[data-customer-cards]');
+    list.textContent = '';
+    if (!total) list.appendChild(el('li', 'mcards__empty', customers.list.length ? 'No customers match.' : 'No paid orders yet.'));
+    shown.forEach(function (c) {
+      var card = el('li', 'cucard');
+      card.appendChild(avatar(c, 'm'));
+      var text = el('div', 'cucard__text');
+      text.appendChild(el('p', 'cucard__name', c.name));
+      text.appendChild(el('p', 'cucard__sub', plural(c.orders, 'order') + ' \u00b7 ' + rm(c.spent).replace(/\.00$/, '')));
+      card.appendChild(text);
+      card.appendChild(pill(c.tag, TAG_TONE[c.tag] || 'muted'));
+      card.tabIndex = 0;
+      card.addEventListener('click', function () { openCustomer(c, true); });
+      list.appendChild(card);
+    });
+  }
+  var cuDim = el('div', 'osheet-dim cu-dim');
+  cuDim.hidden = true;
+  document.body.appendChild(cuDim);
+  function closeCuSheet() { document.body.classList.remove('cu-sheet-open'); cuDim.hidden = true; }
+  cuDim.addEventListener('click', closeCuSheet);
+
+  // Settings: the list first, a row opens its page, Back returns to the list
+  function drawStHome(data) {
+    var chip = data.chip || {};
+    var ep = data.easyparcel || {};
+    var states = {
+      payments: !chip.connected ? ['Not connected', 'down'] : chip.testMode ? ['Test mode', 'wait'] : ['Connected', 'up'],
+      shipping: !ep.configured ? ['Not set', 'down'] : ep.demo ? ['Demo', 'wait'] : ['Connected', 'up'],
+      pixel: data.meta && data.meta.pixelId ? ['Connected', 'up'] : ['Not set', 'down']
+    };
+    Object.keys(states).forEach(function (k) {
+      var box = document.querySelector('[data-st-mpill="' + k + '"]');
+      box.textContent = '';
+      box.appendChild(pill(states[k][0], states[k][1]));
+    });
+  }
+  document.querySelectorAll('[data-st-open]').forEach(function (row) {
+    row.addEventListener('click', function () {
+      var tab = document.querySelector('[data-st-tab="' + row.dataset.stOpen + '"]');
+      if (tab) tab.click();
+      document.body.classList.add('st-m-pane');
+      document.querySelector('[data-page-title]').textContent = row.querySelector('span').textContent;
+      window.scrollTo(0, 0);
+    });
+  });
+  document.querySelector('[data-st-mback]').addEventListener('click', function () {
+    document.body.classList.remove('st-m-pane');
+    document.querySelector('[data-page-title]').textContent = 'Settings';
+    window.scrollTo(0, 0);
+  });
+
+  // Meta Catalog from the More menu; the Products tab goes back to the product list
+  document.querySelector('[data-more-meta]').addEventListener('click', function () {
+    setMore(false);
+    showSection('products');
+    showPView('meta');
+  });
+  document.querySelector('.tabbar__item[data-section="products"]').addEventListener('click', function () { showPView('all'); });
+
+  // Tables on phones: each row becomes a card (title, status at the top right, the rest on one line)
+  function cardifyTable(body) {
+    var table = body.closest('table');
+    table.classList.add('m-cards');
+    var heads = Array.prototype.map.call(table.querySelectorAll('thead th'), function (th) { return { label: th.textContent.trim(), num: th.classList.contains('num') }; });
+    Array.prototype.forEach.call(body.rows, function (tr) {
+      var titled = false;
+      var metas = 0;
+      Array.prototype.forEach.call(tr.cells, function (td, i) {
+        td.classList.remove('m-title', 'm-pill', 'm-act', 'm-meta', 'm-sep', 'm-hide', 'm-empty');
+        var text = td.textContent.trim();
+        var head = heads[i] || { label: '', num: false };
+        if (td.colSpan > 1) td.classList.add('m-empty');
+        else if (td.querySelector('.pill, .status-select')) td.classList.add('m-pill');
+        else if (td.querySelector('input[type="checkbox"]')) td.classList.add('m-hide');
+        else if (!titled && text) { td.classList.add('m-title'); titled = true; }
+        else if (td.querySelector('button, a') && !td.querySelector('.code-tag')) td.classList.add(text ? 'm-act' : 'm-hide');
+        else if (!text) td.classList.add('m-hide');
+        else {
+          td.classList.add('m-meta');
+          if (metas) td.classList.add('m-sep');
+          metas += 1;
+          td.dataset.pre = /^\d[\d,]*$/.test(text) || !head.num ? '' : head.label + ' ';
+          td.dataset.suf = /^\d[\d,]*$/.test(text) && head.label ? ' ' + head.label.toLowerCase() : '';
+        }
+      });
+    });
+  }
+  ['[data-mk-vshort]', '[data-mk-vouchers]', '[data-mkc-sets]', '[data-mkc-campaigns]', '[data-mk-campaigns]', '[data-referrals]', '[data-pm-rows]', '[data-an-products]'].forEach(function (sel) {
+    var body = document.querySelector(sel);
+    if (!body) return;
+    new MutationObserver(function () { cardifyTable(body); }).observe(body, { childList: true });
+    cardifyTable(body);
+  });
 
   // Buttons that jump to another page
   document.querySelectorAll('[data-open-orders]').forEach(function (b) {

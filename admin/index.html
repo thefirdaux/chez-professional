@@ -14,7 +14,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Chez Admin">
   <meta name="theme-color" content="#ffffff">
-  <link rel="stylesheet" href="admin.css?v=57c4f80d">
+  <link rel="stylesheet" href="admin.css?v=99a917f7">
 </head>
 <body>
   <!-- Sidebar (Figma 13:3 "HF Desktop - Dashboard"): a bar across the top on phones -->
@@ -124,6 +124,9 @@
       </div>
       <div class="page-head__icons" data-m-icons="shipping" hidden>
         <button type="button" class="page-head__icon" data-sm-print-icon aria-label="Print AWB" style="--icon: url(/admin/dash/printer.svg)"></button>
+      </div>
+      <div class="page-head__icons" data-m-icons="marketing" hidden>
+        <button type="button" class="page-head__icon" data-m-click="[data-mk-create]" aria-label="Create voucher" style="--icon: url(/admin/dash/plus.svg)"></button>
       </div>
       <div class="page-head__icons" data-m-icons="finance" hidden>
         <button type="button" class="page-head__icon" data-m-search="finance" aria-label="Filter transactions" aria-expanded="false" style="--icon: url(/admin/dash/search.svg)"></button>
@@ -456,6 +459,7 @@
         </div>
       </div>
 
+      <div class="om-print pm-mbar"><button type="button" class="button button--pink" data-m-click="[data-pm-sync]">Sync now</button></div>
       <!-- Sync log: Meta's reads of the feed, and catalogue changes made here -->
       <div class="pm" data-pview-pane="log" hidden>
         <article class="panel pm-card">
@@ -751,6 +755,11 @@
           </article>
         </div>
       </div>
+      <!-- Phones (Figma 17:2, 17:391): the main button at the bottom -->
+      <div class="om-print mm-bar">
+        <button type="button" class="button button--pink mm-bar__voucher" data-m-click="[data-mk-create]">Create voucher</button>
+        <a class="button button--pink mm-bar__ad" target="_blank" rel="noopener" href="https://adsmanager.facebook.com/adsmanager/manage/campaigns?act=592506432639774">Create Dynamic Ad</a>
+      </div>
     </section>
 
     <!-- Customers: buyers grouped by phone number -->
@@ -776,6 +785,12 @@
         </label>
         <p class="cu-bar__sum" data-customer-sum></p>
       </div>
+      <nav class="otabs cu-chips" aria-label="Customer tag">
+        <button type="button" data-cu-chip="" aria-pressed="true">All</button>
+        <button type="button" data-cu-chip="VIP" aria-pressed="false">VIP</button>
+        <button type="button" data-cu-chip="New" aria-pressed="false">New</button>
+        <button type="button" data-cu-chip="Regular" aria-pressed="false">Regular</button>
+      </nav>
       <div class="cu-grid">
         <article class="panel otable-card cu-table">
           <div class="table-scroll"><table class="grid-table mk-table">
@@ -785,6 +800,7 @@
             </tr></thead>
             <tbody data-customers></tbody>
           </table></div>
+          <ul class="mcards cucards" data-customer-cards></ul>
           <div class="opager">
             <p class="opager__text" data-cpager-text></p>
             <div class="opager__buttons">
@@ -800,6 +816,29 @@
 
     <!-- Settings: the payment and shipping services the shop is connected to -->
     <section class="settings" data-settings-section aria-label="Settings" hidden>
+      <!-- Phones (Figma 17:240): a list first; a row opens its page -->
+      <div class="st-mhome" data-st-mhome>
+        <div class="st-mhome__me">
+          <span class="st-mhome__avatar">CH</span>
+          <div><p class="st-mhome__name">Chez Hamdan</p><p class="st-mhome__sub">Store owner · chezprofessional.com</p></div>
+        </div>
+        <p class="st-mhome__group">Store</p>
+        <div class="st-mhome__list">
+          <button type="button" data-st-open="profile"><span>Store profile</span></button>
+          <button type="button" data-st-open="seo"><span>Domain &amp; SEO</span></button>
+          <button type="button" data-st-open="staff"><span>Staff &amp; roles</span></button>
+          <button type="button" data-st-open="notifications"><span>Notifications</span></button>
+          <button type="button" data-st-open="audit"><span>Audit log</span></button>
+        </div>
+        <p class="st-mhome__group">Integrations</p>
+        <div class="st-mhome__list">
+          <button type="button" data-st-open="payments"><span>Payments (Chip)</span><span data-st-mpill="payments"></span></button>
+          <button type="button" data-st-open="shipping"><span>Shipping (EasyParcel)</span><span data-st-mpill="shipping"></span></button>
+          <button type="button" data-st-open="pixel"><span>Meta Pixel</span><span data-st-mpill="pixel"></span></button>
+        </div>
+        <button type="button" class="button st-mhome__logout" data-m-click="[data-logout]">Log out</button>
+      </div>
+      <button type="button" class="st-mback" data-st-mback>Settings</button>
       <div class="st-layout">
         <nav class="panel st-nav" aria-label="Settings sections">
           <button type="button" data-st-tab="profile" aria-current="false">Store profile</button>
@@ -1168,6 +1207,7 @@
     <div class="tabbar__menu" data-more-menu hidden>
       <button type="button" data-more-section="shipping">Shipping</button>
       <button type="button" data-more-section="marketing">Marketing</button>
+      <button type="button" data-more-meta>Meta Catalog</button>
       <button type="button" data-more-section="analytics">Analytics</button>
       <button type="button" data-more-section="customers">Customers</button>
       <button type="button" data-more-section="settings">Settings</button>
@@ -1177,6 +1217,6 @@
 
   <div class="tooltip" data-tooltip role="status" hidden></div>
 
-  <script src="admin.js?v=5b1812e4"></script>
+  <script src="admin.js?v=09eade35"></script>
 </body>
 </html>
