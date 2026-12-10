@@ -1307,7 +1307,8 @@ a.panel__link { text-decoration: none; }
 .mk-card__links { display: flex; gap: 16px; margin-top: 8px; padding: 0 6px; }
 .mk-table th { height: 40px; background: #f9fafb; color: #6b7280; font-size: 12px; font-weight: 500; }
 .mk-table td { height: 44px; color: #4b5563; font-size: 13px; }
-.mk-table td.grid-table__strong, .mk-table .code-tag { color: #161823; font-weight: 500; }
+.mk-table td.grid-table__strong { color: #161823; font-weight: 500; }
+.mk-table .code-tag { padding: 0; background: none; color: #161823; font-family: inherit; font-size: 13px; font-weight: 500; }
 .mk-table th:first-child, .mk-table td:first-child { padding-left: 12px; }
 .mk-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 16px; padding: 0 6px; }
 .mk-kpi { min-height: 78px; padding: 14px; border-radius: 12px; background: #f6f7f9; }
