@@ -108,9 +108,9 @@
         </div>
         <img class="lp-hero__image" src="assets/home/hero-spray.png" alt="Leave In Keratin Spray Chez Professional" width="274" height="411">
         <!-- Figma 1:212 (update): why, link to the reviews, Beli Sekarang (goes to the 1/2/3 bottle choice, #pilih) -->
-        <p class="lp-hero__lead">Kenapa bayar ratusan ringgit di salon?<br>Dengan RM39, rawat rambut anda sendiri di rumah.<br>Lembut, wangi, dan terlindung daripada haba setiap hari</p>
+        <p class="lp-hero__lead">Kenapa bayar ratusan ringgit di salon?<br>Dengan <span data-cp="spray-1 price int">RM39</span>, rawat rambut anda sendiri di rumah.<br>Lembut, wangi, dan terlindung daripada haba setiap hari</p>
         <a class="lp-hero__reviews" href="#ulasan">Lihat ulasan dari pengguna<img src="assets/home/chevron-orange.svg" alt="" width="16" height="16"></a>
-        <a class="lp-hero__buy" href="#pilih"><span class="lp-hero__buy-main">Beli Sekarang · RM39</span><span class="lp-hero__buy-sub">Lebih 3k terjual di TikTok Shop</span></a>
+        <a class="lp-hero__buy" href="#pilih"><span class="lp-hero__buy-main">Beli Sekarang · <span data-cp="spray-1 price int">RM39</span></span><span class="lp-hero__buy-sub">Lebih 3k terjual di TikTok Shop</span></a>
       </section>
 
       <!-- Four reasons to buy -->
@@ -507,20 +507,20 @@
         </div>
       </section>
 
-      <!-- Packages: prices are fixed text from the Figma design; Beli opens the set's product page with the buy sheet, Lihat isi pakej its product page -->
+      <!-- Packages: prices follow the admin (data-cp, written in by functions/_middleware.js); Beli opens the set's product page with the buy sheet, Lihat isi pakej its product page -->
       <section class="lp-packages" id="pakej-lengkap" aria-labelledby="lp-packages-title">
         <div class="lp-packages__intro">
           <h2 class="lp-packages__title" id="lp-packages-title">Kenapa perlu<br>ambil pakej ?</h2>
-          <p class="lp-packages__lead">Jimat sehingga RM75.00</p>
+          <p class="lp-packages__lead">Jimat sehingga <span data-cp="keratin-set,scalp-set,full-set maxsave dec">RM75.00</span></p>
         </div>
         <ul class="lp-row lp-row--packages" data-paddles-for="packages">
           <li class="lp-package">
             <p class="lp-package__label">Pakej kombo 1</p>
             <h3 class="lp-package__name">Pakej Keratin Treatment</h3>
             <p class="lp-package__desc">Shampoo, Mask, Keratin Spray.<br>Rutin penuh untuk rambut.</p>
-            <p class="lp-package__price">RM122.00</p>
-            <p class="lp-package__was">Beli ala carte <s>RM 179.00</s></p>
-            <p class="lp-package__save">Jimat RM57.00</p>
+            <p class="lp-package__price" data-cp="keratin-set price dec">RM122.00</p>
+            <p class="lp-package__was">Beli ala carte <s data-cp="keratin-set was sp">RM 179.00</s></p>
+            <p class="lp-package__save">Jimat <span data-cp="keratin-set save dec">RM57.00</span></p>
             <div class="lp-package__ctas">
               <a class="lp-package__buy" href="/shop/combo-keratin#beli" aria-label="Beli Pakej Keratin Treatment">Beli</a>
               <a class="lp-package__more" href="/shop/combo-keratin">Lihat isi pakej<img src="assets/home/chevron-orange.svg" alt="" width="20" height="20"></a>
@@ -531,9 +531,9 @@
             <p class="lp-package__label">Pakej kombo 2</p>
             <h3 class="lp-package__name">Pakej Scalp Treatment</h3>
             <p class="lp-package__desc">Shampoo, Mask, Hair Tonic.<br>Rutin penuh untuk kulit kepala</p>
-            <p class="lp-package__price">RM122.00</p>
-            <p class="lp-package__was">Beli ala carte <s>RM 185.00</s></p>
-            <p class="lp-package__save">Jimat RM63.00</p>
+            <p class="lp-package__price" data-cp="scalp-set price dec">RM122.00</p>
+            <p class="lp-package__was">Beli ala carte <s data-cp="scalp-set was sp">RM 185.00</s></p>
+            <p class="lp-package__save">Jimat <span data-cp="scalp-set save dec">RM63.00</span></p>
             <div class="lp-package__ctas">
               <a class="lp-package__buy" href="/shop/combo-scalp#beli" aria-label="Beli Pakej Scalp Treatment">Beli</a>
               <a class="lp-package__more" href="/shop/combo-scalp">Lihat isi pakej<img src="assets/home/chevron-orange.svg" alt="" width="20" height="20"></a>
@@ -544,9 +544,9 @@
             <p class="lp-package__label">Pakej baharu</p>
             <h3 class="lp-package__name">Pakej Lengkap 4 Langkah</h3>
             <p class="lp-package__desc">Shampoo, Mask, Hair Tonic dan Keratin Spray.<br>Rutin penuh untuk rambut dan kulit kepala.</p>
-            <p class="lp-package__price">RM162.00</p>
-            <p class="lp-package__was">Beli ala carte <s>RM 237.00</s></p>
-            <p class="lp-package__save">Jimat RM75.00</p>
+            <p class="lp-package__price" data-cp="full-set price dec">RM162.00</p>
+            <p class="lp-package__was">Beli ala carte <s data-cp="full-set was sp">RM 237.00</s></p>
+            <p class="lp-package__save">Jimat <span data-cp="full-set save dec">RM75.00</span></p>
             <div class="lp-package__ctas">
               <a class="lp-package__buy" href="/shop/combo-full#beli" aria-label="Beli Pakej Lengkap 4 Langkah">Beli</a>
               <a class="lp-package__more" href="/shop/combo-full">Lihat isi pakej<img src="assets/home/chevron-orange.svg" alt="" width="20" height="20"></a>
@@ -732,7 +732,7 @@
           </details>
           <details class="lp-faq__item">
             <summary>Bolehkah Keratin Spray dibeli secara berasingan dan berapakah harganya?</summary>
-            <p>Ya, Keratin Spray boleh dibeli secara berasingan. Harganya di laman web ialah RM39 sebotol.</p>
+            <p>Ya, Keratin Spray boleh dibeli secara berasingan. Harganya di laman web ialah <span data-cp="spray-1 price int">RM39</span> sebotol.</p>
           </details>
           <details class="lp-faq__item">
             <summary>Di manakah Keratin Spray boleh dibeli?</summary>
@@ -752,9 +752,9 @@
         <div class="lp-fullset__card">
           <img class="lp-fullset__set" src="assets/home/full-set-cta-bottles.png" alt="Pakej Lengkap 4 Langkah: Keratin Shampoo, Keratin Mask, Leave In Keratin Spray dan Hair Tonic" width="129" height="102" loading="lazy">
           <div class="lp-fullset__body">
-            <h2 class="lp-fullset__title" id="lp-fullset-title">Rawatan Salon Lengkap,<br>Jimat RM75</h2>
+            <h2 class="lp-fullset__title" id="lp-fullset-title">Rawatan Salon Lengkap,<br>Jimat <span data-cp="full-set save int">RM75</span></h2>
             <p class="lp-fullset__text">Shampoo, Mask, Hair Tonic dan Keratin Spray dalam satu set. Lebih murah daripada sekali rawatan keratin di salon.</p>
-            <p class="lp-fullset__price"><s><span class="visually-hidden">Harga asal </span>RM237</s> <span class="lp-fullset__now"><span class="visually-hidden">Harga sekarang </span><small>RM</small>162<i>.</i><small>00</small></span></p>
+            <p class="lp-fullset__price"><s><span class="visually-hidden">Harga asal </span><span data-cp="full-set was int">RM237</span></s> <span class="lp-fullset__now"><span class="visually-hidden">Harga sekarang </span><span data-cp="full-set price big"><small>RM</small>162<i>.</i><small>00</small></span></span></p>
             <a class="lp-fullset__buy" href="/shop/combo-full#beli">Ya, Saya Nak Pakej Lengkap</a>
           </div>
         </div>
@@ -1102,8 +1102,8 @@
 
   <script src="assets/pixel.js?v=80a0e52f" defer></script>
   <script src="share.js?v=27899f32" defer></script>
-  <script type="module" src="products.js?v=a1f23b9d"></script>
-  <script type="module" src="cart.js?v=3a3c5ffa"></script>
+  <script type="module" src="products.js?v=18cb7bfa"></script>
+  <script type="module" src="cart.js?v=f01a5cae"></script>
   <script type="module" src="script.js?v=399af336"></script>
   <script type="module" src="live.js?v=da25f40f"></script>
   <script src="assets/track.js?v=8b8cd4fc" defer></script>

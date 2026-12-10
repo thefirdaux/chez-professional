@@ -1693,7 +1693,7 @@
   var SECTIONS = {
     dashboard: { title: 'Dashboard', sub: '', load: loadDashboard },
     orders: { title: 'Orders', sub: 'Manage and fulfil customer orders', load: load },
-    products: { title: 'Products', sub: 'Stock left and what each product sold.', load: function () { return loadProducts(); } },
+    products: { title: 'Products', sub: 'Manage catalogue, stock and pricing', load: function () { return loadProducts(); } },
     shipping: { title: 'Shipping', sub: 'Couriers to book, parcels waiting for pickup and what postage cost.', load: function () { return loadShipping(); } },
     finance: { title: 'Finance', sub: 'Money in and out each month, and refund requests.', load: function () { return loadFinance(); } },
     marketing: { title: 'Marketing', sub: 'Voucher and referral codes, where visitors come from, share links.', load: function () { return loadMarketing(); } },
@@ -1717,6 +1717,7 @@
     document.querySelectorAll('[data-page-section]').forEach(function (page) { page.hidden = page.dataset.pageSection !== name; });
     showMessage('');
     document.querySelector('[data-order-actions]').hidden = name !== 'orders';
+    document.querySelector('[data-product-actions]').hidden = name !== 'products';
     document.querySelector('[data-dash-actions]').hidden = name !== 'dashboard';
     document.querySelector('[data-page-title]').textContent = section.title;
     document.querySelector('[data-page-sub]').textContent = name === 'dashboard' ? todayText() + ' \u00b7 Overview of your store' : section.sub;
@@ -1995,6 +1996,7 @@
 
   // Product photo for a dashboard row (the same pictures as the shop)
   function productImage(id) {
+    if (addedImages[id]) return addedImages[id];
     if (/^(spray|shampoo|mask|tonic)-[123]$/.test(id || '')) return '/assets/home/live/' + id + '.jpg';
     if (/^aqua-/.test(id || '')) return '/assets/shop/aqua.jpg';
     var sets = { 'keratin-set': 'set-keratin', 'scalp-set': 'set-scalp', 'full-set': 'set-full' };
@@ -2255,6 +2257,7 @@
       document.querySelector('[data-dash-date]').textContent = todayText();
       var toShip = renderOrdersPart(dash.orders);
       setTask('refund', res[2] ? res[2].open : null);
+      if (res[3]) rememberImages(res[3].products);
       var counted = res[3] && res[3].stock.some(function (item) { return item.left != null; });
       setTask('stock', counted ? res[3].lowStock : null, counted ? null : 'Enter your stock on the Products page');
       renderKpis(dash.stats);
@@ -2447,96 +2450,668 @@
     });
   });
 
-  /* --- Products --- */
+  /* --- Products (Figma 14:2) --- */
   var STOCK_STATUS = { ok: ['In stock', 'up'], low: ['Low stock', 'wait'], out: ['Out of stock', 'down'], untracked: ['Not counted', 'muted'] };
+  var PRODUCT_STATUS = { active: ['Active', 'up'], low: ['Low stock', 'wait'], out: ['Out of stock', 'down'], draft: ['Draft', 'muted'] };
+  var CAT_NAMES = { spray: 'Keratin Spray', shampoo: 'Shampoo', mask: 'Mask', tonic: 'Hair Tonic', aqua: 'Styling', set: 'Set', other: 'Other' };
+  var catalogData = null;
+  var productTab = 'all';
+  var productPage = 0;
+  var pickedProducts = {};
+  var addedImages = {}; // option id → photo, for products added on this page (orders and dashboard rows)
+  var productSearch = document.querySelector('[data-product-search]');
+  var productCat = document.querySelector('[data-product-cat]');
+  var productStatus = document.querySelector('[data-product-status]');
+  var productDialog = document.querySelector('[data-product-dialog]');
 
-  function stockForm(item, row) {
-    var next = row.nextElementSibling;
-    if (next && next.classList.contains('stock-edit')) { next.remove(); return; }
-    var tr = el('tr', 'stock-edit');
-    var td = el('td');
-    td.colSpan = 6;
-    var form = el('form', 'stock-form');
-    form.innerHTML = '<label><span>Bottles on the shelf now</span><input name="count" inputmode="numeric" required></label>' +
-      '<label><span>Alert when this many are left</span><input name="low" inputmode="numeric"></label>' +
-      '<div class="stock-form__actions"><button type="submit" class="button button--primary">Save</button><button type="button" class="button" data-cancel>Cancel</button></div>';
-    form.elements.count.value = item.left == null ? '' : Math.max(0, item.left);
-    form.elements.low.value = item.low;
-    form.querySelector('[data-cancel]').addEventListener('click', function () { tr.remove(); });
-    form.addEventListener('submit', function (event) {
-      event.preventDefault();
-      var save = form.querySelector('[type="submit"]');
-      save.disabled = true;
-      request('/api/admin/products', 'POST', {
-        action: 'stock', key: item.key,
-        count: Number(form.elements.count.value.trim()),
-        low: form.elements.low.value.trim() === '' ? '' : Number(form.elements.low.value.trim())
-      }).then(function () {
-        showMessage(item.name + ': stock saved.');
-        loadProducts();
-      }, function (error) {
-        save.disabled = false;
-        handleError(error);
-      });
+  function rememberImages(list) {
+    (list || []).forEach(function (p) {
+      if (p.added) p.options.forEach(function (o) { addedImages[o.id] = p.image; });
     });
-    td.appendChild(form);
-    tr.appendChild(td);
-    row.after(tr);
-    form.elements.count.focus();
   }
+
+  // "39.90" → 3990 sen; "" → null; anything else → NaN
+  function toSen(value) {
+    var text = String(value == null ? '' : value).replace(/rm/i, '').replace(/,/g, '').trim();
+    if (!text) return null;
+    return /^\d+(\.\d{1,2})?$/.test(text) ? Math.round(Number(text) * 100) : NaN;
+  }
+  function fromSen(sen) { return sen == null ? '' : (sen / 100).toFixed(2); }
+
+  function productMatches(p) {
+    if (productTab === 'active' && !(p.status === 'active' || p.status === 'low')) return false;
+    if (productTab === 'draft' && p.status !== 'draft') return false;
+    if (productTab === 'out' && p.status !== 'out') return false;
+    if (productCat.value && p.cat !== productCat.value) return false;
+    if (productStatus.value && p.status !== productStatus.value) return false;
+    var words = productSearch.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    var hay = (p.name + ' ' + p.slug + ' ' + p.options.map(function (o) { return o.id + ' ' + o.size; }).join(' ')).toLowerCase();
+    return words.every(function (w) { return hay.indexOf(w) !== -1; });
+  }
+
+  function shownProducts() { return catalogData ? catalogData.products.filter(productMatches) : []; }
 
   function drawProducts(data) {
-    var unitsSold = data.products.reduce(function (s, p) { return s + p.qty; }, 0);
-    var sales = data.products.reduce(function (s, p) { return s + p.sales; }, 0);
-    var counted = data.stock.filter(function (s) { return s.left != null; }).length;
-    statCards(document.querySelector('[data-products-stats]'), [
-      ['Listings', String(data.products.length), 'Products in the shop'],
-      ['Units sold', unitsSold.toLocaleString('en-MY'), 'Last ' + data.days + ' days'],
-      ['Sales', rm(sales), 'Last ' + data.days + ' days'],
-      ['Low stock', counted ? String(data.lowStock) : '–', counted ? data.outOfStock + ' out of stock' : 'Enter your stock below', data.lowStock ? 'alert' : null]
-    ]);
-    document.querySelector('[data-period-label]').textContent = 'Sold (' + data.days + ' days)';
-
-    var stockBody = document.querySelector('[data-stock]');
-    stockBody.textContent = '';
-    data.stock.forEach(function (item) {
-      var tr = el('tr');
-      cell(tr, nameCell(item.image, item.name, item.size));
-      cell(tr, item.left == null ? '–' : item.left.toLocaleString('en-MY'), 'num grid-table__strong');
-      cell(tr, item.left == null ? '–' : item.soldSince.toLocaleString('en-MY'), 'num');
-      cell(tr, String(item.low), 'num');
-      var st = STOCK_STATUS[item.status];
-      var statusCell = cell(tr, pill(st[0], st[1]));
-      if (item.countedAt) statusCell.appendChild(el('p', 'grid-table__note', 'Counted ' + dayText(item.countedAt)));
-      var edit = el('button', 'panel__link', item.left == null ? 'Enter stock' : 'Update');
-      edit.type = 'button';
-      edit.addEventListener('click', function () { stockForm(item, tr); });
-      cell(tr, edit, 'grid-table__action');
-      stockBody.appendChild(tr);
+    catalogData = data;
+    rememberImages(data.products);
+    // categories that have products
+    var current = productCat.value;
+    productCat.textContent = '';
+    var any = el('option', null, 'All categories');
+    any.value = '';
+    productCat.appendChild(any);
+    data.categories.forEach(function (c) {
+      if (!data.products.some(function (p) { return p.cat === c; })) return;
+      var o = el('option', null, CAT_NAMES[c] || c);
+      o.value = c;
+      productCat.appendChild(o);
     });
+    productCat.value = current;
+    Object.keys(pickedProducts).forEach(function (slug) {
+      if (!data.products.some(function (p) { return p.slug === slug; })) delete pickedProducts[slug];
+    });
+    renderProducts();
+  }
 
-    var listBody = document.querySelector('[data-listings]');
-    listBody.textContent = '';
-    data.products.forEach(function (p) {
+  function renderProducts() {
+    if (!catalogData) return;
+    var counts = { all: 0, active: 0, draft: 0, out: 0 };
+    catalogData.products.forEach(function (p) {
+      counts.all += 1;
+      if (p.status === 'active' || p.status === 'low') counts.active += 1;
+      if (p.status === 'draft') counts.draft += 1;
+      if (p.status === 'out') counts.out += 1;
+    });
+    Object.keys(counts).forEach(function (k) { document.querySelector('[data-ptab-count="' + k + '"]').textContent = counts[k]; });
+
+    var shown = shownProducts();
+    var pages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
+    if (productPage >= pages) productPage = pages - 1;
+    var from = productPage * PAGE_SIZE;
+    var rows = shown.slice(from, from + PAGE_SIZE);
+    var body = document.querySelector('[data-product-rows]');
+    body.textContent = '';
+    if (!rows.length) {
       var tr = el('tr');
-      cell(tr, nameCell(p.image, p.name, 'From ' + rm(p.priceFrom)));
-      var options = el('div', 'option-list');
-      p.options.forEach(function (o) {
-        var label = o.size.split(' x ')[1] || o.size;
-        options.appendChild(el('span', 'option-list__item', (p.options.length > 1 ? label + ' · ' : '') + rm(o.price)));
+      var td = el('td', 'otable__empty', 'No products match.');
+      td.colSpan = 7;
+      tr.appendChild(td);
+      body.appendChild(tr);
+    }
+    rows.forEach(function (p) {
+      var row = el('tr', 'otable__row' + (pickedProducts[p.slug] ? ' is-selected' : ''));
+      var checkCell = el('td', 'otable__check');
+      var pick = el('input');
+      pick.type = 'checkbox';
+      pick.checked = Boolean(pickedProducts[p.slug]);
+      pick.setAttribute('aria-label', 'Select ' + p.name);
+      pick.addEventListener('click', function (event) { event.stopPropagation(); });
+      pick.addEventListener('change', function () {
+        if (pick.checked) pickedProducts[p.slug] = true;
+        else delete pickedProducts[p.slug];
+        row.classList.toggle('is-selected', pick.checked);
+        syncProductPicks(rows);
       });
-      cell(tr, options);
-      cell(tr, p.qty.toLocaleString('en-MY'), 'num grid-table__strong');
-      cell(tr, rm(p.sales), 'num');
-      cell(tr, p.qtyAll.toLocaleString('en-MY'), 'num');
-      var view = el('a', 'panel__link', 'View');
-      view.href = '/shop/' + p.slug;
-      view.target = '_blank';
-      view.rel = 'noopener';
-      cell(tr, view, 'grid-table__action');
-      listBody.appendChild(tr);
+      checkCell.appendChild(pick);
+      row.appendChild(checkCell);
+      var nameTd = el('td', 'ptable__name');
+      nameTd.appendChild(nameCell(p.image, p.name, p.added ? 'Added here' : ''));
+      row.appendChild(nameTd);
+      row.appendChild(el('td', null, p.options[0].id + (p.options.length > 1 ? ' +' + (p.options.length - 1) : '')));
+      row.appendChild(el('td', null, p.priceFrom === p.priceTo ? rm(p.priceFrom) : rm(p.priceFrom) + ' – ' + rm(p.priceTo)));
+      var stockTd = el('td', null, p.stock == null ? '–' : p.stock.toLocaleString('en-MY'));
+      if (p.stock == null) stockTd.title = 'Not counted yet';
+      row.appendChild(stockTd);
+      var soldTd = el('td', null, p.qtyAll.toLocaleString('en-MY'));
+      soldTd.title = p.qty + ' in the last ' + catalogData.days + ' days';
+      row.appendChild(soldTd);
+      var statusTd = el('td');
+      statusTd.appendChild(pill(PRODUCT_STATUS[p.status][0], PRODUCT_STATUS[p.status][1]));
+      row.appendChild(statusTd);
+      row.tabIndex = 0;
+      row.addEventListener('click', function () { openProduct(p); });
+      row.addEventListener('keydown', function (event) { if (event.key === 'Enter') openProduct(p); });
+      body.appendChild(row);
+    });
+    document.querySelector('[data-ppager-text]').textContent = shown.length ? (from + 1) + '–' + (from + rows.length) + ' of ' + shown.length : '0 products';
+    document.querySelector('[data-ppager-prev]').disabled = productPage === 0;
+    document.querySelector('[data-ppager-next]').disabled = productPage >= pages - 1;
+    syncProductPicks(rows);
+  }
+
+  var ptableAll = document.querySelector('[data-ptable-all]');
+  function syncProductPicks(rows) {
+    var picked = rows.filter(function (p) { return pickedProducts[p.slug]; }).length;
+    ptableAll.checked = rows.length > 0 && picked === rows.length;
+    ptableAll.indeterminate = picked > 0 && picked < rows.length;
+    var total = Object.keys(pickedProducts).length;
+    document.querySelector('[data-product-bulk]').hidden = !total;
+    document.querySelector('[data-product-picked]').textContent = total + ' selected';
+  }
+  ptableAll.addEventListener('change', function () {
+    var from = productPage * PAGE_SIZE;
+    shownProducts().slice(from, from + PAGE_SIZE).forEach(function (p) {
+      if (ptableAll.checked) pickedProducts[p.slug] = true;
+      else delete pickedProducts[p.slug];
+    });
+    renderProducts();
+  });
+  document.querySelectorAll('[data-ptab]').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      productTab = tab.dataset.ptab;
+      productPage = 0;
+      document.querySelectorAll('[data-ptab]').forEach(function (t) { t.setAttribute('aria-pressed', String(t === tab)); });
+      renderProducts();
+    });
+  });
+  [productSearch, productCat, productStatus].forEach(function (input) {
+    input.addEventListener(input === productSearch ? 'input' : 'change', function () { productPage = 0; renderProducts(); });
+  });
+  document.querySelector('[data-ppager-prev]').addEventListener('click', function () { productPage -= 1; renderProducts(); });
+  document.querySelector('[data-ppager-next]').addEventListener('click', function () { productPage += 1; renderProducts(); });
+
+  function pickedList() {
+    return catalogData ? catalogData.products.filter(function (p) { return pickedProducts[p.slug]; }) : [];
+  }
+
+  function productApi(body) { return request('/api/admin/products', 'POST', body); }
+
+  /* The product dialog: one box for editing, adding, bulk price, bulk stock and import */
+  function dialogShell(title, sub) {
+    productDialog.textContent = '';
+    var form = el('form', 'bulk-dialog__body pform');
+    form.noValidate = true;
+    var head = el('div', 'pform__head');
+    var titles = el('div');
+    titles.appendChild(el('h2', 'bulk-dialog__title', title));
+    if (sub) titles.appendChild(sub instanceof Node ? sub : el('p', 'pform__sub', sub));
+    head.appendChild(titles);
+    var close = el('button', 'odetail__close');
+    close.type = 'button';
+    close.setAttribute('aria-label', 'Close');
+    close.addEventListener('click', function () { productDialog.close(); });
+    head.appendChild(close);
+    form.appendChild(head);
+    var error = el('p', 'pform__error');
+    error.setAttribute('role', 'alert');
+    var foot = el('div', 'pform__foot');
+    productDialog.appendChild(form);
+    return {
+      form: form,
+      error: error,
+      foot: foot,
+      finish: function (saveLabel, onSave, extra) {
+        form.appendChild(error);
+        if (extra) foot.appendChild(extra);
+        var spacer = el('span', 'pform__spacer');
+        foot.appendChild(spacer);
+        var cancel = el('button', 'button button--soft', 'Cancel');
+        cancel.type = 'button';
+        cancel.addEventListener('click', function () { productDialog.close(); });
+        foot.appendChild(cancel);
+        var save = el('button', 'button button--pink', saveLabel);
+        save.type = 'submit';
+        foot.appendChild(save);
+        form.appendChild(foot);
+        form.addEventListener('submit', function (event) {
+          event.preventDefault();
+          error.textContent = '';
+          save.disabled = true;
+          Promise.resolve().then(onSave).then(function (notice) {
+            productDialog.close();
+            showMessage(notice || 'Saved.');
+            loadProducts();
+          }, function (err) {
+            save.disabled = false;
+            error.textContent = err.message || 'Could not save.';
+          });
+        });
+        productDialog.showModal();
+      }
+    };
+  }
+
+  function field(label, input, hint) {
+    var box = el('label', 'pform__field');
+    box.appendChild(el('span', 'pform__label', label));
+    box.appendChild(input);
+    if (hint) box.appendChild(el('span', 'pform__hint', hint));
+    return box;
+  }
+
+  function input(name, value, attrs) {
+    var i = el('input');
+    i.name = name;
+    i.value = value == null ? '' : value;
+    Object.keys(attrs || {}).forEach(function (k) { i.setAttribute(k, attrs[k]); });
+    return i;
+  }
+
+  // A table of option rows: price and crossed-out price (plus units and weight for products added here)
+  function priceTable(options, extended) {
+    var table = el('table', 'pform__table');
+    var head = el('tr');
+    ['Option', 'Price (RM)', 'Original (RM)'].concat(extended ? ['Units', 'Weight (kg)', ''] : []).forEach(function (h) { head.appendChild(el('th', null, h)); });
+    var thead = el('thead');
+    thead.appendChild(head);
+    table.appendChild(thead);
+    var body = el('tbody');
+    table.appendChild(body);
+    function addRow(o) {
+      var tr = el('tr');
+      tr.dataset.id = o.id || '';
+      var size = extended ? input('size', o.size, { placeholder: 'e.g. 100ml x 1 botol', 'aria-label': 'Option' }) : el('span', 'pform__option', o.size + ' · ' + o.id);
+      var c = el('td');
+      c.appendChild(size);
+      tr.appendChild(c);
+      [['price', fromSen(o.price), 'Price'], ['was', fromSen(o.was), 'Original price, crossed out (optional)']].forEach(function (f) {
+        var td = el('td');
+        td.appendChild(input(f[0], f[1], { inputmode: 'decimal', 'aria-label': f[2], placeholder: f[0] === 'was' ? 'none' : '' }));
+        tr.appendChild(td);
+      });
+      if (extended) {
+        var u = el('td');
+        u.appendChild(input('units', o.units || 1, { inputmode: 'numeric', 'aria-label': 'Units in this option (for stock)' }));
+        tr.appendChild(u);
+        var w = el('td');
+        w.appendChild(input('weight', o.weight || '', { inputmode: 'decimal', placeholder: 'auto', 'aria-label': 'Parcel weight in kg' }));
+        tr.appendChild(w);
+        var x = el('td');
+        var remove = el('button', 'odetail__close');
+        remove.type = 'button';
+        remove.setAttribute('aria-label', 'Remove this option');
+        remove.addEventListener('click', function () { if (body.children.length > 1) tr.remove(); });
+        x.appendChild(remove);
+        tr.appendChild(x);
+      }
+      body.appendChild(tr);
+    }
+    options.forEach(addRow);
+    return { table: table, body: body, addRow: addRow };
+  }
+
+  function readPriceRows(body, extended) {
+    return Array.prototype.map.call(body.querySelectorAll('tr'), function (tr) {
+      var get = function (n) { var i = tr.querySelector('[name="' + n + '"]'); return i ? i.value : ''; };
+      var price = toSen(get('price'));
+      var was = toSen(get('was'));
+      var label = extended ? (get('size') || 'An option') : tr.querySelector('.pform__option').textContent;
+      if (price === null || isNaN(price)) throw new Error(label + ': enter the price, for example 39.00.');
+      if (isNaN(was)) throw new Error(label + ': the original price should look like 52.00, or be left empty.');
+      var row = { id: tr.dataset.id, price: price, was: was };
+      if (extended) {
+        row.size = get('size').trim();
+        row.units = Number(get('units')) || 1;
+        row.weight = get('weight').trim() === '' ? '' : Number(get('weight'));
+      }
+      return row;
     });
   }
+
+  // Stock rows for the counted items behind these products
+  function stockRows(keys) {
+    var box = el('div', 'pform__stock');
+    keys.forEach(function (key) {
+      var item = catalogData.stock.filter(function (s) { return s.key === key; })[0];
+      if (!item) return;
+      var row = el('div', 'pform__stock-row');
+      row.dataset.key = key;
+      row.appendChild(nameCell(item.image, item.name, item.left == null ? 'Not counted yet' : item.left + ' left · counted ' + dayText(item.countedAt) + ', ' + item.soldSince + ' sold since'));
+      row.appendChild(field('On the shelf now', input('count', item.left == null ? '' : Math.max(0, item.left), { inputmode: 'numeric' })));
+      row.appendChild(field('Alert at', input('low', item.low, { inputmode: 'numeric' })));
+      row.dataset.was = item.left == null ? '' : String(Math.max(0, item.left));
+      row.dataset.low = String(item.low);
+      box.appendChild(row);
+    });
+    return box;
+  }
+
+  // Saves the stock rows that changed, one after another
+  function saveStockRows(box) {
+    var changed = Array.prototype.filter.call(box.querySelectorAll('.pform__stock-row'), function (row) {
+      var count = row.querySelector('[name="count"]').value.trim();
+      var low = row.querySelector('[name="low"]').value.trim();
+      return count !== row.dataset.was || low !== row.dataset.low;
+    });
+    return changed.reduce(function (chain, row) {
+      return chain.then(function () {
+        var count = row.querySelector('[name="count"]').value.trim();
+        if (!/^\d+$/.test(count)) throw new Error('Stock: enter a whole number for what is on the shelf.');
+        var low = row.querySelector('[name="low"]').value.trim();
+        return productApi({ action: 'stock', key: row.dataset.key, count: Number(count), low: low === '' ? '' : Number(low) });
+      });
+    }, Promise.resolve()).then(function () { return changed.length; });
+  }
+
+  // Shrinks a photo to at most 1000px and returns it as a JPEG data address
+  function shrinkPhoto(file) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      var url = URL.createObjectURL(file);
+      img.onload = function () {
+        var scale = Math.min(1, 1000 / Math.max(img.naturalWidth, img.naturalHeight));
+        var canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.naturalWidth * scale);
+        canvas.height = Math.round(img.naturalHeight * scale);
+        var ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        resolve(canvas.toDataURL('image/jpeg', 0.85));
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('This file is not a photo the browser can open.')); };
+      img.src = url;
+    });
+  }
+
+  function openProduct(p) {
+    var isNew = !p;
+    p = p || { added: true, status: 'active', cat: 'other', name: '', image: '', options: [{ size: '', price: null, was: null, units: 1 }], details: { description: '', highlights: [], how: '' }, stockKeys: [] };
+    var link = null;
+    if (!isNew) {
+      link = el('a', 'panel__link', p.status === 'draft' ? 'Draft: not in the shop' : 'View in shop');
+      if (p.status !== 'draft') { link.href = '/shop/' + p.slug; link.target = '_blank'; link.rel = 'noopener'; }
+    }
+    var d = dialogShell(isNew ? 'Add product' : p.name, link);
+    var form = d.form;
+
+    var status = el('select');
+    status.name = 'status';
+    [['active', 'Active: in the shop'], ['draft', 'Draft: hidden, cannot be bought']].forEach(function (s) {
+      var o = el('option', null, s[1]);
+      o.value = s[0];
+      status.appendChild(o);
+    });
+    status.value = p.status === 'draft' ? 'draft' : 'active';
+
+    var photo = p.image;
+    if (p.added) {
+      var grid = el('div', 'pform__grid');
+      var nameInput = input('name', p.name, { maxlength: '80', placeholder: 'e.g. Keratin Serum 50ml' });
+      grid.appendChild(field('Product name', nameInput));
+      var cat = el('select');
+      cat.name = 'cat';
+      catalogData.categories.forEach(function (c) { var o = el('option', null, CAT_NAMES[c] || c); o.value = c; cat.appendChild(o); });
+      cat.value = p.cat || 'other';
+      grid.appendChild(field('Category', cat, 'Which chip it shows under in the shop'));
+      form.appendChild(grid);
+
+      var photoBox = el('div', 'pform__photo');
+      var preview = el('img');
+      preview.alt = '';
+      preview.width = 72;
+      preview.height = 72;
+      preview.hidden = !photo;
+      if (photo) preview.src = photo;
+      var pickPhoto = el('label', 'button button--soft', photo ? 'Change photo' : 'Choose photo');
+      var file = el('input');
+      file.type = 'file';
+      file.accept = 'image/jpeg,image/png,image/webp';
+      file.hidden = true;
+      pickPhoto.appendChild(file);
+      var photoNote = el('span', 'pform__hint', 'Square photo works best. It is shrunk to 1000px before upload.');
+      file.addEventListener('change', function () {
+        if (!file.files[0]) return;
+        photoNote.textContent = 'Uploading…';
+        shrinkPhoto(file.files[0]).then(function (data) {
+          return request('/api/admin/product-image', 'POST', { image: data });
+        }).then(function (res) {
+          photo = res.url;
+          preview.src = photo;
+          preview.hidden = false;
+          pickPhoto.firstChild.textContent = 'Change photo';
+          photoNote.textContent = 'Photo uploaded.';
+        }, function (err) { photoNote.textContent = err.message; });
+      });
+      photoBox.appendChild(preview);
+      photoBox.appendChild(pickPhoto);
+      photoBox.appendChild(photoNote);
+      form.appendChild(field('Photo', photoBox));
+    }
+
+    form.appendChild(field('Status', status));
+    form.appendChild(el('h3', 'pform__title', 'Options and prices'));
+    form.appendChild(el('p', 'pform__hint', p.added
+      ? 'One row per choice the buyer can pick. Units: how many bottles the option holds, for stock. Weight: leave empty to use the usual parcel size.'
+      : 'Original price is shown crossed out next to the price. Leave it empty for none.'));
+    var prices = priceTable(p.options, p.added);
+    var scroll = el('div', 'pform__scroll');
+    scroll.appendChild(prices.table);
+    form.appendChild(scroll);
+    if (p.added) {
+      var addOption = el('button', 'panel__link', '+ Add option');
+      addOption.type = 'button';
+      addOption.addEventListener('click', function () { if (prices.body.children.length < 6) prices.addRow({ size: '', units: 1 }); });
+      form.appendChild(addOption);
+      var description = el('textarea');
+      description.name = 'description';
+      description.rows = 3;
+      description.maxLength = 1500;
+      description.value = p.details.description;
+      form.appendChild(field('Description', description));
+      var highlights = el('textarea');
+      highlights.name = 'highlights';
+      highlights.rows = 3;
+      highlights.value = p.details.highlights.join('\n');
+      form.appendChild(field('Key points', highlights, 'One per line, shown as a list on the product page'));
+      var how = el('textarea');
+      how.name = 'how';
+      how.rows = 2;
+      how.maxLength = 800;
+      how.value = p.details.how;
+      form.appendChild(field('How to use', how));
+    }
+    var stockBox = null;
+    if (!isNew && p.stockKeys.length) {
+      form.appendChild(el('h3', 'pform__title', 'Stock'));
+      stockBox = stockRows(p.stockKeys);
+      form.appendChild(stockBox);
+    }
+    if (isNew) form.appendChild(el('p', 'pform__hint', 'After saving, open the product again to enter its stock.'));
+
+    var remove = null;
+    if (p.added && !isNew) {
+      remove = el('button', 'button button--soft button--danger', 'Remove product');
+      remove.type = 'button';
+      remove.addEventListener('click', function () {
+        if (!window.confirm('Remove ' + p.name + ' from the shop for good? Past orders keep their details.')) return;
+        productApi({ action: 'remove', slug: p.slug }).then(function () {
+          productDialog.close();
+          showMessage(p.name + ' removed.');
+          loadProducts();
+        }, function (err) { d.error.textContent = err.message; });
+      });
+    }
+
+    d.finish(isNew ? 'Add product' : 'Save', function () {
+      var rows = readPriceRows(prices.body, p.added);
+      var chain = Promise.resolve();
+      if (p.added) {
+        chain = chain.then(function () {
+          return productApi({ action: 'save', product: {
+            slug: isNew ? undefined : p.slug,
+            name: form.elements.name.value, cat: form.elements.cat.value, image: photo || '',
+            description: form.elements.description.value, highlights: form.elements.highlights.value.split('\n'), how: form.elements.how.value,
+            status: status.value, options: rows
+          } });
+        });
+      } else {
+        var changes = {};
+        rows.forEach(function (r) {
+          var o = p.options.filter(function (x) { return x.id === r.id; })[0];
+          if (r.price !== o.price || (r.was || null) !== (o.was || null)) changes[r.id] = { price: r.price, was: r.was };
+        });
+        if (Object.keys(changes).length) chain = chain.then(function () { return productApi({ action: 'prices', changes: changes }); });
+        if (status.value !== (p.status === 'draft' ? 'draft' : 'active')) {
+          if (status.value === 'draft' && p.slug === 'keratin-spray' && !window.confirm('The home page sells Keratin Spray. In draft, buyers there will be told it is not available. Continue?')) return Promise.reject(new Error('Not saved.'));
+          chain = chain.then(function () { return productApi({ action: 'status', slugs: [p.slug], status: status.value }); });
+        }
+      }
+      if (stockBox) chain = chain.then(function () { return saveStockRows(stockBox); });
+      return chain.then(function () { return (form.elements.name ? form.elements.name.value : p.name) + ' saved. The shop shows the change now.'; });
+    }, remove);
+  }
+
+  // Bulk: Update price for every option of the ticked products
+  function bulkPrice() {
+    var list = pickedList();
+    var options = [];
+    list.forEach(function (p) { p.options.forEach(function (o) { options.push(Object.assign({}, o, { size: p.name + ' · ' + o.size })); }); });
+    var d = dialogShell('Update price', list.length + ' product' + (list.length === 1 ? '' : 's') + ', ' + options.length + ' options');
+    var prices = priceTable(options, false);
+    var scroll = el('div', 'pform__scroll');
+    scroll.appendChild(prices.table);
+    d.form.appendChild(scroll);
+    d.finish('Save prices', function () {
+      var changes = {};
+      readPriceRows(prices.body, false).forEach(function (r) {
+        var o = options.filter(function (x) { return x.id === r.id; })[0];
+        if (r.price !== o.price || (r.was || null) !== (o.was || null)) changes[r.id] = { price: r.price, was: r.was };
+      });
+      if (!Object.keys(changes).length) return 'No prices changed.';
+      return productApi({ action: 'prices', changes: changes }).then(function () { return Object.keys(changes).length + ' price' + (Object.keys(changes).length === 1 ? '' : 's') + ' saved. The shop shows them now.'; });
+    });
+  }
+
+  // Bulk: Update stock for the bottles behind the ticked products
+  function bulkStock() {
+    var keys = [];
+    pickedList().forEach(function (p) { p.stockKeys.forEach(function (k) { if (keys.indexOf(k) === -1) keys.push(k); }); });
+    var d = dialogShell('Update stock', 'Stock is counted on the single bottles; sets use one of each.');
+    var box = stockRows(keys);
+    d.form.appendChild(box);
+    d.finish('Save stock', function () {
+      return saveStockRows(box).then(function (n) { return n ? 'Stock saved.' : 'No stock changed.'; });
+    });
+  }
+
+  function bulkStatus(status) {
+    var list = pickedList();
+    if (status === 'draft' && list.some(function (p) { return p.slug === 'keratin-spray'; }) &&
+      !window.confirm('The home page sells Keratin Spray. In draft, buyers there will be told it is not available. Continue?')) return;
+    productApi({ action: 'status', slugs: list.map(function (p) { return p.slug; }), status: status }).then(function () {
+      showMessage(list.length + ' product' + (list.length === 1 ? '' : 's') + (status === 'draft' ? ' moved to draft (hidden from the shop).' : ' set active (in the shop).'));
+      pickedProducts = {};
+      loadProducts();
+    }, handleError);
+  }
+
+  document.querySelectorAll('[data-pbulk]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var what = b.dataset.pbulk;
+      if (what === 'price') bulkPrice();
+      else if (what === 'stock') bulkStock();
+      else bulkStatus(what);
+    });
+  });
+  document.querySelector('[data-product-add]').addEventListener('click', function () {
+    if (catalogData) openProduct(null);
+  });
+
+  /* Import CSV: one row per option. Columns: sku, price, original_price, status, stock (any order; extra columns ignored) */
+  function parseCsv(text) {
+    var rows = [];
+    var row = [];
+    var cellText = '';
+    var quoted = false;
+    text = text.replace(/^﻿/, '');
+    for (var i = 0; i < text.length; i++) {
+      var ch = text[i];
+      if (quoted) {
+        if (ch === '"' && text[i + 1] === '"') { cellText += '"'; i++; }
+        else if (ch === '"') quoted = false;
+        else cellText += ch;
+      } else if (ch === '"') quoted = true;
+      else if (ch === ',' || ch === ';') { row.push(cellText); cellText = ''; }
+      else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r' && text[i + 1] === '\n') i++;
+        row.push(cellText); cellText = '';
+        if (row.some(function (c) { return c.trim(); })) rows.push(row);
+        row = [];
+      } else cellText += ch;
+    }
+    row.push(cellText);
+    if (row.some(function (c) { return c.trim(); })) rows.push(row);
+    return rows;
+  }
+
+  function exportProductsCsv() {
+    var rows = [['sku', 'product', 'option', 'price', 'original_price', 'status', 'stock']];
+    catalogData.products.forEach(function (p) {
+      p.options.forEach(function (o) {
+        // stock goes on the single-bottle row of each counted item (spray-1, or units 1 for products added here)
+        var single = p.stockKeys.length === 1 && (p.added ? o.units === 1 : /-1$/.test(o.id));
+        var level = single && catalogData.stock.filter(function (s) { return s.key === p.stockKeys[0]; })[0];
+        var stock = level && level.left != null ? Math.max(0, level.left) : '';
+        rows.push([o.id, p.name, o.size, fromSen(o.price), fromSen(o.was), p.status === 'draft' ? 'draft' : 'active', stock]);
+      });
+    });
+    downloadCsv(rows, 'chez-products.csv');
+  }
+
+  var importFile = document.querySelector('[data-import-file]');
+  document.querySelector('[data-product-import]').addEventListener('click', function () {
+    if (!catalogData) return;
+    var d = dialogShell('Import CSV', 'Change many prices, statuses or stock counts at once from a spreadsheet.');
+    var steps = el('ol', 'pform__steps');
+    ['Download the current list below and open it in Excel or Google Sheets.',
+      'Change the price, original_price (crossed out, or empty), status (active or draft) or stock (bottles on the shelf, single-bottle rows only). Leave a cell empty to keep it.',
+      'Save as CSV and choose the file here. New products are added with the Add product button.'].forEach(function (t) { steps.appendChild(el('li', null, t)); });
+    d.form.appendChild(steps);
+    var download = el('button', 'button button--soft', 'Download current list');
+    download.type = 'button';
+    download.addEventListener('click', exportProductsCsv);
+    d.form.appendChild(download);
+    var summary = el('div', 'pform__summary');
+    d.form.appendChild(summary);
+    var parsed = null;
+    var choose = el('button', 'button button--soft', 'Choose CSV file');
+    choose.type = 'button';
+    choose.addEventListener('click', function () { importFile.value = ''; importFile.click(); });
+    importFile.onchange = function () {
+      var f = importFile.files[0];
+      if (!f) return;
+      f.text().then(function (text) {
+        summary.textContent = '';
+        d.error.textContent = '';
+        parsed = null;
+        var table = parseCsv(text);
+        var head = (table.shift() || []).map(function (h) { return h.trim().toLowerCase().replace(/\s+/g, '_'); });
+        var col = function (names) { for (var i = 0; i < names.length; i++) { var at = head.indexOf(names[i]); if (at !== -1) return at; } return -1; };
+        var c = { sku: col(['sku', 'id']), price: col(['price', 'harga']), was: col(['original_price', 'was', 'original']), status: col(['status']), stock: col(['stock', 'stok']) };
+        if (c.sku === -1) throw new Error('The file needs a "sku" column. Download the current list to see the layout.');
+        var rows = [];
+        table.forEach(function (r, i) {
+          var get = function (k) { return c[k] === -1 ? '' : String(r[c[k]] || '').trim(); };
+          var sku = get('sku');
+          if (!sku) return;
+          var price = toSen(get('price'));
+          var was = toSen(get('was'));
+          if (isNaN(price) || isNaN(was)) throw new Error('Row ' + (i + 2) + ' (' + sku + '): prices should look like 39.00.');
+          var stock = get('stock');
+          if (stock && !/^\d+$/.test(stock)) throw new Error('Row ' + (i + 2) + ' (' + sku + '): stock should be a whole number.');
+          rows.push({ sku: sku, price: price === null ? '' : price, was: was, status: get('status').toLowerCase(), stock: stock === '' ? '' : Number(stock) });
+        });
+        if (!rows.length) throw new Error('No rows with a SKU were found.');
+        parsed = rows;
+        var known = {};
+        catalogData.products.forEach(function (p) { p.options.forEach(function (o) { known[o.id] = o; }); });
+        var unknown = rows.filter(function (r) { return !known[r.sku]; }).map(function (r) { return r.sku; });
+        if (unknown.length) throw new Error('Unknown SKU: ' + unknown.slice(0, 5).join(', ') + '. SKUs must match the list.');
+        var priceChanges = rows.filter(function (r) { return r.price !== '' && (r.price !== known[r.sku].price || (r.was || null) !== (known[r.sku].was || null)); }).length;
+        var statusRows = rows.filter(function (r) { return r.status; }).length;
+        var stockRowsN = rows.filter(function (r) { return r.stock !== ''; }).length;
+        summary.appendChild(el('p', null, f.name + ': ' + rows.length + ' rows. ' + priceChanges + ' price change' + (priceChanges === 1 ? '' : 's') + ', ' + statusRows + ' with a status, ' + stockRowsN + ' with stock.'));
+      }).catch(function (err) { parsed = null; d.error.textContent = err.message; });
+    };
+    d.finish('Import', function () {
+      if (!parsed) throw new Error('Choose a CSV file first.');
+      return productApi({ action: 'import', rows: parsed }).then(function (res) {
+        return 'Imported: ' + res.prices + ' price' + (res.prices === 1 ? '' : 's') + ' and ' + res.stock + ' stock count' + (res.stock === 1 ? '' : 's') + ' saved.';
+      });
+    }, choose);
+  });
 
   function loadProducts() { return loadPage('products', '/api/admin/products?days=' + pageDays.products, drawProducts); }
 

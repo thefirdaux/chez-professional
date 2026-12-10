@@ -153,7 +153,57 @@ function formatRM(sen) {
   return 'RM ' + (sen / 100).toFixed(2);
 }
 
-export { products, shops, shipping, paymentFee, states, countries, districts, config, formatRM, parcels, voucherDiscount, vouchers };
+/*
+ * Changes made on the admin Products page, on top of this file: new prices, products put in draft
+ * (hidden from the shop, can't be bought) and products added there. They are kept in the database
+ * (settings key 'catalog'); the server applies them on each request (functions/_lib/catalog-store.js)
+ * and pages get them as window.CHEZ_CATALOG, written into the page by functions/_middleware.js.
+ *   options: { 'spray-1': { price: 3900, was: 5200 } }   prices in sen, was = crossed-out price or null
+ *   drafts:  ['aqua-1', 'aqua-2', 'aqua-3']               option ids in draft
+ *   added:   [{ slug, name, cat, image, description, highlights, how, options: [{ id, size, price, was, units, weight }] }]
+ * applyCatalog always starts again from this file's own values, so it can be applied many times.
+ */
+var BUILT_IN = JSON.stringify({ products: products, parcels: parcels });
+
+function applyCatalog(catalog) {
+  var cat = catalog && typeof catalog === 'object' ? catalog : {};
+  var base = JSON.parse(BUILT_IN);
+  Object.keys(products).forEach(function (id) { delete products[id]; });
+  Object.keys(parcels).forEach(function (id) { delete parcels[id]; });
+  Object.keys(base.products).forEach(function (id) { products[id] = base.products[id]; });
+  Object.keys(base.parcels).forEach(function (id) { parcels[id] = base.parcels[id]; });
+
+  (Array.isArray(cat.added) ? cat.added : []).forEach(function (item) {
+    if (!item || !Array.isArray(item.options)) return;
+    item.options.forEach(function (o) {
+      // never replace a product from this file
+      if (!o || typeof o.id !== 'string' || base.products[o.id] || !(o.price > 0)) return;
+      var units = Math.max(1, Math.round(Number(o.units) || 1));
+      products[o.id] = product(item.name, String(o.size || ''), Math.round(o.price), o.was > o.price ? Math.round(o.was) : null, {
+        eyebrow: String(item.name || '').toUpperCase(), description: item.description || '', highlights: item.highlights || []
+      }, { added: item.slug, units: units, image: item.image || null });
+      var box = units >= 3 ? BUNDLE : units === 2 ? DUO : SINGLE;
+      parcels[o.id] = { weight: Number(o.weight) > 0 ? Number(o.weight) : box.weight, box: box.box };
+    });
+  });
+
+  var prices = cat.options && typeof cat.options === 'object' ? cat.options : {};
+  Object.keys(prices).forEach(function (id) {
+    var o = prices[id];
+    if (!products[id] || !o) return;
+    if (o.price > 0) products[id].price = Math.round(o.price);
+    if ('was' in o) products[id].was = o.was > products[id].price ? Math.round(o.was) : null;
+  });
+
+  (Array.isArray(cat.drafts) ? cat.drafts : []).forEach(function (id) {
+    if (products[id]) products[id].draft = true;
+  });
+  return products;
+}
+
+if (typeof window !== 'undefined' && window.CHEZ_CATALOG) applyCatalog(window.CHEZ_CATALOG);
+
+export { products, shops, shipping, paymentFee, states, countries, districts, config, formatRM, parcels, voucherDiscount, vouchers, applyCatalog };
 
 if (typeof window !== 'undefined') {
   window.CHEZ = { products: products, shops: shops, shipping: shipping, paymentFee: paymentFee, states: states, countries: countries, districts: districts, config: config, formatRM: formatRM, voucherDiscount: voucherDiscount, vouchers: vouchers };

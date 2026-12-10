@@ -25,7 +25,7 @@ export async function onRequestPost({ request, env }) {
   for (const line of Array.isArray(input && input.items) ? input.items.slice(0, 20) : []) {
     const id = line && typeof line.id === 'string' ? line.id : '';
     const qty = Number(line && line.qty);
-    if (!Object.prototype.hasOwnProperty.call(products, id) || !Number.isInteger(qty) || qty < 1 || qty > MAX_QTY) continue;
+    if (!Object.prototype.hasOwnProperty.call(products, id) || products[id].draft || !Number.isInteger(qty) || qty < 1 || qty > MAX_QTY) continue;
     items.push({ id, qty });
     subtotal += products[id].price * qty;
   }

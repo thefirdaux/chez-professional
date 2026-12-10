@@ -13,7 +13,8 @@
     try {
       var items = JSON.parse(localStorage.getItem(KEY)) || [];
       return items.filter(function (item) {
-        return products[item.id] && item.qty >= 1;
+        // products put in draft on the admin page are no longer sold, so they leave the cart
+        return products[item.id] && !products[item.id].draft && item.qty >= 1;
       });
     } catch (e) {
       return [];
@@ -69,7 +70,7 @@
   }
 
   function add(id, qty) {
-    if (!products[id]) return;
+    if (!products[id] || products[id].draft) return;
     if (!isPicked(id)) writeSkip(skip.filter(function (s) { return s !== id; }));
     var list = items();
     var existing = list.filter(function (item) { return item.id === id; })[0];

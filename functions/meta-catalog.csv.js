@@ -4,7 +4,7 @@
  * page. The ids are the same as the Meta Pixel sends (ViewContent, AddToCart, Purchase), so catalogue
  * ads and Instagram product tags know which product a visitor looked at or bought.
  */
-import { PAGES, SITE, imageFor, titleFor, product, rm } from './_lib/catalog.js';
+import { pages, SITE, imageFor, titleFor, product, rm } from './_lib/catalog.js';
 
 const COLUMNS = ['id', 'title', 'description', 'availability', 'condition', 'price', 'sale_price', 'link',
   'image_link', 'brand', 'item_group_id', 'google_product_category', 'shipping'];
@@ -16,10 +16,10 @@ function cell(value) {
 
 export function catalogRows() {
   const rows = [];
-  PAGES.forEach((page) => {
+  pages().forEach((page) => {
     page.ids.forEach((id) => {
       const p = product(id);
-      if (!p) return;
+      if (!p || p.draft) return;
       // one line: some feed readers stumble on line breaks inside a cell
       const description = [p.description].concat(p.highlights || []).join(' • ');
       rows.push({

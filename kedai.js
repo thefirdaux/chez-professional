@@ -67,7 +67,7 @@
     a.href = SHOP.url(item);
     var pic = el('div', 'kd-set__pic');
     var img = el('img');
-    img.src = 'assets/shop/' + item.img + '.jpg' + IMG_V;
+    img.src = item.image || 'assets/shop/' + item.img + '.jpg' + IMG_V;
     img.alt = '';
     img.width = 150; img.height = 150; img.loading = 'lazy';
     pic.appendChild(img);
@@ -96,7 +96,7 @@
     var link = el('a', 'kd-item__link');
     link.href = SHOP.url(item);
     var img = el('img', 'kd-item__img');
-    img.src = 'assets/shop/' + item.img + '.jpg' + IMG_V;
+    img.src = item.image || 'assets/shop/' + item.img + '.jpg' + IMG_V;
     img.alt = item.name;
     img.width = 189; img.height = 189; img.loading = 'lazy';
     link.appendChild(img);

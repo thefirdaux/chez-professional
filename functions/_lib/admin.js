@@ -46,19 +46,33 @@ export function malaysiaMidnight(day) {
 
 // The bottles that are counted. Each shop option uses some of them: spray-2 is two sprays,
 // a set is one of each of its parts (see `parts` in products.js).
-export const STOCK_ITEMS = [
+const BUILT_IN_STOCK = [
   { key: 'spray', name: 'Keratin Spray Leave In', size: '135ml', image: '/assets/home/live/spray-1.jpg' },
   { key: 'shampoo', name: 'Keratin Treatment Shampoo', size: '280ml', image: '/assets/home/live/shampoo-1.jpg' },
   { key: 'mask', name: 'Keratin Treatment Mask', size: '280ml', image: '/assets/home/live/mask-1.jpg' },
   { key: 'tonic', name: 'Root Booster Hair Tonic', size: '135ml', image: '/assets/home/live/tonic-1.jpg' },
   { key: 'aqua', name: 'Aqua Base Styling Hydration', size: '1 unit', image: '/assets/shop/aqua.jpg' }
 ];
+
+/** The counted items: the built-in bottles, then each product added on the admin Products page (counted as one item). */
+export function stockItems() {
+  const seen = {};
+  const added = [];
+  Object.keys(products).forEach((id) => {
+    const p = products[id];
+    if (!p.added || seen[p.added]) return;
+    seen[p.added] = true;
+    added.push({ key: p.added, name: p.name, size: '', image: p.image || '/assets/favicon-192.png', added: true });
+  });
+  return BUILT_IN_STOCK.concat(added);
+}
 export const DEFAULT_LOW = 10;
 const STOCK_KEY = 'stock';
 
 /** { spray: 2, ... }: bottles one unit of this shop option uses. */
 export function bottlesIn(id) {
   const p = products[id];
+  if (p && p.added) return { [p.added]: p.units || 1 };
   if (p && p.parts) {
     const out = {};
     p.parts.forEach((part) => {
@@ -68,7 +82,7 @@ export function bottlesIn(id) {
     return out;
   }
   const m = /^([a-z]+)-(\d+)$/.exec(id || '');
-  return m && STOCK_ITEMS.some((s) => s.key === m[1]) ? { [m[1]]: Number(m[2]) } : {};
+  return m && BUILT_IN_STOCK.some((s) => s.key === m[1]) ? { [m[1]]: Number(m[2]) } : {};
 }
 
 /** The counts the admin entered: { spray: { count, at, low } }. */
@@ -93,7 +107,8 @@ export async function saveStockCounts(db, counts) {
  */
 export async function stockLevels(db) {
   const counts = await readStockCounts(db);
-  const since = STOCK_ITEMS.map((s) => counts[s.key] && counts[s.key].at).filter(Boolean).sort()[0];
+  const items = stockItems();
+  const since = items.map((s) => counts[s.key] && counts[s.key].at).filter(Boolean).sort()[0];
   const sold = {};
   if (since) {
     const { results } = await db.prepare(`SELECT paid_at, items FROM orders WHERE ${REAL_PAID} AND paid_at >= ?`).bind(since).all();
@@ -107,7 +122,7 @@ export async function stockLevels(db) {
       });
     });
   }
-  return STOCK_ITEMS.map((item) => {
+  return items.map((item) => {
     const c = counts[item.key];
     const low = c && Number.isFinite(c.low) ? c.low : DEFAULT_LOW;
     if (!c) return Object.assign({}, item, { left: null, low, counted: null, countedAt: null, soldSince: 0, status: 'untracked' });

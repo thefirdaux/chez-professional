@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=cb1b552d">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=1056d844">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=9d50453a">
-  <link rel="stylesheet" href="admin.css?v=8aa8ff7b">
+  <link rel="stylesheet" href="admin.css?v=6eb098fc">
 </head>
 <body>
   <!-- Sidebar (Figma 13:3 "HF Desktop - Dashboard"): a bar across the top on phones -->
@@ -119,6 +119,10 @@
             <option value="90">Last 90 days</option>
           </select>
         </label>
+      </div>
+      <div class="page-head__actions" data-product-actions hidden>
+        <button type="button" class="button button--soft" data-product-import>Import CSV</button>
+        <button type="button" class="button button--pink" data-product-add>Add product</button>
       </div>
       <div class="page-head__actions" data-order-actions hidden>
         <button type="button" class="button button--soft" data-export>Export CSV</button>
@@ -278,36 +282,66 @@
     </div>
 
     <!-- Products: stock of each bottle and what every listing sold -->
-    <section class="page" data-page-section="products" aria-label="Products" hidden>
-      <div class="page__bar">
-        <div class="range-chips" role="group" aria-label="Period" data-period="products">
-          <button type="button" data-period-days="7" aria-pressed="false">7 days</button>
-          <button type="button" data-period-days="30" aria-pressed="true">30 days</button>
-          <button type="button" data-period-days="90" aria-pressed="false">90 days</button>
+    <!-- Products (Figma 14:2): every product with price, stock, units sold and status. Prices and drafts
+         changed here show on the shop at once (see functions/_lib/catalog-store.js). -->
+    <section class="page products-page" data-page-section="products" aria-label="Products" hidden>
+      <nav class="otabs" aria-label="Product status">
+        <button type="button" data-ptab="all" aria-pressed="true">All <span data-ptab-count="all">0</span></button>
+        <button type="button" data-ptab="active" aria-pressed="false">Active <span data-ptab-count="active">0</span></button>
+        <button type="button" data-ptab="draft" aria-pressed="false">Draft <span data-ptab-count="draft">0</span></button>
+        <button type="button" data-ptab="out" aria-pressed="false">Out of stock <span data-ptab-count="out">0</span></button>
+      </nav>
+      <div class="ofilters">
+        <label class="ofilters__search"><span class="visually-hidden">Search products</span><input type="search" placeholder="Search product or SKU" autocomplete="off" data-product-search></label>
+        <label class="range"><span class="visually-hidden">Category</span><select data-product-cat><option value="">All categories</option></select></label>
+        <label class="range"><span class="visually-hidden">Status</span>
+          <select data-product-status>
+            <option value="">Status: Any</option>
+            <option value="active">Active</option>
+            <option value="low">Low stock</option>
+            <option value="out">Out of stock</option>
+            <option value="draft">Draft</option>
+          </select>
+        </label>
+      </div>
+      <div class="pbulk" data-product-bulk hidden>
+        <p class="pbulk__count" data-product-picked>0 selected</p>
+        <div class="pbulk__actions">
+          <button type="button" class="button button--soft" data-pbulk="price">Update price</button>
+          <button type="button" class="button button--soft" data-pbulk="stock">Update stock</button>
+          <button type="button" class="button button--soft" data-pbulk="active">Set active</button>
+          <button type="button" class="button button--soft" data-pbulk="draft">Set draft</button>
         </div>
       </div>
-      <div class="stat-row" data-products-stats></div>
-      <article class="panel">
-        <div class="panel__head">
-          <h2 class="panel__title">Stock</h2>
-          <p class="panel__hint">Enter what is on the shelf; every paid order after that is taken off automatically.</p>
+      <article class="panel otable-card">
+        <div class="otable-scroll">
+          <table class="otable ptable">
+            <thead>
+              <tr>
+                <th scope="col" class="otable__check"><input type="checkbox" aria-label="Select every product on this page" data-ptable-all></th>
+                <th scope="col">Product</th>
+                <th scope="col">SKU</th>
+                <th scope="col">Price</th>
+                <th scope="col">Stock</th>
+                <th scope="col">Sold</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody data-product-rows></tbody>
+          </table>
         </div>
-        <div class="table-scroll"><table class="grid-table">
-          <thead><tr><th scope="col">Item</th><th scope="col" class="num">In stock</th><th scope="col" class="num">Sold since count</th><th scope="col" class="num">Alert at</th><th scope="col">Status</th><th scope="col"></th></tr></thead>
-          <tbody data-stock></tbody>
-        </table></div>
-      </article>
-      <article class="panel">
-        <div class="panel__head">
-          <h2 class="panel__title">Listings</h2>
-          <p class="panel__hint">Prices come from the shop’s product list.</p>
+        <div class="opager">
+          <p class="opager__text" data-ppager-text></p>
+          <div class="opager__buttons">
+            <button type="button" class="button button--soft" data-ppager-prev>Prev</button>
+            <button type="button" class="button button--soft" data-ppager-next>Next</button>
+          </div>
         </div>
-        <div class="table-scroll"><table class="grid-table">
-          <thead><tr><th scope="col">Product</th><th scope="col">Options and prices</th><th scope="col" class="num" data-period-label>Sold (30 days)</th><th scope="col" class="num">Sales</th><th scope="col" class="num">Sold all time</th><th scope="col"></th></tr></thead>
-          <tbody data-listings></tbody>
-        </table></div>
       </article>
+      <p class="page__note">Click a product to change its prices, stock or status. Stock is counted on the single bottles; a set uses one of each. Draft hides a product from the shop and checkout.</p>
     </section>
+    <dialog class="bulk-dialog pdialog" data-product-dialog aria-label="Product"></dialog>
+    <input type="file" accept=".csv,text/csv" hidden data-import-file>
 
     <!-- Shipping: what needs booking or picking up, failed bookings, recent shipments, courier costs -->
     <section class="page" data-page-section="shipping" aria-label="Shipping" hidden>
@@ -597,6 +631,6 @@
 
   <div class="tooltip" data-tooltip role="status" hidden></div>
 
-  <script src="admin.js?v=fe25e703"></script>
+  <script src="admin.js?v=6e85dcf2"></script>
 </body>
 </html>

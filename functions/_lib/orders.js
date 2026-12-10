@@ -47,6 +47,8 @@ export function priceOrder(input) {
     const id = item && typeof item.id === 'string' ? item.id : '';
     const qty = Number(item && item.qty);
     if (!Object.prototype.hasOwnProperty.call(products, id)) throw new InputError('Unknown product.');
+    // put in draft on the admin Products page: no longer sold
+    if (products[id].draft) throw new InputError(products[id].name + ' is not available right now. Please remove it from your cart.');
     if (!Number.isInteger(qty) || qty < 1 || qty > MAX_QTY) throw new InputError('Invalid quantity.');
     merged.set(id, Math.min(MAX_QTY, (merged.get(id) || 0) + qty));
   }

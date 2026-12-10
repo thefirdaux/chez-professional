@@ -1,0 +1,71 @@
+/*
+ * The admin's changes to the catalogue (prices, drafts, added products), kept in the settings table
+ * under 'catalog' and applied to products.js with applyCatalog (see the note there).
+ *
+ * functions/_middleware.js calls loadCatalog before every API call and every page, so checkout,
+ * postage, the Meta feed, product pages and the admin all see the same prices. The copy read is
+ * reused for up to 10 seconds per server instance; saving updates it at once.
+ */
+import { applyCatalog } from '../../products.js';
+
+const KEY = 'catalog';
+const TTL_MS = 10 * 1000;
+
+let current = empty();
+let currentRaw = '';
+let readAt = 0;
+
+export function empty() {
+  return { options: {}, drafts: [], added: [] };
+}
+
+function parse(raw) {
+  try {
+    const cat = raw ? JSON.parse(raw) : {};
+    return {
+      options: cat.options && typeof cat.options === 'object' ? cat.options : {},
+      drafts: Array.isArray(cat.drafts) ? cat.drafts : [],
+      added: Array.isArray(cat.added) ? cat.added : []
+    };
+  } catch (e) {
+    console.error('Bad catalog setting', e);
+    return empty();
+  }
+}
+
+/** The catalogue as it is now (already applied to products.js). */
+export function currentCatalog() {
+  return current;
+}
+
+/** Reads the admin's changes and applies them. `fresh` skips the 10-second copy. */
+export async function loadCatalog(env, fresh) {
+  if (!env || !env.DB) return current;
+  if (!fresh && readAt && Date.now() - readAt < TTL_MS) return current;
+  let row = null;
+  try {
+    row = await env.DB.prepare('SELECT value FROM settings WHERE key = ?').bind(KEY).first();
+  } catch (e) {
+    // no settings table yet (new database): nothing has been changed
+  }
+  const raw = row ? row.value : '';
+  readAt = Date.now();
+  if (raw !== currentRaw) {
+    currentRaw = raw;
+    current = parse(raw);
+    applyCatalog(current);
+  }
+  return current;
+}
+
+export async function saveCatalog(db, catalog) {
+  const raw = JSON.stringify(catalog);
+  await db.prepare('INSERT INTO settings (key, value, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at')
+    .bind(KEY, raw, new Date().toISOString())
+    .run();
+  currentRaw = raw;
+  current = parse(raw);
+  readAt = Date.now();
+  applyCatalog(current);
+  return current;
+}

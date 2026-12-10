@@ -55,7 +55,7 @@
   // ---------- Gallery ----------
   var reviews = SHOP.reviews.filter(function (r) { return item.reviews.indexOf(r.cat) !== -1; });
   var gallery = $('[data-gallery]');
-  var shots = [{ src: '/assets/shop/' + item.img + '.jpg?v=1', alt: title }];
+  var shots = [{ src: item.image || '/assets/shop/' + item.img + '.jpg?v=1', alt: title }];
   if (item.variants.length > 1) {
     item.variants.slice(1).forEach(function (id) { shots.push({ src: SHOP.variantImg(item, id), alt: title + ', ' + optLabel(id) }); });
   }
@@ -117,10 +117,10 @@
     return dd;
   }
   var sizeCell = specRow('Saiz', products[state.id].size);
-  specRow('Fungsi', item.step);
-  specRow('Ciri utama', base.highlights);
+  if (item.step) specRow('Fungsi', item.step);
+  if (base.highlights && base.highlights.length) specRow('Ciri utama', base.highlights);
   $('[data-desc]').textContent = base.description;
-  $('[data-how]').textContent = item.how;
+  $('[data-how]').textContent = item.how || 'Ikut cara penggunaan pada label produk.';
 
   var info = $('[data-info]');
   var infoMore = $('[data-info-more]');
@@ -214,7 +214,7 @@
     var link = el('a', 'kd-item__link');
     link.href = SHOP.url(i);
     var img = el('img', 'kd-item__img');
-    img.src = '/assets/shop/' + i.img + '.jpg?v=1'; img.alt = i.name; img.width = 189; img.height = 189; img.loading = 'lazy';
+    img.src = i.image || '/assets/shop/' + i.img + '.jpg?v=1'; img.alt = i.name; img.width = 189; img.height = 189; img.loading = 'lazy';
     link.appendChild(img);
     li.appendChild(link);
     var body = el('div', 'kd-item__body');

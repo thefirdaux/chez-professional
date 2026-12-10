@@ -1150,3 +1150,61 @@ a.panel__link { text-decoration: none; }
 .odetail__reason { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #f6f7f9; color: #4b5563; font-size: 12px; line-height: 16px; }
 .odetail__reason[hidden] { display: none; }
 .odetail__foot a.button { display: inline-flex; align-items: center; justify-content: center; }
+
+/* ---------- Products (Figma 14:2) ---------- */
+.products-page { color: #161823; }
+.products-page .otabs { margin-top: 4px; }
+.pbulk { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; padding: 6px 8px 6px 16px; border-radius: 12px; background: #fff1f3; }
+.pbulk[hidden] { display: none; }
+.pbulk__count { color: #fe2c55; font-size: 13px; font-weight: 600; }
+.pbulk__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.pbulk__actions .button { height: 32px; padding: 0 14px; font-size: 13px; font-weight: 500; }
+.products-page .otable-card { margin-top: 14px; }
+.ptable td { height: 60px; }
+.ptable .name-cell { gap: 12px; }
+.ptable .thumb { width: 36px; height: 36px; border-radius: 8px; }
+.ptable .name-cell__title { color: #161823; font-size: 13px; font-weight: 500; }
+.ptable .name-cell__sub { font-size: 11px; }
+.products-page .page__note { margin-top: 12px; color: #6b7280; font-size: 12px; }
+
+.pdialog { width: min(720px, calc(100% - 32px)); }
+.pform { gap: 14px; }
+.pform__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.pform__head .bulk-dialog__title { font-size: 18px; }
+.pform__sub { margin-top: 4px; color: #6b7280; font-size: 13px; }
+.pform__head .panel__link { display: inline-block; margin-top: 4px; }
+.pform__grid { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
+.pform__field { display: flex; flex-direction: column; gap: 6px; }
+.pform__label { color: #4b5563; font-size: 12px; font-weight: 500; }
+.pform__hint { color: #6b7280; font-size: 12px; line-height: 16px; }
+.pform input, .pform select, .pform textarea { width: 100%; min-height: 36px; padding: 8px 10px; border: 1px solid #e5e7eb; border-radius: 8px; background: #fff; color: #161823; font: inherit; font-size: 13px; }
+.pform textarea { resize: vertical; }
+.pform input:focus, .pform select:focus, .pform textarea:focus { outline: 2px solid #fe2c55; outline-offset: -1px; border-color: transparent; }
+.pform__title { margin-top: 4px; font-size: 14px; font-weight: 600; }
+.pform__scroll { overflow-x: auto; }
+.pform__table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.pform__table th { padding: 0 6px 6px; color: #6b7280; font-size: 12px; font-weight: 500; text-align: left; white-space: nowrap; }
+.pform__table td { padding: 4px 6px; vertical-align: middle; }
+.pform__table td:first-child { min-width: 180px; }
+.pform__table input { min-width: 80px; }
+.pform__option { color: #161823; font-size: 13px; }
+.pform__photo { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.pform__photo img { width: 72px; height: 72px; border-radius: 10px; object-fit: cover; background: #f6f7f9; }
+.pform__photo img[hidden] { display: none; }
+.pform__photo .button { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; cursor: pointer; }
+.pform__stock { display: flex; flex-direction: column; gap: 10px; }
+.pform__stock-row { display: grid; grid-template-columns: minmax(0, 1fr) 150px 100px; align-items: end; gap: 12px; padding: 10px 12px; border-radius: 12px; background: #f6f7f9; }
+.pform__stock-row .thumb { width: 36px; height: 36px; border-radius: 8px; }
+.pform__steps { margin: 0; padding-left: 20px; color: #4b5563; font-size: 13px; line-height: 20px; }
+.pform__summary p { padding: 10px 12px; border-radius: 10px; background: #f0fdf4; color: #166534; font-size: 13px; }
+.pform > .button { align-self: flex-start; }
+.pform__error { color: #b91c1c; font-size: 13px; }
+.pform__error:empty { display: none; }
+.pform__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 14px; border-top: 1px solid #e5e7eb; }
+.pform__spacer { flex: 1; }
+.pform__foot .button { height: 36px; padding: 0 16px; }
+@media (max-width: 599px) {
+  .pform__grid { grid-template-columns: 1fr; }
+  .pform__stock-row { grid-template-columns: 1fr 1fr; }
+  .pform__stock-row .name-cell { grid-column: 1 / -1; }
+}

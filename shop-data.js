@@ -59,8 +59,30 @@
     }
   ];
 
+  // Changes from the admin Products page (window.CHEZ_CATALOG, applied in products.js):
+  // products in draft leave the shop; products added there join it, newest first under "Terbaru"
+  var P = (window.CHEZ && window.CHEZ.products) || {};
+  function onSale(id) { return P[id] && !P[id].draft; }
+  items = items.map(function (item) {
+    var on = item.variants.filter(onSale);
+    if (!on.length) return null;
+    item.variants = on;
+    if (!onSale(item.id)) item.id = on[0];
+    return item;
+  }).filter(Boolean);
+  var catalog = window.CHEZ_CATALOG || {};
+  (Array.isArray(catalog.added) ? catalog.added : []).forEach(function (a, i) {
+    var ids = (a.options || []).map(function (o) { return o.id; }).filter(onSale);
+    if (!ids.length) return;
+    items.push({
+      slug: a.slug, image: a.image, pics: [], id: ids[0], cat: a.cat || 'other', name: a.name,
+      added: 100 + i, isNew: true, variants: ids, reviews: [], step: '', how: a.how || ''
+    });
+  });
+
   // Picture of one option: the 1/2/3 bottle shots where they exist, otherwise the shop photo
   function variantImg(item, id) {
+    if (item.image) return item.image;
     if (/^(spray|shampoo|mask|tonic)-[123]$/.test(id)) return LIVE + id + '-large.jpg';
     return '/assets/shop/' + item.img + '.jpg?v=1';
   }
