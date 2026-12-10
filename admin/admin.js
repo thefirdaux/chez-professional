@@ -4173,10 +4173,10 @@
     var mPickup = document.querySelector('[data-sm-pickup]');
     mPrint.textContent = print ? 'Print ' + plural(print, 'AWB label') : 'No AWB to print';
     mPrint.disabled = shipPrint.disabled;
-    mPrint.hidden = seg === 'pickup';
+    mPrint.hidden = seg === 'pickup' || !print;
     mPickup.textContent = book ? 'Schedule pickup (' + book + ')' : 'Nothing to book';
     mPickup.disabled = shipPickup.disabled;
-    mPickup.hidden = seg !== 'pickup' || !easyparcel.enabled;
+    mPickup.hidden = seg !== 'pickup' || !easyparcel.enabled || !book;
     var batch = shipData ? shipData.batch : [];
     document.querySelector('[data-batch-mtitle]').textContent = seg === 'pickup'
       ? 'Pickup \u00b7 ' + batch.filter(canBook).length + ' to book'
