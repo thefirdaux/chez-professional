@@ -16,7 +16,7 @@ let currentRaw = '';
 let readAt = 0;
 
 export function empty() {
-  return { options: {}, drafts: [], added: [], shipping: {}, vouchers: null, payments: {} };
+  return { options: {}, drafts: [], added: [], shipping: {}, vouchers: null, payments: {}, meta: {} };
 }
 
 function parse(raw) {
@@ -31,7 +31,9 @@ function parse(raw) {
       // voucher codes (admin Marketing page); null until saved once, then products.js's list is replaced
       vouchers: cat.vouchers && typeof cat.vouchers === 'object' ? cat.vouchers : null,
       // payment options hidden at checkout (admin Settings > Payments): { off: ['atome'] }
-      payments: cat.payments && typeof cat.payments === 'object' ? cat.payments : {}
+      payments: cat.payments && typeof cat.payments === 'object' ? cat.payments : {},
+      // Meta catalogue (admin Products > Meta Catalog): { off: ['tonic-3'] } options left out of the feed
+      meta: cat.meta && typeof cat.meta === 'object' ? cat.meta : {}
     };
   } catch (e) {
     console.error('Bad catalog setting', e);

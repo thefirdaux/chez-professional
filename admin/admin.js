@@ -1878,7 +1878,7 @@
   var SECTIONS = {
     dashboard: { title: 'Dashboard', sub: '', load: loadDashboard },
     orders: { title: 'Orders', sub: 'Manage and fulfil customer orders', load: load },
-    products: { title: 'Products', sub: 'Manage catalogue, stock and pricing', load: function () { return loadProducts(); } },
+    products: { title: 'Products', sub: 'Manage catalogue, stock and pricing', load: function () { showPView(pView); return loadProducts(); } },
     shipping: { title: 'Shipping', sub: 'Couriers, rates and AWB fulfilment', load: function () { return loadShipping(); } },
     finance: { title: 'Finance', sub: 'Balances, settlements and reconciliation', load: function () { return loadFinance(); } },
     marketing: { title: 'Marketing', sub: 'Pixel, catalogue, vouchers and campaigns', load: function () { return loadMarketing(); } },
@@ -1903,6 +1903,7 @@
     showMessage('');
     document.querySelector('[data-order-actions]').hidden = name !== 'orders';
     document.querySelector('[data-product-actions]').hidden = name !== 'products';
+    document.querySelector('[data-pm-actions]').hidden = true;
     document.querySelector('[data-ship-actions]').hidden = name !== 'shipping';
     document.querySelector('[data-fin-actions]').hidden = name !== 'finance';
     document.querySelector('[data-mk-actions]').hidden = name !== 'marketing';
@@ -2764,6 +2765,7 @@
       if (p.status === 'out') counts.out += 1;
     });
     Object.keys(counts).forEach(function (k) { document.querySelector('[data-ptab-count="' + k + '"]').textContent = counts[k]; });
+    document.querySelector('[data-pview-count]').textContent = counts.all;
 
     var shown = shownProducts();
     var pages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
@@ -3352,6 +3354,192 @@
         return 'Imported: ' + res.prices + ' price' + (res.prices === 1 ? '' : 's') + ' and ' + res.stock + ' stock count' + (res.stock === 1 ? '' : 's') + ' saved.';
       });
     }, choose);
+  });
+
+  /* Products views: All products, Sales channels, Meta Catalog (Figma 15:515), Sync log */
+  var pView = 'all';
+  var pmData = null;
+  var PVIEW_SUB = {
+    all: 'Manage catalogue, stock and pricing',
+    channels: 'Where your products are sold',
+    meta: 'Sync your products to Facebook & Instagram Shop',
+    log: 'When Meta last read your catalogue'
+  };
+  function showPView(name) {
+    pView = name;
+    var page = pageSection('products');
+    page.querySelectorAll('[data-pview]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.pview === name)); });
+    page.querySelectorAll('[data-pview-pane]').forEach(function (p) { p.hidden = p.dataset.pviewPane !== name; });
+    if (currentSection === 'products') {
+      document.querySelector('[data-product-actions]').hidden = name !== 'all';
+      document.querySelector('[data-pm-actions]').hidden = name !== 'meta' && name !== 'log';
+      document.querySelector('[data-page-sub]').textContent = PVIEW_SUB[name];
+    }
+    if (name !== 'all') loadMetaCatalog();
+  }
+  pageSection('products').querySelectorAll('[data-pview]').forEach(function (b) {
+    b.addEventListener('click', function () { showPView(b.dataset.pview); });
+  });
+
+  function loadMetaCatalog() {
+    return loadPage('products', '/api/admin/meta-catalog', drawMetaCatalog);
+  }
+
+  function shortTime(iso) {
+    if (!iso) return '—';
+    var t = typeof iso === 'number' ? new Date(iso * 1000).toISOString() : iso;
+    return dayText(t) + ', ' + timeOf(t);
+  }
+
+  function drawMetaCatalog(data) {
+    pmData = data;
+    var page = pageSection('products');
+    var q = function (sel) { return page.querySelector(sel); };
+    var feed = data.feed;
+    var schedule = feed && feed.schedule ? (feed.schedule.interval || '').toLowerCase() : '';
+
+    // Header card
+    q('[data-pm-sub]').textContent = data.connected
+      ? 'Catalog: ' + data.catalog.name + ' · Feed: ' + (feed ? feed.name : 'none yet') + (schedule ? ' · Auto-sync: ' + schedule : '')
+      : 'Feed: ' + data.feedUrl.replace(/^https?:\/\//, '') + ' · Meta reads it on the schedule set in Commerce Manager';
+    var pillBox = q('[data-pm-pill]');
+    pillBox.textContent = '';
+    pillBox.appendChild(data.connected ? pill('Connected', 'up') : data.tokenSet ? pill('Can’t read', 'down') : pill('Feed ready', 'wait'));
+    var alert = q('[data-pm-alert]');
+    alert.hidden = data.connected;
+    alert.textContent = data.metaError
+      ? 'Meta said: ' + data.metaError + ' The token needs the catalog_management permission and the catalogue given to the system user.'
+      : 'Meta’s own review status (Approved, Rejected) shows here once META_ADS_TOKEN is added in Cloudflare with the catalog_management permission. Until then the status is the shop’s own check of each item.';
+    var connect = document.querySelector('[data-pm-connect]');
+    connect.textContent = data.connected ? 'Open Commerce Manager' : 'Connect Meta';
+    connect.href = data.connected ? 'https://business.facebook.com/commerce/catalogs/' + data.catalog.id + '/products' : 'https://business.facebook.com/commerce/';
+    document.querySelector('[data-pm-sync]').disabled = !data.connected || !feed;
+    document.querySelector('[data-pm-sync]').title = data.connected ? (feed ? 'Ask Meta to read the feed now' : 'Add the feed in Commerce Manager first') : 'Connect Meta first';
+    var t = data.totals;
+
+    // Number cards
+    var next = '—';
+    if (feed && feed.schedule && feed.upload && feed.upload.start_time) {
+      var hours = { HOURLY: 1, DAILY: 24, WEEKLY: 168 }[feed.schedule.interval] || 0;
+      if (hours) next = timeOf(new Date(Date.parse(feed.upload.start_time) + hours * 3600000).toISOString());
+    }
+    statCards(q('[data-pm-cards]'), [
+      ['Products sent', t.sent + ' / ' + t.all, t.all - t.sent ? (t.all - t.sent) + ' left out' : 'All products'],
+      ['Approved by Meta', t.approved === null ? '—' : String(t.approved), t.approved === null ? 'Needs Meta connected' : ''],
+      ['Errors', String(t.errors), t.errors ? 'See the table' : 'None', t.errors ? 'down' : null],
+      ['Next sync', next, next === '—' ? (data.connected ? 'No feed schedule' : 'Set by Meta') : schedule]
+    ]);
+
+    // Table
+    var body = q('[data-pm-rows]');
+    body.textContent = '';
+    data.rows.forEach(function (r) {
+      var tr = el('tr');
+      var name = el('td', 'grid-table__strong');
+      var wrap = el('div', 'pm-prod');
+      var img = el('img');
+      img.src = r.image.replace(/^https?:\/\/[^/]+/, '');
+      img.alt = '';
+      img.loading = 'lazy';
+      wrap.appendChild(img);
+      wrap.appendChild(el('span', null, r.title));
+      name.appendChild(wrap);
+      tr.appendChild(name);
+      var price = el('td');
+      price.appendChild(document.createTextNode(rm(r.price)));
+      if (r.was) price.appendChild(el('s', 'pm-was', rm(r.was)));
+      tr.appendChild(price);
+      cell(tr, r.availability === 'out of stock' ? 'Out of stock' : r.left === null ? 'In stock' : 'In stock (' + r.left + ')');
+      cell(tr, pill(r.status.text, r.status.tone));
+      body.appendChild(tr);
+    });
+
+    // Auto-sync
+    q('[data-pm-auto-switch]').checked = !!schedule || !data.connected;
+    q('[data-pm-auto]').textContent = data.connected
+      ? (schedule ? 'Meta reads the feed ' + schedule + ' (change it in Commerce Manager)' : 'No schedule: Meta reads the feed only when you press Sync now')
+      : 'The feed always has today’s prices and stock; Meta reads it on its own schedule';
+    var feedLink = q('[data-pm-feed]');
+    feedLink.href = '/meta-catalog.csv';
+    feedLink.textContent = 'Open the feed file (' + t.sent + ' items)';
+
+    // Sales channels
+    var channels = q('[data-pm-channels]');
+    channels.textContent = '';
+    [
+      ['Website shop', 'chezprofessional.com · checkout with CHIP', pill('Active', 'up'), t.all + ' products'],
+      ['Facebook & Instagram', 'Meta catalogue from the feed · catalogue ads, Instagram product tags', data.connected ? pill('Connected', 'up') : pill('Feed ready', 'wait'), t.sent + ' products'],
+      ['WhatsApp', 'Buyers ask on 011-5950 0464 from the product pages', pill('Active', 'up'), 'Chat only']
+    ].forEach(function (c) {
+      var row = el('div', 'pm-channel');
+      var text = el('div');
+      text.appendChild(el('p', 'pm-channel__name', c[0]));
+      text.appendChild(el('p', 'pm-sub', c[1]));
+      row.appendChild(text);
+      row.appendChild(el('span', 'pm-sub', c[3]));
+      row.appendChild(c[2]);
+      channels.appendChild(row);
+    });
+
+    // Sync log
+    var up = q('[data-pm-uploads]');
+    up.textContent = '';
+    if (!data.uploads.length) emptyRow(up, 6, data.connected ? 'Meta hasn’t read the feed yet.' : 'Shows once Meta is connected.');
+    data.uploads.forEach(function (u) {
+      var tr = el('tr');
+      cell(tr, shortTime(u.start_time));
+      cell(tr, u.end_time ? shortTime(u.end_time) : pill('Running', 'wait'));
+      cell(tr, String(u.num_detected_items || 0));
+      cell(tr, String(u.num_persisted_items || 0));
+      cell(tr, u.error_count ? pill(String(u.error_count), 'down') : '0');
+      cell(tr, String(u.warning_count || 0));
+      up.appendChild(tr);
+    });
+    var ch = q('[data-pm-changes]');
+    ch.textContent = '';
+    if (!data.changes.length) emptyRow(ch, 4, 'No catalogue changes recorded yet.');
+    data.changes.forEach(function (a) {
+      var tr = el('tr');
+      cell(tr, shortTime(a.at));
+      cell(tr, (a.area === 'meta-catalog' ? 'Meta ' : '') + (a.action ? a.action.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase() : 'change'));
+      cell(tr, a.target || '—');
+      cell(tr, pill(a.ok ? 'Done' : 'Failed', a.ok ? 'up' : 'down'));
+      ch.appendChild(tr);
+    });
+  }
+
+  document.querySelector('[data-pm-sync]').addEventListener('click', function () {
+    var button = this;
+    button.disabled = true;
+    request('/api/admin/meta-catalog', 'POST', { action: 'sync' }).then(function () {
+      showMessage('Meta is reading the feed now. The numbers update in a few minutes.');
+      setTimeout(loadMetaCatalog, 4000);
+    }, function (error) { button.disabled = false; handleError(error); });
+  });
+
+  pageSection('products').querySelector('[data-pm-select]').addEventListener('click', function () {
+    if (!pmData) return;
+    var d = dialogShell('Select products to send', 'Ticked products go to the Meta catalogue (Facebook and Instagram). The shop itself is not changed.');
+    var list = el('div', 'pm-pick');
+    var boxes = [];
+    pmData.rows.forEach(function (r) {
+      var label = el('label', 'st-method');
+      var box = el('input');
+      box.type = 'checkbox';
+      box.checked = !r.off;
+      box.value = r.id;
+      boxes.push(box);
+      label.appendChild(box);
+      label.appendChild(el('span', null, r.title));
+      list.appendChild(label);
+    });
+    d.form.appendChild(list);
+    d.finish('Save', function () {
+      var off = boxes.filter(function (b) { return !b.checked; }).map(function (b) { return b.value; });
+      return request('/api/admin/meta-catalog', 'POST', { action: 'select', off: off }).then(function () {
+        return 'Saved. The feed changes now; Meta picks it up on its next read.';
+      });
+    }, null, loadMetaCatalog);
   });
 
   function loadProducts() { return loadPage('products', '/api/admin/products?days=' + pageDays.products, drawProducts); }

@@ -128,3 +128,50 @@ export async function pixelEvents(env, pixelId) {
   });
   return { events: Object.values(counts) };
 }
+
+/*
+ * Meta Commerce catalogue (admin Products > Meta Catalog). Reading needs the token to have
+ * catalog_management and the catalogue given to the system user. META_CATALOG_ID picks the
+ * catalogue; without it the first catalogue of the business is used.
+ */
+const BUSINESS = '548347555849296';
+
+async function catalogId(env) {
+  if (env.META_CATALOG_ID) return String(env.META_CATALOG_ID).trim();
+  const data = await get(env, '/' + BUSINESS + '/owned_product_catalogs', { fields: 'id,name', limit: '5' });
+  return data.data && data.data[0] ? data.data[0].id : null;
+}
+
+/** What Meta has: the catalogue, its feeds with their last upload, and each item's review status. */
+export async function catalogStatus(env) {
+  const id = await catalogId(env);
+  if (!id) return { catalog: null };
+  const [info, feeds, items] = await Promise.all([
+    get(env, '/' + id, { fields: 'id,name,product_count' }),
+    get(env, '/' + id + '/product_feeds', { fields: 'id,name,schedule,latest_upload{id,start_time,end_time,num_detected_items,num_persisted_items,error_count,warning_count}', limit: '10' }),
+    get(env, '/' + id + '/products', { fields: 'retailer_id,review_status,availability,price,sale_price,errors', limit: '500' })
+  ]);
+  return {
+    catalog: { id: info.id, name: info.name, count: info.product_count || 0 },
+    feeds: (feeds.data || []).map((f) => ({ id: f.id, name: f.name, schedule: f.schedule || null, upload: f.latest_upload || null })),
+    items: (items.data || []).map((p) => ({
+      id: p.retailer_id, review: p.review_status || '', availability: p.availability || '', price: p.price || '', sale: p.sale_price || '',
+      errors: (p.errors || []).map((e) => e.title || e.description || '').filter(Boolean)
+    }))
+  };
+}
+
+/** Uploads of one feed, newest first (the Sync log). */
+export async function feedUploads(env, feedId) {
+  const data = await get(env, '/' + feedId + '/uploads', { fields: 'id,start_time,end_time,num_detected_items,num_persisted_items,error_count,warning_count', limit: '15' });
+  return data.data || [];
+}
+
+/** Asks Meta to read the feed now (Sync now). Changes only the catalogue, never an ad. */
+export async function uploadFeed(env, feedId, url) {
+  const query = new URLSearchParams({ url, access_token: env.META_ADS_TOKEN });
+  const res = await fetch(API + '/' + feedId + '/uploads?' + query, { method: 'POST' });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || data.error) throw new Error((data.error && data.error.message) || 'Meta answered ' + res.status);
+  return data;
+}

@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=cb1b552d">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=1056d844">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=9d50453a">
-  <link rel="stylesheet" href="admin.css?v=3fe3af8b">
+  <link rel="stylesheet" href="admin.css?v=69e0e2b0">
 </head>
 <body>
   <!-- Sidebar (Figma 13:3 "HF Desktop - Dashboard"): a bar across the top on phones -->
@@ -147,6 +147,10 @@
       <div class="page-head__actions" data-ship-actions hidden>
         <button type="button" class="button button--soft" data-ship-pickup>Schedule pickup</button>
         <button type="button" class="button button--pink" data-ship-print>Print AWB</button>
+      </div>
+      <div class="page-head__actions" data-pm-actions hidden>
+        <button type="button" class="button button--soft" data-pm-sync>Sync now</button>
+        <a class="button button--pink" data-pm-connect target="_blank" rel="noopener" href="https://business.facebook.com/commerce/">Connect Meta</a>
       </div>
       <div class="page-head__actions" data-product-actions hidden>
         <button type="button" class="button button--soft" data-product-import>Import CSV</button>
@@ -313,6 +317,13 @@
     <!-- Products (Figma 14:2): every product with price, stock, units sold and status. Prices and drafts
          changed here show on the shop at once (see functions/_lib/catalog-store.js). -->
     <section class="page products-page" data-page-section="products" aria-label="Products" hidden>
+      <nav class="otabs pview-tabs" aria-label="Products views">
+        <button type="button" data-pview="all" aria-pressed="true">All products <span data-pview-count>0</span></button>
+        <button type="button" data-pview="channels" aria-pressed="false">Sales channels</button>
+        <button type="button" data-pview="meta" aria-pressed="false">Meta Catalog</button>
+        <button type="button" data-pview="log" aria-pressed="false">Sync log</button>
+      </nav>
+      <div data-pview-pane="all">
       <nav class="otabs" aria-label="Product status">
         <button type="button" data-ptab="all" aria-pressed="true">All <span data-ptab-count="all">0</span></button>
         <button type="button" data-ptab="active" aria-pressed="false">Active <span data-ptab-count="active">0</span></button>
@@ -367,6 +378,74 @@
         </div>
       </article>
       <p class="page__note">Click a product to change its prices, stock or status. Stock is counted on the single bottles; a set uses one of each. Draft hides a product from the shop and checkout.</p>
+      </div>
+
+      <!-- Sales channels: where the products are sold -->
+      <div class="pm" data-pview-pane="channels" hidden>
+        <article class="panel pm-card"><div class="pm-channels" data-pm-channels></div></article>
+      </div>
+
+      <!-- Meta Catalog (Figma 15:515): the feed Facebook and Instagram read, and Meta's status for each item -->
+      <div class="pm" data-pview-pane="meta" hidden>
+        <article class="panel pm-card pm-head">
+          <div>
+            <h2 class="pm-title">Meta Commerce Catalog</h2>
+            <p class="pm-sub" data-pm-sub></p>
+          </div>
+          <span data-pm-pill></span>
+        </article>
+        <p class="pm-alert" data-pm-alert hidden></p>
+        <div class="fin-cards pm-cards" data-pm-cards></div>
+        <div class="pm-grid">
+          <article class="panel pm-card">
+            <h2 class="pm-title">Product status in catalog</h2>
+            <div class="table-scroll"><table class="grid-table mk-table pm-table">
+              <thead><tr><th scope="col">Product</th><th scope="col">Price</th><th scope="col">Availability</th><th scope="col">Status</th></tr></thead>
+              <tbody data-pm-rows></tbody>
+            </table></div>
+          </article>
+          <article class="panel pm-card">
+            <h2 class="pm-title">Field mapping</h2>
+            <dl class="pm-map">
+              <dt>title</dt><dd>Product name (and bottles)</dd>
+              <dt>description</dt><dd>Description and highlights</dd>
+              <dt>price</dt><dd>Price (RM), normal price</dd>
+              <dt>sale_price</dt><dd>Sale price, when there is one</dd>
+              <dt>availability</dt><dd>Stock</dd>
+              <dt>image_link</dt><dd>Main image</dd>
+              <dt>link</dt><dd>Product URL</dd>
+              <dt>item_group_id</dt><dd>Product page (groups the bottle options)</dd>
+            </dl>
+            <div class="pm-auto">
+              <div>
+                <p class="pm-auto__label">Auto-sync</p>
+                <p class="pm-sub" data-pm-auto></p>
+              </div>
+              <label class="switch" title="Set in Meta Commerce Manager"><input type="checkbox" disabled data-pm-auto-switch aria-label="Auto-sync"><span class="switch__track"></span></label>
+            </div>
+            <button type="button" class="button button--soft pm-select" data-pm-select>Select products to send</button>
+            <a class="pm-feed" data-pm-feed target="_blank" rel="noopener">Open the feed file</a>
+          </article>
+        </div>
+      </div>
+
+      <!-- Sync log: Meta's reads of the feed, and catalogue changes made here -->
+      <div class="pm" data-pview-pane="log" hidden>
+        <article class="panel pm-card">
+          <h2 class="pm-title">Meta feed uploads</h2>
+          <div class="table-scroll"><table class="grid-table mk-table">
+            <thead><tr><th scope="col">Started</th><th scope="col">Finished</th><th scope="col">Items read</th><th scope="col">Saved</th><th scope="col">Errors</th><th scope="col">Warnings</th></tr></thead>
+            <tbody data-pm-uploads></tbody>
+          </table></div>
+        </article>
+        <article class="panel pm-card">
+          <h2 class="pm-title">Catalogue changes in this admin</h2>
+          <div class="table-scroll"><table class="grid-table mk-table">
+            <thead><tr><th scope="col">When</th><th scope="col">What</th><th scope="col">On</th><th scope="col">Result</th></tr></thead>
+            <tbody data-pm-changes></tbody>
+          </table></div>
+        </article>
+      </div>
     </section>
     <dialog class="bulk-dialog pdialog" data-product-dialog aria-label="Product"></dialog>
     <input type="file" accept=".csv,text/csv" hidden data-import-file>
@@ -879,6 +958,6 @@
 
   <div class="tooltip" data-tooltip role="status" hidden></div>
 
-  <script src="admin.js?v=aff1aef7"></script>
+  <script src="admin.js?v=a338e534"></script>
 </body>
 </html>
