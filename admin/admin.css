@@ -1521,7 +1521,7 @@ a.panel__link { text-decoration: none; }
 #page-head [data-pm-connect] { display: inline-flex; align-items: center; text-decoration: none; }
 [data-pm-actions] a.button { display: inline-flex; align-items: center; text-decoration: none; }
 @media (max-width: 1099px) {
-  .pm-grid { grid-template-columns: 1fr; }
+  .pm-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 899px) {
   .pm-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1540,4 +1540,4 @@ a.panel__link { text-decoration: none; }
 .mkc-dyn__sub { margin: 0; color: #6b7280; font-size: 11px; line-height: 15px; }
 [data-mk-actions] a.button { display: inline-flex; align-items: center; text-decoration: none; }
 [data-mk-actions] [hidden] { display: none; }
-@media (max-width: 1099px) { .mkc-grid { grid-template-columns: 1fr; } }
+@media (max-width: 1099px) { .mkc-grid { grid-template-columns: minmax(0, 1fr); } }
