@@ -367,7 +367,52 @@
   function openDetail(id) {
     detailId = id;
     render();
+    if (isPhone()) return; // a sheet from the bottom (Figma 16:191)
     if (window.matchMedia('(max-width: 1099px)').matches) detailBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /* --- Phone: the order opens as a sheet over the list (Figma 16:191) --- */
+  function isPhone() { return window.matchMedia('(max-width: 767px)').matches; }
+  var sheetDim = el('div', 'osheet-dim');
+  sheetDim.hidden = true;
+  document.body.appendChild(sheetDim);
+  function closeSheet() { detailId = null; render(); }
+  sheetDim.addEventListener('click', closeSheet);
+  function syncSheet(open) {
+    sheetDim.hidden = !open;
+    document.documentElement.classList.toggle('osheet-open', open && isPhone());
+  }
+  // Drag the top of the sheet down to close it
+  (function () {
+    var startY = null;
+    detailBox.addEventListener('touchstart', function (event) {
+      if (!isPhone() || detailBox.scrollTop > 0) { startY = null; return; }
+      startY = event.touches[0].clientY;
+    }, { passive: true });
+    detailBox.addEventListener('touchmove', function (event) {
+      if (startY == null) return;
+      var dy = event.touches[0].clientY - startY;
+      detailBox.style.transform = dy > 0 ? 'translateY(' + dy + 'px)' : '';
+    }, { passive: true });
+    detailBox.addEventListener('touchend', function (event) {
+      if (startY == null) return;
+      var dy = event.changedTouches[0].clientY - startY;
+      startY = null;
+      detailBox.style.transform = '';
+      if (dy > 90) closeSheet();
+    });
+  })();
+
+  // The short card head shown on phones: a bold line and a grey line; tap to see the full rows
+  function cardHead(box, title, sub, button) {
+    var head = el('div', 'odetail__card-head');
+    var text = el('div', 'odetail__card-text');
+    text.appendChild(el('p', 'odetail__card-title', title));
+    if (sub) text.appendChild(el('p', 'odetail__card-sub', sub));
+    head.appendChild(text);
+    if (button) head.appendChild(button);
+    text.addEventListener('click', function () { box.classList.toggle('is-open'); });
+    box.appendChild(head);
   }
 
   function detailRow(box, label, value) {
@@ -397,8 +442,10 @@
     var order = detailId && orders.filter(function (o) { return o.id === detailId; })[0];
     detailBox.hidden = !order;
     document.querySelector('.orders-layout').classList.toggle('has-detail', Boolean(order));
+    syncSheet(Boolean(order));
     detailBox.textContent = '';
     if (!order) return;
+    detailBox.appendChild(el('div', 'osheet-handle'));
 
     var head = el('div', 'odetail__head');
     head.appendChild(el('h2', 'odetail__id', order.id));
@@ -416,7 +463,9 @@
 
     // Payment
     detailBox.appendChild(el('h3', 'odetail__title', 'Payment · Chip'));
-    var pay = el('div', 'odetail__box');
+    var pay = el('div', 'odetail__box odetail__box--pay');
+    cardHead(pay, 'Chip \u00b7 ' + ({ paid: 'Paid', pending: 'Awaiting payment', failed: 'Not completed', cancelled: 'Cancelled' }[order.status] || 'Not completed'),
+      [order.chip_method ? methodName(order.chip_method) : '', rm(order.total), order.chip_purchase_id ? order.chip_purchase_id.slice(0, 12) : ''].filter(Boolean).join(' \u00b7 '));
     detailRow(pay, 'Transaction ID', order.chip_purchase_id ? order.chip_purchase_id.slice(0, 18) : '–');
     detailRow(pay, 'Status', {
       paid: 'Paid ' + formatDate(order.paid_at), pending: 'Waiting for payment', failed: 'Payment page did not open',
@@ -433,7 +482,10 @@
     // Shipping
     if (order.status === 'paid') {
       detailBox.appendChild(el('h3', 'odetail__title', 'Shipping · EasyParcel'));
-      var ship = el('div', 'odetail__box');
+      var ship = el('div', 'odetail__box odetail__box--ship');
+      var shipHead = cardHead.bind(null, ship, 'EasyParcel \u00b7 ' + (courierOf(order) || 'No courier yet'),
+        order.ep_awb ? 'AWB ' + order.ep_awb + (order.printed_at || order.shipped_at ? '' : ' \u00b7 not printed') + (order.ep_status ? ' \u00b7 ' + order.ep_status : '')
+          : order.ep_order_no ? 'Booked, AWB not ready' : 'AWB not printed');
       detailRow(ship, 'Courier', courierOf(order) || '–');
       // As in Figma 13:696: the AWB number, and whether it has been printed yet
       detailRow(ship, 'AWB', order.ep_awb
@@ -491,6 +543,19 @@
         trackLater.title = 'Available once the courier is booked';
         actions.appendChild(trackLater);
       }
+      // Phone: the first action (Print AWB / Book courier / Get AWB) sits beside the card title
+      var lead = actions.querySelector('.button--pink');
+      if (lead) {
+        var leadCopy = lead.cloneNode(true);
+        leadCopy.classList.add('odetail__card-btn');
+        leadCopy.addEventListener('click', function (event) {
+          // A link (Print AWB) opens by itself; only run the original's own handler (moves the order to Shipped)
+          if (lead.tagName === 'A') lead.dispatchEvent(new CustomEvent('click'));
+          else { event.preventDefault(); lead.click(); }
+        });
+        shipHead(leadCopy);
+      } else shipHead();
+      ship.insertBefore(ship.lastChild, ship.firstChild);
       if (actions.childNodes.length) ship.appendChild(actions);
       ship.appendChild(note);
       ship.appendChild(bookBox);
