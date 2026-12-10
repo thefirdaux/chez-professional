@@ -1338,7 +1338,7 @@ a.panel__link { text-decoration: none; }
 }
 
 /* Analytics (Figma 15:2) */
-.analytics__body { display: flex; flex-direction: column; gap: 20px; margin-top: 0; }
+.analytics__body { display: flex; flex-direction: column; gap: 20px; margin-top: 24px; }
 .analytics__body .analytics__grid, .analytics__body .analytics__note { margin-top: 0; }
 .an-daily .mk-card__head { align-items: flex-start; }
 .an-daily .fin-sub { margin-top: 6px; }
