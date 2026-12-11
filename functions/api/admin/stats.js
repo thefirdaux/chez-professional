@@ -106,9 +106,9 @@ export async function onRequestGet({ request, env }) {
       orders: (prevPaid && prevPaid.orders) || 0,
       sales: (prevPaid && prevPaid.sales) || 0
     },
-    sources: sources.results,
-    devices: devices.results,
-    pages: pages.results,
+    sources,
+    devices,
+    pages,
     products: Object.values(products).sort((a, b) => b.qty - a.qty || b.sales - a.sales).slice(0, 10)
   });
 }
