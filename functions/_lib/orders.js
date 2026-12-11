@@ -164,7 +164,9 @@ export function newOrderId(now = new Date()) {
   return 'CP' + date + '-' + suffix;
 }
 
-let schemaReady = null;
+// Set once the tables exist. The promise itself is not kept between requests: Cloudflare drops a
+// promise a request started if that request ends first, and later requests would wait on it forever.
+let schemaReady = false;
 
 const LATER_COLUMNS = [
   'fee INTEGER NOT NULL DEFAULT 0',
@@ -190,9 +192,10 @@ const LATER_COLUMNS = [
 ];
 
 /** Creates the orders table on first use, so no separate migration step is needed. */
-export function ensureSchema(db) {
-  if (!schemaReady) {
-    schemaReady = db.batch([
+export async function ensureSchema(db) {
+  if (schemaReady) return;
+  {
+    await db.batch([
       db.prepare(`CREATE TABLE IF NOT EXISTS orders (
         id TEXT PRIMARY KEY,
         created_at TEXT NOT NULL,
@@ -250,12 +253,9 @@ export function ensureSchema(db) {
           if (!/duplicate column/i.test(String(error && error.message))) throw error;
         });
       }
-    }).catch((error) => {
-      schemaReady = null;
-      throw error;
     });
+    schemaReady = true;
   }
-  return schemaReady;
 }
 
 /**

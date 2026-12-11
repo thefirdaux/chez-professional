@@ -17,11 +17,13 @@
 import { malaysiaDay } from './visits.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-let tableReady = null;
+// Set once the table and indexes exist. A promise is not kept between requests: Cloudflare drops one
+// that a request started if that request ends first.
+let tableReady = false;
 
-function ensureTable(db) {
-  if (!tableReady) {
-    tableReady = db.batch([
+async function ensureTable(db) {
+  if (tableReady) return;
+  await db.batch([
       db.prepare(`CREATE TABLE IF NOT EXISTS visit_stats (
         day TEXT NOT NULL, kind TEXT NOT NULL, name TEXT NOT NULL,
         views INTEGER NOT NULL, visitors INTEGER NOT NULL,
@@ -30,9 +32,8 @@ function ensureTable(db) {
       // lets the checkout's source lookup and the old-row clean-up find rows without reading the whole table
       db.prepare('CREATE INDEX IF NOT EXISTS page_views_day_visitor ON page_views (day, visitor)'),
       db.prepare('CREATE INDEX IF NOT EXISTS page_views_at ON page_views (at)')
-    ]).catch((error) => { tableReady = null; throw error; });
-  }
-  return tableReady;
+  ]);
+  tableReady = true;
 }
 
 const nextDay = (day) => new Date(Date.parse(day + 'T00:00:00Z') + DAY_MS).toISOString().slice(0, 10);
