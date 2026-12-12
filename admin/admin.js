@@ -155,24 +155,53 @@
     return first ? first.charAt(0).toUpperCase() + first.slice(1).toLowerCase() : 'Tuan/Puan';
   }
 
-  // The messages: WhatsApp shows *bold*, _italic_ and emoji, not HTML
+  // One line on what each product does (from the shop's own descriptions in products.js)
+  var WA_BENEFIT = {
+    shampoo: 'melembapkan dan memperbaiki struktur rambut',
+    mask: 'membaiki kerosakan akibat peluntur, pewarna dan alat panas',
+    spray: 'kelembapan berpanjangan dan perlindungan haba',
+    tonic: 'ginseng, biotin dan mentol untuk akar dan kulit kepala',
+    aqua: 'pegangan kuat, mudah dicuci dengan air',
+    'keratin-set': 'rutin keratin lengkap: shampoo, mask dan spray',
+    'scalp-set': 'jaga rambut dan kulit kepala: shampoo, mask dan tonic',
+    'full-set': 'keempat-empat langkah rutin Chez Professional'
+  };
+  function waBenefit(line) {
+    var id = String(line.id || '');
+    return WA_BENEFIT[id] || WA_BENEFIT[id.replace(/-\d+$/, '')] || '';
+  }
+
+  // The messages, built on what the buyer put in the cart. WhatsApp shows *bold*, _italic_ and emoji, not HTML.
   function reminderText(order, kind) {
     var link = order.status === 'pending' && order.chip_checkout_url ? order.chip_checkout_url : location.origin + '/shop';
     var reorder = link.indexOf('/shop') !== -1;
-    var items = order.items.map(function (line) { return '• ' + line.qty + ' x ' + line.name + (line.size ? ' (' + line.size + ')' : ''); }).join('\n');
-    var summary = '🧾 *' + order.id + '*\n' + items + '\n💰 Jumlah: *' + rm(order.total) + '*';
-    var pay = reorder ? 'Anda boleh buat pesanan semula di sini 👇\n' + link : 'Lengkapkan bayaran di sini 👇\n' + link;
+    var lines = order.items.slice().sort(function (a, b) { return (b.price || 0) * b.qty - (a.price || 0) * a.qty; });
+    var names = [];
+    lines.forEach(function (l) { if (names.indexOf(l.name) === -1) names.push(l.name); });
+    var lead = names.length ? '*' + names[0] + '*' + (names.length === 2 ? ' dan *' + names[1] + '*' : names.length > 2 ? ' dan ' + (names.length - 1) + ' lagi produk' : '') : 'Pesanan';
+    var cart = lines.map(function (l) {
+      return '• ' + l.qty + ' x ' + l.name + (l.size ? ' (' + l.size + ')' : '') + (l.price ? ' · ' + rm(l.price * l.qty) : '');
+    }).join('\n');
+    var perks = [];
+    lines.forEach(function (l) {
+      var b = waBenefit(l);
+      var row = '✨ ' + l.name + ': ' + b;
+      if (b && perks.indexOf(row) === -1) perks.push(row);
+    });
+    var summary = '🛒 *Dalam troli anda* (' + order.id + ')\n' + cart + '\n💰 Jumlah termasuk pos: *' + rm(order.total) + '*';
+    var pay = reorder ? 'Buat pesanan semula di sini 👇\n' + link : 'Lengkapkan bayaran di sini 👇\n' + link;
     var hello = 'Salam ' + firstName(order.name) + ' 👋';
+    var perkText = perks.length ? perks.join('\n') + '\n\n' : '';
     if (kind === 'help') {
-      return hello + '\n\nKami perasan bayaran untuk pesanan anda di *Chez Professional* belum berjaya. Ada masalah semasa bayaran? 🙏\n\n' + summary +
+      return hello + '\n\nKami perasan bayaran untuk ' + lead + ' anda di *Chez Professional* belum berjaya. Ada masalah semasa bayaran? 🙏\n\n' + summary +
         '\n\nAnda boleh cuba semula dengan FPX, DuitNow, e-wallet atau kad:\n' + link + '\n\nKalau masih tak lepas, balas sahaja mesej ini dan kami bantu ya 😊';
     }
     if (kind === 'last') {
-      return hello + '\n\nPesanan anda di *Chez Professional* masih menunggu bayaran:\n\n' + summary +
+      return hello + '\n\n' + lead + ' anda masih menunggu di *Chez Professional* 💕\n\n' + perkText + summary +
         '\n\nKami masih simpan pesanan ini untuk anda. Selepas bayaran, kami terus pos dan hantar nombor tracking ke WhatsApp ini 📦\n\n' + pay +
-        '\n\nTerima kasih! 💕';
+        '\n\nTerima kasih!';
     }
-    return hello + '\n\nTerima kasih kerana memilih *Chez Professional*! Pesanan anda masih *belum dibayar*:\n\n' + summary +
+    return hello + '\n\nTerima kasih kerana memilih *Chez Professional*! ' + lead + ' yang anda pilih masih dalam troli dan *belum dibayar*.\n\n' + perkText + summary +
       '\n\n' + pay + '\n\nAda soalan? Balas sahaja mesej ini ya 😊';
   }
 
