@@ -141,6 +141,143 @@
     return line.qty + ' x ' + line.name + ' (' + line.size + ')';
   }
 
+  /* --- WhatsApp payment reminder (unpaid orders) --- */
+  var waDialog = document.querySelector('[data-wa-dialog]');
+
+  function waPhone(raw) {
+    var phone = String(raw || '').replace(/\D/g, '');
+    if (/^0/.test(phone)) phone = '6' + phone;
+    return phone.length >= 10 ? phone : '';
+  }
+
+  function firstName(name) {
+    var first = String(name || '').trim().split(/\s+/)[0] || '';
+    return first ? first.charAt(0).toUpperCase() + first.slice(1).toLowerCase() : 'Tuan/Puan';
+  }
+
+  // The messages: WhatsApp shows *bold*, _italic_ and emoji, not HTML
+  function reminderText(order, kind) {
+    var link = order.status === 'pending' && order.chip_checkout_url ? order.chip_checkout_url : location.origin + '/shop';
+    var reorder = link.indexOf('/shop') !== -1;
+    var items = order.items.map(function (line) { return '• ' + line.qty + ' x ' + line.name + (line.size ? ' (' + line.size + ')' : ''); }).join('\n');
+    var summary = '🧾 *' + order.id + '*\n' + items + '\n💰 Jumlah: *' + rm(order.total) + '*';
+    var pay = reorder ? 'Anda boleh buat pesanan semula di sini 👇\n' + link : 'Lengkapkan bayaran di sini 👇\n' + link;
+    var hello = 'Salam ' + firstName(order.name) + ' 👋';
+    if (kind === 'help') {
+      return hello + '\n\nKami perasan bayaran untuk pesanan anda di *Chez Professional* belum berjaya. Ada masalah semasa bayaran? 🙏\n\n' + summary +
+        '\n\nAnda boleh cuba semula dengan FPX, DuitNow, e-wallet atau kad:\n' + link + '\n\nKalau masih tak lepas, balas sahaja mesej ini dan kami bantu ya 😊';
+    }
+    if (kind === 'last') {
+      return hello + '\n\nPesanan anda di *Chez Professional* masih menunggu bayaran:\n\n' + summary +
+        '\n\nKami masih simpan pesanan ini untuk anda. Selepas bayaran, kami terus pos dan hantar nombor tracking ke WhatsApp ini 📦\n\n' + pay +
+        '\n\nTerima kasih! 💕';
+    }
+    return hello + '\n\nTerima kasih kerana memilih *Chez Professional*! Pesanan anda masih *belum dibayar*:\n\n' + summary +
+      '\n\n' + pay + '\n\nAda soalan? Balas sahaja mesej ini ya 😊';
+  }
+
+  // The text as WhatsApp shows it, for the preview
+  function waHtml(text) {
+    var safe = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return safe
+      .replace(/(https?:\/\/[^\s]+)/g, '<span class="wa-link">$1</span>')
+      .replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,!?:]|$)/gm, '$1<b>$2</b>')
+      .replace(/(^|[\s(])_([^_\n]+)_(?=[\s).,!?:]|$)/gm, '$1<i>$2</i>')
+      .replace(/(^|[\s(])~([^~\n]+)~(?=[\s).,!?:]|$)/gm, '$1<s>$2</s>')
+      .replace(/\n/g, '<br>');
+  }
+
+  function openReminder(order) {
+    var phone = waPhone(order.phone);
+    var kind = 'friendly';
+    waDialog.textContent = '';
+    var body = el('div', 'wa');
+    var head = el('div', 'wa__head');
+    var titles = el('div');
+    titles.appendChild(el('h2', 'bulk-dialog__title', 'WhatsApp reminder'));
+    titles.appendChild(el('p', 'wa__sub', order.id + ' · ' + order.name + ' · +' + phone));
+    head.appendChild(titles);
+    var x = el('button', 'nc__x');
+    x.type = 'button';
+    x.setAttribute('aria-label', 'Close');
+    x.addEventListener('click', function () { waDialog.close(); });
+    head.appendChild(x);
+    body.appendChild(head);
+
+    var chips = el('div', 'nc__tabs wa__chips');
+    [['friendly', 'Friendly reminder'], ['last', 'We kept your order'], ['help', 'Payment trouble?']].forEach(function (t) {
+      var b = el('button', null, t[1]);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(t[0] === kind));
+      b.addEventListener('click', function () {
+        kind = t[0];
+        chips.querySelectorAll('button').forEach(function (c) { c.setAttribute('aria-pressed', String(c === b)); });
+        text.value = reminderText(order, kind);
+        draw();
+      });
+      chips.appendChild(b);
+    });
+    body.appendChild(chips);
+
+    var grid = el('div', 'wa__grid');
+    var edit = el('label', 'wa__edit');
+    edit.appendChild(el('span', null, 'Message (you can change it)'));
+    var text = el('textarea');
+    text.value = reminderText(order, kind);
+    text.rows = 14;
+    edit.appendChild(text);
+    edit.appendChild(el('span', 'wa__hint', '*bold*  _italic_  ~strike~ work in WhatsApp.'));
+    grid.appendChild(edit);
+
+    var phoneBox = el('div', 'wa__phone');
+    var bar = el('div', 'wa__bar');
+    var avatar = el('img', 'wa__avatar');
+    avatar.src = '/admin/dash/logo-bw.png?v=1';
+    avatar.alt = '';
+    bar.appendChild(avatar);
+    var who = el('div');
+    who.appendChild(el('p', 'wa__name', order.name));
+    who.appendChild(el('p', 'wa__num', '+' + phone));
+    bar.appendChild(who);
+    phoneBox.appendChild(bar);
+    var chat = el('div', 'wa__chat');
+    var bubble = el('div', 'wa__bubble');
+    var msg = el('div', 'wa__msg');
+    bubble.appendChild(msg);
+    var now = new Date(Date.now() + 8 * 3600 * 1000);
+    bubble.appendChild(el('span', 'wa__time', String(now.getUTCHours()).padStart(2, '0') + ':' + String(now.getUTCMinutes()).padStart(2, '0') + ' ✓✓'));
+    chat.appendChild(bubble);
+    phoneBox.appendChild(chat);
+    grid.appendChild(phoneBox);
+    body.appendChild(grid);
+
+    function draw() { msg.innerHTML = waHtml(text.value); }
+    text.addEventListener('input', draw);
+    draw();
+
+    var foot = el('div', 'wa__foot');
+    if (order.reminded_at) foot.appendChild(el('p', 'wa__last', 'Last reminder ' + formatDate(order.reminded_at)));
+    var copy = el('button', 'button button--soft', 'Copy text');
+    copy.type = 'button';
+    copy.addEventListener('click', function () {
+      (navigator.clipboard ? navigator.clipboard.writeText(text.value) : Promise.reject()).then(function () { copy.textContent = 'Copied'; }, function () { text.select(); });
+    });
+    foot.appendChild(copy);
+    var send = el('a', 'button wa__send', 'Open WhatsApp');
+    send.target = '_blank';
+    send.rel = 'noopener';
+    send.addEventListener('click', function () {
+      send.href = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(text.value);
+      postOrder(order, 'reminded', 'WhatsApp opened for ' + order.id + '. Press send there.');
+      setTimeout(function () { waDialog.close(); }, 300);
+    });
+    send.href = 'https://wa.me/' + phone;
+    foot.appendChild(send);
+    body.appendChild(foot);
+    waDialog.appendChild(body);
+    waDialog.showModal();
+  }
+
   /* --- Orders table (Figma 13:240) --- */
   var PAGE_SIZE = 10;
   var orderPage = 0;
@@ -718,22 +855,14 @@
       shipped.addEventListener('click', function () { shipped.disabled = true; postOrder(order, order.shipped_at ? 'unshipped' : 'shipped'); });
       foot.appendChild(shipped);
     } else if (tabOf(order) === 'unpaid') {
-      // Payment reminder by WhatsApp: opens a ready message; you press send in WhatsApp yourself
-      var payLink = order.status === 'pending' && order.chip_checkout_url ? order.chip_checkout_url : location.origin + '/shop';
-      var message = 'Salam ' + order.name + ', terima kasih kerana memilih Chez Professional. Pesanan anda ' + order.id + ' (' + rm(order.total) +
-        ') belum dibayar. ' + (payLink.indexOf('/shop') === -1 ? 'Anda boleh lengkapkan bayaran di sini: ' : 'Anda boleh buat pesanan semula di sini: ') + payLink +
-        '\nAda soalan, balas sahaja mesej ini ya.';
-      var phone = (order.phone || '').replace(/\D/g, '');
-      if (/^0/.test(phone)) phone = '6' + phone;
-      var remind = el(phone ? 'a' : 'button', 'button button--soft', order.reminded_at ? 'Remind again' : 'Send reminder');
+      // Payment reminder by WhatsApp: a ready message to check and edit, then sent from WhatsApp itself
+      var phone = waPhone(order.phone);
+      var remind = el('button', 'button button--soft', order.reminded_at ? 'Remind again' : 'Send reminder');
+      remind.type = 'button';
       if (phone) {
-        remind.href = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(message);
-        remind.target = '_blank';
-        remind.rel = 'noopener';
-        remind.title = order.reminded_at ? 'Last reminder ' + formatDate(order.reminded_at) : 'Opens WhatsApp with a ready message';
-        remind.addEventListener('click', function () { postOrder(order, 'reminded', 'WhatsApp opened for ' + order.id + '. Press send there.'); });
+        remind.title = order.reminded_at ? 'Last reminder ' + formatDate(order.reminded_at) : 'Check the message, then send it from WhatsApp';
+        remind.addEventListener('click', function () { openReminder(order); });
       } else {
-        remind.type = 'button';
         remind.disabled = true;
         remind.title = 'No phone number';
       }

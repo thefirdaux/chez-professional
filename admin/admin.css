@@ -2225,3 +2225,42 @@ img.an-src__icon--logo[src$="google.svg"] { box-sizing: border-box; border: 1px 
   .nc__x { width: 36px; height: 36px; }
   .nc__body { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
 }
+
+/* ---------- WhatsApp payment reminder (unpaid orders) ---------- */
+.wa-dialog { width: min(860px, calc(100% - 32px)); }
+.wa { display: flex; flex-direction: column; gap: 14px; padding: 22px 24px 20px; }
+.wa__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.wa__sub { margin: 4px 0 0; color: #6b7280; font-size: 13px; }
+.wa__chips { padding: 0; border: 0; flex-wrap: wrap; }
+.wa__grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; }
+.wa__edit { display: flex; flex-direction: column; gap: 6px; color: #161823; font-size: 13px; font-weight: 600; }
+.wa__edit textarea { flex: 1; min-height: 320px; padding: 12px 14px; border: 1px solid #e5e7eb; border-radius: 12px; font: inherit; font-size: 14px; font-weight: 400; line-height: 20px; resize: vertical; }
+.wa__edit textarea:focus { outline: none; border-color: #25d366; box-shadow: 0 0 0 3px rgba(37, 211, 102, 0.15); }
+.wa__hint { color: #9ca3af; font-size: 12px; font-weight: 400; }
+.wa__phone { display: flex; flex-direction: column; border: 1px solid #e5e7eb; border-radius: 18px; overflow: hidden; background: #efeae2; }
+.wa__bar { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #075e54; color: #fff; }
+.wa__avatar { width: 34px; height: 34px; border-radius: 50%; background: #fff; object-fit: contain; }
+.wa__name { margin: 0; font-size: 14px; font-weight: 600; }
+.wa__num { margin: 0; font-size: 11px; opacity: 0.8; }
+.wa__chat { flex: 1; max-height: 420px; padding: 14px 12px; overflow-y: auto; background-color: #efeae2; background-image: radial-gradient(rgba(0, 0, 0, 0.035) 1px, transparent 1px); background-size: 14px 14px; }
+.wa__bubble { position: relative; margin-left: auto; max-width: 92%; padding: 7px 9px 6px; border-radius: 10px 0 10px 10px; background: #d9fdd3; box-shadow: 0 1px 1px rgba(0, 0, 0, 0.08); }
+.wa__bubble::before { content: ""; position: absolute; top: 0; right: -7px; border-top: 8px solid #d9fdd3; border-right: 8px solid transparent; }
+.wa__msg { color: #111b21; font-size: 13.5px; line-height: 19px; overflow-wrap: anywhere; }
+.wa__msg b { font-weight: 700; }
+.wa-link { color: #027eb5; text-decoration: underline; }
+.wa__time { display: block; margin-top: 2px; color: #667781; font-size: 11px; text-align: right; }
+.wa__foot { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.wa__last { margin: 0 auto 0 0; color: #6b7280; font-size: 12px; }
+.wa__send { background: #25d366; border-color: #25d366; color: #fff; font-weight: 600; text-decoration: none; }
+.wa__send:hover { background: #1fb457; }
+@media (max-width: 767px) {
+  .wa-dialog { width: 100%; max-width: 100%; height: 100%; max-height: 100%; margin: 0; border-radius: 0; }
+  .wa { min-height: 100%; padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); }
+  .wa__grid { grid-template-columns: 1fr; }
+  .wa__phone { order: -1; }
+  .wa__chat { max-height: 300px; }
+  .wa__edit textarea { min-height: 200px; font-size: 16px; }
+  .wa__foot .button { flex: 1; height: 46px; }
+  .wa__last { flex-basis: 100%; }
+  .wa__foot { flex-wrap: wrap; }
+}
