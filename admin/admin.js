@@ -190,7 +190,7 @@
     });
     var summary = '🛒 *Dalam troli anda* (' + order.id + ')\n' + cart + '\n💰 Jumlah termasuk pos: *' + rm(order.total) + '*';
     var pay = reorder ? 'Buat pesanan semula di sini 👇\n' + link : 'Lengkapkan bayaran di sini 👇\n' + link;
-    var hello = 'Salam ' + firstName(order.name) + ' 👋';
+    var hello = 'Hi ' + firstName(order.name) + ' 👋';
     var perkText = perks.length ? perks.join('\n') + '\n\n' : '';
     if (kind === 'help') {
       return hello + '\n\nKami perasan bayaran untuk ' + lead + ' anda di *Chez Professional* belum berjaya. Ada masalah semasa bayaran? 🙏\n\n' + summary +
