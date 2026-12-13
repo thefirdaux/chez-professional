@@ -77,8 +77,29 @@
     gallery.appendChild(fig);
   });
   var count = $('[data-gal-count]');
+  // Small pictures under the big one, shown on tablets and computers only (produk-wide.css): click to show that picture
+  var thumbs = [];
+  if (shots.length > 1) {
+    var strip = el('div', 'pd-thumbs');
+    strip.setAttribute('role', 'group');
+    strip.setAttribute('aria-label', 'Pilih gambar');
+    shots.forEach(function (s, i) {
+      var b = el('button', 'pd-thumb');
+      b.type = 'button';
+      b.setAttribute('aria-label', 'Gambar ' + (i + 1));
+      var im = el('img');
+      im.src = s.src; im.alt = ''; im.width = 72; im.height = 72; im.loading = 'lazy';
+      b.appendChild(im);
+      b.addEventListener('click', function () { gallery.scrollTo({ left: i * gallery.clientWidth, behavior: 'smooth' }); });
+      strip.appendChild(b);
+      thumbs.push(b);
+    });
+    gallery.parentNode.appendChild(strip);
+  }
   function galUpdate() {
-    count.textContent = (Math.round(gallery.scrollLeft / gallery.clientWidth) + 1) + '/' + shots.length;
+    var at = Math.round(gallery.scrollLeft / gallery.clientWidth);
+    count.textContent = (at + 1) + '/' + shots.length;
+    thumbs.forEach(function (b, i) { b.setAttribute('aria-current', i === at ? 'true' : 'false'); });
   }
   gallery.addEventListener('scroll', function () { window.requestAnimationFrame(galUpdate); }, { passive: true });
   galUpdate();
@@ -372,6 +393,16 @@
   $('[data-open-cart]').addEventListener('click', function () { openSheet('cart'); });
   // the bar's Beli sekarang also asks for option and quantity first, then the sheet's button goes to checkout
   $('[data-open-buy]').addEventListener('click', function () { openSheet('buy'); });
+  // Buy buttons beside the pictures (tablets and computers): same as the bottom bar's; the bar hides while they are on screen
+  $$('[data-inline]').forEach(function (b) {
+    b.addEventListener('click', function () { openSheet(b.getAttribute('data-inline')); });
+  });
+  var inlineBuy = $('[data-inline-buy]');
+  if (inlineBuy && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      document.body.classList.toggle('pd-inline-on', entries[0].isIntersecting && inlineBuy.offsetParent !== null);
+    }).observe(inlineBuy);
+  }
   $('[data-sheet-close]').addEventListener('click', closeSheet);
   sheetBack.addEventListener('click', closeSheet);
   document.addEventListener('keydown', function (e) {

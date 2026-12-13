@@ -1,0 +1,137 @@
+/* Product page (/shop/<name>): tablet (768px+) and computer (1100px+) layouts. Phones keep the produk.css design untouched. */
+.pd-thumbs, .pd-inline { display: none; } /* small pictures under the gallery: tablets and computers only */
+
+@media (min-width: 768px) {
+  .pd { --pad: max(32px, calc((100vw - 1200px) / 2)); }
+  .pd-page { max-width: none; min-height: 0; background: linear-gradient(#fdedde 0, #fdedde 64px, var(--kd-bg) 260px) var(--kd-bg); }
+
+  /* Header: back, search in the middle, icons; the section tabs are for phones */
+  .pd-top { flex-wrap: nowrap; gap: 24px; padding: 14px var(--pad); padding-left: calc(var(--pad) - 8px); }
+  .pd-top > .pd-search { flex: 1; max-width: 560px; height: 44px; margin: 0 auto; padding: 0 16px; }
+  .pd-top .kd-icons { gap: 22px; }
+  .pd-tabs, .pd-tabs[hidden] { display: none !important; }
+
+  /* Main: pictures on the left, price and buying on the right */
+  main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto auto auto 1fr; grid-template-areas: "gal deal" "gal buy" "gal opts" "gal assure" "gal inline" "gal ." "rev rev" "info info" "more more"; column-gap: 28px; padding: 20px var(--pad) 40px; }
+  .pd-card { margin-top: 0; }
+  .pd-gallery { grid-area: gal; align-self: start; border-radius: 20px; background: none; }
+  .pd-deal { grid-area: deal; padding: 16px 20px; border-radius: 20px 20px 0 0; }
+  .pd-buy { grid-area: buy; padding: 20px; border-radius: 0 0 20px 20px; }
+  .pd-opts { grid-area: opts; margin-top: 12px; padding: 16px 20px; border-radius: 16px; }
+  .pd-assure { grid-area: assure; margin-top: 12px; padding: 4px 20px; border-radius: 16px; }
+  .pd-reviews { grid-area: rev; margin-top: 28px; padding: 24px; border-radius: 20px; }
+  .pd-info { grid-area: info; margin-top: 16px; padding: 24px; border-radius: 20px; }
+  .pd-shopmore { grid-area: more; margin-top: 16px; padding: 24px; border-radius: 20px; }
+
+  /* Buy buttons beside the pictures; the bottom bar slides away while they are on screen */
+  .pd-inline { grid-area: inline; display: flex; gap: 12px; margin-top: 16px; }
+  .pd-inline button { flex: 1; height: 54px; border-radius: 99px; font-size: 16px; font-weight: 600; transition: filter 0.15s ease, transform 0.15s ease; }
+  .pd-inline button:hover { filter: brightness(1.04); }
+  .pd-inline button:active { transform: scale(0.98); }
+  .pd-inline__cart { background: #ffe7dc; color: var(--kd-orange); }
+  .pd-inline__buy { background: var(--kd-orange); color: #fff; }
+  .pd-bar { transition: transform 0.25s ease; }
+  .pd-inline-on .pd-bar { transform: translateY(110%); }
+
+  /* Gallery: big square picture with rounded corners, small pictures underneath */
+  .pd-gallery__track { border-radius: 20px; background: #fdedde; }
+  .pd-shot { border-radius: 0; }
+  .pd-gallery__count { top: 14px; right: 14px; bottom: auto; }
+  .pd-thumbs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  .pd-thumb { width: 72px; height: 72px; padding: 0; overflow: hidden; border-radius: 12px; background: #fdedde; box-shadow: inset 0 0 0 1px #ececee; opacity: 0.75; transition: opacity 0.15s ease, box-shadow 0.15s ease; }
+  .pd-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .pd-thumb:hover { opacity: 1; }
+  .pd-thumb[aria-current="true"] { opacity: 1; box-shadow: 0 0 0 2px var(--kd-orange); }
+
+  /* Price strip and name */
+  .pd-deal .kd-price { font-size: 32px; line-height: 36px; }
+  .pd-deal .kd-price small { font-size: 17px; }
+  .pd-deal__tag { padding: 5px 10px; font-size: 13px; }
+  .pd-name { font-size: 22px; line-height: 30px; }
+  .pd-badge { vertical-align: 3px; }
+  .pd-seller, .pd-stats .pd-meta, .pd-ship { font-size: 14px; }
+  .pd-seller { margin-top: 8px; }
+  .pd-stats { margin-top: 10px; }
+  .pd-promo { margin-top: 16px; font-size: 14px; line-height: 20px; }
+  .pd-opts { transition: background-color 0.15s ease; }
+  .pd-opts:hover { background: #fffaf6; }
+  .pd-opts__pics img { width: 40px; height: 40px; border-radius: 8px; }
+  .pd-assure .pd-row { padding: 14px 0; }
+  .pd-assure .pd-row:hover .pd-row__title { text-decoration: underline; }
+  .pd-row__title { font-size: 15px; line-height: 21px; }
+  .pd-row__sub { font-size: 13px; line-height: 18px; }
+
+  /* Reviews: photos larger, review list in two columns */
+  .pd-reviews .kd-h2, .pd-info .kd-h2, .pd-shopmore__title { font-size: 22px; line-height: 28px; }
+  .pd-rev-pics { margin: 10px 0 0; padding: 0; flex-wrap: wrap; overflow: visible; }
+  .pd-rev-pic { width: 104px; height: 104px; }
+  .pd-rev-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; margin-top: 12px; }
+  .pd-rev:nth-child(2) { border-top: 0; }
+  .pd-rev__img { width: 88px; height: 88px; }
+
+  /* About this product: specs and text beside, pictures in a grid */
+  .pd-info__body { max-height: 520px; }
+  .pd-spec dt { width: 120px; }
+  .pd-info__text { font-size: 15px; line-height: 23px; max-width: 760px; }
+  .pd-info__h { font-size: 16px; margin-top: 20px; }
+  .pd-info__pics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .pd-more { padding-top: 14px; }
+
+  /* More from the shop */
+  .pd-shop__logo { width: 52px; height: 52px; }
+  .pd-shop__name { font-size: 17px; line-height: 22px; }
+  .pd-shop__visit { padding: 9px 22px; font-size: 14px; }
+  .pd-shop__visit:hover { background: var(--kd-orange); color: #fff; }
+  .pd-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+  .pd-grid .kd-item { border-radius: 14px; transition: box-shadow 0.2s ease; }
+  .pd-grid .kd-item:hover { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08); }
+  .pd-grid .kd-item__img { height: auto; }
+  .pd-grid .kd-item__body { padding: 8px 12px 14px; gap: 6px; }
+  .pd-grid .kd-item__name { font-size: 15px; line-height: 21px; min-height: 42px; }
+  .pd-grid .kd-item__price .kd-price { font-size: 20px; line-height: 24px; }
+
+  /* Buy bar: full width along the bottom, Kedai and Chat on the left, buttons on the right */
+  .pd-bar { left: 0; max-width: none; padding: 12px var(--pad) calc(env(safe-area-inset-bottom) + 12px); transform: none; }
+  .pd-bar .pd-bar__icon { width: 56px; gap: 4px; font-size: 12px; line-height: 15px; }
+  .pd-bar .pd-bar__icon svg { width: 22px; height: 22px; }
+  .pd-bar .pd-bar__icon:hover { color: var(--kd-orange); }
+  .pd-bar .pd-bar__add--icon { width: 72px; height: 50px; min-height: 50px; margin-left: auto; }
+  .pd-bar .pd-bar__buy { flex: 0 0 320px; height: 50px; min-height: 50px; margin-left: 10px; }
+  .pd-bar .pd-bar__buy:hover, .pd-bar .pd-bar__add--icon:hover { filter: brightness(1.05); }
+  .pd { padding-bottom: calc(env(safe-area-inset-bottom) + 84px); }
+  .pd-toast { bottom: calc(env(safe-area-inset-bottom) + 90px); }
+
+  /* Options: a box in the middle of the screen instead of a sheet from the bottom */
+  .pd-sheet { top: 50%; bottom: auto; width: calc(100% - 48px); max-width: 520px; height: auto; max-height: 86vh; padding: 24px; border-radius: 24px; opacity: 0; transform: translate(-50%, -46%); transition: transform 0.25s ease, opacity 0.25s ease; }
+  .pd-sheet.is-open { opacity: 1; transform: translate(-50%, -50%); }
+  .pd-sheet__btns { margin-top: 28px; }
+  .pd-sheet [data-sheet-close] { position: absolute !important; top: 14px; right: 14px; display: grid; place-items: center; width: 36px; height: 36px; overflow: visible; clip: auto; border-radius: 50%; background: #f5f5f6; font-size: 0; white-space: normal; }
+  .pd-sheet [data-sheet-close]::before { content: "\2715"; color: #333; font-size: 16px; line-height: 1; }
+  .pd-sheet [data-sheet-close]:hover { background: #ececee; }
+  .pd-choices { grid-template-columns: repeat(3, minmax(0, 130px)); }
+  .pd-choices:has(.pd-choice:only-child) { grid-template-columns: 130px; }
+}
+
+/* Computers: wider picture column, reviews and details side by side */
+@media (min-width: 1100px) {
+  main { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); grid-template-areas: "gal deal" "gal buy" "gal opts" "gal assure" "gal inline" "gal ." "info rev" "more more"; column-gap: 40px; }
+  .pd-reviews { align-self: start; margin-top: 32px; }
+  .pd-info { align-self: start; margin-top: 32px; }
+  .pd-rev-list { grid-template-columns: minmax(0, 1fr); }
+  .pd-rev:nth-child(2) { border-top: 1px solid #f0f0f2; }
+  .pd-deal { padding: 18px 24px; }
+  .pd-buy { padding: 24px; }
+  .pd-name { font-size: 26px; line-height: 34px; }
+  .pd-thumb { width: 84px; height: 84px; }
+  .pd-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+@media (min-width: 960px) and (max-width: 1099px) {
+  .pd-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* Tablets: the Kedai Rasmi tag keeps only its tick so the price fits on one line */
+@media (min-width: 768px) and (max-width: 1099px) {
+  .pd-deal { padding: 14px 16px; }
+  .pd-deal .kd-price { font-size: 28px; line-height: 32px; }
+  .pd-deal__tag { font-size: 0; gap: 0; padding: 6px; }
+}

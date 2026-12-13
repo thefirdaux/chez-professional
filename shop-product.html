@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="/kedai.css?v=4301aa9e">
   <link rel="stylesheet" href="/live.css?v=61a94e79">
   <link rel="stylesheet" href="/produk.css?v=d900b8aa">
+  <link rel="stylesheet" href="/produk-wide.css?v=be53fee2">
 </head>
 <body class="kd pd">
   <!-- Product page, in the Kedai Rasmi style. Filled by produk.js from products.js and shop-data.js (/shop/keratin-spray; functions/shop/[name].js adds the share preview). -->
@@ -128,6 +129,12 @@
           <svg class="pd-row__chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
       </section>
+
+      <!-- Buy buttons beside the pictures: tablets and computers only (produk-wide.css); the bottom bar shows once these scroll away -->
+      <div class="pd-inline" data-inline-buy>
+        <button class="pd-inline__cart" type="button" data-inline="cart">Tambah ke troli</button>
+        <button class="pd-inline__buy" type="button" data-inline="buy">Beli sekarang</button>
+      </div>
 
       <!-- Customer reviews -->
       <section class="pd-card pd-reviews" id="ulasan" aria-labelledby="pd-rev-title" data-reviews hidden>
@@ -291,7 +298,7 @@
   <script type="module" src="/cart.js?v=f01a5cae"></script>
   <script type="module" src="/shop-data.js?v=4bedbdcb"></script>
   <script type="module" src="/live.js?v=f8c73526"></script>
-  <script type="module" src="/produk.js?v=1d634c90"></script>
+  <script type="module" src="/produk.js?v=0ad5958d"></script>
   <script src="/assets/track.js?v=8b8cd4fc" defer></script>
 </body>
 </html>
