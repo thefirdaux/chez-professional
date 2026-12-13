@@ -1,0 +1,162 @@
+/* Kedai Rasmi (/shop): tablet (768px+) and computer (1100px+) layouts. Phones keep the kedai.css design untouched. */
+@media (min-width: 768px) {
+  .kd { --pad: max(32px, calc((100vw - 1200px) / 2)); background: #f7f7f8; }
+  html { scroll-padding-top: 84px; }
+  .kd-page { max-width: none; background: linear-gradient(#fdedde 220px, var(--kd-bg) 420px) var(--kd-bg); }
+
+  /* Header: title, search and icons on one row, whole bar stays at the top */
+  .kd-top { top: 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "title search icons"; align-items: center; column-gap: 32px; padding: 16px var(--pad); }
+  .kd-head { display: contents; }
+  .kd-title { grid-area: title; font-size: 30px; line-height: 36px; }
+  .kd-top > .kd-search { grid-area: search; width: 100%; max-width: 560px; margin: 0 auto; height: 44px; padding: 0 16px; background: rgba(255, 255, 255, 0.6); }
+  .kd-icons { grid-area: icons; gap: 22px; }
+
+  /* Page sections: white cards on a grey page, lined up to the same width */
+  main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 8px var(--pad) 0; }
+  .kd-card { margin-top: 0; border-radius: 20px; }
+
+  /* Shop card and postage side by side */
+  .kd-intro { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; padding: 0; }
+  .kd-shop { padding: 20px; border-radius: 20px; }
+  .kd-shop__avatar { width: 64px; height: 64px; }
+  .kd-shop__name { font-size: 20px; line-height: 24px; }
+  .kd-shop__by { font-size: 14px; }
+  .kd-stats { margin-top: 16px; padding: 12px 0; }
+  .kd-stats dd { font-size: 20px; line-height: 24px; }
+  .kd-stats dt { font-size: 13px; }
+  .kd-shop__actions { margin-top: 16px; }
+  .kd-btn--line { width: 140px; }
+  .kd-ship { align-items: center; padding: 20px 24px; border-radius: 20px; }
+  .kd-ship__title { font-size: 20px; line-height: 26px; }
+  .kd-ship__text { margin-top: 8px; font-size: 14px; line-height: 20px; }
+
+  /* Best seller */
+  .kd-best { display: grid; grid-template-columns: minmax(0, 1fr) 240px; align-items: center; gap: 24px; padding: 24px; }
+  .kd-best__img { width: 180px; height: 180px; border-radius: 12px; }
+  .kd-best__row { gap: 20px; align-items: center; }
+  .kd-hot { font-size: 13px; line-height: 17px; padding: 3px 8px; }
+  .kd-best__name { margin-top: 8px; font-size: 22px; line-height: 28px; }
+  .kd-best__sub { font-size: 14px; line-height: 18px; }
+  .kd-best__item .kd-rate, .kd-best .kd-rate { font-size: 13px; }
+  .kd-best__price .kd-price { font-size: 30px; line-height: 32px; }
+  .kd-best__actions { flex-direction: column; margin-top: 0; }
+  .kd-best__actions .kd-btn, .kd-best__actions .kd-btn--grey { width: 100%; flex: none; min-height: 46px; font-size: 15px; }
+
+  /* Set Jimat: a grid instead of a swipe row */
+  .kd-sets { padding: 24px; }
+  .kd-sets .kd-h2, .kd-all .kd-h2, .kd-reviews__head { padding: 0; font-size: 22px; line-height: 28px; }
+  .kd-h2 { font-size: 22px; line-height: 28px; }
+  .kd-sets__row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 16px; padding: 0; overflow: visible; }
+  .kd-set__pic { width: 100%; height: auto; aspect-ratio: 1; }
+  .kd-set a:hover .kd-set__pic img, .kd-item__link:hover .kd-item__img { transform: scale(1.03); }
+  .kd-set__pic img, .kd-item__img { transition: transform 0.3s ease; }
+  .kd-item__img { height: auto; }
+  .kd-item__link { overflow: hidden; }
+  .kd-set__name { font-size: 15px; line-height: 21px; min-height: 42px; }
+  .kd-set__price { margin-top: 8px; }
+
+  /* Semua produk */
+  .kd-all { margin-top: 0; padding: 24px; border-radius: 20px; background: #fff; }
+  .kd-chips, .kd-sort { margin: 16px 0 0; padding: 0; flex-wrap: wrap; overflow: visible; }
+  .kd-chip { padding: 8px 18px; transition: background-color 0.15s ease, color 0.15s ease; }
+  .kd-chip:hover:not([aria-pressed="true"]) { background: #ececee; color: #000; }
+  .kd-sort { gap: 24px; margin-top: 20px; }
+  .kd-sort button:hover { color: #000; }
+  .kd-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 16px; margin-top: 20px; }
+  .kd-all .kd-item, .kd-find .kd-item { box-shadow: inset 0 0 0 1px #ececee; border-radius: 14px; transition: box-shadow 0.2s ease; }
+  .kd-all .kd-item:hover, .kd-find .kd-item:hover { box-shadow: inset 0 0 0 1px #e0e0e3, 0 8px 24px rgba(0, 0, 0, 0.08); }
+  .kd-item__body { padding: 8px 12px 14px; gap: 6px; }
+  .kd-item__name { font-size: 15px; line-height: 21px; min-height: 42px; }
+  .kd-item__price .kd-price { font-size: 20px; line-height: 24px; }
+  .kd-add { width: 36px; height: 36px; }
+
+  /* Cara guna: the 4 steps as cards in a row */
+  .kd-steps { padding: 28px 24px 24px; }
+  .kd-eyebrow { font-size: 13px; }
+  .kd-steps__title { font-size: 26px; line-height: 32px; }
+  .kd-steps__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 20px 0 24px; }
+  .kd-steps__list li { align-items: flex-start; gap: 12px; padding: 16px; border-radius: 14px; background: #faf7f3; }
+  .kd-steps__list li + li { border-top: 0; }
+  .kd-steps__list img { width: 64px; height: 64px; margin-right: 0; }
+  .kd-steps__k { font-size: 12px; line-height: 15px; }
+  .kd-steps__name { font-size: 15px; line-height: 19px; }
+  .kd-steps__d { font-size: 13px; line-height: 17px; }
+  .kd-btn--wide { width: auto; min-width: 360px; min-height: 48px; padding: 12px 28px; }
+
+  /* Ulasan: the three reviews side by side */
+  .kd-reviews { padding: 24px; }
+  .kd-reviews__sum { padding: 0; }
+  .kd-reviews__row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; padding: 0; overflow: visible; }
+  .kd-review { border-radius: 14px; }
+  .kd-review__photo { height: 220px; }
+  .kd-review__body { gap: 8px; padding: 12px 16px 4px; }
+  .kd-review__text { -webkit-line-clamp: 4; font-size: 14px; line-height: 20px; }
+  .kd-review__who { font-size: 12px; }
+
+  /* Footer: links on the left, company on the right */
+  .kd-foot { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "links logo" "links co"; align-items: end; column-gap: 32px; margin-top: 32px; padding: 28px var(--pad) calc(env(safe-area-inset-bottom) + 40px); border-top: 1px solid #ececee; }
+  .kd-foot__links { grid-area: links; flex-direction: row; gap: 28px; align-self: center; }
+  .kd-foot__links a { font-size: 14px; }
+  .kd-foot__logo { grid-area: logo; margin-top: 0; justify-self: end; }
+  .kd-foot__co { grid-area: co; text-align: right; }
+
+  /* Search and saved screens */
+  .kd-find__top { padding: 16px var(--pad); padding-left: calc(var(--pad) - 8px); }
+  .kd-find__box { padding: 4px var(--pad) 20px; }
+  .kd-find__form { max-width: 720px; }
+  .kd-find__list { padding: 20px var(--pad) 8px; }
+  .kd-find__list .kd-sort, .kd-find__count { padding: 0; }
+  .kd-find .kd-item { background: #fff; }
+
+  .kd-toast { width: min(calc(100% - 32px), 480px); }
+}
+
+/* Tablets only: smaller postage title, footer stacked on the left (clear of the corner video) */
+@media (min-width: 768px) and (max-width: 1099px) {
+  .kd-ship__title { font-size: 17px; line-height: 22px; }
+  .kd-foot { grid-template-columns: 1fr; grid-template-areas: "links" "logo" "co"; row-gap: 12px; }
+  .kd-foot__logo { justify-self: start; margin-top: 8px; }
+  .kd-foot__co { text-align: left; }
+}
+
+/* Wider tablets: products in 4 columns, sets in 5 */
+@media (min-width: 960px) {
+  /* Sets as wide cards: photo on the left, name and price on the right */
+  .kd-sets__row { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .kd-set a { display: grid; grid-template-columns: 110px minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 16px; align-items: start; height: 100%; padding: 12px; border-radius: 18px; background: #faf7f3; transition: background-color 0.2s ease; }
+  .kd-set a:hover { background: #f5efe7; }
+  .kd-set__pic { grid-row: 1 / span 2; border-radius: 12px; }
+  .kd-set__name { margin-top: 6px; -webkit-line-clamp: 3; min-height: 0; font-size: 16px; line-height: 22px; font-weight: 600; }
+  .kd-set__price { align-self: end; flex-wrap: wrap; margin-bottom: 6px; }
+  .kd-set__price .kd-price { font-size: 22px; line-height: 26px; }
+  .kd-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* Computers */
+@media (min-width: 1100px) {
+  .kd-title { font-size: 34px; line-height: 40px; }
+  main { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); grid-template-areas: "intro best" "sets sets" "all all" "steps steps" "reviews reviews"; gap: 20px; padding-top: 12px; }
+  .kd-intro { grid-area: intro; grid-template-columns: minmax(0, 1fr); }
+  .kd-best { grid-area: best; grid-template-columns: minmax(0, 1fr); align-content: center; padding: 28px; }
+  .kd-sets { grid-area: sets; }
+  .kd-all { grid-area: all; }
+  .kd-steps { grid-area: steps; }
+  .kd-reviews { grid-area: reviews; }
+  .kd-best__img { width: 220px; height: 220px; }
+  .kd-best__name { font-size: 26px; line-height: 32px; }
+  .kd-best__actions { flex-direction: row; }
+  .kd-best__actions .kd-btn--grey { width: 180px; }
+  .kd-best__actions .kd-btn--solid { flex: 1; width: auto; }
+  .kd-sets, .kd-all, .kd-steps, .kd-reviews { padding: 32px; }
+  .kd-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px 16px; }
+  .kd-steps { display: grid; grid-template-columns: 300px minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: 40px; }
+  .kd-steps .kd-eyebrow, .kd-steps__title, .kd-steps > .kd-btn { grid-column: 1; }
+  .kd-steps__title { font-size: 32px; line-height: 38px; }
+  .kd-steps > .kd-btn { align-self: end; min-width: 0; width: 100%; padding: 12px 14px; font-size: 14px; }
+  .kd-steps__list { grid-column: 2; grid-row: 1 / span 3; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; }
+  .kd-steps__list li { flex-direction: column; gap: 10px; padding: 18px; position: relative; }
+  .kd-steps__list img { width: 100%; height: auto; aspect-ratio: 1; border-radius: 10px; }
+  .kd-steps__n { position: absolute; top: 26px; left: 26px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12); }
+  .kd-review__photo { height: 260px; }
+  .kd-set a { grid-template-columns: 140px minmax(0, 1fr); }
+}
