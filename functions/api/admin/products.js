@@ -10,7 +10,8 @@
  *   stock   { key, count, low? }              a stock count taken now; later paid orders are taken off it
  *   prices  { changes: { id: { price, was } } } prices in sen; was = crossed-out price, or null for none
  *   status  { slugs: [...], status: 'active' | 'draft' }   draft hides a product from the shop and checkout
- *   save    { product: { slug?, name, cat, image, description, highlights, how, status, options: [...] } }
+ *   save    { product: { slug?, name, cat, image, images?, description, highlights, how, status, options: [...] } }
+ *           image = main photo; images = up to 7 more photos for the product page gallery; ml = volume, or empty
  *           adds a product (no slug) or changes one added here before
  *   remove  { slug }                          removes a product added here (orders keep their copy)
  *   import  { rows: [{ sku, price, was, status, stock }] }  the Import CSV button, one row per option
@@ -28,6 +29,8 @@ const CATEGORIES = ['spray', 'shampoo', 'mask', 'tonic', 'aqua', 'set', 'other']
 // Category of the built-in pages (shop chips: Keratin Spray, Shampoo, Mask, Hair Tonic, Set)
 const BUILT_IN_CAT = { 'keratin-spray': 'spray', 'keratin-shampoo': 'shampoo', 'keratin-mask': 'mask', 'hair-tonic': 'tonic', 'aqua-base': 'aqua' };
 const MAX_PRICE = 1000000; // RM 10,000
+// A photo uploaded on this page (/api/product-image/<id>) or one of the site's own pictures
+const PHOTO_PATH = /^\/(api\/product-image\/[a-z0-9]+|assets\/[\w\-./]+)$/i;
 
 class BadInput extends Error {}
 
@@ -108,6 +111,8 @@ export async function onRequestGet({ request, env }) {
       name: page.name,
       cat: catOf(page),
       image: imageOf(page),
+      images: extra && Array.isArray(extra.images) ? extra.images : [],
+      ml: extra && extra.ml ? extra.ml : null,
       added: Boolean(page.added),
       status,
       stock: left ? left.left : null,
@@ -196,8 +201,15 @@ function saveProduct(catalog, input) {
   const name = text(input && input.name, 80);
   if (!name) throw new BadInput('Enter the product name.');
   const cat = CATEGORIES.includes(input.cat) ? input.cat : 'other';
-  const image = typeof input.image === 'string' && /^\/(api\/product-image\/[a-z0-9]+|assets\/[\w\-./]+)$/i.test(input.image) ? input.image : '';
+  const image = typeof input.image === 'string' && PHOTO_PATH.test(input.image) ? input.image : '';
   if (!image) throw new BadInput('Add a product photo.');
+  const images = (Array.isArray(input.images) ? input.images : [])
+    .filter((src) => typeof src === 'string' && PHOTO_PATH.test(src) && src !== image)
+    .filter((src, i, all) => all.indexOf(src) === i)
+    .slice(0, 7);
+  const mlRaw = input.ml === undefined || input.ml === null ? '' : String(input.ml).trim();
+  const ml = mlRaw === '' ? null : Number(mlRaw);
+  if (ml !== null && !(Number.isInteger(ml) && ml >= 1 && ml <= 5000)) throw new BadInput('Volume (ml) must be a whole number from 1 to 5000, or left empty.');
   const rawOptions = Array.isArray(input.options) ? input.options.slice(0, 6) : [];
   if (!rawOptions.length) throw new BadInput('Add at least one option with a price.');
 
@@ -235,7 +247,7 @@ function saveProduct(catalog, input) {
   });
 
   const item = {
-    slug, name, cat, image,
+    slug, name, cat, image, images, ml,
     description: text(input.description, 1500),
     highlights: (Array.isArray(input.highlights) ? input.highlights : String(input.highlights || '').split('\n'))
       .map((h) => text(h, 160)).filter(Boolean).slice(0, 8),

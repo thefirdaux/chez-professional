@@ -4297,39 +4297,81 @@
       catalogData.categories.forEach(function (c) { var o = el('option', null, CAT_NAMES[c] || c); o.value = c; cat.appendChild(o); });
       cat.value = p.cat || 'other';
       grid.appendChild(field('Category', cat, 'Which chip it shows under in the shop'));
+      var mlInput = input('ml', p.ml || '', { inputmode: 'numeric', maxlength: '5', placeholder: 'e.g. 100' });
+      grid.appendChild(field('Volume (ml)', mlInput, 'Shown on the product page. Empty option names fill in as "100ml x 1 botol"'));
       form.appendChild(grid);
 
-      var photoBox = el('div', 'pform__photo');
-      var preview = el('img');
-      preview.alt = '';
-      preview.width = 72;
-      preview.height = 72;
-      preview.hidden = !photo;
-      if (photo) preview.src = photo;
-      var pickPhoto = el('label', 'button button--soft', photo ? 'Change photo' : 'Choose photo');
+      // Photos: the first is the main photo (shop card, cart); the rest join the gallery on the product page
+      var MAX_PHOTOS = 8;
+      var photos = [photo].concat(p.images || []).filter(Boolean);
+      var photoBox = el('div', 'pform__photos');
+      var photoList = el('ul', 'pform__thumbs');
+      var pickPhoto = el('label', 'button button--soft', '');
       var file = el('input');
       file.type = 'file';
       file.accept = 'image/jpeg,image/png,image/webp';
+      file.multiple = true;
       file.hidden = true;
+      var pickText = document.createTextNode('');
+      pickPhoto.appendChild(pickText);
       pickPhoto.appendChild(file);
-      var photoNote = el('span', 'pform__hint', 'Square photo works best. It is shrunk to 1000px before upload.');
+      var photoNote = el('span', 'pform__hint', '');
+      function drawPhotos() {
+        photoList.textContent = '';
+        photos.forEach(function (src, i) {
+          var li = el('li', 'pform__thumb' + (i === 0 ? ' is-main' : ''));
+          var img = el('img');
+          img.src = src; img.alt = ''; img.width = 84; img.height = 84;
+          li.appendChild(img);
+          if (i === 0) li.appendChild(el('span', 'pform__main', 'Main'));
+          else {
+            var main = el('button', 'pform__make', 'Make main');
+            main.type = 'button';
+            main.addEventListener('click', function () { photos.splice(i, 1); photos.unshift(src); drawPhotos(); });
+            li.appendChild(main);
+          }
+          var x = el('button', 'pform__x', '\u2715');
+          x.type = 'button';
+          x.setAttribute('aria-label', 'Remove photo ' + (i + 1));
+          x.addEventListener('click', function () { photos.splice(i, 1); drawPhotos(); });
+          li.appendChild(x);
+          photoList.appendChild(li);
+        });
+        photoList.hidden = !photos.length;
+        pickText.textContent = photos.length ? 'Add photos' : 'Choose photos';
+        pickPhoto.hidden = photos.length >= MAX_PHOTOS;
+        photoNote.textContent = photos.length
+          ? photos.length + ' of ' + MAX_PHOTOS + ' photos. The first (Main) shows in the shop; all show on the product page.'
+          : 'Choose up to ' + MAX_PHOTOS + ' photos at once. Square photos work best. Each is shrunk to 1000px before upload.';
+      }
       file.addEventListener('change', function () {
-        if (!file.files[0]) return;
-        photoNote.textContent = 'Uploading…';
-        shrinkPhoto(file.files[0]).then(function (data) {
-          return request('/api/admin/product-image', 'POST', { image: data });
-        }).then(function (res) {
-          photo = res.url;
-          preview.src = photo;
-          preview.hidden = false;
-          pickPhoto.firstChild.textContent = 'Change photo';
-          photoNote.textContent = 'Photo uploaded.';
-        }, function (err) { photoNote.textContent = err.message; });
+        var picked = Array.prototype.slice.call(file.files || [], 0, MAX_PHOTOS - photos.length);
+        file.value = '';
+        if (!picked.length) return;
+        var done = 0;
+        var failed = '';
+        photoNote.textContent = 'Uploading 1 of ' + picked.length + '…';
+        picked.reduce(function (chain, f) {
+          return chain.then(function () {
+            return shrinkPhoto(f).then(function (data) {
+              return request('/api/admin/product-image', 'POST', { image: data });
+            }).then(function (res) {
+              if (photos.length < MAX_PHOTOS) photos.push(res.url);
+            }, function (err) { failed = err.message; }).then(function () {
+              done++;
+              drawPhotos();
+              if (done < picked.length) photoNote.textContent = 'Uploading ' + (done + 1) + ' of ' + picked.length + '…';
+            });
+          });
+        }, Promise.resolve()).then(function () { if (failed) photoNote.textContent = failed; });
       });
-      photoBox.appendChild(preview);
-      photoBox.appendChild(pickPhoto);
-      photoBox.appendChild(photoNote);
-      form.appendChild(field('Photo', photoBox));
+      drawPhotos();
+      photoBox.appendChild(photoList);
+      var photoRow = el('div', 'pform__photo');
+      photoRow.appendChild(pickPhoto);
+      photoRow.appendChild(photoNote);
+      photoBox.appendChild(photoRow);
+      form.appendChild(field('Photos', photoBox));
     }
 
     form.appendChild(field('Status', status));
@@ -4342,9 +4384,23 @@
     scroll.appendChild(prices.table);
     form.appendChild(scroll);
     if (p.added) {
+      // Volume (ml): option names that are empty, or were filled in from the volume, follow it ("100ml x 2 botol")
+      var autoSize = /^\d+ml x \d+ botol$/;
+      var fillSizes = function () {
+        var ml = parseInt(mlInput.value, 10);
+        if (!(ml > 0)) return;
+        Array.prototype.forEach.call(prices.body.querySelectorAll('tr'), function (tr) {
+          var size = tr.querySelector('[name="size"]');
+          var units = tr.querySelector('[name="units"]');
+          if (!size || (size.value.trim() && !autoSize.test(size.value.trim()))) return;
+          size.value = ml + 'ml x ' + (Math.max(1, parseInt(units && units.value, 10) || 1)) + ' botol';
+        });
+      };
+      mlInput.addEventListener('input', function () { mlInput.value = mlInput.value.replace(/\D/g, ''); fillSizes(); });
+      prices.body.addEventListener('input', function (e) { if (e.target.name === 'units') fillSizes(); });
       var addOption = el('button', 'panel__link', '+ Add option');
       addOption.type = 'button';
-      addOption.addEventListener('click', function () { if (prices.body.children.length < 6) prices.addRow({ size: '', units: 1 }); });
+      addOption.addEventListener('click', function () { if (prices.body.children.length < 6) { prices.addRow({ size: '', units: prices.body.children.length + 1 }); fillSizes(); } });
       form.appendChild(addOption);
       var description = el('textarea');
       description.name = 'description';
@@ -4393,7 +4449,7 @@
         chain = chain.then(function () {
           return productApi({ action: 'save', product: {
             slug: isNew ? undefined : p.slug,
-            name: form.elements.name.value, cat: form.elements.cat.value, image: photo || '',
+            name: form.elements.name.value, cat: form.elements.cat.value, image: photos[0] || '', images: photos.slice(1), ml: form.elements.ml.value,
             description: form.elements.description.value, highlights: form.elements.highlights.value.split('\n'), how: form.elements.how.value,
             status: status.value, options: rows
           } });

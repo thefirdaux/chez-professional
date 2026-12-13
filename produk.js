@@ -61,7 +61,10 @@
   var reviews = SHOP.reviews.filter(function (r) { return item.reviews.indexOf(r.cat) !== -1; });
   var gallery = $('[data-gallery]');
   var shots = [{ src: item.image || '/assets/shop/' + item.img + '.jpg?v=1', alt: title }];
-  if (item.variants.length > 1) {
+  if (item.images) {
+    // a product added on the admin Products page: its main photo, then the extra photos uploaded there
+    item.images.forEach(function (src) { shots.push({ src: src, alt: title }); });
+  } else if (item.variants.length > 1) {
     item.variants.slice(1).forEach(function (id) { shots.push({ src: SHOP.variantImg(item, id), alt: title + ', ' + optLabel(id) }); });
   }
   // the lifestyle photo (square) joins the gallery; wide or tall pictures stay in the description
@@ -142,6 +145,7 @@
     spec.appendChild(row);
     return dd;
   }
+  if (item.ml) specRow('Isi padu', item.ml + 'ml');
   var sizeCell = specRow('Saiz', products[state.id].size);
   if (item.step) specRow('Fungsi', item.step);
   if (base.highlights && base.highlights.length) specRow('Ciri utama', base.highlights);

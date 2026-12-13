@@ -75,7 +75,7 @@
     var ids = (a.options || []).map(function (o) { return o.id; }).filter(onSale);
     if (!ids.length) return;
     items.push({
-      slug: a.slug, image: a.image, pics: [], id: ids[0], cat: a.cat || 'other', name: a.name,
+      slug: a.slug, image: a.image, images: (Array.isArray(a.images) ? a.images : []).slice(0, 7), ml: a.ml || null, pics: [], id: ids[0], cat: a.cat || 'other', name: a.name,
       added: 100 + i, isNew: true, variants: ids, reviews: [], step: '', how: a.how || ''
     });
   });
