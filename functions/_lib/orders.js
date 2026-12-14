@@ -188,7 +188,9 @@ const LATER_COLUMNS = [
   // The last EasyParcel booking error, cleared once a booking goes through (the dashboard's "AWB failed")
   'ep_error TEXT',
   // Where the buyer came from (Facebook, TikTok, Google…), from their page views that day: see _lib/visits.js orderSource
-  'source TEXT'
+  'source TEXT',
+  // When the courier status was last asked from EasyParcel (see _lib/tracking.js)
+  'ep_tracked_at TEXT'
 ];
 
 /** Creates the orders table on first use, so no separate migration step is needed. */

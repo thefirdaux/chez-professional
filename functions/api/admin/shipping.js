@@ -5,7 +5,8 @@
  *   quote       { id, weight? }                          courier prices for the order, cheapest first
  *   book        { id, serviceId, weight, collectDate? }  books the courier, paid from EasyParcel credit
  *   refresh     { id }                                   fetches the AWB again if it wasn't ready at booking
- *   track       { id }                                   latest courier status
+ *   track       { id }                                   latest courier status (marks the order delivered when it is)
+ *   sync        { force? }                               tracks every open parcel and marks the delivered ones
  * See _lib/easyparcel.js for the settings it needs.
  */
 import { ensureSchema, isConfigured } from '../../_lib/orders.js';
@@ -13,6 +14,7 @@ import { requireAdmin } from '../../_lib/access.js';
 import { json } from '../../_lib/http.js';
 import * as easyparcel from '../../_lib/easyparcel.js';
 import { bookOrder, BookingBusyError } from '../../_lib/auto-book.js';
+import { saveTracking, syncDelivered } from '../../_lib/tracking.js';
 
 function readWeight(value, fallback) {
   if (value === undefined || value === null || value === '') return fallback;
@@ -39,6 +41,10 @@ async function handle(env, body, waitUntil) {
   if (body.action === 'disconnect') {
     await easyparcel.disconnect(env);
     return json({ ok: true });
+  }
+
+  if (body.action === 'sync') {
+    return json(Object.assign({ ok: true }, await syncDelivered(env, { force: body.force === true })));
   }
 
   if (typeof body.id !== 'string') return json({ error: 'Invalid request.' }, 400);
@@ -78,9 +84,9 @@ async function handle(env, body, waitUntil) {
 
   if (body.action === 'track') {
     if (!order.ep_awb) return json({ error: 'There is no tracking number yet.' }, 400);
-    const status = await easyparcel.track(env, order.ep_awb);
-    await env.DB.prepare('UPDATE orders SET ep_status = ? WHERE id = ?').bind(status.slice(0, 200), order.id).run();
-    return json({ ok: true, status });
+    const result = await easyparcel.track(env, order.ep_awb);
+    await saveTracking(env, order, result);
+    return json({ ok: true, status: result.status, delivered: result.delivered });
   }
 
   return json({ error: 'Invalid request.' }, 400);

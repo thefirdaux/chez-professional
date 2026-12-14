@@ -394,12 +394,42 @@ export async function details(env, shipmentNo) {
   return shipmentResult(Object.assign({ shipment_number: result.shipment_number }, result.shipment_details || result));
 }
 
-/** Latest courier status for an AWB number. */
+/**
+ * True when a courier status says the parcel reached the buyer. "Out for delivery", "Delivery failed",
+ * "Undelivered" or "Returned to sender" are not delivered.
+ */
+export function isDeliveredStatus(text) {
+  const s = String(text || '');
+  if (/undeliver|not\s+delivered|out\s+for\s+deliver|fail|unsuccess|attempt|return|reschedul|gagal|tidak\s+berjaya/i.test(s)) return false;
+  return /\bdelivered\b|successful(ly)?\s+deliver|delivery\s+success|proof\s+of\s+delivery|\bPOD\b|telah\s+dihantar|berjaya\s+dihantar|penghantaran\s+berjaya|telah\s+diterima/i.test(s);
+}
+
+function trackResult(result) {
+  if (!result || result.status === 'not_found' || !result.latest_tracking_status) return { status: 'No update from the courier yet', delivered: false, date: null, found: false };
+  const latest = String(result.latest_tracking_status);
+  return {
+    status: latest + (result.latest_event_date ? ' (' + result.latest_event_date + ')' : ''),
+    delivered: isDeliveredStatus(latest) || /^delivered$/i.test(String(result.status || result.tracking_status || '')),
+    date: result.latest_event_date || null,
+    found: true
+  };
+}
+
+/** Latest courier status for an AWB number: { status, delivered, date }. */
 export async function track(env, awb) {
-  const data = await call(env, 'shipment/tracking_status', { awb_numbers: [awb] });
-  const result = data.data && Array.isArray(data.data.results) ? data.data.results[0] : null;
-  if (!result || result.status === 'not_found' || !result.latest_tracking_status) return 'No update from the courier yet';
-  return result.latest_tracking_status + (result.latest_event_date ? ' (' + result.latest_event_date + ')' : '');
+  return (await trackMany(env, [awb]))[awb];
+}
+
+/** Latest courier status for several AWB numbers in one request: { [awb]: { status, delivered, date } }. */
+export async function trackMany(env, awbs) {
+  const data = await call(env, 'shipment/tracking_status', { awb_numbers: awbs });
+  const results = data.data && Array.isArray(data.data.results) ? data.data.results : [];
+  const out = {};
+  awbs.forEach((awb, i) => {
+    const match = results.find((r) => r && String(r.awb_number || r.awb || r.tracking_number || '') === awb) || (results.length === awbs.length ? results[i] : null);
+    out[awb] = trackResult(match);
+  });
+  return out;
 }
 
 /** Credit left in the connected EasyParcel account, in sen. */

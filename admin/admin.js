@@ -327,8 +327,8 @@
   function courierOf(order) {
     return (order.ep_courier || order.ship_courier || '').replace(/\s*\([^)]*\)/g, '').replace(/\s*\b(Sdn\.?\s*Bhd\.?|Berhad|Bhd\.?)\s*$/i, '').trim();
   }
-  // Delivered: marked by hand (Mark delivered) or reported by the courier when tracked
-  function isDelivered(order) { return Boolean(order.shipped_at) && (Boolean(order.delivered_at) || /deliver/i.test(order.ep_status || '')); }
+  // Delivered: marked by hand (Mark delivered) or by the server once EasyParcel tracking says so (see syncTracking)
+  function isDelivered(order) { return Boolean(order.shipped_at) && Boolean(order.delivered_at); }
   function refundedAmount(order) { return (refundsByOrder[order.id] || {}).paid || 0; }
   // Paid orders refunded in full count as cancelled (Figma 13:1410)
   function fullyRefunded(order) { return order.status === 'paid' && refundedAmount(order) >= order.total; }
@@ -835,7 +835,7 @@
           shipApi({ id: order.id, action: 'track' }).then(function (data) {
             b.disabled = false;
             showMessage(order.id + ': ' + data.status);
-            if (/deliver/i.test(data.status || '')) load(order.id + ' was delivered. It moved to Completed.');
+            if (data.delivered) load(order.id + ' was delivered. It moved to Completed.');
           }, function (error) { b.disabled = false; showMessage(error.message); });
         });
         trackBtn.disabled = !(order.ep_awb && easyparcel.enabled);
@@ -1048,6 +1048,9 @@
       selected = kept;
       loadEasyParcelStatus();
       render();
+      syncTracking().then(function (res) {
+        if (res.delivered && res.delivered.length) load(deliveredNotice(res.delivered));
+      });
     }, function (error) {
       orders = [];
       render();
@@ -1060,6 +1063,28 @@
 
   function shipApi(body) {
     return request('/api/admin/shipping', 'POST', body);
+  }
+
+  // Asks EasyParcel for the status of every parcel not delivered yet; the server marks the delivered ones.
+  // At most once every 3 minutes, so opening pages back and forth does not ask again each time.
+  var syncState = { at: 0, busy: null };
+  function syncTracking() {
+    if (!easyparcel.enabled) return Promise.resolve({ checked: 0, delivered: [] });
+    if (syncState.busy) return syncState.busy;
+    if (Date.now() - syncState.at < 3 * 60 * 1000) return Promise.resolve({ checked: 0, delivered: [] });
+    syncState.at = Date.now();
+    syncState.busy = shipApi({ action: 'sync' }).then(function (res) {
+      syncState.busy = null;
+      return res;
+    }, function () {
+      syncState.busy = null;
+      return { checked: 0, delivered: [] };
+    });
+    return syncState.busy;
+  }
+  function deliveredNotice(ids) {
+    return ids.length === 1 ? ids[0] + ' was delivered (EasyParcel). It moved to Completed.'
+      : ids.length + ' parcels were delivered (EasyParcel). They moved to Completed.';
   }
 
   function button(text, primary) {
@@ -3422,7 +3447,7 @@
   }
 
   function dashStatus(order) {
-    if (order.status === 'paid' && order.shipped_at && /deliver/i.test(order.ep_status || '')) return ['Completed', 'pill--up'];
+    if (order.status === 'paid' && order.shipped_at && order.delivered_at) return ['Completed', 'pill--up'];
     if (order.status === 'paid') return order.shipped_at ? ['Shipped', 'pill--ship'] : ['To ship', 'pill--wait'];
     return order.status === 'pending' ? ['Awaiting payment', 'pill--muted'] : ['Failed', 'pill--down'];
   }
@@ -3524,6 +3549,9 @@
       document.querySelector('[data-sales-days]').textContent = dash.stats.range === 'month' ? 'this month' : dash.stats.days + ' days';
       document.querySelector('[data-dash-date]').textContent = todayText();
       var toShip = renderOrdersPart(dash.orders);
+      syncTracking().then(function (r) {
+        if (r.delivered && r.delivered.length && currentSection === 'dashboard') loadDashboard();
+      });
       setTask('refund', res[2] ? res[2].open : null);
       if (res[3]) rememberImages(res[3].products);
       var counted = res[3] && res[3].stock.some(function (item) { return item.left != null; });
@@ -5155,22 +5183,6 @@
   document.querySelector('[data-bpager-prev]').addEventListener('click', function () { batchPage -= 1; renderBatch(); });
   document.querySelector('[data-bpager-next]').addEventListener('click', function () { batchPage += 1; renderBatch(); });
 
-  // Parcels handed over but not known to be picked up: ask the courier (a few at a time, once per visit)
-  var trackedAt = {};
-  function trackHanded(rows) {
-    if (!easyparcel.enabled) return;
-    var todo = rows.filter(function (s) {
-      return s.shipped_at && s.awb && batchStatus(s)[0] === 'Printed' && !(trackedAt[s.id] > Date.now() - 10 * 60 * 1000);
-    }).slice(0, 12);
-    if (!todo.length) return;
-    eachLimited(todo, 3, function (s) {
-      trackedAt[s.id] = Date.now();
-      return shipApi({ id: s.id, action: 'track' }).then(function (res) { s.ep_status = res.status; }, function () {});
-    }).then(function () {
-      if (shipData && shipData.batch === rows) renderBatch();
-    });
-  }
-
   function drawShipping(data) {
     shipData = data;
     Object.keys(batchPicked).forEach(function (id) {
@@ -5195,7 +5207,9 @@
     });
 
     drawCouriers(data.courierList);
-    trackHanded(data.batch);
+    syncTracking().then(function (res) {
+      if (res.checked && currentSection === 'shipping') loadPage('shipping', '/api/admin/shipments?days=30', drawShipping);
+    });
     ratesEditing = false;
     document.querySelector('[data-rates-error]').textContent = '';
     drawRates(data.rates);

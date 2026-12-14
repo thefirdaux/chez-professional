@@ -23,7 +23,7 @@ export async function onRequestGet({ request, env }) {
     const rows = await env.DB.prepare("SELECT order_id FROM refunds WHERE status = 'refunded'").all();
     rows.results.forEach((r) => refunded.add(r.order_id));
   } catch (e) { /* none yet */ }
-  const stage = (o) => (refunded.has(o.id) ? 'Refunded' : o.delivered_at || /deliver/i.test(o.ep_status || '') ? 'Completed' : o.shipped_at ? 'Shipped' : 'To ship');
+  const stage = (o) => (refunded.has(o.id) ? 'Refunded' : o.delivered_at ? 'Completed' : o.shipped_at ? 'Shipped' : 'To ship');
 
   const people = {};
   results.forEach((o) => {
