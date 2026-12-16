@@ -7,6 +7,8 @@
   var view = 'all'; // the Orders tab: all, unpaid, paid (to ship), shipped, completed or cancelled
   var orders = [];
   var selected = {}; // order id → true, for booking couriers and printing AWBs in one go
+  // Back to the top of the page. On phones the body is the scroller (admin.css), on computers the window
+  function pageTop() { window.scrollTo(0, 0); document.body.scrollTop = 0; }
   var easyparcel = { enabled: false, demo: false };
   var COUNTRY_NAMES = { SG: 'Singapore', BN: 'Brunei' }; // Malaysia is left off addresses
   var list = document.querySelector('[data-orders]');
@@ -2607,7 +2609,7 @@
     if (tip) tip.hidden = true;
     var more = document.querySelector('[data-more]');
     if (more) more.setAttribute('aria-pressed', String(!!document.querySelector('[data-more-section="' + name + '"]')));
-    window.scrollTo(0, 0);
+    pageTop();
     dashboardSection.hidden = name !== 'dashboard';
     ordersSection.hidden = name !== 'orders';
     analyticsSection.hidden = name !== 'analytics';
@@ -5658,7 +5660,7 @@
     b.addEventListener('click', function () { showMkTab(b.dataset.mkTab); });
   });
   document.querySelectorAll('[data-mk-goto]').forEach(function (b) {
-    b.addEventListener('click', function () { showMkTab(b.dataset.mkGoto); window.scrollTo(0, 0); });
+    b.addEventListener('click', function () { showMkTab(b.dataset.mkGoto); pageTop(); });
   });
   document.querySelector('[data-mk-days]').addEventListener('change', function () {
     pageDays.marketing = Number(this.value);
@@ -6348,7 +6350,7 @@
       if (tab) tab.click();
       document.body.classList.add('st-m-pane');
       document.querySelector('[data-page-title]').textContent = row.querySelector('span').textContent;
-      window.scrollTo(0, 0);
+      pageTop();
     });
   });
   // Back sits above the page title, as on iPhone
@@ -6359,7 +6361,7 @@
   document.querySelector('[data-st-mback]').addEventListener('click', function () {
     document.body.classList.remove('st-m-pane');
     document.querySelector('[data-page-title]').textContent = 'Settings';
-    window.scrollTo(0, 0);
+    pageTop();
   });
 
   // Meta Catalog from the More menu; the Products tab goes back to the product list

@@ -809,9 +809,10 @@ button.task:hover { border-color: #d6c3b2; }
   .panel--apps { margin-top: 16px; border-radius: 16px; }
 
   /* Bottom tab bar */
-  /* iPhone: no rubber-band bounce past the top or bottom of the page. The bounce dragged the fixed tab bar
-     up with the page and left it stuck halfway (Home Screen app). */
-  html, body { overscroll-behavior-y: none; }
+  /* iPhone: the page itself never scrolls; the body is the scroller. When the whole page scrolled, iOS moved the
+     fixed tab bar up with it and left it stuck halfway (Home Screen app). */
+  html { height: 100%; overflow: hidden; }
+  body { height: 100%; overflow-y: auto; overscroll-behavior-y: none; -webkit-overflow-scrolling: touch; }
   .tabbar { position: fixed; inset: auto 0 0; bottom: 0; z-index: 5; transform: translate3d(0, 0, 0); -webkit-backface-visibility: hidden; backface-visibility: hidden; display: flex; padding: 10px 4px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid #e5e7eb; background: #fff; }
   .is-signed-out .tabbar { display: none; }
   .tabbar__item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: #9ca3af; font: inherit; font-size: 10px; font-weight: 500; line-height: normal; cursor: pointer; }
