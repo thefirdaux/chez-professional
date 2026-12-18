@@ -258,25 +258,28 @@
   if (isReturn()) setReturnDue(true);
   if (document.visibilityState === 'visible') seen(); // not while Safari loads it ahead, before it is on screen
   // the page is on screen again: from behind other apps, or brought back by the Back button
+  var wasHidden = false;
   function shown() {
     sync();
-    if (awayFor() > AWAY_HIDDEN && memory.length && chosen()) setReturnDue(true);
+    if (awayFor() > (wasHidden ? AWAY_HIDDEN : AWAY) && memory.length && chosen()) setReturnDue(true);
+    wasHidden = false;
+    seen();
     if (returnDue()) document.dispatchEvent(new CustomEvent('cart:return'));
   }
   document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState !== 'visible') return;
-    shown();
-    seen();
+    if (document.visibilityState === 'visible') shown();
+    else wasHidden = true;
   });
   window.addEventListener('pageshow', function (event) {
-    if (event.persisted) { shown(); seen(); }
+    if (event.persisted) shown();
   });
   // SEEN_KEY is kept up to date while the page is on screen, not when it is hidden: a phone may freeze the page
   // first and only tell it so when the visitor is back, which would look like no time away at all.
   setInterval(function () {
-    if (document.visibilityState !== 'visible') return;
-    if (awayFor() > AWAY) shown(); // was frozen
-    seen();
+    if (document.visibilityState !== 'visible') { wasHidden = true; return; }
+    // back on screen, or was frozen: this can run before visibilitychange does, so it must look before it writes
+    if (wasHidden || awayFor() > AWAY) shown();
+    else seen();
   }, 1000);
 
   // The order the buyer was sent to pay for (checkout.js), kept until it is known to be paid:
