@@ -315,6 +315,9 @@
       else localStorage.removeItem(SAVED_KEY);
     } catch (e) { /* storage blocked */ }
   }
+  // Kept while typing too, so a half-filled form is still there when the buyer comes back.
+  // Unticking "Simpan butiran pada peranti ini" removes it at once.
+  ['input', 'change', 'focusout'].forEach(function (type) { sheet.addEventListener(type, rememberDetails); });
 
   /* --- Items, each with a note for the seller --- */
   var notes = {};

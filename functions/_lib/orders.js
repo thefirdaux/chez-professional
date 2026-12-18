@@ -280,7 +280,26 @@ export async function applyPaidPurchase(env, order, purchase) {
     .bind(new Date().toISOString(), purchase.is_test ? 1 : 0, info.method || null, info.fee, order.id)
     .run();
   // 'new' only for the call that marked it paid (callback and thank-you page can race), so emails go once
-  return result.meta && result.meta.changes === 1 ? 'new' : true;
+  if (!(result.meta && result.meta.changes === 1)) return true;
+  if (!purchase.is_test) await closeEarlierTries(env.DB, order);
+  return 'new';
+}
+
+/**
+ * Every press of Buat Pesanan makes an order, so a buyer who tries again leaves unpaid ones behind.
+ * Once one is paid, the same buyer's other unpaid orders (same phone or email, from the 7 days before it) move
+ * to Cancelled with the reason, so nobody reminds a buyer who has paid. The admin can restore them, and one
+ * that CHIP later reports paid still becomes paid. Never stops the payment itself from being recorded.
+ */
+async function closeEarlierTries(db, order) {
+  try {
+    const since = new Date(Date.parse(order.created_at) - 7 * 86400000).toISOString();
+    await db.prepare(`UPDATE orders SET status = 'cancelled', cancelled_at = ?, cancel_reason = ?
+      WHERE id != ? AND status IN ('pending', 'failed') AND deleted_at IS NULL AND created_at >= ? AND (phone = ? OR LOWER(email) = LOWER(?))`)
+      .bind(new Date().toISOString(), 'Buyer paid in order ' + order.id, order.id, since, order.phone, order.email).run();
+  } catch (error) {
+    console.error('Earlier tries of', order.id, error);
+  }
 }
 
 export function isConfigured(env) {

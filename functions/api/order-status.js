@@ -19,7 +19,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
   if (!order) return json({ error: 'Order not found.' }, 404);
 
   let status = order.status;
-  if (status === 'pending' && order.chip_purchase_id) {
+  if ((status === 'pending' || status === 'cancelled') && order.chip_purchase_id) {
     try {
       const purchase = await getPurchase(env, order.chip_purchase_id);
       const applied = await applyPaidPurchase(env, order, purchase);

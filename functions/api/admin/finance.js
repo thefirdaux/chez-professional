@@ -164,14 +164,14 @@ async function openIssues(env, month, from, to, testMode) {
   const issues = [];
   // Orders still unpaid here, 15 minutes to 7 days old: has CHIP got the money? (missed callback)
   const now = Date.now();
-  const unpaid = await env.DB.prepare(`SELECT * FROM orders WHERE deleted_at IS NULL AND chip_purchase_id IS NOT NULL AND status IN ('pending', 'failed')
+  const unpaid = await env.DB.prepare(`SELECT * FROM orders WHERE deleted_at IS NULL AND chip_purchase_id IS NOT NULL AND (status IN ('pending', 'failed') OR (status = 'cancelled' AND cancel_reason LIKE 'Buyer paid in order %'))
     AND created_at >= ? AND created_at < ? ORDER BY created_at DESC LIMIT 8`)
     .bind(new Date(now - 7 * 86400000).toISOString(), new Date(now - 15 * 60000).toISOString()).all();
   await Promise.all(unpaid.results.map(async (o) => {
     try {
       const purchase = await chip.getPurchase(env, o.chip_purchase_id);
       if (purchase.status === 'paid') {
-        issues.push({ type: 'unpaid', id: o.id, title: o.id + ' \u00b7 ' + money(o.total), text: 'Paid in CHIP, still ' + (o.status === 'failed' ? 'failed' : 'unpaid') + ' here' });
+        issues.push({ type: 'unpaid', id: o.id, title: o.id + ' \u00b7 ' + money(o.total), text: 'Paid in CHIP, still ' + (o.status === 'pending' ? 'unpaid' : o.status) + ' here' });
       }
     } catch (error) {
       console.error('CHIP purchase', o.id, error.message);
