@@ -16,6 +16,8 @@ export async function onRequestPost({ request, env }) {
   if (currentCatalog().tracking.visits === false) return done();
   const url = new URL(request.url);
   if (request.headers.get('Origin') !== url.origin) return done();
+  // previews share the live database: our own testing there is not a visit
+  if (url.hostname.endsWith('.pages.dev')) return done();
   const userAgent = request.headers.get('User-Agent') || '';
   if (isBot(userAgent)) return done();
 

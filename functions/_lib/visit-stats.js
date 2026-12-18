@@ -138,11 +138,33 @@ export async function recordStep(db, day, visitor, step) {
   await db.prepare('INSERT OR IGNORE INTO checkout_steps (day, step, visitor) VALUES (?, ?, ?)').bind(day, step, visitor).run();
 }
 
-/** Visitors per step from the day `since` (Malaysia) on: { pay, gateway }. */
+/**
+ * Buyers per step from the day `since` (Malaysia) on: { pay, gateway }, each counted once a day.
+ * Steps are only recorded from 18 Dec 2026, and a browser can block them, but every order made also
+ * proves both steps: it is saved when Buat Pesanan goes through, and has a CHIP purchase once the buyer
+ * was sent to pay. So each day takes the larger of the two counts. Deleted and test orders are left out.
+ */
 export async function stepCounts(db, since) {
   await ensureSteps(db);
-  const { results } = await db.prepare('SELECT step, COUNT(*) AS n FROM checkout_steps WHERE day >= ? GROUP BY step').bind(since).all();
+  const sinceIso = new Date(Date.parse(since + 'T00:00:00Z') - 8 * 60 * 60 * 1000).toISOString(); // midnight in Malaysia
+  const [steps, orders] = await Promise.all([
+    db.prepare('SELECT day, step, COUNT(*) AS n FROM checkout_steps WHERE day >= ? GROUP BY day, step').bind(since).all(),
+    db.prepare('SELECT created_at, id, phone, chip_purchase_id FROM orders WHERE created_at >= ? AND (is_test IS NULL OR is_test = 0) AND deleted_at IS NULL').bind(sinceIso).all()
+  ]);
+  const days = {};
+  const of = (day) => days[day] || (days[day] = { pay: 0, gateway: 0, payBuyers: new Set(), gatewayBuyers: new Set() });
+  steps.results.forEach((r) => { if (STEPS.includes(r.step)) of(r.day)[r.step] = r.n; });
+  orders.results.forEach((o) => {
+    const day = of(malaysiaDay(Date.parse(o.created_at)));
+    const buyer = String(o.phone || '').replace(/\D/g, '').slice(-9) || o.id; // 012… and 6012… are the same phone
+    day.payBuyers.add(buyer);
+    if (o.chip_purchase_id) day.gatewayBuyers.add(buyer);
+  });
   const out = { pay: 0, gateway: 0 };
-  results.forEach((r) => { out[r.step] = r.n; });
+  Object.values(days).forEach((d) => {
+    const gateway = Math.max(d.gateway, d.gatewayBuyers.size);
+    out.gateway += gateway;
+    out.pay += Math.max(d.pay, d.payBuyers.size, gateway);
+  });
   return out;
 }
