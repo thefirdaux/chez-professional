@@ -441,15 +441,13 @@ var linkedSection = (function () {
   var pick = document.querySelector('[data-pick]');
   if (pick) makePicker(pick).reset(true);
 
-  // Home page: Keratin Spray (1 botol) is already in the cart for checkout when the page opens.
-  // Once per visit, and only into an empty cart, so a buyer who removes it is not given it back
-  if (pick && products['spray-1'] && cart.count() === 0) {
-    var seeded = false;
-    try { seeded = !!sessionStorage.getItem('chez-default-spray'); } catch (e) { /* ignore */ }
-    if (!seeded) {
-      cart.add('spray-1', 1);
-      try { sessionStorage.setItem('chez-default-spray', '1'); } catch (e) { /* ignore */ }
-    }
+  // The cart starts empty: only a button the visitor presses puts something in it.
+  // The home page used to add 1 Keratin Spray by itself (until December 2026), so that one is taken
+  // out once from the carts of earlier visitors. A cart the buyer has added to since is left alone.
+  if (pick && !cart.chosen()) {
+    var old = cart.items();
+    if (old.length === 1 && old[0].id === 'spray-1' && old[0].qty === 1) cart.clear();
+    cart.markChosen();
   }
 
   /* Popup for the other products: the same picker with that product's 1, 2 and 3 bottle packs */

@@ -69,8 +69,18 @@
     return Math.max(1, Math.min(MAX_QTY, Math.floor(qty) || 1));
   }
 
+  // Set once the buyer has added something themselves (see the one-off clean-up in script.js)
+  var CHOSEN_KEY = 'chez-cart-chosen';
+  function chosen() {
+    try { return localStorage.getItem(CHOSEN_KEY) === '1'; } catch (e) { return true; }
+  }
+  function markChosen() {
+    try { localStorage.setItem(CHOSEN_KEY, '1'); } catch (e) { /* storage blocked */ }
+  }
+
   function add(id, qty) {
     if (!products[id] || products[id].draft) return;
+    markChosen();
     if (!isPicked(id)) writeSkip(skip.filter(function (s) { return s !== id; }));
     var list = items();
     var existing = list.filter(function (item) { return item.id === id; })[0];
@@ -179,6 +189,6 @@
   document.addEventListener('DOMContentLoaded', updateBadges);
   if (document.readyState !== 'loading') updateBadges();
 
-  window.CHEZ.cart = { items: items, add: add, setQty: setQty, remove: remove, clear: clear, count: count, subtotal: subtotal, renderList: renderList, MAX_QTY: MAX_QTY,
+  window.CHEZ.cart = { chosen: chosen, markChosen: markChosen, items: items, add: add, setQty: setQty, remove: remove, clear: clear, count: count, subtotal: subtotal, renderList: renderList, MAX_QTY: MAX_QTY,
     isPicked: isPicked, setPicked: setPicked, picked: picked, pickedSubtotal: pickedSubtotal, clearPicked: clearPicked };
 })();
