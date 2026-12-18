@@ -221,14 +221,16 @@
   })();
 
   // Has the visitor left the site and come back with a cart? (the popup in assets/resume.js)
-  // SEEN_KEY is when a page of the shop was last on screen. A page load is a return if this tab is new, or
-  // nothing of ours was on screen for over 30 seconds (Safari closed or behind other apps; going from page to
-  // page takes less). Being sent to pay counts too. DUE_KEY keeps the return until the popup has been shown,
+  // SEEN_KEY is when a page of the shop was last on screen. A page load is a return if the visitor came from
+  // outside the shop (address typed, bookmark, a link elsewhere, a new tab), or if nothing of ours was on screen
+  // for a while: 5 seconds, or 30 when following a link of ours, which can be slow to load. A page still open
+  // behind other apps is a return after 5 seconds. DUE_KEY keeps the return until the popup has been shown,
   // because the visitor may come back to a page without it (checkout, cart) and go to the home page from there.
   var SEEN_KEY = 'chez-cart-seen';
   var VISIT_KEY = 'chez-visit';
   var DUE_KEY = 'chez-return';
-  var AWAY = 30000;
+  var AWAY = 5000;
+  var AWAY_LINK = 30000;
   function returnDue() {
     try { return sessionStorage.getItem(DUE_KEY) === '1'; } catch (e) { return false; }
   }
@@ -248,10 +250,12 @@
     var sameTab = true;
     try { sameTab = sessionStorage.getItem(VISIT_KEY) === '1'; sessionStorage.setItem(VISIT_KEY, '1'); } catch (e) { return false; }
     var fromShop = document.referrer.indexOf(location.origin + '/') === 0; // a link of ours opened in a new tab
-    return memory.length > 0 && chosen() && (awayFor() > AWAY || (!sameTab && !fromShop));
+    var entry = window.performance && performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
+    var opened = !entry || entry.type === 'navigate'; // not a reload or the Back button
+    return memory.length > 0 && chosen() && (awayFor() > (opened && fromShop ? AWAY_LINK : AWAY) || (!fromShop && (opened || !sameTab)));
   }
   if (isReturn()) setReturnDue(true);
-  seen();
+  if (document.visibilityState === 'visible') seen(); // not while Safari loads it ahead, before it is on screen
   // the page is on screen again: from behind other apps, or brought back by the Back button
   function shown() {
     sync();

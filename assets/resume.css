@@ -1,7 +1,9 @@
-/* "Sambung pembayaran" popup for returning visitors with a cart (resume.js), on the home and shop pages */
+/* "Sambung pembayaran" popup for returning visitors with a cart (resume.js), on the home, shop and product pages */
 .is-resume-open { overflow: hidden; }
 .resume { width: min(343px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); margin: auto; padding: 0; border: 0; border-radius: 20px; background: #fff; color: #000; overflow-y: auto; overscroll-behavior: contain; font-family: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; letter-spacing: -0.016em; }
 .resume::backdrop { background: rgba(0, 0, 0, 0.5); }
+.resume--plain { display: none; }
+.resume--plain[open] { display: block; position: fixed; top: 50%; left: 50%; z-index: 9999; max-height: calc(100vh - 120px); transform: translate(-50%, -50%); box-shadow: 0 0 0 200vmax rgba(0, 0, 0, 0.5); }
 .resume[open] { animation: resume-in 0.25s ease; }
 @keyframes resume-in { from { opacity: 0; transform: translateY(12px); } }
 .resume__panel { position: relative; padding: 24px 20px 12px; outline: none; }

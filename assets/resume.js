@@ -1,5 +1,5 @@
 /*
- * "Sambung pembayaran" popup on the home and shop pages: a visitor who left with products in the cart
+ * "Sambung pembayaran" popup on the home, shop and product pages: a visitor who left with products in the cart
  * and comes back sees the total, the products, and a button to carry on to checkout.
  * cart.js says when a visit is a return (CHEZ.cart.returnDue); it shows once per return.
  * A buyer who pressed Buat Pesanan but didn't pay gets it too; the order server is asked first, so one who
@@ -7,7 +7,7 @@
  */
 (function () {
   var CHEZ = window.CHEZ;
-  if (!CHEZ || !CHEZ.cart || typeof HTMLDialogElement !== 'function') return;
+  if (!CHEZ || !CHEZ.cart) return;
   var cart = CHEZ.cart;
   var products = CHEZ.products;
   var MAX_ROWS = 3;
@@ -48,6 +48,20 @@
   }
 
   var dialog;
+  // iPhones before iOS 15.4 have no <dialog>: the same box is shown with styles alone (.resume--plain)
+  function openPopup() {
+    if (dialog.showModal) dialog.showModal();
+    else { dialog.classList.add('resume--plain'); dialog.setAttribute('open', ''); }
+  }
+  function closePopup() {
+    if (dialog.close) dialog.close();
+    else dialog.removeAttribute('open');
+    closed();
+  }
+  function closed() {
+    document.documentElement.classList.remove('is-resume-open');
+    cart.setReturnDue(false); // leaving and coming back while it was open doesn't bring it up a second time
+  }
   function build(items, unpaid) {
     if (dialog) dialog.remove();
     dialog = el('dialog', 'resume');
@@ -59,7 +73,7 @@
     var x = el('button', 'resume__x', '\u00d7');
     x.type = 'button';
     x.setAttribute('aria-label', 'Tutup');
-    x.addEventListener('click', function () { dialog.close(); });
+    x.addEventListener('click', closePopup);
     panel.appendChild(x);
 
     var sum = totals();
@@ -107,12 +121,12 @@
     panel.appendChild(go);
     var later = el('button', 'resume__later', 'Nanti dahulu');
     later.type = 'button';
-    later.addEventListener('click', function () { dialog.close(); });
+    later.addEventListener('click', closePopup);
     panel.appendChild(later);
 
     dialog.appendChild(panel);
-    dialog.addEventListener('click', function (event) { if (event.target === dialog) dialog.close(); });
-    dialog.addEventListener('close', function () { document.documentElement.classList.remove('is-resume-open'); });
+    dialog.addEventListener('click', function (event) { if (event.target === dialog) closePopup(); });
+    dialog.addEventListener('close', closed); // Escape
     document.body.appendChild(dialog);
   }
 
@@ -121,6 +135,7 @@
     else cart.setReturnDue(false);
   }
   function show(order) {
+    if (document.visibilityState !== 'visible') return; // loaded ahead: cart.js asks again once it is on screen
     var items = cart.picked();
     // already paid, or can't tell: never risk asking for the same money twice
     if (order === 'paid') cart.setReturnDue(false);
@@ -129,12 +144,12 @@
     if (!items.length || document.querySelector('dialog[open]')) return;
     build(items, order === 'open');
     document.documentElement.classList.add('is-resume-open');
-    dialog.showModal();
+    openPopup();
     cart.setReturnDue(false);
   }
 
   if (cart.returnDue()) setTimeout(offer, 600);
   document.addEventListener('cart:return', offer);
   // the checkout page kept in memory by the Back button must not leave the popup open here
-  window.addEventListener('pagehide', function () { if (dialog && dialog.open) dialog.close(); });
+  window.addEventListener('pagehide', function () { if (dialog && dialog.hasAttribute('open')) closePopup(); });
 })();
