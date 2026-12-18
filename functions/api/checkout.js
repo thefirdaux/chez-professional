@@ -135,9 +135,8 @@ export async function onRequestPost({ request, env }) {
         currency: 'MYR',
         language: 'en',
         products: productLines(order).concat([
-          { name: 'Shipping (' + postage.label + ')', quantity: '1', price: postage.fee },
-          { name: order.feeLabel, quantity: '1', price: order.fee }
-        ])
+          { name: 'Shipping (' + postage.label + ')', quantity: '1', price: postage.fee }
+        ], order.fee ? [{ name: order.feeLabel, quantity: '1', price: order.fee }] : [])
       },
       success_redirect: origin + '/order-success?order=' + id,
       failure_redirect: origin + '/checkout?payment=failed',

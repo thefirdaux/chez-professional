@@ -118,3 +118,31 @@ export function sumOf(rows, kind, name) {
   rows.forEach((r) => { if (r.kind === kind && r.name === (name || '')) { views += r.views; visitors += r.visitors; } });
   return { views, visitors };
 }
+
+/*
+ * Steps inside the checkout page, for the funnel: one row per visitor, day and step, so pressing twice
+ * counts once and page views stay as they are.
+ *   'pay' pressed Buat Pesanan, 'gateway' the order was made and the buyer was sent to CHIP to pay
+ */
+export const STEPS = ['pay', 'gateway'];
+let stepsReady = false;
+
+async function ensureSteps(db) {
+  if (stepsReady) return;
+  await db.prepare('CREATE TABLE IF NOT EXISTS checkout_steps (day TEXT NOT NULL, step TEXT NOT NULL, visitor TEXT NOT NULL, PRIMARY KEY (day, step, visitor))').run();
+  stepsReady = true;
+}
+
+export async function recordStep(db, day, visitor, step) {
+  await ensureSteps(db);
+  await db.prepare('INSERT OR IGNORE INTO checkout_steps (day, step, visitor) VALUES (?, ?, ?)').bind(day, step, visitor).run();
+}
+
+/** Visitors per step from the day `since` (Malaysia) on: { pay, gateway }. */
+export async function stepCounts(db, since) {
+  await ensureSteps(db);
+  const { results } = await db.prepare('SELECT step, COUNT(*) AS n FROM checkout_steps WHERE day >= ? GROUP BY step').bind(since).all();
+  const out = { pay: 0, gateway: 0 };
+  results.forEach((r) => { out[r.step] = r.n; });
+  return out;
+}

@@ -475,7 +475,21 @@
   }
 
   var shipBox = $('[data-ship]');
-  function renderShipOptions(chosen, fee) {
+  // Before there is an address the buyer picks the area (the cart page's choice is kept), so postage is
+  // in the total from the start; the address then decides
+  var ZONE_KEY = 'chez-ship-zone';
+  var zone = 'west';
+  try { if (localStorage.getItem(ZONE_KEY) === 'east') zone = 'east'; } catch (e) { /* storage blocked */ }
+  function freeShipVoucher() {
+    var v = voucher && CHEZ.voucherFor ? CHEZ.voucherFor(voucher) : null;
+    return Boolean(v && v.type === 'ship');
+  }
+  function zoneFee(key) {
+    return freeShipVoucher() ? 0 : CHEZ.postageFee(key === 'east' ? 'Sabah' : 'Selangor', cart.subtotal());
+  }
+
+  function renderShipOptions(chosen, fee, locked) {
+    var hadFocus = shipBox.contains(document.activeElement);
     shipBox.textContent = '';
     shipBox.hidden = countrySelect.value !== 'MY';
     REGIONS.forEach(function (region) {
@@ -486,17 +500,23 @@
       radio.name = 'ship-region';
       radio.value = region.key;
       radio.checked = region.key === chosen;
-      radio.disabled = region.key !== chosen;
-      opt.classList.toggle('is-off', Boolean(chosen) && region.key !== chosen);
+      radio.disabled = locked && region.key !== chosen;
+      radio.addEventListener('change', function () {
+        zone = region.key;
+        try { localStorage.setItem(ZONE_KEY, zone); } catch (e) { /* storage blocked */ }
+        render();
+      });
+      opt.classList.toggle('is-off', locked && region.key !== chosen);
       main.appendChild(radio);
       var textBox = el('span', 'co-ship__text');
       textBox.appendChild(el('span', 'co-ship__name', region.name));
       textBox.appendChild(el('span', 'co-ship__when', 'Terima pada ' + dayText(workingDaysFromNow(region.days[0])) + ' - ' + dayText(workingDaysFromNow(region.days[1]))));
       main.appendChild(textBox);
       opt.appendChild(main);
-      var price = region.key === chosen && typeof fee === 'number' ? fee : CHEZ.shipping.flat[region.key];
+      var price = region.key === chosen && typeof fee === 'number' ? fee : zoneFee(region.key);
       opt.appendChild(el('span', 'co-ship__price', price === 0 ? 'Percuma' : rm(price)));
       shipBox.appendChild(opt);
+      if (hadFocus && radio.checked) radio.focus({ preventScroll: true });
     });
   }
 
@@ -583,6 +603,7 @@
       tick.setAttribute('aria-label', 'Guna baucar ' + code);
       tick.addEventListener('change', function () {
         voucher = tick.checked ? code : '';
+        codeSays('');
         try {
           if (voucher) sessionStorage.setItem('chez-voucher', voucher);
           else sessionStorage.removeItem('chez-voucher');
@@ -610,8 +631,42 @@
   } catch (e) { /* ignore */ }
   renderVouchers();
 
+  // Typing a code: "Guna" or Enter applies it. True when the box is empty or the code works.
+  var codeInput = $('[data-code]');
+  var codeMsg = $('[data-code-msg]');
+  function codeSays(text, bad) {
+    codeMsg.textContent = text;
+    codeMsg.hidden = !text;
+    codeMsg.classList.toggle('is-error', Boolean(bad));
+    codeInput.setAttribute('aria-invalid', String(Boolean(bad)));
+  }
+  function useCode() {
+    var code = codeInput.value.trim().toUpperCase();
+    if (!code) return true;
+    if (!CHEZ.voucherFor(code)) {
+      codeSays('Kod "' + code + '" tidak sah atau sudah tamat.', true);
+      return false;
+    }
+    voucher = code;
+    try { sessionStorage.setItem('chez-voucher', code); } catch (e) { /* ignore */ }
+    codeInput.value = '';
+    renderVouchers();
+    render();
+    codeSays('Baucar ' + code + ' digunakan' + (voucherOff() ? ': jimat ' + rm(voucherOff()) : '') + '.');
+    return true;
+  }
+  $('[data-code-use]').addEventListener('click', function () {
+    if (!codeInput.value.trim()) { codeSays('Masukkan kod baucar dahulu.', true); codeInput.focus(); return; }
+    useCode();
+  });
+  codeInput.addEventListener('keydown', function (event) {
+    if (event.key === 'Enter') { event.preventDefault(); useCode(); } // not "Buat Pesanan"
+  });
+  codeInput.addEventListener('input', function () { codeSays(''); });
+
   // Referral code: kept for the shop, gives no discount
   try { referralInput.value = sessionStorage.getItem('chez-referral') || ''; } catch (e) { /* ignore */ }
+  $('[data-ref-box]').open = Boolean(referralInput.value);
   referralInput.addEventListener('input', function () {
     try { sessionStorage.setItem('chez-referral', referralInput.value.trim().toUpperCase()); } catch (e) { /* ignore */ }
   });
@@ -638,14 +693,17 @@
     var priced = quote && !quote.error;
     var waiting = !quote && destination();
     var fee = CHEZ.paymentFee.fee;
-    var qfee = priced ? shipFee(quote) : 0;
-    var total = subtotal - discount + qfee + fee;
     var region = addrDone && countrySelect.value === 'MY' ? regionOf(stateSelect.value) : '';
+    // Flat postage is known before the server answers (and before there is an address: the area picked)
+    var known = priced || (countrySelect.value === 'MY' && !(quote && quote.error));
+    var qfee = priced ? shipFee(quote) : !known ? 0
+      : region ? (freeShipVoucher() ? 0 : CHEZ.postageFee(stateSelect.value, subtotal)) : zoneFee(zone);
+    var total = subtotal - discount + qfee + fee;
 
-    renderShipOptions(region, priced ? qfee : null);
+    renderShipOptions(region || zone, known ? qfee : null, Boolean(region));
     $('[data-shipping-info]').textContent = quote && quote.error ? quote.error
-      : waiting ? 'Mengira kos penghantaran…'
-        : !addrDone ? 'Tambah alamat penghantaran untuk melihat kos penghantaran.' : '';
+      : waiting && !known ? 'Mengira kos penghantaran…'
+        : !addrDone ? 'Pilih kawasan anda. Kos pos disahkan selepas alamat ditambah.' : '';
 
     $('[data-sum-products]').textContent = rm(subtotal - discount);
     $('[data-sum-was]').textContent = rm(was);
@@ -653,12 +711,12 @@
     $('[data-sum-off]').textContent = '-' + rm(was - subtotal);
     $('[data-sum-voucher-row]').hidden = !discount;
     $('[data-sum-voucher]').textContent = '-' + rm(discount);
-    var shipText = priced ? (qfee === 0 ? 'Percuma' : rm(qfee)) : waiting ? 'Mengira…' : '—';
+    var shipText = known ? (qfee === 0 ? 'Percuma' : rm(qfee)) : waiting ? 'Mengira…' : '—';
     $('[data-sum-ship]').textContent = shipText;
     $('[data-sum-ship-fee]').textContent = shipText;
-    var regionInfo = REGIONS.filter(function (r) { return r.key === region; })[0];
+    var regionInfo = REGIONS.filter(function (r) { return r.key === (region || (known ? zone : '')); })[0];
     $('[data-sum-ship-label]').textContent = 'Caj Penghantaran' + (regionInfo ? ' (' + regionInfo.short + ')' : '');
-    $('[data-fee]').textContent = rm(fee);
+    $('[data-foot-ship]').textContent = !known ? '' : qfee === 0 ? 'Pos percuma' : 'Termasuk pos ' + rm(qfee);
     $('[data-total]').textContent = rm(total);
     bigPrice($('[data-foot-total]'), total);
     $('[data-foot-count]').textContent = cart.count();
@@ -676,6 +734,12 @@
   drawAddress();
   renderItems();
   render();
+
+  // WhatsApp help, with what is in the cart already written
+  $('[data-help]').addEventListener('click', function () {
+    var lines = cart.items().map(function (i) { return '- ' + i.qty + ' x ' + products[i.id].name + ' (' + products[i.id].size + ')'; });
+    this.href = 'https://wa.me/601159500464?text=' + encodeURIComponent('Hi Chez Professional, saya ada masalah untuk bayar di website.\n\nTroli saya:\n' + lines.join('\n'));
+  });
 
   // Back: to the previous page of this site, otherwise to the cart
   $('[data-back]').addEventListener('click', function (e) {
@@ -1013,11 +1077,19 @@
 
   form.addEventListener('submit', function (event) {
     event.preventDefault();
+    if (window.chezStep) window.chezStep('pay'); // funnel: pressed Buat Pesanan
     formError.hidden = true;
     configReady.then(function () { return quoteReady; }).then(function () { submit(); });
   });
 
   function submit() {
+    // a code typed but not applied yet counts too; a wrong one is pointed out before paying
+    if (!useCode()) {
+      codeInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      codeInput.focus({ preventScroll: true });
+      return;
+    }
+
     if (configState === 'unreachable') {
       showError('Tidak dapat menyambung ke sistem pembayaran. Sila semak sambungan internet, muat semula halaman dan cuba lagi.');
       return;
@@ -1123,6 +1195,7 @@
         if (typeof result.body.shipping === 'number') order.shipping = result.body.shipping;
         if (typeof result.body.discount === 'number') order.discount = result.body.discount;
         remember(order);
+        if (window.chezStep) window.chezStep('gateway'); // funnel: sent to CHIP's payment page
         window.location.href = result.body.checkoutUrl;
       })
       .catch(function (error) {

@@ -47,33 +47,33 @@ function product(name, size, price, was, info, extra) {
 
 // A set's `parts` are the single bottles it holds: the home page adds up their prices to show the saving.
 var products = {
-  'shampoo-1': product('Keratin Treatment Shampoo', '280ml x 1 botol', 4200, 6200, SHAMPOO),
-  'shampoo-2': product('Keratin Treatment Shampoo', '280ml x 2 botol', 8200, 12400, SHAMPOO),
-  'shampoo-3': product('Keratin Treatment Shampoo', '280ml x 3 botol', 12000, 18600, SHAMPOO),
-  'mask-1': product('Keratin Treatment Mask', '280ml x 1 botol', 4200, 6500, MASK),
-  'mask-2': product('Keratin Treatment Mask', '280ml x 2 botol', 8200, 13000, MASK),
-  'mask-3': product('Keratin Treatment Mask', '280ml x 3 botol', 12000, 19500, MASK),
-  'spray-1': product('Keratin Spray Leave In', '135ml x 1 botol', 3900, 5200, SPRAY),
-  'spray-2': product('Keratin Spray Leave In', '135ml x 2 botol', 7600, 10400, SPRAY),
-  'spray-3': product('Keratin Spray Leave In', '135ml x 3 botol', 11000, 15600, SPRAY),
-  'tonic-1': product('Root Booster Hair Tonic', '135ml x 1 botol', 3900, 5800, TONIC),
-  'tonic-2': product('Root Booster Hair Tonic', '135ml x 2 botol', 7600, 11600, TONIC),
-  'tonic-3': product('Root Booster Hair Tonic', '135ml x 3 botol', 11000, 17400, TONIC),
-  'aqua-1': product('Aqua Base Styling Hydration', '1 unit', 3800, null, AQUA),
-  'aqua-2': product('Aqua Base Styling Hydration', '2 unit', 7500, null, AQUA),
-  'aqua-3': product('Aqua Base Styling Hydration', '3 unit', 11000, null, AQUA),
-  'keratin-set': product('Keratin Treatment Set', '280ml x 2 + 135ml x 1 botol', 12200, 17900, {
+  'shampoo-1': product('Keratin Treatment Shampoo', '280ml x 1 botol', 3900, 6200, SHAMPOO),
+  'shampoo-2': product('Keratin Treatment Shampoo', '280ml x 2 botol', 7600, 12400, SHAMPOO),
+  'shampoo-3': product('Keratin Treatment Shampoo', '280ml x 3 botol', 11300, 18600, SHAMPOO),
+  'mask-1': product('Keratin Treatment Mask', '280ml x 1 botol', 3900, 6500, MASK),
+  'mask-2': product('Keratin Treatment Mask', '280ml x 2 botol', 7600, 13000, MASK),
+  'mask-3': product('Keratin Treatment Mask', '280ml x 3 botol', 11300, 19500, MASK),
+  'spray-1': product('Keratin Spray Leave In', '135ml x 1 botol', 3600, 5200, SPRAY),
+  'spray-2': product('Keratin Spray Leave In', '135ml x 2 botol', 7000, 10400, SPRAY),
+  'spray-3': product('Keratin Spray Leave In', '135ml x 3 botol', 10100, 15600, SPRAY),
+  'tonic-1': product('Root Booster Hair Tonic', '135ml x 1 botol', 4000, 5800, TONIC),
+  'tonic-2': product('Root Booster Hair Tonic', '135ml x 2 botol', 7700, 11600, TONIC),
+  'tonic-3': product('Root Booster Hair Tonic', '135ml x 3 botol', 11100, 17400, TONIC),
+  'aqua-1': product('Aqua Base Styling Hydration', '1 unit', 3100, 4500, AQUA),
+  'aqua-2': product('Aqua Base Styling Hydration', '2 unit', 6000, 9000, AQUA),
+  'aqua-3': product('Aqua Base Styling Hydration', '3 unit', 8600, 13500, AQUA),
+  'keratin-set': product('Keratin Treatment Set', '280ml x 2 + 135ml x 1 botol', 11200, 17900, {
     eyebrow: 'KERATIN TREATMENT SET',
     description: 'Rutin keratin yang lengkap: Keratin Treatment Shampoo dan Mask untuk membersih dan membaiki, diikuti Keratin Spray Leave In untuk kelembapan berpanjangan, perlindungan haba dan penggayaan yang lebih mudah.',
     highlights: ['Tanpa SLS. Tanpa Paraben. Lembut pada rambut dan kulit kepala', 'Keratin Treatment Shampoo 280ml', 'Keratin Treatment Mask 280ml', 'Keratin Spray Leave In 135ml']
   }, { combo: true, parts: ['shampoo-1', 'mask-1', 'spray-1'] }),
-  'scalp-set': product('Scalp Treatment Set', '280ml x 2 + 135ml x 1 botol', 12200, 18500, {
+  'scalp-set': product('Scalp Treatment Set', '280ml x 2 + 135ml x 1 botol', 11200, 18500, {
     eyebrow: 'SCALP TREATMENT SET',
     description: 'Jaga rambut dan kulit kepala serentak: Keratin Treatment Shampoo dan Mask untuk rambut yang lebih lembut dan kuat, serta Root Booster Hair Tonic dengan ginseng, biotin dan mentol untuk menyuburkan akar rambut.',
     highlights: ['Tanpa SLS. Tanpa Paraben. Lembut pada rambut dan kulit kepala', 'Keratin Treatment Shampoo 280ml', 'Keratin Treatment Mask 280ml', 'Root Booster Hair Tonic 135ml']
   }, { combo: true, parts: ['shampoo-1', 'mask-1', 'tonic-1'] }),
   // The whole 4-step routine. `was` is the four bottles' original prices added up (62 + 65 + 58 + 52).
-  'full-set': product('Pakej Lengkap 4 Langkah', '280ml x 2 + 135ml x 2 botol', 16200, 23700, {
+  'full-set': product('Pakej Lengkap 4 Langkah', '280ml x 2 + 135ml x 2 botol', 14700, 23700, {
     eyebrow: 'PAKEJ LENGKAP 4 LANGKAH',
     description: 'Keempat-empat langkah rutin Chez Professional dalam satu pakej: Keratin Treatment Shampoo dan Mask untuk membersih dan membaiki, Root Booster Hair Tonic untuk kulit kepala dan akar rambut, dan Keratin Spray Leave In untuk kelembapan dan perlindungan haba. Lebih jimat daripada membeli satu-satu.',
     highlights: ['Tanpa SLS. Tanpa Paraben. Lembut pada rambut dan kulit kepala', 'Keratin Treatment Shampoo 280ml', 'Keratin Treatment Mask 280ml', 'Root Booster Hair Tonic 135ml', 'Keratin Spray Leave In 135ml']
@@ -144,7 +144,7 @@ var parcels = {
 };
 
 // Voucher codes buyers can pick at checkout (any letter case). The discount comes off the products only,
-// never off postage or the payment fee. The admin edits them on the Marketing page (catalog.vouchers).
+// never off postage. The admin edits them on the Marketing page (catalog.vouchers).
 //   type   'fixed' (value = sen off), 'percent' (value = % off the products) or 'ship' (free postage in Malaysia)
 //   start, end   first and last day it works, 'YYYY-MM-DD' Malaysia time, or null
 //   limit  most paid orders that can use it, or null (checked by the server at checkout)
@@ -174,9 +174,9 @@ function voucherDiscount(code, subtotal) {
   return 0;
 }
 
-// Payment processing fee in sen, listed as its own line on every order.
-// RM1.00 matches CHIP's FPX charge.
-var paymentFee = { label: 'Payment processing fee', fee: 100 };
+// Payment processing fee in sen. Since December 2026 it is 0: the RM1.00 that was its own line at checkout
+// is now inside every price (the admin's saved prices too, see FEE_IN_PRICE in functions/_lib/catalog-store.js).
+var paymentFee = { label: 'Payment processing fee', fee: 0 };
 
 var states = [
   ['Johor', 'west'], ['Kedah', 'west'], ['Kelantan', 'west'], ['Melaka', 'west'],

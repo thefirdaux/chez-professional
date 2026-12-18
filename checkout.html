@@ -16,8 +16,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="kedai.css?v=4301aa9e">
-  <link rel="stylesheet" href="troli.css?v=64e12ceb">
-  <link rel="stylesheet" href="checkout.css?v=472df0db">
+  <link rel="stylesheet" href="troli.css?v=8c0d60ea">
+  <link rel="stylesheet" href="checkout.css?v=49926d01">
 </head>
 <body class="kd tr co">
   <!-- Checkout page (Figma KBER3ux7m14QvOIiLf3U9D, node 353:980). Filled by checkout.js from cart.js, products.js and shop-data.js. -->
@@ -74,20 +74,23 @@
           <svg viewBox="0 0 20 24" width="20" height="24" aria-hidden="true"><path d="M19.25 4.36V19.64H1.75V14.86C2.38 14.86 2.99 14.56 3.44 14.02C3.88 13.49 4.13 12.76 4.13 12C4.13 11.24 3.88 10.51 3.44 9.98C2.99 9.44 2.38 9.14 1.75 9.14V4.36H19.25Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="square"/><path d="M7.32 8.18H8.91M7.32 12H8.91M7.32 15.82H8.91" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
           Baucar
         </h2>
+        <div class="co-code">
+          <label class="visually-hidden" for="co-code-input">Kod baucar</label>
+          <input class="co-code__input" id="co-code-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30" enterkeyhint="done" placeholder="Masukkan kod baucar" aria-describedby="co-code-msg" data-code>
+          <button class="co-code__btn" type="button" data-code-use>Guna</button>
+        </div>
+        <p class="co-code__msg" id="co-code-msg" role="status" data-code-msg hidden></p>
         <ul class="co-vouchers" data-vouchers></ul>
       </section>
 
-      <section class="co-card co-ref">
-        <h2 class="co-head">
-          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5.93 6.94L7.21 11.19M12.81 16.79L17.06 18.07M11.68 12.32L17.44 6.56M4 5.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0ZM17 5.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0ZM17 18.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0ZM4 15.5a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          Kod Rujukan
-        </h2>
+      <!-- Referral code: folded away, so it is not mistaken for the voucher box -->
+      <details class="co-card co-ref" data-ref-box>
+        <summary class="co-ref__head">Ada kod rujukan? (pilihan)</summary>
         <label class="co-ref__box">
-          <span class="visually-hidden">Kod rujukan (pilihan)</span>
-          <input class="co-ref__input" name="referral" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30" placeholder="KOD RUJUKAN ANDA" data-referral>
-          <span class="co-ref__amount" aria-hidden="true">RM0.00</span>
+          <span>Siapa yang mengesyorkan kami? Kod ini tidak memberi diskaun.</span>
+          <input class="co-ref__input" name="referral" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30" placeholder="KOD RUJUKAN" data-referral>
         </label>
-      </section>
+      </details>
 
       <section class="co-card co-sum" aria-labelledby="co-sum-title">
         <h2 class="co-sum__title" id="co-sum-title">Ringkasan Pesanan</h2>
@@ -113,7 +116,6 @@
                 <p class="co-sum__row"><span data-sum-ship-label>Caj Penghantaran</span><span data-sum-ship-fee></span></p>
               </div>
             </div>
-            <p class="co-sum__head co-sum__head--plain"><span>Caj Pemprosesan Pembayaran</span><span data-fee></span></p>
           </div>
           <p class="co-sum__head co-sum__head--plain"><span>Jumlah Pembayaran</span><span data-total></span></p>
         </div>
@@ -157,10 +159,14 @@
         </p>
         <div class="co-foot__bar">
           <div class="co-foot__row">
-            <p class="co-foot__label">Jumlah (<span data-foot-count>0</span> item)</p>
+            <p class="co-foot__label">Jumlah (<span data-foot-count>0</span> item)<small data-foot-ship></small></p>
             <p class="co-foot__total" data-foot-total></p>
           </div>
           <button class="co-pay" type="submit" data-pay-button>Buat Pesanan</button>
+          <div class="co-trust">
+            <p class="co-trust__rating"><svg viewBox="0 0 13.3148 12.6631" width="12" height="12" aria-hidden="true"><path d="M6.6574 0L8.22899 4.83688H13.3148L9.20029 7.82624L10.7719 12.6631L6.6574 9.67376L2.5429 12.6631L4.1145 7.82624L0 4.83688H5.0858L6.6574 0Z" fill="#e5b61c"/></svg><span>4.8 · 12.1k terjual</span></p>
+            <a class="co-trust__help" href="https://wa.me/601159500464" target="_blank" rel="noopener" data-help>Ada masalah bayar? <b>WhatsApp kami</b></a>
+          </div>
         </div>
       </div>
 
@@ -253,10 +259,10 @@
   </div>
 
   <script src="assets/pixel.js?v=1c412722" defer></script>
-  <script type="module" src="products.js?v=0cea1add"></script>
+  <script type="module" src="products.js?v=7732388a"></script>
   <script type="module" src="cart.js?v=f01a5cae"></script>
   <script type="module" src="shop-data.js?v=6fbef16f"></script>
-  <script type="module" src="checkout.js?v=ed3d37da"></script>
-  <script src="assets/track.js?v=8b8cd4fc" defer></script>
+  <script type="module" src="checkout.js?v=b067bd0e"></script>
+  <script src="assets/track.js?v=30dc997b" defer></script>
 </body>
 </html>

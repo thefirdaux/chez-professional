@@ -926,7 +926,7 @@
     { q: [W.east], a: function () { return 'Ya, kami hantar ke Sabah, Sarawak dan Labuan. Pos ' + post('east') + ' satu pesanan' + labuanNote() + ', 3 hingga 7 hari bekerja.' + freeNote(); } },
     { q: [W.abroad], a: 'Buat masa ini kami hanya hantar dalam Malaysia. Singapura dan Brunei akan dibuka tidak lama lagi.' },
     { q: [W.ship], a: function () { return 'Kos pos satu kadar setiap pesanan:\n• Semenanjung: ' + post('west') + ' (1 hingga 3 hari bekerja)\n• ' + eastZones() + ': ' + post('east') + ' (3 hingga 7 hari bekerja)' + (labuanNote() ? '\n• Labuan: ' + post('labuan') : '') + '\nPesanan dipos dalam 1 hingga 2 hari bekerja selepas bayaran disahkan, melalui J&T Express.' + freeNote(); } },
-    { q: [W.pay], a: 'Bayaran online melalui FPX (online banking) atau DuitNow QR, diproses oleh CHIP. Caj pemprosesan RM1 setiap pesanan. Buat masa ini tiada COD.' },
+    { q: [W.pay], a: 'Bayaran online melalui FPX (online banking) atau DuitNow QR, diproses oleh CHIP. Tiada caj tambahan. Buat masa ini tiada COD.' },
     { q: [W.voucher], a: 'Guna kod HELLOCHEZ semasa checkout untuk potongan RM3 🎉' },
     { q: [W.track], a: 'Pesanan dipos dalam 1 hingga 2 hari bekerja selepas bayaran disahkan. Untuk semak status pesanan, WhatsApp pasukan kami dengan nombor pesanan anda: ' + WHATSAPP },
     { q: [W.order], a: 'Cara beli: tekan ikon beg di bawah, pilih produk dan bilangan botol, tekan Buy, isi alamat, kemudian bayar dengan FPX atau DuitNow QR. Resit dihantar ke emel anda 🛍️' },

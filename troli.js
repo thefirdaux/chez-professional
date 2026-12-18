@@ -35,6 +35,36 @@
   var PLUS = '<svg viewBox="0 0 48 48" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="6" y="22" width="36" height="4" rx="1"/><rect x="22" y="6" width="4" height="36" rx="1"/></svg>';
   var TICKET = '<svg viewBox="0 0 15.3 11.49" width="16" height="12" aria-hidden="true"><path d="M14.65.65v10.19H.65V7.65a1.91 1.91 0 0 0 0-3.81V.65h14Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="square"/><path d="M5.1 3.2h1.28M5.1 5.74h1.28M5.1 8.29h1.28" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>';
 
+  // Postage by area, shown and added to the total before checkout; checkout.js keeps the same choice
+  var ZONE_KEY = 'chez-ship-zone';
+  var ZONES = [{ key: 'west', name: 'Semenanjung', state: 'Selangor' }, { key: 'east', name: 'Sabah, Sarawak, Labuan', state: 'Sabah' }];
+  var zone = 'west';
+  try { if (localStorage.getItem(ZONE_KEY) === 'east') zone = 'east'; } catch (e) { /* storage blocked */ }
+  var zoneBox = $('[data-zones]');
+  function postText(sen) { return sen === 0 ? 'Percuma' : rm(sen); }
+  function renderZones(subtotal) {
+    var hadFocus = zoneBox.contains(document.activeElement);
+    zoneBox.textContent = '';
+    zoneBox.appendChild(el('span', 'tr-zone__label', 'Pos ke'));
+    ZONES.forEach(function (z) {
+      var opt = el('label', 'tr-zone__opt');
+      var radio = el('input', 'visually-hidden');
+      radio.type = 'radio';
+      radio.name = 'ship-zone';
+      radio.checked = z.key === zone;
+      radio.addEventListener('change', function () {
+        zone = z.key;
+        try { localStorage.setItem(ZONE_KEY, zone); } catch (e) { /* storage blocked */ }
+        render();
+      });
+      opt.appendChild(radio);
+      opt.appendChild(el('span', '', z.name));
+      opt.appendChild(el('b', '', postText(CHEZ.postageFee(z.state, subtotal))));
+      zoneBox.appendChild(opt);
+      if (hadFocus && radio.checked) radio.focus({ preventScroll: true });
+    });
+  }
+
   var list = $('[data-list]');
   var all = $('[data-all]');
 
@@ -142,7 +172,10 @@
     var saved = picked.reduce(function (s, i) { var p = products[i.id]; return s + (p.was ? (p.was - p.price) * i.qty : 0); }, 0);
     all.checked = picked.length === items.length;
     all.indeterminate = picked.length > 0 && picked.length < items.length;
-    bigPrice($('[data-total]'), total);
+    renderZones(total);
+    var post = n ? CHEZ.postageFee(ZONES.filter(function (z) { return z.key === zone; })[0].state, total) : 0;
+    bigPrice($('[data-total]'), total + post);
+    $('[data-ship-note]').textContent = !n ? '' : post ? 'Termasuk pos ' + rm(post) : 'Pos percuma';
     $('[data-off]').textContent = saved ? 'Jimat ' + rm(saved) : '';
     $('[data-save]').hidden = !saved;
     $('[data-save-text]').textContent = 'Tahniah! Anda jimat ' + rm(saved) + ' untuk pesanan ini';

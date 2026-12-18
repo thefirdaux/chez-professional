@@ -10,6 +10,9 @@ import { applyCatalog } from '../../products.js';
 import { applyPickup } from './easyparcel.js';
 
 const KEY = 'catalog';
+// The RM1.00 payment fee moved into the prices (December 2026). Prices saved before that are RM1.00 higher
+// when read; once saved again the catalogue carries feeInPrice, so they are never raised twice.
+const FEE_IN_PRICE = 100;
 const TTL_MS = 10 * 1000;
 
 let current = empty();
@@ -17,16 +20,24 @@ let currentRaw = '';
 let readAt = 0;
 
 export function empty() {
-  return { options: {}, drafts: [], added: [], shipping: {}, vouchers: null, payments: {}, meta: {}, tracking: {} };
+  return { feeInPrice: true, options: {}, drafts: [], added: [], shipping: {}, vouchers: null, payments: {}, meta: {}, tracking: {} };
 }
+
+/** A copy of an option's saved prices with `sen` added to the price. */
+const raised = (o, sen) => (o && o.price > 0 ? Object.assign({}, o, { price: o.price + sen }) : o);
 
 function parse(raw) {
   try {
     const cat = raw ? JSON.parse(raw) : {};
+    const sen = cat.feeInPrice ? 0 : FEE_IN_PRICE;
+    const options = {};
+    if (cat.options && typeof cat.options === 'object') Object.keys(cat.options).forEach((id) => { options[id] = raised(cat.options[id], sen); });
     return {
-      options: cat.options && typeof cat.options === 'object' ? cat.options : {},
+      feeInPrice: true,
+      options,
       drafts: Array.isArray(cat.drafts) ? cat.drafts : [],
-      added: Array.isArray(cat.added) ? cat.added : [],
+      added: (Array.isArray(cat.added) ? cat.added : []).map((item) => (item && Array.isArray(item.options)
+        ? Object.assign({}, item, { options: item.options.map((o) => raised(o, sen)) }) : item)),
       // postage rates, free-postage amounts and couriers switched off (admin Shipping page)
       shipping: cat.shipping && typeof cat.shipping === 'object' ? cat.shipping : {},
       // voucher codes (admin Marketing page); null until saved once, then products.js's list is replaced

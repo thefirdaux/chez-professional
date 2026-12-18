@@ -63,11 +63,21 @@
 .co-voucher__opt { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 10px 16px; border-radius: 8px; background: #f5ebe1; color: #000; font-size: 12px; line-height: normal; letter-spacing: -0.192px; cursor: pointer; }
 .co-voucher__note { margin-top: 8px; color: #6e6e73; font-size: 11px; line-height: 15px; }
 
+/* Typing a voucher code */
+.co-code { display: flex; gap: 8px; margin-bottom: 8px; }
+.co-code__input { flex: 1; min-width: 0; height: 44px; padding: 4px 12px; border: 1px solid #b1afaf; border-radius: 8px; background: #fff; color: #000; font: inherit; font-size: 14px; text-transform: uppercase; }
+.co-code__input::placeholder { color: #6e6e73; opacity: 1; text-transform: none; }
+.co-code__input[aria-invalid="true"] { border-color: #a81318; }
+.co-code__btn { flex: none; height: 44px; padding: 0 20px; border: 0; border-radius: 8px; background: #000; color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.co-code__msg { margin-bottom: 8px; color: #00777a; font-size: 12px; line-height: 16px; }
+.co-code__msg.is-error { color: #a81318; }
+.co-code__msg[hidden] { display: none; }
+
 /* Referral code */
-.co-ref__box { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border-radius: 8px; background: #ffd45e; }
-.co-ref__input { width: 224px; max-width: 100%; height: 31px; padding: 4px 16px; border: 0; border-radius: 0; background: #fff; color: #000; font: inherit; font-size: 12px; letter-spacing: -0.192px; text-transform: uppercase; }
+.co-ref__head { color: #6e6e73; font-size: 12px; line-height: 16px; letter-spacing: -0.192px; cursor: pointer; }
+.co-ref__box { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; color: #6e6e73; font-size: 12px; line-height: 16px; letter-spacing: -0.192px; }
+.co-ref__input { width: 100%; height: 40px; padding: 4px 12px; border: 1px solid #d9d9d9; border-radius: 8px; background: #fff; color: #000; font: inherit; font-size: 14px; text-transform: uppercase; }
 .co-ref__input::placeholder { color: #a8a9ae; opacity: 1; }
-.co-ref__amount { font-size: 12px; letter-spacing: -0.192px; }
 
 /* Order summary */
 .co-sum__title { margin-bottom: 12px; font-size: 14px; line-height: 20px; font-weight: 600; letter-spacing: -0.224px; }
@@ -157,12 +167,19 @@ button.co-sum__head > span:last-child { font-size: 13px; letter-spacing: -0.208p
 .co-save { display: flex; align-items: center; gap: 8px; padding: 10px 16px; background: #fdedde; color: var(--kd-orange); font-size: 12px; line-height: 17px; font-weight: 500; letter-spacing: -0.192px; }
 .co-save[hidden] { display: none; }
 .co-save svg { flex: none; }
-.co-foot__bar { display: flex; flex-direction: column; gap: 12px; padding: 24px 16px max(24px, calc(env(safe-area-inset-bottom) + 14px)); background: #fff; }
+.co-foot__bar { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px max(12px, calc(env(safe-area-inset-bottom) + 6px)); background: #fff; }
 .co-foot__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .co-foot__label { font-size: 17px; line-height: 21px; font-weight: 600; letter-spacing: -0.374px; }
 .co-foot__total { color: var(--kd-orange); font-size: 17px; line-height: 21px; font-weight: 600; letter-spacing: -0.374px; white-space: nowrap; }
 .co-foot__total small { font-size: 12px; letter-spacing: -0.264px; }
 .co-pay { width: 100%; padding: 10px 16px; border: 0; border-radius: 99px; background: var(--kd-orange); color: #fff; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.224px; cursor: pointer; }
+.co-foot__label small { display: block; margin-top: 2px; color: #6e6e73; font-size: 12px; line-height: 16px; font-weight: 400; letter-spacing: -0.192px; }
+.co-foot__label small:empty { display: none; }
+/* Rating and WhatsApp help under Buat Pesanan */
+.co-trust { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; font-size: 12px; line-height: 16px; letter-spacing: -0.192px; }
+.co-trust__rating { display: flex; align-items: center; gap: 4px; }
+.co-trust__help { padding: 6px 0; color: #000; text-decoration: none; }
+.co-trust__help b { color: #0b7a3b; font-weight: 600; text-decoration: underline; }
 .co-pay:disabled { background: #e3b49e; cursor: default; }
 
 /* Address sheet */

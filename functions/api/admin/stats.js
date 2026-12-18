@@ -8,7 +8,7 @@ import { ensureSchema, isConfigured } from '../../_lib/orders.js';
 import { requireAdmin } from '../../_lib/access.js';
 import { json } from '../../_lib/http.js';
 import { malaysiaDay } from '../../_lib/visits.js';
-import { visitRows, totalsBy, sumOf } from '../../_lib/visit-stats.js';
+import { visitRows, totalsBy, sumOf, stepCounts } from '../../_lib/visit-stats.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -47,10 +47,11 @@ export async function onRequestGet({ request, env }) {
 
   const db = env.DB;
   // Visits per day, counted once per finished day (_lib/visit-stats.js), for this period and the one before
-  const [allRows, prevPaid, paid] = await Promise.all([
+  const [allRows, prevPaid, paid, steps] = await Promise.all([
     visitRows(db, prevSince < since ? prevSince : since),
     db.prepare("SELECT COUNT(*) AS orders, COALESCE(SUM(total), 0) AS sales FROM orders WHERE status = 'paid' AND (is_test IS NULL OR is_test = 0) AND deleted_at IS NULL AND paid_at >= ? AND paid_at < ?").bind(prevSinceIso, prevUntilIso).first(),
-    db.prepare("SELECT paid_at, total, items FROM orders WHERE status = 'paid' AND (is_test IS NULL OR is_test = 0) AND deleted_at IS NULL AND paid_at >= ?").bind(sinceIso).all()
+    db.prepare("SELECT paid_at, total, items FROM orders WHERE status = 'paid' AND (is_test IS NULL OR is_test = 0) AND deleted_at IS NULL AND paid_at >= ?").bind(sinceIso).all(),
+    stepCounts(db, since)
   ]);
   const rows = allRows.filter((r) => r.day >= since);
   const prevVisits = sumOf(allRows.filter((r) => r.day >= prevSince && r.day < prevUntil), 'all');
@@ -95,6 +96,8 @@ export async function onRequestGet({ request, env }) {
       visitors,
       views: (totals && totals.views) || 0,
       checkoutVisitors: (checkout && checkout.visitors) || 0,
+      payVisitors: steps.pay,
+      gatewayVisitors: steps.gateway,
       cartVisitors: (cart && cart.visitors) || 0,
       orders,
       sales,

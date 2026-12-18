@@ -196,7 +196,7 @@
     var perkText = perks.length ? perks.join('\n') + '\n\n' : '';
     if (kind === 'help') {
       return hello + '\n\nKami perasan bayaran untuk ' + lead + ' anda di *Chez Professional* belum berjaya. Ada masalah semasa bayaran? 🙏\n\n' + summary +
-        '\n\nAnda boleh cuba semula dengan FPX, DuitNow, e-wallet atau kad:\n' + link + '\n\nKalau masih tak lepas, balas sahaja mesej ini dan kami bantu ya 😊';
+        '\n\nAnda boleh cuba semula dengan online banking (FPX) atau DuitNow QR:\n' + link + '\n\nKalau masih tak lepas, balas sahaja mesej ini dan kami bantu ya 😊';
     }
     if (kind === 'last') {
       return hello + '\n\n' + lead + ' anda masih menunggu di *Chez Professional* 💕\n\n' + perkText + summary +
@@ -2731,7 +2731,7 @@
     // Funnel: visitors → cart → checkout → paid
     var funnel = document.querySelector('[data-an-funnel]');
     funnel.textContent = '';
-    var steps = [['Visits', t.visitors], ['Add to cart', Math.max(t.cartVisitors || 0, t.checkoutVisitors)], ['Checkout', t.checkoutVisitors], ['Purchase', t.orders]];
+    var steps = [['Visits', t.visitors], ['Add to cart', Math.max(t.cartVisitors || 0, t.checkoutVisitors)], ['Checkout', t.checkoutVisitors], ['Clicked Buat Pesanan', t.payVisitors || 0], ['Reached payment page', t.gatewayVisitors || 0], ['Purchase', t.orders]];
     steps.forEach(function (st) {
       var share = t.visitors ? st[1] / t.visitors : 0;
       var li = el('li', 'an-funnel__step');
