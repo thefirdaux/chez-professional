@@ -5288,7 +5288,7 @@
   /* Finance (Figma 14:387): CHIP cards, transactions, settlement and reconciliation */
   var finTab = 'all';
   var finPage = 0;
-  var METHOD_NAMES = { fpx: 'FPX', fpx_b2b1: 'FPX (business)', duitnow_qr: 'DuitNow QR', visa: 'Card', mastercard: 'Card', maestro: 'Card', card: 'Card',
+  var METHOD_NAMES = { fpx: 'FPX', fpx_b2b1: 'FPX (business)', duitnow_qr: 'DuitNow QR', dnqr: 'DuitNow QR', razer_duitnow: 'DuitNow QR', visa: 'Card', mastercard: 'Card', maestro: 'Card', card: 'Card',
     razer_tng: 'eWallet', razer_grabpay: 'eWallet', razer_boost: 'eWallet', razer_shopeepay: 'eWallet', tng: 'eWallet', grabpay: 'eWallet', boost: 'eWallet', shopeepay: 'eWallet' };
   var TX_STATUS = { success: ['Success', 'up'], failed: ['Failed', 'down'], refund: ['Refund', 'muted'] };
 
