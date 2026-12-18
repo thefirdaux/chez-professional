@@ -224,12 +224,13 @@
   // SEEN_KEY is when a page of the shop was last on screen. A page load is a return if the visitor came from
   // outside the shop (address typed, bookmark, a link elsewhere, a new tab), or if nothing of ours was on screen
   // for a while: 5 seconds, or 30 when following a link of ours, which can be slow to load. A page still open
-  // behind other apps is a return after 5 seconds. DUE_KEY keeps the return until the popup has been shown,
+  // behind other apps is a return after 2 seconds. DUE_KEY keeps the return until the popup has been shown,
   // because the visitor may come back to a page without it (checkout, cart) and go to the home page from there.
   var SEEN_KEY = 'chez-cart-seen';
   var VISIT_KEY = 'chez-visit';
   var DUE_KEY = 'chez-return';
   var AWAY = 5000;
+  var AWAY_HIDDEN = 2000;
   var AWAY_LINK = 30000;
   function returnDue() {
     try { return sessionStorage.getItem(DUE_KEY) === '1'; } catch (e) { return false; }
@@ -259,17 +260,24 @@
   // the page is on screen again: from behind other apps, or brought back by the Back button
   function shown() {
     sync();
-    if (awayFor() > AWAY && memory.length && chosen()) setReturnDue(true);
+    if (awayFor() > AWAY_HIDDEN && memory.length && chosen()) setReturnDue(true);
     if (returnDue()) document.dispatchEvent(new CustomEvent('cart:return'));
   }
   document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState === 'visible') shown();
+    if (document.visibilityState !== 'visible') return;
+    shown();
     seen();
   });
   window.addEventListener('pageshow', function (event) {
     if (event.persisted) { shown(); seen(); }
   });
-  window.addEventListener('pagehide', seen);
+  // SEEN_KEY is kept up to date while the page is on screen, not when it is hidden: a phone may freeze the page
+  // first and only tell it so when the visitor is back, which would look like no time away at all.
+  setInterval(function () {
+    if (document.visibilityState !== 'visible') return;
+    if (awayFor() > AWAY) shown(); // was frozen
+    seen();
+  }, 1000);
 
   // The order the buyer was sent to pay for (checkout.js), kept until it is known to be paid:
   // { id, voucher }. The thank-you page removes it; a buyer who paid but never came back to that page
