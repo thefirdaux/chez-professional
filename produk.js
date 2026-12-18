@@ -16,6 +16,7 @@
   var slug = decodeURIComponent((location.pathname.match(/^\/shop\/([^\/]+)/) || [])[1] || '');
   var item = SHOP.bySlug(slug);
   if (!item) { location.replace('/shop'); return; }
+  document.querySelectorAll('[data-shop-count]').forEach(function (n) { n.textContent = SHOP.items.length; });
 
   // Meta Pixel: the product looked at, with the same ids as the Meta catalogue (/meta-catalog.csv)
   if (window.chezPixel) {

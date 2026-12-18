@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=572e4e66">
+  <link rel="stylesheet" href="styles.css?v=5eebf4b0">
 </head>
 <body>
   <div class="page page--wide">
@@ -24,10 +24,11 @@
     </header>
 
     <main class="checkout checkout--narrow section--beige">
-      <div class="success" data-state="paid">
-        <div class="success__icon" aria-hidden="true" data-status-icon>✓</div>
-        <h1 class="text-title1" data-status-title>Terima kasih!</h1>
-        <p class="text-callout" data-status-text>Pesanan anda telah diterima. Resit dan nombor penjejakan akan dihantar melalui e-mel.</p>
+      <div class="success" data-state="pending">
+        <!-- Filled in by the script below: never says an order was received before that is known -->
+        <div class="success__icon" aria-hidden="true" data-status-icon>…</div>
+        <h1 class="text-title1" data-status-title>Menyemak pesanan anda</h1>
+        <p class="text-callout" data-status-text>Sila tunggu sebentar.</p>
         <p class="checkout__demo" data-demo-notice hidden>
           <strong>Pesanan demo.</strong> Pembayaran dalam talian belum disambungkan, jadi tiada bayaran diambil dan pesanan ini tidak akan dihantar.
         </p>
@@ -57,13 +58,6 @@
         <ul class="site-footer__methods" aria-label="Kaedah pembayaran">
           <li class="site-footer__method" title="FPX"><img src="https://gate.chip-in.asia/static/images/logo-fpx.svg" alt="FPX" height="24" loading="lazy"></li>
           <li class="site-footer__method" title="DuitNow QR"><img src="https://gate.chip-in.asia/static/images/icon-duitnow_qr.svg" alt="DuitNow QR" height="24" loading="lazy"></li>
-          <li class="site-footer__method" title="Mastercard"><img src="https://gate.chip-in.asia/static/images/icon-mastercard.svg" alt="Mastercard" height="24" loading="lazy"></li>
-          <li class="site-footer__method" title="Visa"><img src="https://gate.chip-in.asia/static/images/icon-visa.svg" alt="Visa" height="24" loading="lazy"></li>
-          <li class="site-footer__method" title="Atome"><img src="https://gate.chip-in.asia/static/images/icon-razer_atome.svg" alt="Atome" height="24" loading="lazy"></li>
-          <li class="site-footer__method" title="ShopeePay"><img src="https://gate.chip-in.asia/static/images/icon-razer_shopeepay.svg" alt="ShopeePay" height="24" loading="lazy"></li>
-          <li class="site-footer__method" title="Maybank QRPay"><img src="https://gate.chip-in.asia/static/images/icon-razer_maybankqr.svg" alt="Maybank QRPay" height="24" loading="lazy"></li>
-          <li class="site-footer__method" title="Touch 'n Go eWallet"><img src="https://gate.chip-in.asia/static/images/icon-razer_tng.svg" alt="Touch 'n Go eWallet" height="24" loading="lazy"></li>
-          <li class="site-footer__method">SPayLater</li>
         </ul>
         <p class="site-footer__secure">Pembayaran selamat oleh CHIP</p>
       </div>
@@ -90,7 +84,7 @@
   </div>
 
   <script src="assets/pixel.js?v=1c412722" defer></script>
-  <script type="module" src="products.js?v=7732388a"></script>
+  <script type="module" src="products.js?v=6f5574b4"></script>
   <script type="module">
     (function () {
       var rm = window.CHEZ.formatRM;
@@ -100,6 +94,8 @@
       document.querySelector('[data-demo-notice]').hidden = !demo;
 
       var STATES = {
+        demo: ['✓', 'Terima kasih!', 'Pesanan anda telah diterima.'],
+        none: ['?', 'Tiada pesanan untuk ditunjukkan', 'Halaman ini keluar selepas anda membuat pembayaran. Jika anda sudah membayar, resit daripada CHIP ada dalam e-mel anda.'],
         paid: ['✓', 'Terima kasih!', 'Pembayaran anda berjaya. CHIP akan menghantar resit melalui e-mel, dan kami akan menghantar nombor penjejakan sebaik sahaja pesanan anda dipos.'],
         pending: ['…', 'Mengesahkan pembayaran anda', 'Biasanya ini mengambil masa beberapa saat. Sila jangan tutup halaman ini.'],
         waiting: ['…', 'Pembayaran sedang disahkan', 'Kami belum menerima pengesahan daripada bank. Jika anda sudah membuat pembayaran, resit daripada CHIP akan sampai ke e-mel anda tidak lama lagi.'],
@@ -118,6 +114,9 @@
           home.href = 'checkout.html';
         }
       }
+
+      if (demo) show('demo');
+      else if (!orderId) { show('none'); return; }
 
       // Live orders: ask the order server for the real payment status
       if (orderId && !demo) {

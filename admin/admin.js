@@ -3785,8 +3785,8 @@
     ['/', 'Home (Keratin Spray page)'], ['/shop', 'Shop'],
     ['/shop/keratin-spray', 'Leave In Keratin Spray'], ['/shop/keratin-shampoo', 'Keratin Treatment Shampoo'],
     ['/shop/keratin-mask', 'Keratin Treatment Mask'], ['/shop/hair-tonic', 'Root Booster Hair Tonic'],
-    ['/shop/aqua-base', 'Aqua Base Styling Hydration'], ['/shop/combo-keratin', '[Combo 1] Keratin Treatment Set'],
-    ['/shop/combo-scalp', '[Combo 2] Scalp Treatment Set'], ['/shop/combo-full', '[Combo 3] 4 Routine Treatment Set']
+    ['/shop/aqua-base', 'Aqua Base Styling Hydration'], ['/shop/combo-keratin', 'Pakej Keratin Treatment'],
+    ['/shop/combo-scalp', 'Pakej Scalp Treatment'], ['/shop/combo-full', 'Pakej Lengkap 4 Langkah']
   ];
 
   function pageSection(name) { return document.querySelector('[data-page-section="' + name + '"]'); }
@@ -5258,12 +5258,13 @@
       ['Products sold', rm(t.products)],
       ['Voucher discounts', '− ' + rm(t.discounts)],
       ['Postage paid by buyers', rm(t.postage)],
-      ['Payment fees paid by buyers', rm(t.fees)],
+      // until December 2026 buyers paid RM1 an order; it is inside the prices now
+      t.fees ? ['Payment fees paid by buyers', rm(t.fees)] : null,
       ['Total collected', rm(t.collected), 'total'],
       ['Paid to EasyParcel', '− ' + rm(t.courier)],
       ['Refunds paid back', '− ' + rm(t.refunded)],
       ['Net', rm(t.net), 'total']
-    ].forEach(function (row) {
+    ].filter(Boolean).forEach(function (row) {
       dl.appendChild(el('dt', row[2] ? 'facts__total' : null, row[0]));
       dl.appendChild(el('dd', row[2] ? 'facts__total' : null, row[1]));
     });

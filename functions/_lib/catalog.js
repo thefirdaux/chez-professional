@@ -16,9 +16,9 @@ export const PAGES = [
   { slug: 'keratin-mask', name: 'Keratin Treatment Mask 280ml', ids: ['mask-1', 'mask-2', 'mask-3'] },
   { slug: 'hair-tonic', name: 'Root Booster Hair Tonic 135ml', ids: ['tonic-1', 'tonic-2', 'tonic-3'] },
   { slug: 'aqua-base', name: 'Aqua Base Styling Hydration', ids: ['aqua-1', 'aqua-2', 'aqua-3'], img: 'aqua' },
-  { slug: 'combo-keratin', name: '[Combo 1] Keratin Treatment Set', ids: ['keratin-set'], img: 'set-keratin' },
-  { slug: 'combo-scalp', name: '[Combo 2] Scalp Treatment Set', ids: ['scalp-set'], img: 'set-scalp' },
-  { slug: 'combo-full', name: '[Combo 3] 4 Routine Treatment Set', ids: ['full-set'], img: 'set-full' }
+  { slug: 'combo-keratin', name: 'Pakej Keratin Treatment', ids: ['keratin-set'], img: 'set-keratin' },
+  { slug: 'combo-scalp', name: 'Pakej Scalp Treatment', ids: ['scalp-set'], img: 'set-scalp' },
+  { slug: 'combo-full', name: 'Pakej Lengkap 4 Langkah', ids: ['full-set'], img: 'set-full' }
 ];
 
 /**

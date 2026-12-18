@@ -370,7 +370,7 @@ var linkedSection = (function () {
   document.querySelectorAll('[data-pick-saving]').forEach(function (node) {
     var p = products[node.dataset.pickSaving];
     node.hidden = !p || !p.was || p.was <= p.price;
-    if (!node.hidden) node.textContent = 'Jimat ' + rmTight(p.was - p.price).replace(/^RM/, ''); // "Jimat 13.00" as in Figma 138:1029
+    if (!node.hidden) node.textContent = 'Jimat ' + rmTight(p.was - p.price);
   });
   // "3 bundle · dari RM42.00": the cheapest of the product's choices
   document.querySelectorAll('[data-from]').forEach(function (node) {

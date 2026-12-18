@@ -1,6 +1,6 @@
 /*
  * Product catalogue: the one place to change names, prices and descriptions.
- * Prices are in sen (RM 42.90 = 4290). `was` is the crossed-out original price, or null:
+ * Prices are in sen (RM42.90 = 4290). `was` is the crossed-out original price, or null:
  * the price before the November 2026 change, as the client gave it.
  *
  * This file is shared: the browser uses it to show prices, and the order server
@@ -62,13 +62,13 @@ var products = {
   'aqua-1': product('Aqua Base Styling Hydration', '1 unit', 3100, 4500, AQUA),
   'aqua-2': product('Aqua Base Styling Hydration', '2 unit', 6000, 9000, AQUA),
   'aqua-3': product('Aqua Base Styling Hydration', '3 unit', 8600, 13500, AQUA),
-  'keratin-set': product('Keratin Treatment Set', '280ml x 2 + 135ml x 1 botol', 11200, 17900, {
-    eyebrow: 'KERATIN TREATMENT SET',
+  'keratin-set': product('Pakej Keratin Treatment', '280ml x 2 + 135ml x 1 botol', 11200, 17900, {
+    eyebrow: 'PAKEJ KERATIN TREATMENT',
     description: 'Rutin keratin yang lengkap: Keratin Treatment Shampoo dan Mask untuk membersih dan membaiki, diikuti Keratin Spray Leave In untuk kelembapan berpanjangan, perlindungan haba dan penggayaan yang lebih mudah.',
     highlights: ['Tanpa SLS. Tanpa Paraben. Lembut pada rambut dan kulit kepala', 'Keratin Treatment Shampoo 280ml', 'Keratin Treatment Mask 280ml', 'Keratin Spray Leave In 135ml']
   }, { combo: true, parts: ['shampoo-1', 'mask-1', 'spray-1'] }),
-  'scalp-set': product('Scalp Treatment Set', '280ml x 2 + 135ml x 1 botol', 11200, 18500, {
-    eyebrow: 'SCALP TREATMENT SET',
+  'scalp-set': product('Pakej Scalp Treatment', '280ml x 2 + 135ml x 1 botol', 11200, 18500, {
+    eyebrow: 'PAKEJ SCALP TREATMENT',
     description: 'Jaga rambut dan kulit kepala serentak: Keratin Treatment Shampoo dan Mask untuk rambut yang lebih lembut dan kuat, serta Root Booster Hair Tonic dengan ginseng, biotin dan mentol untuk menyuburkan akar rambut.',
     highlights: ['Tanpa SLS. Tanpa Paraben. Lembut pada rambut dan kulit kepala', 'Keratin Treatment Shampoo 280ml', 'Keratin Treatment Mask 280ml', 'Root Booster Hair Tonic 135ml']
   }, { combo: true, parts: ['shampoo-1', 'mask-1', 'tonic-1'] }),
@@ -191,7 +191,7 @@ var states = [
 var config = { orderApi: '/api' };
 
 function formatRM(sen) {
-  return 'RM ' + (sen / 100).toFixed(2);
+  return 'RM' + (sen / 100).toFixed(2);
 }
 
 /*

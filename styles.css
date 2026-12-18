@@ -1030,6 +1030,9 @@ html.is-sheet-open { overflow: hidden; }
 
 .cart__row span:last-child { white-space: nowrap; }
 
+.cart__row[hidden],
+.checkout__section[hidden] { display: none; }
+
 .cart__row--total {
   font-size: 17px;
   line-height: 22px;

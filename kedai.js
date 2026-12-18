@@ -15,6 +15,7 @@
     return sen === 0 ? 'percuma' : 'RM' + (sen % 100 ? (sen / 100).toFixed(2) : sen / 100);
   }
   var ITEMS = SHOP.items;
+  document.querySelectorAll('[data-shop-count]').forEach(function (n) { n.textContent = ITEMS.length; });
   var IMG_V = '?v=1';
 
   function el(tag, className, text) {
