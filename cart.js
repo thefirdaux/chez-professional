@@ -199,7 +199,6 @@
     skip = readSkip();
     if (JSON.stringify([memory, skip]) !== before) document.dispatchEvent(new CustomEvent('cart:change', { detail: { items: items() } }));
   }
-  window.addEventListener('pageshow', function (event) { if (event.persisted) sync(); });
 
   // The popup's button also carries its products (/checkout?troli=spray-1.2,mask-1.1), for a browser that
   // didn't keep the cart. Used only if there is nothing to check out, then taken off the address so a
@@ -223,10 +222,22 @@
 
   // Has the visitor left the site and come back with a cart? (the popup in assets/resume.js)
   // SEEN_KEY is when a page of the shop was last on screen. A page load is a return if this tab is new, or
-  // the tab was gone for over 30 seconds (Safari closed and opened again; going from page to page takes less).
-  // A page still open behind other apps is a return after 5 minutes.
+  // nothing of ours was on screen for over 30 seconds (Safari closed or behind other apps; going from page to
+  // page takes less). Being sent to pay counts too. DUE_KEY keeps the return until the popup has been shown,
+  // because the visitor may come back to a page without it (checkout, cart) and go to the home page from there.
   var SEEN_KEY = 'chez-cart-seen';
   var VISIT_KEY = 'chez-visit';
+  var DUE_KEY = 'chez-return';
+  var AWAY = 30000;
+  function returnDue() {
+    try { return sessionStorage.getItem(DUE_KEY) === '1'; } catch (e) { return false; }
+  }
+  function setReturnDue(on) {
+    try {
+      if (on) sessionStorage.setItem(DUE_KEY, '1');
+      else sessionStorage.removeItem(DUE_KEY);
+    } catch (e) { /* storage blocked */ }
+  }
   function awayFor() {
     try { return Date.now() - Number(localStorage.getItem(SEEN_KEY) || Date.now()); } catch (e) { return 0; }
   }
@@ -237,14 +248,22 @@
     var sameTab = true;
     try { sameTab = sessionStorage.getItem(VISIT_KEY) === '1'; sessionStorage.setItem(VISIT_KEY, '1'); } catch (e) { return false; }
     var fromShop = document.referrer.indexOf(location.origin + '/') === 0; // a link of ours opened in a new tab
-    return memory.length > 0 && chosen() && (awayFor() > 30000 || (!sameTab && !fromShop));
+    return memory.length > 0 && chosen() && (awayFor() > AWAY || (!sameTab && !fromShop));
   }
-  var returning = isReturn();
+  if (isReturn()) setReturnDue(true);
   seen();
+  // the page is on screen again: from behind other apps, or brought back by the Back button
+  function shown() {
+    sync();
+    if (awayFor() > AWAY && memory.length && chosen()) setReturnDue(true);
+    if (returnDue()) document.dispatchEvent(new CustomEvent('cart:return'));
+  }
   document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState === 'visible') sync();
-    if (document.visibilityState === 'visible' && awayFor() > 300000 && memory.length) document.dispatchEvent(new CustomEvent('cart:return'));
+    if (document.visibilityState === 'visible') shown();
     seen();
+  });
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted) { shown(); seen(); }
   });
   window.addEventListener('pagehide', seen);
 
@@ -257,7 +276,7 @@
   }
   function setPendingOrder(order) {
     try {
-      if (order) localStorage.setItem(ORDER_KEY, JSON.stringify(order));
+      if (order) { setReturnDue(true); localStorage.setItem(ORDER_KEY, JSON.stringify(order)); }
       else localStorage.removeItem(ORDER_KEY);
     } catch (e) { /* storage blocked */ }
   }
@@ -281,6 +300,6 @@
     }).catch(function () { return 'unknown'; });
   }
 
-  window.CHEZ.cart = { link: link, pendingOrder: pendingOrder, setPendingOrder: setPendingOrder, settleOrder: settleOrder, returning: returning, chosen: chosen, markChosen: markChosen, items: items, add: add, setQty: setQty, remove: remove, clear: clear, count: count, subtotal: subtotal, renderList: renderList, MAX_QTY: MAX_QTY,
+  window.CHEZ.cart = { link: link, pendingOrder: pendingOrder, setPendingOrder: setPendingOrder, settleOrder: settleOrder, returnDue: returnDue, setReturnDue: setReturnDue, chosen: chosen, markChosen: markChosen, items: items, add: add, setQty: setQty, remove: remove, clear: clear, count: count, subtotal: subtotal, renderList: renderList, MAX_QTY: MAX_QTY,
     isPicked: isPicked, setPicked: setPicked, picked: picked, pickedSubtotal: pickedSubtotal, clearPicked: clearPicked };
 })();

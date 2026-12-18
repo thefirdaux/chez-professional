@@ -1,7 +1,7 @@
 /*
  * "Sambung pembayaran" popup on the home and shop pages: a visitor who left with products in the cart
  * and comes back sees the total, the products, and a button to carry on to checkout.
- * cart.js says when a visit is a return (CHEZ.cart.returning); it shows once per return.
+ * cart.js says when a visit is a return (CHEZ.cart.returnDue); it shows once per return.
  * A buyer who pressed Buat Pesanan but didn't pay gets it too; the order server is asked first, so one who
  * did pay (and only never came back to the thank-you page) is not asked to pay again.
  */
@@ -118,19 +118,22 @@
 
   function offer() {
     if (cart.picked().length) cart.settleOrder().then(show);
+    else cart.setReturnDue(false);
   }
   function show(order) {
     var items = cart.picked();
     // already paid, or can't tell: never risk asking for the same money twice
+    if (order === 'paid') cart.setReturnDue(false);
     if (order === 'paid' || order === 'unknown') return;
     // nothing to pay for, or the visitor is already busy in another popup
     if (!items.length || document.querySelector('dialog[open]')) return;
     build(items, order === 'open');
     document.documentElement.classList.add('is-resume-open');
     dialog.showModal();
+    cart.setReturnDue(false);
   }
 
-  if (cart.returning) setTimeout(offer, 600);
+  if (cart.returnDue()) setTimeout(offer, 600);
   document.addEventListener('cart:return', offer);
   // the checkout page kept in memory by the Back button must not leave the popup open here
   window.addEventListener('pagehide', function () { if (dialog && dialog.open) dialog.close(); });
