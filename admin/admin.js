@@ -3785,8 +3785,8 @@
     ['/', 'Home (Keratin Spray page)'], ['/shop', 'Shop'],
     ['/shop/keratin-spray', 'Leave In Keratin Spray'], ['/shop/keratin-shampoo', 'Keratin Treatment Shampoo'],
     ['/shop/keratin-mask', 'Keratin Treatment Mask'], ['/shop/hair-tonic', 'Root Booster Hair Tonic'],
-    ['/shop/aqua-base', 'Aqua Base Styling Hydration'], ['/shop/combo-keratin', 'Pakej Keratin Treatment'],
-    ['/shop/combo-scalp', 'Pakej Scalp Treatment'], ['/shop/combo-full', 'Pakej Lengkap 4 Langkah']
+    ['/shop/aqua-base', 'Aqua Base Styling Hydration'], ['/shop/combo-keratin', '[Combo 1] Keratin Treatment Set'],
+    ['/shop/combo-scalp', '[Combo 2] Scalp Treatment Set'], ['/shop/combo-full', '[Combo 3] 4 Routine Treatment Set']
   ];
 
   function pageSection(name) { return document.querySelector('[data-page-section="' + name + '"]'); }

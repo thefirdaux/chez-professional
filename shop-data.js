@@ -40,19 +40,19 @@
       how: 'Ambil sedikit, ratakan pada rambut dan bentukkan gaya. Berasaskan air, jadi mudah dicuci dengan air sahaja.'
     },
     {
-      slug: 'combo-keratin', pics: ['/assets/home/package-keratin.png', '/assets/home/card-shampoo.jpg', '/assets/home/card-mask.jpg', '/assets/home/card-spray.jpg'], id: 'keratin-set', cat: 'set', name: 'Pakej Keratin Treatment', img: 'set-keratin', added: 6,
+      slug: 'combo-keratin', pics: ['/assets/home/package-keratin.png', '/assets/home/card-shampoo.jpg', '/assets/home/card-mask.jpg', '/assets/home/card-spray.jpg'], id: 'keratin-set', cat: 'set', name: '[Combo 1] Keratin Treatment Set', img: 'set-keratin', added: 6,
       variants: ['keratin-set'], reviews: ['shampoo', 'mask', 'spray'],
       step: 'Rutin keratin lengkap: Langkah 1, 2 dan 4.',
       how: 'Cuci rambut dengan Keratin Treatment Shampoo, kemudian sapu Keratin Treatment Mask dan bilas. Selepas itu sembur Keratin Spray Leave In dan gayakan seperti biasa.'
     },
     {
-      slug: 'combo-scalp', pics: ['/assets/home/package-scalp.png', '/assets/home/card-shampoo.jpg', '/assets/home/card-mask.jpg', '/assets/home/card-tonic.jpg'], id: 'scalp-set', cat: 'set', name: 'Pakej Scalp Treatment', img: 'set-scalp', added: 7,
+      slug: 'combo-scalp', pics: ['/assets/home/package-scalp.png', '/assets/home/card-shampoo.jpg', '/assets/home/card-mask.jpg', '/assets/home/card-tonic.jpg'], id: 'scalp-set', cat: 'set', name: '[Combo 2] Scalp Treatment Set', img: 'set-scalp', added: 7,
       variants: ['scalp-set'], reviews: ['shampoo', 'mask', 'tonic'],
       step: 'Rambut dan kulit kepala: Langkah 1, 2 dan 3.',
       how: 'Cuci rambut dengan Keratin Treatment Shampoo, kemudian sapu Keratin Treatment Mask dan bilas. Selepas itu sapu Root Booster Hair Tonic pada kulit kepala dan urut perlahan.'
     },
     {
-      slug: 'combo-full', pics: ['/assets/home/package-full.png', '/assets/home/card-shampoo.jpg', '/assets/home/card-mask.jpg', '/assets/home/card-tonic.jpg', '/assets/home/card-spray.jpg'], id: 'full-set', cat: 'set', name: 'Pakej Lengkap 4 Langkah', img: 'set-full', added: 8,
+      slug: 'combo-full', pics: ['/assets/home/package-full.png', '/assets/home/card-shampoo.jpg', '/assets/home/card-mask.jpg', '/assets/home/card-tonic.jpg', '/assets/home/card-spray.jpg'], id: 'full-set', cat: 'set', name: '[Combo 3] 4 Routine Treatment Set', img: 'set-full', added: 8,
       variants: ['full-set'], reviews: ['shampoo', 'mask', 'tonic', 'spray'],
       step: 'Keempat-empat langkah rutin salon.',
       how: 'Langkah 1: Keratin Treatment Shampoo. Langkah 2: Keratin Treatment Mask, kemudian bilas. Langkah 3: Root Booster Hair Tonic pada kulit kepala. Langkah 4: Keratin Spray Leave In, terus gayakan.'

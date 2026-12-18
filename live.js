@@ -566,9 +566,9 @@
     { id: 'shampoo-1', cat: 'ala', title: '[Ala Carte] Keratin Treatment Shampoo', img: 'shampoo.jpg' },
     { id: 'mask-1', cat: 'ala', title: '[Ala Carte] Keratin Treatment Mask', img: 'mask.jpg' },
     { id: 'tonic-1', cat: 'ala', title: '[Ala Carte] Root Booster Hair Tonic', img: 'tonic.jpg' },
-    { id: 'keratin-set', cat: 'combo', title: 'Pakej Keratin Treatment', img: 'keratin-set.jpg' },
-    { id: 'scalp-set', cat: 'combo', title: 'Pakej Scalp Treatment', img: 'scalp-set.jpg' },
-    { id: 'full-set', cat: 'combo', title: 'Pakej Lengkap 4 Langkah', img: 'full-set.jpg' }
+    { id: 'keratin-set', cat: 'combo', title: '[Combo 1] Keratin Treatment Combo', img: 'keratin-set.jpg' },
+    { id: 'scalp-set', cat: 'combo', title: '[Combo 2] Scalp Treatment Combo', img: 'scalp-set.jpg' },
+    { id: 'full-set', cat: 'combo', title: '[Combo 3] Routine Treatment Combo', img: 'full-set.jpg' }
   ];
   // "N products" on Visit Shop and the bag badge: the products in this shop list
   var liveProducts = viewer.querySelector('[data-live-products]');
@@ -886,7 +886,7 @@
     { q: [W.price, W.mask], a: function () { return 'Keratin Treatment Mask 280ml: ' + rm('mask-1') + ' sebotol. 2 botol ' + rm('mask-2') + ', 3 botol ' + rm('mask-3') + '. Harga belum termasuk pos.'; } },
     { q: [W.price, W.tonic], a: function () { return 'Root Booster Hair Tonic 135ml: ' + rm('tonic-1') + ' sebotol. 2 botol ' + rm('tonic-2') + ', 3 botol ' + rm('tonic-3') + '. Harga belum termasuk pos.'; } },
     { q: [W.price, W.aqua], a: function () { return 'Aqua Base Styling Hydration: ' + rm('aqua-1') + ' seunit, 2 unit ' + rm('aqua-2') + ', 3 unit ' + rm('aqua-3') + '.'; } },
-    { q: [W.price, W.set], a: function () { return 'Pakej yang ada:\n• Pakej Keratin Treatment (shampoo + mask + spray): ' + rm('keratin-set') + '\n• Pakej Scalp Treatment (shampoo + mask + hair tonic): ' + rm('scalp-set') + '\n• Pakej Lengkap 4 Langkah (semua 4 produk): ' + rm('full-set') + '\nLebih jimat daripada beli satu-satu 👍'; } },
+    { q: [W.price, W.set], a: function () { return 'Set yang ada:\n• Keratin Treatment Set (shampoo + mask + spray): ' + rm('keratin-set') + '\n• Scalp Treatment Set (shampoo + mask + hair tonic): ' + rm('scalp-set') + '\n• Pakej Lengkap 4 Langkah (semua 4 produk): ' + rm('full-set') + '\nLebih jimat daripada beli satu-satu 👍'; } },
     { q: [W.price], a: function () { return 'Harga sebotol:\n• Keratin Spray Leave In 135ml: ' + rm('spray-1') + '\n• Keratin Treatment Shampoo 280ml: ' + rm('shampoo-1') + '\n• Keratin Treatment Mask 280ml: ' + rm('mask-1') + '\n• Root Booster Hair Tonic 135ml: ' + rm('tonic-1') + '\n• Pakej Lengkap 4 Langkah: ' + rm('full-set') + '\nBeli lebih banyak botol, lebih jimat.'; } },
 
     // Which product
@@ -894,9 +894,9 @@
     { q: [W.order, W.how], a: 'Cara beli: tekan ikon beg di bawah, pilih produk dan bilangan botol, tekan Buy, isi alamat, kemudian bayar dengan FPX atau DuitNow QR. Resit dihantar ke emel anda 🛍️' },
     { q: [W.diff, W.shampoo, W.mask], a: 'Shampoo untuk membersih dan menambah kelembapan. Mask pula rawatan lebih mendalam selepas shampoo, untuk membaiki rambut rosak akibat haba dan pewarna serta mengawal rambut kembang. Paling baik guna kedua-duanya 👌' },
     { q: [W.diff], a: 'Ringkasnya:\n• Shampoo: bersih dan lembapkan\n• Mask: baiki rambut rosak, kurangkan kembang\n• Hair Tonic: segarkan kulit kepala, suburkan akar\n• Keratin Spray: lembap, lindungi daripada haba, tak perlu bilas\nCeritakan masalah rambut anda, saya cadangkan yang sesuai 😊' },
-    { q: [W.dry], a: function () { return 'Untuk rambut kering dan kembang, cuba Pakej Keratin Treatment (shampoo + mask + spray), ' + rm('keratin-set') + '. Kalau nak mula dengan satu produk, Keratin Spray ' + rm('spray-1') + ': sembur, terus rasa lebih lembut dan mudah diurus ✨'; } },
-    { q: [W.damage], a: function () { return 'Untuk rambut rosak akibat peluntur, pewarna atau haba, Keratin Treatment Mask membantu menggantikan protein keratin dan mengurangkan rambut patah dan bercabang. Lebih lengkap dengan Pakej Keratin Treatment, ' + rm('keratin-set') + '.'; } },
-    { q: [W.fall], a: function () { return 'Untuk akar rambut, cuba Root Booster Hair Tonic (' + rm('tonic-1') + '): ada ginseng, biotin dan mentol untuk menyuburkan akar dan menyegarkan kulit kepala. Atau Pakej Scalp Treatment ' + rm('scalp-set') + '. Kalau rambut gugur teruk, sebaiknya jumpa doktor ya.'; } },
+    { q: [W.dry], a: function () { return 'Untuk rambut kering dan kembang, cuba Keratin Treatment Set (shampoo + mask + spray), ' + rm('keratin-set') + '. Kalau nak mula dengan satu produk, Keratin Spray ' + rm('spray-1') + ': sembur, terus rasa lebih lembut dan mudah diurus ✨'; } },
+    { q: [W.damage], a: function () { return 'Untuk rambut rosak akibat peluntur, pewarna atau haba, Keratin Treatment Mask membantu menggantikan protein keratin dan mengurangkan rambut patah dan bercabang. Lebih lengkap dengan Keratin Treatment Set, ' + rm('keratin-set') + '.'; } },
+    { q: [W.fall], a: function () { return 'Untuk akar rambut, cuba Root Booster Hair Tonic (' + rm('tonic-1') + '): ada ginseng, biotin dan mentol untuk menyuburkan akar dan menyegarkan kulit kepala. Atau Scalp Treatment Set ' + rm('scalp-set') + '. Kalau rambut gugur teruk, sebaiknya jumpa doktor ya.'; } },
     { q: [W.scalp], a: 'Root Booster Hair Tonic membantu menyegarkan kulit kepala dengan ginseng, biotin dan mentol. Shampoo kami juga tanpa SLS dan paraben, lembut pada kulit kepala. Kalau gatal atau kelemumur teruk, sebaiknya jumpa doktor.' },
     { q: [W.heat], a: 'Ya, Leave In Keratin Spray membantu melindungi rambut daripada haba pengering dan pelurus rambut. Sembur sebelum blow dry atau iron 🔥' },
     { q: [W.hijab], a: 'Sesuai untuk yang bertudung 🧕 Hair Tonic membantu kulit kepala kekal segar sepanjang hari walaupun di bawah tudung, dan Keratin Spray buat rambut lembut tanpa perlu bilas.' },
@@ -932,7 +932,7 @@
     { q: [W.order], a: 'Cara beli: tekan ikon beg di bawah, pilih produk dan bilangan botol, tekan Buy, isi alamat, kemudian bayar dengan FPX atau DuitNow QR. Resit dihantar ke emel anda 🛍️' },
 
     // A product on its own
-    { q: [W.set], a: function () { return 'Pakej yang ada:\n• Pakej Keratin Treatment (shampoo + mask + spray): ' + rm('keratin-set') + '\n• Pakej Scalp Treatment (shampoo + mask + hair tonic): ' + rm('scalp-set') + '\n• Pakej Lengkap 4 Langkah: ' + rm('full-set'); } },
+    { q: [W.set], a: function () { return 'Set yang ada:\n• Keratin Treatment Set (shampoo + mask + spray): ' + rm('keratin-set') + '\n• Scalp Treatment Set (shampoo + mask + hair tonic): ' + rm('scalp-set') + '\n• Pakej Lengkap 4 Langkah: ' + rm('full-set'); } },
     { q: [W.spray], a: function () { return 'Leave In Keratin Spray 135ml (' + rm('spray-1') + '): kelembapan berpanjangan, perlindungan haba dan tambahan keratin. Tak perlu bilas, sembur dan terus gayakan ✨'; } },
     { q: [W.shampoo], a: function () { return 'Keratin Treatment Shampoo 280ml (' + rm('shampoo-1') + '): tanpa SLS dan paraben, meningkatkan kelembapan dan memperbaiki struktur rambut.'; } },
     { q: [W.mask], a: function () { return 'Keratin Treatment Mask 280ml (' + rm('mask-1') + '): melembapkan rambut kering secara mendalam, membaiki kerosakan akibat peluntur, pewarna dan haba, dan melicinkan rambut kembang.'; } },
