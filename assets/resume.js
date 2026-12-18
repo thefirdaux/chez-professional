@@ -2,6 +2,8 @@
  * "Sambung pembayaran" popup on the home and shop pages: a visitor who left with products in the cart
  * and comes back sees the total, the products, and a button to carry on to checkout.
  * cart.js says when a visit is a return (CHEZ.cart.returning); it shows once per return.
+ * A buyer who pressed Buat Pesanan but didn't pay gets it too; the order server is asked first, so one who
+ * did pay (and only never came back to the thank-you page) is not asked to pay again.
  */
 (function () {
   var CHEZ = window.CHEZ;
@@ -24,10 +26,16 @@
     return products[id].image || '/assets/shop/' + (SETS[id] || id.replace(/-\d+$/, '')) + '.jpg?v=1';
   }
 
+  // The voucher in use, or the one on the order they didn't pay for
+  function voucherCode() {
+    var order = cart.pendingOrder();
+    return stored('sessionStorage', 'chez-voucher') || (order && order.voucher) || '';
+  }
+
   // The same total the checkout opens with: ticked products, the voucher in use, postage for the buyer's area
   function totals() {
     var subtotal = cart.pickedSubtotal();
-    var code = stored('sessionStorage', 'chez-voucher');
+    var code = voucherCode();
     var voucher = code ? CHEZ.voucherFor(code) : null;
     var state = stored('localStorage', 'chez-ship-zone') === 'east' ? 'Sabah' : 'Selangor';
     try {
@@ -35,11 +43,12 @@
       if (saved && saved.state && (!saved.country || saved.country === 'MY')) state = saved.state;
     } catch (e) { /* unreadable: use the area */ }
     var post = voucher && voucher.type === 'ship' ? 0 : CHEZ.postageFee(state, subtotal);
-    return { post: post, total: subtotal - CHEZ.voucherDiscount(code, subtotal) + post };
+    var off = CHEZ.voucherDiscount(code, subtotal);
+    return { post: post, off: off, total: subtotal - off + post };
   }
 
   var dialog;
-  function build(items) {
+  function build(items, unpaid) {
     if (dialog) dialog.remove();
     dialog = el('dialog', 'resume');
     dialog.setAttribute('aria-labelledby', 'resume-title');
@@ -57,7 +66,7 @@
     var title = el('h2', 'resume__title', 'Sambung pembayaran?');
     title.id = 'resume-title';
     panel.appendChild(title);
-    var lead = el('p', 'resume__lead', 'Anda ada checkout terdahulu sebanyak ');
+    var lead = el('p', 'resume__lead', unpaid ? 'Pembayaran anda belum selesai. Checkout terdahulu sebanyak ' : 'Anda ada checkout terdahulu sebanyak ');
     lead.appendChild(el('b', '', rm(sum.total)));
     panel.appendChild(lead);
 
@@ -84,12 +93,17 @@
     var total = el('p', 'resume__total');
     var label = el('span', '', 'Jumlah');
     label.appendChild(el('small', '', sum.post === 0 ? 'Pos percuma' : 'Termasuk pos ' + rm(sum.post)));
+    if (sum.off) label.appendChild(el('small', '', 'Baucar \u2212' + rm(sum.off)));
     total.appendChild(label);
     total.appendChild(el('b', '', rm(sum.total)));
     panel.appendChild(total);
 
     var go = el('a', 'resume__go', 'Teruskan pembayaran');
     go.href = '/checkout';
+    go.addEventListener('click', function () {
+      var code = voucherCode();
+      try { if (code) sessionStorage.setItem('chez-voucher', code); } catch (e) { /* storage blocked */ }
+    });
     panel.appendChild(go);
     var later = el('button', 'resume__later', 'Nanti dahulu');
     later.type = 'button';
@@ -103,10 +117,15 @@
   }
 
   function offer() {
+    if (cart.picked().length) cart.settleOrder().then(show);
+  }
+  function show(order) {
     var items = cart.picked();
+    // already paid, or can't tell: never risk asking for the same money twice
+    if (order === 'paid' || order === 'unknown') return;
     // nothing to pay for, or the visitor is already busy in another popup
     if (!items.length || document.querySelector('dialog[open]')) return;
-    build(items);
+    build(items, order === 'open');
     document.documentElement.classList.add('is-resume-open');
     dialog.showModal();
   }

@@ -135,6 +135,7 @@
                   var rest = (JSON.parse(localStorage.getItem('chez-cart')) || []).filter(function (item) { return skipIds.indexOf(item.id) !== -1; });
                   localStorage.setItem('chez-cart', JSON.stringify(rest));
                   localStorage.setItem('chez-cart-skip', '[]');
+                  localStorage.removeItem('chez-pending-order');
                 } catch (e) { /* ignore */ }
                 // Meta Pixel (assets/pixel.js): one Purchase per order, only once CHIP has confirmed
                 // the payment, for the total paid in MYR. The order number lets Meta drop a repeat.

@@ -1198,6 +1198,7 @@
         if (typeof result.body.shipping === 'number') order.shipping = result.body.shipping;
         if (typeof result.body.discount === 'number') order.discount = result.body.discount;
         remember(order);
+        allCart.setPendingOrder({ id: order.number, voucher: voucher || '' }); // if they leave without paying: assets/resume.js
         if (window.chezStep) window.chezStep('gateway'); // funnel: sent to CHIP's payment page
         window.location.href = result.body.checkoutUrl;
       })

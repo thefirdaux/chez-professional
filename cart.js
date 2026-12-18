@@ -215,6 +215,39 @@
   });
   window.addEventListener('pagehide', seen);
 
-  window.CHEZ.cart = { returning: returning, chosen: chosen, markChosen: markChosen, items: items, add: add, setQty: setQty, remove: remove, clear: clear, count: count, subtotal: subtotal, renderList: renderList, MAX_QTY: MAX_QTY,
+  // The order the buyer was sent to pay for (checkout.js), kept until it is known to be paid:
+  // { id, voucher }. The thank-you page removes it; a buyer who paid but never came back to that page
+  // is found out here, so the popup doesn't ask them to pay again.
+  var ORDER_KEY = 'chez-pending-order';
+  function pendingOrder() {
+    try { return JSON.parse(localStorage.getItem(ORDER_KEY)) || null; } catch (e) { return null; }
+  }
+  function setPendingOrder(order) {
+    try {
+      if (order) localStorage.setItem(ORDER_KEY, JSON.stringify(order));
+      else localStorage.removeItem(ORDER_KEY);
+    } catch (e) { /* storage blocked */ }
+  }
+  // Resolves to 'none' (no such order), 'open' (not paid), 'paid' (its products have left the cart) or
+  // 'unknown' (the order server didn't answer)
+  function settleOrder() {
+    var order = pendingOrder();
+    if (!order || !order.id) return Promise.resolve('none');
+    return fetch('/api/order-status?order=' + encodeURIComponent(order.id), { cache: 'no-store' }).then(function (res) {
+      if (res.status === 404) { setPendingOrder(null); return 'none'; }
+      if (!res.ok) return 'unknown';
+      return res.json().then(function (result) {
+        if (result.status !== 'paid') return result.status ? 'open' : 'unknown';
+        var bought = {};
+        (result.items || []).forEach(function (item) { bought[item.id] = (bought[item.id] || 0) + item.quantity; });
+        write(items().map(function (item) { return { id: item.id, qty: item.qty - (bought[item.id] || 0) }; })
+          .filter(function (item) { return item.qty > 0; }));
+        setPendingOrder(null);
+        return 'paid';
+      });
+    }).catch(function () { return 'unknown'; });
+  }
+
+  window.CHEZ.cart = { pendingOrder: pendingOrder, setPendingOrder: setPendingOrder, settleOrder: settleOrder, returning: returning, chosen: chosen, markChosen: markChosen, items: items, add: add, setQty: setQty, remove: remove, clear: clear, count: count, subtotal: subtotal, renderList: renderList, MAX_QTY: MAX_QTY,
     isPicked: isPicked, setPicked: setPicked, picked: picked, pickedSubtotal: pickedSubtotal, clearPicked: clearPicked };
 })();
