@@ -99,7 +99,7 @@
     panel.appendChild(total);
 
     var go = el('a', 'resume__go', 'Teruskan pembayaran');
-    go.href = '/checkout';
+    go.href = cart.link();
     go.addEventListener('click', function () {
       var code = voucherCode();
       try { if (code) sessionStorage.setItem('chez-voucher', code); } catch (e) { /* storage blocked */ }

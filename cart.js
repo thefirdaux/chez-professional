@@ -189,6 +189,38 @@
   document.addEventListener('DOMContentLoaded', updateBadges);
   if (document.readyState !== 'loading') updateBadges();
 
+  // A page kept in memory (Safari behind other apps, or the Back button) misses changes made elsewhere, so it
+  // reads the saved cart again when it is shown; otherwise the popup could offer products checkout doesn't have.
+  function sync() {
+    // nothing saved at all (storage blocked or wiped): keep what this page has
+    try { if (localStorage.getItem(KEY) === null) return; } catch (e) { return; }
+    var before = JSON.stringify([memory, skip]);
+    memory = read();
+    skip = readSkip();
+    if (JSON.stringify([memory, skip]) !== before) document.dispatchEvent(new CustomEvent('cart:change', { detail: { items: items() } }));
+  }
+  window.addEventListener('pageshow', function (event) { if (event.persisted) sync(); });
+
+  // The popup's button also carries its products (/checkout?troli=spray-1.2,mask-1.1), for a browser that
+  // didn't keep the cart. Used only if there is nothing to check out, then taken off the address so a
+  // reload after paying doesn't put them back.
+  function link() {
+    return '/checkout?troli=' + picked().map(function (item) { return item.id + '.' + item.qty; }).join(',');
+  }
+  (function () {
+    var carried = new URLSearchParams(location.search).get('troli');
+    if (carried === null) return;
+    if (!picked().length) {
+      carried.split(',').slice(0, 30).forEach(function (part) {
+        var m = /^([a-z0-9-]+)\.(\d{1,2})$/i.exec(part);
+        if (m && Object.prototype.hasOwnProperty.call(products, m[1])) add(m[1], Number(m[2]));
+      });
+    }
+    var url = new URL(location.href);
+    url.searchParams.delete('troli');
+    history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+  })();
+
   // Has the visitor left the site and come back with a cart? (the popup in assets/resume.js)
   // SEEN_KEY is when a page of the shop was last on screen. A page load is a return if this tab is new, or
   // the tab was gone for over 30 seconds (Safari closed and opened again; going from page to page takes less).
@@ -210,6 +242,7 @@
   var returning = isReturn();
   seen();
   document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') sync();
     if (document.visibilityState === 'visible' && awayFor() > 300000 && memory.length) document.dispatchEvent(new CustomEvent('cart:return'));
     seen();
   });
@@ -248,6 +281,6 @@
     }).catch(function () { return 'unknown'; });
   }
 
-  window.CHEZ.cart = { pendingOrder: pendingOrder, setPendingOrder: setPendingOrder, settleOrder: settleOrder, returning: returning, chosen: chosen, markChosen: markChosen, items: items, add: add, setQty: setQty, remove: remove, clear: clear, count: count, subtotal: subtotal, renderList: renderList, MAX_QTY: MAX_QTY,
+  window.CHEZ.cart = { link: link, pendingOrder: pendingOrder, setPendingOrder: setPendingOrder, settleOrder: settleOrder, returning: returning, chosen: chosen, markChosen: markChosen, items: items, add: add, setQty: setQty, remove: remove, clear: clear, count: count, subtotal: subtotal, renderList: renderList, MAX_QTY: MAX_QTY,
     isPicked: isPicked, setPicked: setPicked, picked: picked, pickedSubtotal: pickedSubtotal, clearPicked: clearPicked };
 })();
