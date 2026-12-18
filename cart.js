@@ -189,6 +189,32 @@
   document.addEventListener('DOMContentLoaded', updateBadges);
   if (document.readyState !== 'loading') updateBadges();
 
-  window.CHEZ.cart = { chosen: chosen, markChosen: markChosen, items: items, add: add, setQty: setQty, remove: remove, clear: clear, count: count, subtotal: subtotal, renderList: renderList, MAX_QTY: MAX_QTY,
+  // Has the visitor left the site and come back with a cart? (the popup in assets/resume.js)
+  // SEEN_KEY is when a page of the shop was last on screen. A page load is a return if this tab is new, or
+  // the tab was gone for over 30 seconds (Safari closed and opened again; going from page to page takes less).
+  // A page still open behind other apps is a return after 5 minutes.
+  var SEEN_KEY = 'chez-cart-seen';
+  var VISIT_KEY = 'chez-visit';
+  function awayFor() {
+    try { return Date.now() - Number(localStorage.getItem(SEEN_KEY) || Date.now()); } catch (e) { return 0; }
+  }
+  function seen() {
+    try { localStorage.setItem(SEEN_KEY, String(Date.now())); } catch (e) { /* storage blocked */ }
+  }
+  function isReturn() {
+    var sameTab = true;
+    try { sameTab = sessionStorage.getItem(VISIT_KEY) === '1'; sessionStorage.setItem(VISIT_KEY, '1'); } catch (e) { return false; }
+    var fromShop = document.referrer.indexOf(location.origin + '/') === 0; // a link of ours opened in a new tab
+    return memory.length > 0 && chosen() && (awayFor() > 30000 || (!sameTab && !fromShop));
+  }
+  var returning = isReturn();
+  seen();
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && awayFor() > 300000 && memory.length) document.dispatchEvent(new CustomEvent('cart:return'));
+    seen();
+  });
+  window.addEventListener('pagehide', seen);
+
+  window.CHEZ.cart = { returning: returning, chosen: chosen, markChosen: markChosen, items: items, add: add, setQty: setQty, remove: remove, clear: clear, count: count, subtotal: subtotal, renderList: renderList, MAX_QTY: MAX_QTY,
     isPicked: isPicked, setPicked: setPicked, picked: picked, pickedSubtotal: pickedSubtotal, clearPicked: clearPicked };
 })();
