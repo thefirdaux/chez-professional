@@ -1,0 +1,37 @@
+<svg width="402" height="118" viewBox="0 0 402 118" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Seller Centre-Meta Catalog (Apple style)">
+<g id="Top picture">
+<g id="Foreground" clip-path="url(#clip0_303_6513)">
+<g id="Plants" clip-path="url(#clip1_303_6513)">
+<g id="Group">
+<path id="Vector" d="M388 118C384 84 386 52 398 26C408 52 406 88 396 118H388Z" fill="#0F4DA8"/>
+<path id="Vector_2" d="M386 104C368 92 360 74 360 56C376 64 386 80 390 100L386 104Z" fill="#0F4DA8"/>
+<path id="Vector_3" d="M268 100C262 88 262 76 267 64C274 76 275 88 272 100H268Z" fill="#0F4DA8"/>
+<path id="Vector_4" d="M266 100C254 95 248 87 246 77C257 80 265 88 269 99L266 100Z" fill="#0F4DA8"/>
+<path id="Vector_5" d="M272 100C276 90 284 84 294 81C292 91 284 98 274 101L272 100Z" fill="#0F4DA8"/>
+</g>
+<path id="Vector_6" d="M398 112V44M388 100C380 90 372 76 364 62M269 98V74" stroke-width="1.2" stroke-linecap="round" stroke="#A9DCF8" stroke-opacity="0.35"/>
+</g>
+<g id="shopping-bag (front)">
+<path id="Vector_7" d="M324.12 51.1998V43.6398C324.12 37.1598 328.44 32.8398 334.2 32.8398C339.96 32.8398 344.28 37.1598 344.28 43.6398V51.1998H340.68V43.6398C340.68 39.3198 338.16 36.4398 334.2 36.4398C330.24 36.4398 327.72 39.3198 327.72 43.6398V51.1998H324.12Z" fill-rule="evenodd" clip-rule="evenodd" fill="#EFE9E2"/>
+<path id="Vector_8" d="M318.72 46.8798L346.44 45.0798L351.84 77.1198L318 79.9998L318.72 46.8798Z" fill="#F7D568"/>
+<path id="Vector_9" d="M346.44 45.0798L351.84 50.4798L356.88 75.6798L351.84 77.1198L346.44 45.0798Z" fill="#EDB94D"/>
+<path id="Vector_10" d="M324.12 47.9598L327.72 47.5998V52.9998C327.72 54.0798 324.12 54.0798 324.12 52.9998V47.9598ZM340.68 46.8798L344.28 46.5198V51.9198C344.28 52.9998 340.68 52.9998 340.68 51.9198V46.8798Z" fill="#EFE9E2"/>
+</g>
+<g id="price-tag (front)">
+<path id="Vector_11" d="M284 58.8L296.4 48L319.6 55.2L312 80L288.8 72.8L284 58.8Z" fill="#A9DDF5"/>
+<path id="Vector_12" d="M292.4 63.6C293.725 63.6 294.8 62.5255 294.8 61.2C294.8 59.8745 293.725 58.8 292.4 58.8C291.075 58.8 290 59.8745 290 61.2C290 62.5255 291.075 63.6 292.4 63.6Z" fill="#1877F2"/>
+<path id="Vector_13" d="M302 58L311.6 60.8L310.4 64.4L300.8 61.6L302 58ZM300 64.4L306.8 66.4L306 69.2L299.2 67.2L300 64.4Z" fill="#EFE9E2"/>
+</g>
+</g>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_303_6513">
+<rect width="402" height="118" fill="white"/>
+</clipPath>
+<clipPath id="clip1_303_6513">
+<rect width="402" height="118" fill="white"/>
+</clipPath>
+</defs>
+</svg>

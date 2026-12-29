@@ -40,7 +40,14 @@
     return [order.address1, order.address2, order.postcode + ' ' + order.city, order.state, COUNTRY_NAMES[order.country]].filter(Boolean);
   }
 
+  // The phone design (phone.js): on a phone, and always for a packer. It draws the pages itself and uses this file's
+  // orders, booking, printing and dialogs through the bridge at the end of this file.
+  var phone = window.ChezPhone;
+  var person = null; // who is signed in: { username, name, role, email }
+  function isPacker() { return Boolean(person) && person.role === 'packer'; }
+
   function showMessage(text) {
+    if (phone.on) phone.say(text);
     message.textContent = text;
     message.hidden = !text;
   }
@@ -78,6 +85,8 @@
     loginError.hidden = !error;
     loginForm.classList.toggle('has-error', Boolean(error));
     showMessage('');
+    phone.login(error);
+    if (phone.on) return;
     (loginForm.elements.username.value ? loginForm.elements.password : loginForm.elements.username).focus();
   }
 
@@ -89,7 +98,8 @@
     app.hidden = false;
     logoutButton.hidden = false;
     sectionsNav.hidden = false;
-    setTimeout(loadNotifications, 0);
+    showPerson();
+    if (!isPacker()) setTimeout(loadNotifications, 0);
     if (pendingLink) {
       var link = pendingLink;
       pendingLink = null;
@@ -97,6 +107,24 @@
     }
   }
   var pendingLink = null; // a notification's link, opened after sign-in
+
+  // The name and role at the bottom of the sidebar. The owner keeps the one in the page until they save a name
+  function showPerson() {
+    if (!person || (person.role === 'owner' && !person.name)) return;
+    var name = person.name || person.username;
+    document.querySelector('.account__name').textContent = name;
+    document.querySelector('.account__role').textContent = person.role === 'owner' ? 'Store owner' : person.role.charAt(0).toUpperCase() + person.role.slice(1);
+    document.querySelector('.account__avatar').textContent = name.split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0); }).join('').toUpperCase();
+  }
+
+  // Who is signed in decides what opens: the phone design loads the orders first, a computer the dashboard
+  function enter() {
+    return request('/api/admin/account', 'GET').then(function (data) {
+      person = data.user;
+      if (phone.on || isPacker()) return load();
+      showSection('dashboard');
+    }, handleError);
+  }
 
   function setPasswordVisible(visible) {
     loginForm.elements.password.type = visible ? 'text' : 'password';
@@ -1022,7 +1050,7 @@
   // `notice` is shown once the list has loaded (ignored when load is used as a promise callback)
   function load(notice) {
     showMessage('Loading…');
-    Promise.all([
+    return Promise.all([
       api('GET'),
       // Open refund requests show as "Refund requested"; the list still loads if this fails
       request('/api/admin/refunds', 'GET').catch(function () { return { refunds: [] }; })
@@ -1048,8 +1076,10 @@
         if (selected[order.id] && isSelectable(order)) kept[order.id] = true;
       });
       selected = kept;
-      loadEasyParcelStatus();
+      if (!isPacker()) loadEasyParcelStatus();
       render();
+      phone.loaded(person);
+      if (isPacker()) return;
       syncTracking().then(function (res) {
         if (res.delivered && res.delivered.length) load(deliveredNotice(res.delivered));
       });
@@ -2555,7 +2585,7 @@
       password: loginForm.elements.password.value
     }).then(function () {
       button.disabled = false;
-      showSection('dashboard');
+      enter();
     }, function (error) {
       button.disabled = false;
       loginForm.elements.password.value = '';
@@ -2596,6 +2626,12 @@
 
   function showSection(name) {
     var section = SECTIONS[name];
+    if (phone.on) {
+      currentSection = name;
+      document.body.dataset.section = name;
+      phone.section(name);
+      return;
+    }
     document.querySelectorAll('[data-section]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(b.dataset.section === name));
     });
@@ -3884,6 +3920,7 @@
 
   // Opens the Orders page filtered to one order or customer
   function openOrdersFor(query, tab) {
+    if (phone.on) { phone.order(query); return; }
     orderSearch.value = query;
     detailId = null;
     openOrders(tab || 'all');
@@ -6419,6 +6456,7 @@
   // Refresh: reopen the same page with the newest files. A Home Screen web app has no reload button,
   // and iPhone keeps the old page in memory when the app is reopened.
   function refreshAdmin() {
+    if (phone.on) { window.location.reload(); return; }
     var section = document.body.dataset.section;
     var url = '/admin/?' + (section && SECTIONS[section] ? 'open=' + section + '&' : '') + 'r=' + Date.now();
     document.querySelectorAll('.page-refresh').forEach(function (b) { b.classList.add('is-spinning'); });
@@ -6427,14 +6465,15 @@
   document.querySelectorAll('[data-refresh]').forEach(function (b) { b.addEventListener('click', refreshAdmin); });
 
   // When the app comes back on screen, check whether a newer admin has gone live
-  var adminVersion = (document.querySelector('script[src*="admin.js?v="]') || { src: '' }).src.split('v=')[1] || '';
+  function versionIn(html) { return (html.match(/(?:admin|phone)\.(?:js|css)\?v=[a-f0-9]+/g) || []).join(' '); }
+  var adminVersion = versionIn(document.documentElement.outerHTML);
   var lastVersionCheck = 0;
   document.addEventListener('visibilitychange', function () {
     if (document.hidden || !adminVersion || Date.now() - lastVersionCheck < 30000) return;
     lastVersionCheck = Date.now();
     fetch('/admin/?check=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (html) {
-      var m = html.match(/admin\.js\?v=([a-f0-9]+)/);
-      if (m && m[1] !== adminVersion) document.querySelector('[data-update-note]').hidden = false;
+      var now = versionIn(html);
+      if (now && now !== adminVersion) document.querySelector('[data-update-note]').hidden = false;
     }).catch(function () {});
   });
 
@@ -6442,7 +6481,41 @@
   var connectParams = new URLSearchParams(window.location.search);
   var connectResult = connectParams.get('easyparcel');
   if (connectResult) history.replaceState(null, '', window.location.pathname);
-  showSection('dashboard');
+
+  // What phone.js uses from this file. The dialogs move out of the page for computers, which is hidden on a phone
+  ['[data-bulk-dialog]', '[data-wa-dialog]', '[data-product-dialog]', '[data-update-note]'].forEach(function (s) { document.body.appendChild(document.querySelector(s)); });
+  productDialog.addEventListener('close', function () { if (phone.on) phone.changed(); });
+  phone.attach({
+    request: request,
+    enter: enter,
+    reload: load,
+    wake: function () { if (person) load(); }, // a computer window made as narrow as a phone
+    signedOut: function () { showLogin(); },
+    desktop: function () { showSection(SECTIONS[currentSection] ? currentSection : 'dashboard'); },
+    orders: function () { return orders; },
+    refunds: function () { return { open: openRefunds, by: refundsByOrder }; },
+    easyparcel: function () { return easyparcel; },
+    tabOf: tabOf,
+    courierOf: courierOf,
+    awbFailed: awbFailed,
+    canBook: canBook,
+    canPrint: canPrint,
+    refundedAmount: refundedAmount,
+    addressLines: addressLines,
+    waPhone: waPhone,
+    methodName: methodName,
+    productImage: productImage,
+    catNames: CAT_NAMES,
+    csv: downloadCsv,
+    book: openBulkBooking,
+    print: printAwbs,
+    invoice: openInvoice,
+    remind: openReminder,
+    product: function (data, p) { catalogData = data; openProduct(p); },
+    push: { supported: npSupported, ios: npIOS, standalone: npStandalone, reg: npReg, key: npKey, label: npLabel, id: npMyId, setId: npSetMyId }
+  });
+  if (connectResult && phone.on) history.replaceState(null, '', window.location.pathname + '#settings/shipping');
+  enter();
   // Opened from a phone notification: /admin/?order=CP… or /admin/?open=products
   function openFromLink(href) {
     var params = new URL(href, window.location.href).searchParams;
@@ -6468,7 +6541,7 @@
     }[connectResult];
     setTimeout(function () {
       if (app.hidden) return;
-      showSection('settings');
+      if (!phone.on) showSection('settings');
       if (notice) showMessage(notice);
     }, 600);
   }

@@ -245,3 +245,14 @@ export async function sendTest(env, to) {
     text: 'Email notifications work. This is a test from Settings > Notifications.'
   });
 }
+
+/** The owner's "Forgot your password?" email. The address is always the real site, never the one a request names. */
+export function sendResetLink(env, to, token) {
+  const link = SITE + '/admin/#reset/' + token;
+  return sendEmail(env, {
+    to,
+    subject: 'Choose a new Seller Center password',
+    html: page('Choose a new password', '<p style="margin:0;font-size:14px;line-height:1.6">Someone asked for a new password for the Chez Professional Seller Center. The link works once, for 30 minutes. If it was not you, ignore this email: nothing has changed.</p>' + button(link, 'Choose a new password')),
+    text: 'Choose a new password for the Chez Professional Seller Center: ' + link + '\nThe link works once, for 30 minutes. If it was not you, ignore this email: nothing has changed.'
+  });
+}

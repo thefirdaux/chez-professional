@@ -14,6 +14,8 @@
  *           image = main photo; images = up to 7 more photos for the product page gallery; ml = volume, or empty
  *           adds a product (no slug) or changes one added here before
  *   remove  { slug }                          removes a product added here (orders keep their copy)
+ *   launch  { slug, at }                      the planned launch of a draft (a date, or null). It is only a reminder in
+ *           Notifications: the product stays hidden until its status is set to active
  *   import  { rows: [{ sku, price, was, status, stock }] }  the Import CSV button, one row per option
  * Every change is saved in the catalogue (_lib/catalog-store.js) and shows on the shop at once.
  */
@@ -21,6 +23,7 @@ import { json } from '../../_lib/http.js';
 import { malaysiaDay } from '../../_lib/visits.js';
 import { pages } from '../../_lib/catalog.js';
 import { loadCatalog, saveCatalog } from '../../_lib/catalog-store.js';
+import { readLaunches, saveLaunches } from '../../_lib/launches.js';
 import { products } from '../../../products.js';
 import { guard, readBody, parseItems, malaysiaMidnight, REAL_PAID, stockItems, bottlesIn, DEFAULT_LOW, stockLevels, readStockCounts, saveStockCounts } from '../../_lib/admin.js';
 
@@ -87,6 +90,7 @@ export async function onRequestGet({ request, env }) {
     });
   });
 
+  const launches = await readLaunches(env.DB);
   const catalog = await loadCatalog(env);
   const addedBySlug = {};
   catalog.added.forEach((item) => { addedBySlug[item.slug] = item; });
@@ -115,6 +119,7 @@ export async function onRequestGet({ request, env }) {
       ml: extra && extra.ml ? extra.ml : null,
       added: Boolean(page.added),
       status,
+      launch: page.draft ? launches[page.slug] || null : null,
       stock: left ? left.left : null,
       stockKeys: Object.keys(bottlesIn(page.ids[0])),
       priceFrom: Math.min.apply(null, options.map((o) => o.price)),
@@ -331,6 +336,16 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: true, stock: await stockLevels(env.DB) });
   }
 
+  if (body.action === 'launch') {
+    if (!pages(true).some((p) => p.slug === body.slug)) return json({ error: 'Unknown product.' }, 400);
+    const at = body.at ? Date.parse(body.at) : null;
+    if (body.at && !(at > Date.now() - DAY_MS && at < Date.now() + 2 * 365 * DAY_MS)) return json({ error: 'Choose a launch date from today.' }, 400);
+    const launches = await readLaunches(env.DB);
+    if (at) launches[body.slug] = new Date(at).toISOString(); else delete launches[body.slug];
+    await saveLaunches(env.DB, launches);
+    return json({ ok: true });
+  }
+
   // Work on a copy of the latest catalogue; it is only saved if every check passes
   const catalog = JSON.parse(JSON.stringify(await loadCatalog(env, true)));
   try {
@@ -342,6 +357,15 @@ export async function onRequestPost({ request, env }) {
     else if (body.action === 'import') result = await importRows(env, catalog, body.rows);
     else return json({ error: 'Invalid request.' }, 400);
     await saveCatalog(env.DB, catalog);
+    // on sale (or gone): its launch date is over
+    const done = body.action === 'status' && body.status === 'active' ? body.slugs : body.action === 'remove' ? [body.slug] : [];
+    if (done.length) {
+      const launches = await readLaunches(env.DB);
+      if (done.some((slug) => launches[slug])) {
+        done.forEach((slug) => { delete launches[slug]; });
+        await saveLaunches(env.DB, launches);
+      }
+    }
     return json(Object.assign({ ok: true }, result));
   } catch (error) {
     if (error instanceof BadInput) {

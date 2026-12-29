@@ -82,7 +82,7 @@ export async function onRequestGet({ request, env }) {
   let audit = [];
   try {
     await ensureAuditLog(db);
-    audit = (await db.prepare('SELECT at, area, action, target, ok FROM audit_log ORDER BY id DESC LIMIT 100').all()).results;
+    audit = (await db.prepare('SELECT at, area, action, target, ok, who FROM audit_log ORDER BY id DESC LIMIT 100').all()).results;
   } catch (error) {
     console.error('Audit log', error.message);
   }

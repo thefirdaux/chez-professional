@@ -6,6 +6,8 @@
  * { now, action: [{ kind, title, body, count?, target }], events: [{ kind, at, title, body, order? }] }
  */
 import { json } from '../../_lib/http.js';
+import { readLaunches } from '../../_lib/launches.js';
+import { pages } from '../../_lib/catalog.js';
 import { guard, REAL_PAID, stockLevels } from '../../_lib/admin.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -56,6 +58,11 @@ export async function onRequestGet({ request, env }) {
     title: s.status === 'out' ? s.name + ' is out of stock' : s.name + ': ' + s.left + ' left',
     body: s.status === 'out' ? 'Buyers can still order it. Restock or update the count.' : 'At or below the low-stock level (' + s.low + ').',
     target: 'stock'
+  }));
+
+  const launches = await readLaunches(db).catch(() => ({}));
+  pages(true).filter((p) => p.draft && launches[p.slug] && Date.parse(launches[p.slug]) <= now).forEach((p) => action.push({
+    kind: 'launch', title: p.name + ' is ready to launch', body: 'Its launch time has come. Buyers can order it after you press Launch.', target: 'product', slug: p.slug
   }));
 
   // What happened

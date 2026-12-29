@@ -1,0 +1,33 @@
+<svg width="402" height="118" viewBox="0 0 402 118" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Seller Centre-Staff &#38; Roles (Meta Catalog style)">
+<g id="Top picture">
+<g id="Foreground" clip-path="url(#clip0_303_6513)">
+<g id="Plants" clip-path="url(#clip1_303_6513)">
+<g id="Group">
+<path id="Vector" d="M388 118C384 84 386 52 398 26C408 52 406 88 396 118H388Z" fill="#A8705A"/>
+<path id="Vector_2" d="M386 104C368 92 360 74 360 56C376 64 386 80 390 100L386 104Z" fill="#A8705A"/>
+<path id="Vector_3" d="M268 100C262 88 262 76 267 64C274 76 275 88 272 100H268Z" fill="#A8705A"/>
+<path id="Vector_4" d="M266 100C254 95 248 87 246 77C257 80 265 88 269 99L266 100Z" fill="#A8705A"/>
+<path id="Vector_5" d="M272 100C276 90 284 84 294 81C292 91 284 98 274 101L272 100Z" fill="#A8705A"/>
+</g>
+<path id="Vector_6" d="M398 112V44M388 100C380 90 372 76 364 62M269 98V74" stroke-width="1.2" stroke-linecap="round" stroke="#4a2c20" stroke-opacity="0.35"/>
+</g>
+<g id="floating-key (front)">
+<path id="Vector_7" d="M301.25 40.4C294.5 40.4 290 45.35 290 51.65C290 57.5 294.5 62.45 300.8 62.9V77.3C300.8 79.1 301.7 80 303.5 80H309.35V74.6H312.95V69.65H307.1V61.1C311.15 58.85 313.4 55.7 313.4 51.65C313.4 45.35 308 40.4 301.25 40.4ZM301.25 45.8C304.4 45.8 307.55 48.5 307.55 51.65C307.55 54.8 304.85 57.5 301.7 57.5C298.1 57.5 295.4 55.25 295.4 51.65C295.4 48.5 298.1 45.8 301.25 45.8Z" fill-rule="evenodd" clip-rule="evenodd" fill="#F9D667"/>
+</g>
+<g id="floating-shield (front)">
+<path id="Vector_8" d="M339.6 31.6C344.55 36.55 350.6 38.75 357.2 39.3V52.5C357.2 65.7 349.5 74.5 339.6 80C329.7 74.5 322 65.7 322 52.5V39.3C328.6 38.75 334.65 36.55 339.6 31.6Z" fill="#4a2c20"/>
+<path id="Vector_9" d="M339.6 38.75C342.9 41.5 347.3 43.15 351.15 44.25V52.5C351.15 61.85 346.2 68.45 339.6 72.85V38.75Z" fill="#EFE9E2"/>
+</g>
+</g>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_303_6513">
+<rect width="402" height="118" fill="white"/>
+</clipPath>
+<clipPath id="clip1_303_6513">
+<rect width="402" height="118" fill="white"/>
+</clipPath>
+</defs>
+</svg>

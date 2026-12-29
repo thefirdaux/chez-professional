@@ -1,0 +1,34 @@
+<svg width="402" height="86" viewBox="0 0 402 86" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Seller Centre-Finance (200 px header)">
+<g id="Top picture">
+<g id="Foreground" clip-path="url(#clip0_303_6513)">
+<g id="Plants" clip-path="url(#clip1_303_6513)">
+<g id="Group">
+<path id="Vector" d="M388 104C384 70 386 38 398 12C408 38 406 74 396 104H388Z" fill="#5E54DB"/>
+<path id="Vector_2" d="M386 90C368 78 360 60 360 42C376 50 386 66 390 86L386 90Z" fill="#5E54DB"/>
+<path id="Vector_3" d="M268 86C262 74 262 62 267 50C274 62 275 74 272 86H268Z" fill="#5E54DB"/>
+<path id="Vector_4" d="M266 86C254 81 248 73 246 63C257 66 265 74 269 85L266 86Z" fill="#5E54DB"/>
+<path id="Vector_5" d="M272 86C276 76 284 70 294 67C292 77 284 84 274 87L272 86Z" fill="#5E54DB"/>
+</g>
+<path id="Vector_6" d="M398 98V30M388 86C380 76 372 62 364 48M269 84V60" stroke-width="1.2" stroke-linecap="round" stroke="#B9B3FF" stroke-opacity="0.5"/>
+</g>
+<g id="coin (front)">
+<path id="Vector_7" d="M338.25 84C349.434 84 358.5 74.9338 358.5 63.75C358.5 52.5662 349.434 43.5 338.25 43.5C327.066 43.5 318 52.5662 318 63.75C318 74.9338 327.066 84 338.25 84Z" fill="#F9D667"/>
+<path id="Vector_8" d="M336 51C328.5 52.5 324.75 59.25 327 66.75C328.5 72.75 333 76.5 339.75 76.5L340.5 72.75C335.25 72.75 331.5 70.5 330 65.25C328.5 60 331.5 55.5 336.75 54.75L336 51Z" fill="#5147DD"/>
+</g>
+<g id="coin (front)_2">
+<path id="Vector_9" d="M303.5 84C310.956 84 317 77.9558 317 70.5C317 63.0442 310.956 57 303.5 57C296.044 57 290 63.0442 290 70.5C290 77.9558 296.044 84 303.5 84Z" fill="#F9D667"/>
+<path id="Vector_10" d="M302 62C297 63 294.5 67.5 296 72.5C297 76.5 300 79 304.5 79L305 76.5C301.5 76.5 299 75 298 71.5C297 68 299 65 302.5 64.5L302 62Z" fill="#5147DD"/>
+</g>
+</g>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_303_6513">
+<rect width="402" height="86" fill="white"/>
+</clipPath>
+<clipPath id="clip1_303_6513">
+<rect width="402" height="118" fill="white" transform="translate(0 -14)"/>
+</clipPath>
+</defs>
+</svg>

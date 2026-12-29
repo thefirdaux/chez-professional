@@ -1,0 +1,38 @@
+<svg width="402" height="118" viewBox="0 0 402 118" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Seller Centre-Marketing/Meta Pixel (Meta Catalog style)">
+<g id="Top picture">
+<g id="Foreground" clip-path="url(#clip0_303_6513)">
+<g id="Plants" clip-path="url(#clip1_303_6513)">
+<g id="Group">
+<path id="Vector" d="M388 118C384 84 386 52 398 26C408 52 406 88 396 118H388Z" fill="#0F4DA8"/>
+<path id="Vector_2" d="M386 104C368 92 360 74 360 56C376 64 386 80 390 100L386 104Z" fill="#0F4DA8"/>
+<path id="Vector_3" d="M268 100C262 88 262 76 267 64C274 76 275 88 272 100H268Z" fill="#0F4DA8"/>
+<path id="Vector_4" d="M266 100C254 95 248 87 246 77C257 80 265 88 269 99L266 100Z" fill="#0F4DA8"/>
+<path id="Vector_5" d="M272 100C276 90 284 84 294 81C292 91 284 98 274 101L272 100Z" fill="#0F4DA8"/>
+</g>
+<path id="Vector_6" d="M398 112V44M388 100C380 90 372 76 364 62M269 98V74" stroke-width="1.2" stroke-linecap="round" stroke="#A9DCF8" stroke-opacity="0.35"/>
+</g>
+<g id="pouch (front)">
+<path id="Vector_7" d="M336.546 34.5V31C336.546 21 352.046 21 352.046 31V34.5H349.046V31C349.046 25 339.546 25 339.546 31V34.5H336.546Z" fill="#4a2c20"/>
+<path id="Vector_8" d="M329.545 34H359.045L364.545 75C364.879 78.3333 363.379 80 360.045 80H328.545C325.212 80 323.712 78.3333 324.045 75L329.545 34Z" fill="#ec9a69"/>
+<path id="Vector_9" d="M329.546 34H359.046L359.546 38.5H329.046L329.546 34Z" fill="#4a2c20"/>
+<path id="Vector_10" d="M344.546 65C348.964 65 352.546 61.4183 352.546 57C352.546 52.5817 348.964 49 344.546 49C340.128 49 336.546 52.5817 336.546 57C336.546 61.4183 340.128 65 344.546 65Z" fill="#EFE9E2"/>
+</g>
+<g id="tube (front)">
+<path id="Vector_11" d="M294.4 41.2H316.8L313.2 72.4H298L294.4 41.2Z" fill="#4a2c20"/>
+<path id="Vector_12" d="M294 38.8H317.2V42.8H294V38.8Z" fill="#EFE9E2"/>
+<path id="Vector_13" d="M298 72.4H313.2V80H298V72.4Z" fill="#EFE9E2"/>
+<path id="Vector_14" d="M300.4 51.2H310.8V59.6H300.4V51.2Z" fill="#ec9a69"/>
+</g>
+</g>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_303_6513">
+<rect width="402" height="118" fill="white"/>
+</clipPath>
+<clipPath id="clip1_303_6513">
+<rect width="402" height="118" fill="white"/>
+</clipPath>
+</defs>
+</svg>

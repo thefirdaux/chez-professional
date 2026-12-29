@@ -7,7 +7,8 @@
  * Both require a signed-in admin (see _lib/access.js and login.js).
  */
 import { ensureSchema, isConfigured, itemParts } from '../../_lib/orders.js';
-import { requireAdmin } from '../../_lib/access.js';
+import { currentUser, requireAdmin } from '../../_lib/access.js';
+import { forPacker } from '../../_lib/accounts.js';
 import { json } from '../../_lib/http.js';
 import { easyParcelReady, isDemo } from '../../_lib/easyparcel.js';
 
@@ -29,15 +30,17 @@ async function guard(request, env) {
 export async function onRequestGet({ request, env }) {
   const denied = await guard(request, env);
   if (denied) return denied;
+  const { role } = await currentUser(request, env);
 
   const view = new URL(request.url).searchParams.get('status') || 'paid';
   const where = VIEWS[view] || VIEWS.paid;
   const { results } = await env.DB.prepare(`SELECT * FROM orders WHERE ${where} ORDER BY created_at DESC LIMIT ${view === 'all' ? 1000 : 200}`).all();
-  return json({
-    easyparcel: { enabled: easyParcelReady(env), demo: isDemo(env) },
-    // sets carry `parts` (what is inside), so the admin shows each bottle to pack
-    orders: results.map((order) => Object.assign({}, order, { items: JSON.parse(order.items).map((line) => Object.assign({}, line, { parts: itemParts(line) })) }))
-  });
+  // sets carry `parts` (what is inside), so the admin shows each bottle to pack
+  let orders = results.map((order) => Object.assign({}, order, { items: JSON.parse(order.items).map((line) => Object.assign({}, line, { parts: itemParts(line) })) }));
+  // A packer gets the paid orders to send and what left in the last 7 days, without amounts
+  const week = new Date(Date.now() - 7 * 86400000).toISOString();
+  if (role === 'packer') orders = orders.filter((o) => o.status === 'paid' && (!o.shipped_at || o.shipped_at >= week)).map(forPacker);
+  return json({ easyparcel: { enabled: easyParcelReady(env), demo: isDemo(env) }, orders });
 }
 
 export async function onRequestPost({ request, env }) {
