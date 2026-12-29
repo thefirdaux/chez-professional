@@ -17,7 +17,8 @@
 .ad-page dd { text-align: right; }
 .ad-page svg { flex: none; display: block; }
 :where(.ad-page) img { display: block; }
-html.ap-on { overscroll-behavior-y: contain; scroll-padding-top: 60px; }
+html.ap-on { overscroll-behavior-y: contain; }
+html.ap-on, .ap-on body { scroll-padding-top: 60px; }
 :where(#phone) a { color: inherit; text-decoration: none; }
 :where(#phone) button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 :where(#phone) :is(input, select, textarea) { font: inherit; color: #000; }
@@ -43,6 +44,7 @@ html.ap-on { overscroll-behavior-y: contain; scroll-padding-top: 60px; }
 .drawer::backdrop { background: rgb(0 0 0 / 0); transition: background .3s; }
 .drawer.is-open::backdrop { background: rgb(0 0 0 / .4); }
 html:has(.drawer[open], .ap-welcome[open]) { overflow: hidden; }
+@media (max-width: 767px) { html.ap-on:has(.drawer[open], .ap-welcome[open], .ad-over:not([hidden])) body { overflow: hidden; } } /* here the body scrolls (admin.css) */
 @media (prefers-reduced-motion: reduce) { .drawer-panel, .drawer::backdrop { transition-duration: 0s; } }
 .co-error { color: var(--red); font-size: 13px; line-height: 18px; }
 .co-error:not(:empty) { margin-top: 8px; }
@@ -201,8 +203,8 @@ html:has(.ad-over:not([hidden])) { overflow: hidden; }
 
 /* The buttons stay at the top while the page scrolls under them; the title joins them once the large one is gone */
 .ap-on .ad-bar { height: calc(var(--top) + 52px); margin-bottom: calc(-1 * (var(--top) + 52px)); padding-top: 0; border: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; pointer-events: none; }
-.ap-on .ad-bar::before { content: ""; position: absolute; inset: 0; background: rgb(242 242 247 / .82); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); opacity: 0; transition: opacity .2s; }
-.ap-on .ad-bar.is-small::before { opacity: 1; }
+.ap-on .ad-bar::before { content: ""; position: absolute; inset: 0; background: rgb(242 242 247 / .82); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s; } /* hidden: no blur to draw */
+.ap-on .ad-bar.is-small::before { opacity: 1; visibility: visible; }
 .ap-on .ad-bar > div { position: relative; max-width: 640px; height: 100%; padding: var(--top) var(--side) 8px; align-items: center; }
 .ap-on .ad-bar :is(a, button) { pointer-events: auto; }
 .ap-on .ad-bar b { font-size: 17px; line-height: 22px; }

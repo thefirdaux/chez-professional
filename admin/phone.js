@@ -1099,11 +1099,16 @@ window.ChezPhone = (() => {
     const [id, sub] = location.hash.slice(1).split('/');
     return Object.hasOwn(views, id) && allowed(id, sub) ? [id, sub] : [isPacker() ? 'orders' : 'home', undefined];
   };
+  // On a phone the body scrolls and the page itself stays still (admin.css), so scrollY is always 0 there
+  const scroller = () => (getComputedStyle(document.body).position === 'fixed' ? document.body : document.documentElement);
+  const topNow = () => scroller().scrollTop;
+  const toTop = () => { scroller().scrollTop = 0; };
+  let moved = 0; // when the page last scrolled
   const later = () => { if (on && started && !drawing) drawing = setTimeout(() => { drawing = 0; redraw(); }, 30); };
   // Someone who is typing or has a menu open keeps the page as it is; it is drawn when they are done
   const typing = () => { const a = document.activeElement; return Boolean(a?.matches?.('#view :is(input:not([type=checkbox]), select, textarea), #phone .ad-bar input')) || Boolean($('#phone .ap-menu:not([hidden])')); };
   let owed = false;
-  const redraw = () => { if (typing() || filled()) { owed = true; return; } owed = false; render(); };
+  const redraw = () => { if (Date.now() - moved < 400) { later(); return; } /* not under a moving finger */ if (typing() || filled()) { owed = true; return; } owed = false; render(); };
   const strips = '.ap-chips, .ap-tabs, .ap-shelf';
   const render = () => {
     const [id, sub] = where();
@@ -1143,14 +1148,17 @@ window.ChezPhone = (() => {
     if (!head) return;
     const bar = $('.ad-body > .ad-bar');
     const edge = bar ? bar.offsetHeight : 0;
-    const from = Math.max(0, scrollY); // below 0 while an iPhone bounces
-    const top_ = head.getBoundingClientRect().top + scrollY;
+    const now = topNow();
+    const from = Math.max(0, now); // below 0 while an iPhone bounces
+    const top_ = head.getBoundingClientRect().top + now;
     const paper = head.offsetHeight - 32; // where the page begins
-    for (const piece of head.querySelectorAll('.ap-ground, .ap-art, .ap-front')) {
+    // all measured first, then changed, so the browser lays the page out once
+    const steps = [...head.querySelectorAll('.ap-ground, .ap-art, .ap-front')].map((piece) => {
       let low = paper;
       if (piece.offsetParent) low = Math.min(paper, piece.offsetTop + piece.offsetHeight + (piece.offsetParent === head ? 0 : piece.offsetParent.offsetTop));
-      piece.style.setProperty('--gone', Math.min(1, from / Math.max(60, top_ + low - edge)).toFixed(3));
-    }
+      return [piece, Math.min(1, from / Math.max(60, top_ + low - edge)).toFixed(3)];
+    });
+    for (const [piece, gone] of steps) if (piece.style.getPropertyValue('--gone') !== gone) piece.style.setProperty('--gone', gone);
   };
   const tabs = ['home', 'orders', 'products', 'finance', 'more'];
   const drawNav = () => {
@@ -1178,7 +1186,7 @@ window.ChezPhone = (() => {
     hideTip();
     closeMenu();
     render();
-    scrollTo(0, 0);
+    toTop();
     if (id === 'orders' && find(sub)) { showOrder(sub); history.replaceState(null, '', '#orders'); }
     wanted = id === 'products' && sub && !pick[1].includes(sub) ? sub : '';
     openWanted();
@@ -1251,6 +1259,7 @@ window.ChezPhone = (() => {
   // ---------- Fresh numbers ----------
   const filled = () => busy || ticked.size > 0 || [...document.querySelectorAll('#view form :is(input, textarea)')].some((f) => f.value !== f.defaultValue);
   const refresh = async () => { stale(); await B.reload(); later(); };
+  let armPull = () => {};
   const setPull = () => { // pull down at the top of a page and hold for a moment
     const pull = $('.ad-pull');
     const FAR = 60;
@@ -1274,8 +1283,8 @@ window.ChezPhone = (() => {
       toast('Up to date');
     };
     const pane = $('.ad-body');
-    pane.addEventListener('touchstart', (e) => { letGo(); if (e.touches.length === 1 && scrollY <= 0 && !turning && !filled()) finger = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
-    pane.addEventListener('touchmove', (e) => {
+    pane.addEventListener('touchstart', (e) => { letGo(); if (e.touches.length === 1 && topNow() <= 0 && !turning && !filled()) finger = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
+    const drag = (e) => {
       if (!finger) return;
       const y = e.touches[0].clientY - finger.y;
       if (!finger.down && (e.touches.length > 1 || !e.cancelable || y <= Math.abs(e.touches[0].clientX - finger.x))) { finger = null; return; }
@@ -1286,7 +1295,11 @@ window.ChezPhone = (() => {
       pull.classList.add('is-held');
       lower(height);
       if (height < FAR) { clearTimeout(finger.timer); finger.timer = 0; } else finger.timer ||= setTimeout(start, HOLD);
-    }, { passive: false });
+    };
+    // A listener that may stop the scroll makes the phone wait for it: only there at the top of a page
+    let armed = false;
+    armPull = (yes) => { if (yes === armed) return; armed = yes; pane[yes ? 'addEventListener' : 'removeEventListener']('touchmove', drag, { passive: false }); };
+    armPull(true);
     pane.addEventListener('touchend', letGo);
     pane.addEventListener('touchcancel', letGo);
   };
@@ -1346,7 +1359,7 @@ window.ChezPhone = (() => {
     cover: () => { covered = !covered; render(); },
     allDays: () => { allDays = !allDays; render(); },
     day: (d) => { filter.day = filter.day === d ? '' : d; filter.page = 0; render(); },
-    pageStep: (n) => { filter.page += Number(n); ticked.clear(); render(); $('#results')?.scrollIntoView({ block: 'start' }); scrollBy(0, -120); },
+    pageStep: (n) => { filter.page += Number(n); ticked.clear(); render(); $('#results')?.scrollIntoView({ block: 'start' }); scroller().scrollBy(0, -120); },
     // panels
     order: (id) => { closeMenu(); showOrder(id); },
     product: (slug) => { closeMenu(); pricing = null; if (slug) showProduct(slug); },
@@ -1469,7 +1482,7 @@ window.ChezPhone = (() => {
     if (b.matches('.ap-menu a')) closeDots();
     if (b.matches('#more a')) { closeMenu(); return; }
     if (b.closest('#view') && b.closest('.ap-tabs, .ap-chips')) {
-      for (const [attr, name] of Object.entries(pickers)) if (attr in b.dataset) { filter[name] = b.dataset[attr]; filter.page = 0; if (name === 'shipping') ticked.clear(); if (scrollY > 0 && b.closest('.ap-tabs')) scrollTo(0, 0); render(); return; }
+      for (const [attr, name] of Object.entries(pickers)) if (attr in b.dataset) { filter[name] = b.dataset[attr]; filter.page = 0; if (name === 'shipping') ticked.clear(); if (topNow() > 0 && b.closest('.ap-tabs')) toTop(); render(); return; }
     }
     if (b.matches('.ap-menu button')) closeDots();
     for (const name of Object.keys(b.dataset)) if (Object.hasOwn(taps, name) && !(name === 'day' && !b.closest('.ap-days'))) { if (busy && name !== 'close') return; taps[name](b.dataset[name], b); return; }
@@ -1783,7 +1796,12 @@ window.ChezPhone = (() => {
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && on) { closeDots(); closeMenu(true); } });
     document.addEventListener('pointerover', showTip);
     document.addEventListener('focusin', showTip);
-    window.addEventListener('scroll', () => { hideTip(); push(); shrink(); }, { passive: true });
+    let frame = 0;
+    document.addEventListener('scroll', (e) => { // caught on its way down: the body's own scroll does not reach window
+      if (e.target !== document && e.target !== document.body) return;
+      moved = Date.now();
+      frame ||= requestAnimationFrame(() => { frame = 0; if (!on) return; hideTip(); push(); shrink(); armPull(topNow() <= 0); });
+    }, { passive: true, capture: true });
     window.addEventListener('resize', () => { push(); shrink(); });
     window.addEventListener('hashchange', () => { if (linked()) { location.reload(); return; } if (!on) return; if (sheet.open) slide.close(); go(); });
     const quiet = () => { if (on && started && !document.hidden && !sheet.open && !typing() && !filled() && !$('#phone dialog[open]') && !document.querySelector('body > dialog[open]')) refresh(); };
