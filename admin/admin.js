@@ -3690,7 +3690,7 @@
     var b = el('button', 'nc-item nc-item--' + item.kind + (unread ? ' is-unread' : ''));
     b.type = 'button';
     var icon = el('span', 'nc-item__icon');
-    icon.style.setProperty('--icon', 'url(' + NC_ICON[item.kind] + ')');
+    icon.style.setProperty('--icon', 'url(' + (NC_ICON[item.kind] || NC_ICON.paid) + ')');
     b.appendChild(icon);
     var text = el('span', 'nc-item__text');
     text.appendChild(el('span', 'nc-item__title', item.title));

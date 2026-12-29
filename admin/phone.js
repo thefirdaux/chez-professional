@@ -725,7 +725,7 @@ window.ChezPhone = (() => {
       return { ...x, mark: mark_, read: seen.has(mark_) };
     });
   };
-  const newsGoes = (n) => (n.slug ? { product: n.slug } : n.order ? { order: n.order } : { to: { ship: '#orders/toship', stock: '#products/low', refund: '#finance/refund', awb: '#shipping/awb', credit: '#settings/shipping' }[n.kind] || '#orders' });
+  const newsGoes = (n) => (n.slug ? { product: n.slug } : n.order ? { order: n.order } : { to: { ship: '#orders/toship', stock: '#products/low', refund: '#finance/refund', awb: '#shipping/awb', credit: '#settings/shipping', notice: '#home' }[n.kind] || '#orders' });
   const newsPage = () => {
     const found_ = newsList();
     const of = (g) => found_.filter((n) => g === 'all' || (newsLook[n.kind]?.[0] || 'updates') === g);

@@ -17,6 +17,7 @@
  *   { action: 'pushSubscribe', subscription, label }  this phone or browser gets phone notifications (Figma 58:2)
  *   { action: 'pushRemove', id }        stops them for one device
  *   { action: 'pushTest' }              sends a test notification to every device
+ *   { action: 'announce', title, body }  the owner's message to every phone, also kept in the bell for 14 days
  *   { action: 'testChip' }              checks the CHIP keys work (balance and payment methods)
  *   { action: 'shipping', pickup: { name, phone, address1, address2, postcode, city, state },
  *     courier, off: [names], autoBook }  Settings > Shipping (Figma 54:2): pickup address, couriers, Auto-book
@@ -201,6 +202,16 @@ export async function onRequestPost({ request, env }) {
     const result = await sendPush(env, { title: 'Chez Professional', body: 'Phone notifications work. New orders will show here.', url: '/admin/?open=settings', tag: 'test' }, ids);
     if (!result.sent && !result.failed && !result.removed) return json({ error: 'No device has phone notifications on yet.' }, 400);
     return json({ ok: true, sent: result.sent, failed: result.failed, removed: result.removed, errors: result.errors.slice(0, 3), push: await pushInfo(env.DB) });
+  }
+  if (body && body.action === 'announce') {
+    if (admin.user.role !== 'owner') return json({ error: 'Only the store owner can do this.' }, 403);
+    const line = (v, max) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max);
+    const notice = { title: line(body.title, 100), body: line(body.body, 400), at: new Date().toISOString() };
+    if (!notice.title || !notice.body) return json({ error: 'Write a title and a message.' }, 400);
+    await env.DB.prepare('INSERT INTO settings (key, value, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at')
+      .bind('notice', JSON.stringify(notice), notice.at).run();
+    const result = await sendPush(env, { title: notice.title, body: notice.body, url: '/admin/', tag: 'notice' });
+    return json({ ok: true, sent: result.sent, failed: result.failed, removed: result.removed, errors: result.errors.slice(0, 3) });
   }
   if (body && body.action === 'testEmail') {
     const s = await notifySettings(env.DB);

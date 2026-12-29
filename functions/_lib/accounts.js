@@ -124,7 +124,7 @@ const PACKER = {
 // Only the owner: staff, prices, products, and how the store is connected
 const OWNER_ONLY = {
   staff: null,
-  settings: ['payments', 'shipping', 'notify', 'tracking', 'tiktokPixel', 'metaPixel'],
+  settings: ['payments', 'shipping', 'notify', 'tracking', 'tiktokPixel', 'metaPixel', 'announce'],
   products: ['prices', 'status', 'save', 'remove', 'import', 'launch'],
   shipping: ['disconnect'],
   shipments: ['rates']

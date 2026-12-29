@@ -72,6 +72,8 @@ export async function onRequestGet({ request, env }) {
   shipped.results.forEach((o) => events.push({ kind: 'shipped', at: o.at, order: o.id, title: 'Shipped', body: o.id + ' to ' + first(o.name) + (o.ep_courier ? ' with ' + String(o.ep_courier).replace(/\s*\([^)]*\)|\s*Sdn\.?\s*Bhd\.?|\s*Berhad/gi, '').trim() : '') }));
   delivered.results.forEach((o) => events.push({ kind: 'delivered', at: o.at, order: o.id, title: 'Delivered', body: o.id + ' reached ' + first(o.name) }));
   refunds.results.forEach((r) => events.push({ kind: 'refund', at: r.at, order: r.order_id, title: 'Refund request · ' + rm(r.amount), body: first(r.name) + ' · ' + r.order_id }));
+  const notice = await db.prepare("SELECT value FROM settings WHERE key = 'notice'").first().then((r) => (r ? JSON.parse(r.value) : null)).catch(() => null);
+  if (notice && notice.at >= since) events.push({ kind: 'notice', at: notice.at, title: notice.title, body: notice.body });
   events.sort((a, b) => (a.at < b.at ? 1 : -1));
 
   return json({ now: new Date(now).toISOString(), action, events: events.slice(0, 60) });
