@@ -6501,7 +6501,7 @@
   document.querySelectorAll('[data-refresh]').forEach(function (b) { b.addEventListener('click', refreshAdmin); });
 
   // When the app comes back on screen, check whether a newer admin has gone live
-  function versionIn(html) { return (html.match(/(?:admin|phone)\.(?:js|css)\?v=[a-f0-9]+/g) || []).join(' '); }
+  function versionIn(html) { return (html.match(/(?:admin|phone|desk)\.(?:js|css)\?v=[a-f0-9]+/g) || []).join(' '); }
   var adminVersion = versionIn(document.documentElement.outerHTML);
   var lastVersionCheck = 0;
   document.addEventListener('visibilitychange', function () {
