@@ -2,17 +2,41 @@
  * GET /api/admin/stats?days=7|14|21|30|90|month   visitors, sources, sales and top products for the admin.
  * Days are Malaysian calendar days. Test payments are left out of the sales figures.
  * `previous` has the same totals for the period just before (the dashboard's +/- percentages).
+ * `breakdown` takes the period's sales down to what is left after CHIP's fees, EasyParcel's fees, vouchers and refunds.
  * days=month is this calendar month so far, compared with the same days of last month.
  */
 import { ensureSchema, isConfigured } from '../../_lib/orders.js';
 import { requireAdmin } from '../../_lib/access.js';
 import { json } from '../../_lib/http.js';
 import { malaysiaDay } from '../../_lib/visits.js';
+import { fillPaymentInfo } from './finance.js';
 import { visitRows, totalsBy, sumOf, stepCounts } from '../../_lib/visit-stats.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export async function onRequestGet({ request, env }) {
+/**
+ * Sales with postage and before vouchers, less CHIP's fees, EasyParcel's fees, vouchers and refunds paid back (sen).
+ * A fee that is not known yet (CHIP not asked, parcel not booked) is left out; `known` says how many orders have one.
+ */
+function salesBreakdown(paid, refunds) {
+  const add = (list, of) => list.reduce((sum, row) => sum + (Number(of(row)) || 0), 0);
+  const chip = paid.filter((o) => o.chip_fee != null);
+  const courier = paid.filter((o) => o.ep_price != null);
+  const ids = new Set(paid.map((o) => o.id));
+  const back = refunds.filter((r) => ids.has(r.order_id));
+  const b = {
+    orders: paid.length,
+    gross: add(paid, (o) => o.total) + add(paid, (o) => o.discount),
+    chip: { known: chip.length, amount: add(chip, (o) => o.chip_fee) },
+    courier: { known: courier.length, amount: add(courier, (o) => o.ep_price) },
+    vouchers: { orders: paid.filter((o) => o.voucher).length, amount: add(paid, (o) => o.discount) },
+    refunds: { orders: new Set(back.map((r) => r.order_id)).size, amount: add(back, (r) => r.amount) }
+  };
+  b.net = b.gross - b.chip.amount - b.courier.amount - b.vouchers.amount - b.refunds.amount;
+  return b;
+}
+
+export async function onRequestGet({ request, env, waitUntil }) {
   if (!isConfigured(env)) return json({ error: 'Orders are not set up yet.' }, 503);
   const admin = await requireAdmin(request, env);
   if (admin.error) return json({ error: admin.error }, admin.status);
@@ -47,12 +71,15 @@ export async function onRequestGet({ request, env }) {
 
   const db = env.DB;
   // Visits per day, counted once per finished day (_lib/visit-stats.js), for this period and the one before
-  const [allRows, prevPaid, paid, steps] = await Promise.all([
+  const [allRows, prevPaid, paid, steps, refunds] = await Promise.all([
     visitRows(db, prevSince < since ? prevSince : since),
     db.prepare("SELECT COUNT(*) AS orders, COALESCE(SUM(total), 0) AS sales FROM orders WHERE status = 'paid' AND (is_test IS NULL OR is_test = 0) AND deleted_at IS NULL AND paid_at >= ? AND paid_at < ?").bind(prevSinceIso, prevUntilIso).first(),
-    db.prepare("SELECT paid_at, total, items FROM orders WHERE status = 'paid' AND (is_test IS NULL OR is_test = 0) AND deleted_at IS NULL AND paid_at >= ?").bind(sinceIso).all(),
-    stepCounts(db, since)
+    db.prepare("SELECT id, status, is_test, paid_at, total, items, voucher, discount, ep_price, chip_fee, chip_method, chip_purchase_id FROM orders WHERE status = 'paid' AND (is_test IS NULL OR is_test = 0) AND deleted_at IS NULL AND paid_at >= ?").bind(sinceIso).all(),
+    stepCounts(db, since),
+    db.prepare("SELECT order_id, amount FROM refunds WHERE status = 'refunded'").all()
   ]);
+  // Paid orders whose CHIP fee was never read: ask CHIP for a few after answering, so the next visit has them
+  if (waitUntil) waitUntil(fillPaymentInfo(env, paid.results.map((o) => Object.assign({}, o))).catch((error) => console.error('CHIP fees', error.message)));
   const rows = allRows.filter((r) => r.day >= since);
   const prevVisits = sumOf(allRows.filter((r) => r.day >= prevSince && r.day < prevUntil), 'all');
   const totals = sumOf(rows, 'all');
@@ -109,6 +136,7 @@ export async function onRequestGet({ request, env }) {
       orders: (prevPaid && prevPaid.orders) || 0,
       sales: (prevPaid && prevPaid.sales) || 0
     },
+    breakdown: salesBreakdown(paid.results, refunds.results),
     sources,
     devices,
     pages,

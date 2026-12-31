@@ -479,6 +479,23 @@ window.ChezPhone = (() => {
       <div class="ad-days" aria-hidden="true">${days.map((d, i) => `<span>${(days.length - 1 - i) % every ? '' : short(noon(d.day))}</span>`).join('')}</div></div>`;
   };
   const dayTable = (days) => `<table class="ap-table"><thead><tr><th scope="col">Day</th><th scope="col">Visitors</th><th scope="col">Orders</th><th scope="col">Sales</th></tr></thead><tbody>${days.map((d) => `<tr><th scope="row">${short(noon(d.day))}</th><td>${count(d.visitors)}</td><td>${count(d.orders)}</td><td>${whole(d.sales)}</td></tr>`).join('')}</tbody></table>`;
+  // Total sales down to what is left: [name, small text, sen or null when not known yet, is it the total]
+  const breakdownPanel = (b) => {
+    if (!b) return '';
+    const orders = plural(b.orders, 'order');
+    const known = (fee, all, some) => (!b.orders ? 'No orders yet' : fee.known < b.orders ? `${some} ${fee.known} of ${orders}` : all);
+    const less = b.gross - b.net;
+    const cut_ = (n) => (n ? `−${amount(n)}` : amount(0));
+    const waits = b.chip.known < b.orders || b.courier.known < b.orders;
+    const list = [['Total sales', 'With postage, before vouchers', amount(b.gross)],
+      ['CHIP fees', known(b.chip, 'Taken from each payment', 'Known for'), b.orders && !b.chip.known ? '-' : cut_(b.chip.amount)],
+      ['EasyParcel fees', known(b.courier, 'Every order booked', 'Booked for'), b.orders && !b.courier.known ? '-' : cut_(b.courier.amount)],
+      ['Vouchers', `Used on ${plural(b.vouchers.orders, 'order')}`, cut_(b.vouchers.amount)],
+      b.refunds.amount && ['Refunds', `Paid back on ${plural(b.refunds.orders, 'order')}`, cut_(b.refunds.amount)],
+      ['Net sales', waits ? 'Before the fees not known yet' : 'After everything above', amount(b.net), true],
+      ['Taken off', b.gross ? `Net sales is ${part(b.net, b.gross)} of total sales` : 'Percent of total sales', b.gross ? part(less, b.gross) : '-']].filter(Boolean);
+    return panel('Sales breakdown', '<span>Last 30 days</span>', `<dl class="ap-facts is-money">${list.map(([name, text, n, total]) => `<div${total ? ' class="is-total"' : ''}><dt>${name}<small>${text}</small></dt><dd>${n}</dd></div>`).join('')}</dl>`);
+  };
   const analyticsPage = () => {
     const s = data('month');
     const head = (inside) => page('Analytics', { art: 'analytics', actions: dots([['add', 'Add a spend', 'data-spend'], ['orders', 'Orders', '', '#orders'], ['send', 'Share a link', '', '#marketing/campaigns']]) }, `${apTabs([['sales', 'Sales'], ['visitors', 'Visitors'], ['sources', 'Sources'], ['funnel', 'Funnel'], ['ads', 'Ads']], filter.analytics, 'data-analytics')}${inside}`);
@@ -494,6 +511,7 @@ window.ChezPhone = (() => {
         const months = allDays ? data('history')?.months : null;
         return `${lead30([`Sales: ${amount(t.sales)}, Orders: ${count(t.orders)}`, best.sales ? `Best day: ${short(noon(best.day))} · ${amount(best.sales)}` : 'No sales yet'])}
           ${panel('Sales per day', '', `${box4([['Sales', whole(t.sales), `${growth(t.sales, s.previous.sales)} vs the 30 days before`], ['Orders', count(t.orders), `${growth(t.orders, s.previous.orders)} vs the 30 days before`], ['Average order', amount(t.averageOrder), 'per paid order'], ['Conversion', rate, 'orders ÷ visitors']])}${chart(days)}`)}
+          ${breakdownPanel(s.breakdown)}
           ${panel('Top products', '', s.products.length ? rows(s.products.slice(0, 5).map((p) => row(`<img class="ap-photo is-small" src="${photo(p.id)}" alt="">`, esc(p.name), `${esc(p.size)} · ${count(p.qty)} Sold`, end(amount(p.sales)), `data-product="${esc(productOf(p.id)?.slug || '')}"`, '', true))) : '<p class="ap-none">Nothing sold yet.</p>')}
           ${panel('Daily numbers', `<button type="button" data-all-days>${allDays ? 'Show less' : 'See all'}</button>`, allDays ? (months ? `<div class="ap-months ad-months ap-side">${months.map((m, i) => `<details${i ? '' : ' open'}><summary>${icon('next')}<strong>${show_(noon(`${m.month}-15`), { month: 'long', year: 'numeric' })}</strong><small>${whole(m.sales)} · ${plural(m.orders, 'order')} · ${plural(m.visitors, 'visitor')}</small></summary><div>${dayTable(m.days)}</div></details>`).join('')}</div>` : waiting('history')) : dayTable(days.slice(-5).reverse()))}`;
       },

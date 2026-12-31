@@ -321,6 +321,10 @@ html:has(.ad-over:not([hidden])) { overflow: hidden; }
 .ap-facts > div + div { box-shadow: inset 0 1px var(--hair); }
 .ap-facts dt { color: var(--ink); }
 .ap-facts dt small { max-width: 240px; }
+.ap-facts.is-money dt small { display: block; }
+.ap-facts.is-money .is-total :is(dt, dd) { color: #000; font-weight: 700; }
+.ap-facts.is-money .is-total small { font-weight: 400; }
+.ap-facts.is-money dd { flex: none; }
 .ap-facts dd { min-width: 0; color: var(--grey); text-align: right; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .ap-tag { flex: none; display: inline-block; padding: 3px 10px; border-radius: 12px; background: #ececf0; color: #48484a; font-size: 13px; font-weight: 500; line-height: 17px; white-space: nowrap; }
 .ap-tag.is-green { background: #dcfce7; color: #166534; }

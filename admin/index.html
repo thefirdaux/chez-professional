@@ -14,8 +14,8 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Chez Admin">
   <meta name="theme-color" content="#ffffff">
-  <link rel="stylesheet" href="admin.css?v=de994b7e">
-  <link rel="stylesheet" href="phone.css?v=42e65330">
+  <link rel="stylesheet" href="admin.css?v=1c1e8d20">
+  <link rel="stylesheet" href="phone.css?v=8a63c9b1">
 </head>
 <body>
   <!-- Sidebar (Figma 13:3 "HF Desktop - Dashboard"): a bar across the top on phones -->
@@ -1236,6 +1236,11 @@
           <div class="an-bars" data-an-bars></div>
         </article>
 
+        <article class="panel mk-card an-breakdown">
+          <div class="mk-card__head"><div><h2 class="panel__title">Sales breakdown</h2><p class="fin-sub">From total sales to what is left</p></div></div>
+          <dl class="facts facts--notes" data-an-breakdown></dl>
+        </article>
+
         <!-- Ad return (ROAS): ad spend against the sales it brought in (api/admin/ads.js) -->
         <article class="panel mk-card an-roas" data-an-roas>
           <div class="mk-card__head">
@@ -1334,7 +1339,7 @@
   <div class="tooltip" data-tooltip role="status" hidden></div>
 
   <div id="phone" class="ad-page"></div>
-  <script src="phone.js?v=1a45acc9"></script>
-  <script src="admin.js?v=b294502f"></script>
+  <script src="phone.js?v=c5a5bffe"></script>
+  <script src="admin.js?v=20a4715c"></script>
 </body>
 </html>

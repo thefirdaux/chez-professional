@@ -120,7 +120,7 @@ async function chipNumbers(env, from, to) {
 }
 
 /** Fetches how the buyer paid and CHIP's fee for paid orders that don't have them yet (a few per visit). */
-async function fillPaymentInfo(env, rows, issues) {
+export async function fillPaymentInfo(env, rows, issues) {
   // Only payments made with the CHIP key in use (a test key can't see live payments, and the other way round)
   const testMode = env.CHIP_TEST_MODE === '1';
   const missing = rows.filter((o) => o.status === 'paid' && o.chip_purchase_id && o.chip_method == null && Boolean(o.is_test) === testMode).slice(0, 10);

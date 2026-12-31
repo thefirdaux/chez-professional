@@ -2679,6 +2679,11 @@
     if (!lastStats) return;
     var rows = [['Day', 'Visitors', 'Page views', 'Orders', 'Sales (RM)']];
     lastStats.daily.forEach(function (d) { rows.push([d.day, d.visitors, d.views, d.orders, (d.sales / 100).toFixed(2)]); });
+    if (lastStats.breakdown) {
+      rows.push([]);
+      rows.push(['Sales breakdown', 'Note', 'Amount']);
+      breakdownRows(lastStats.breakdown).forEach(function (r) { rows.push([r[0], r[1], r[2].replace('−', '-')]); });
+    }
     rows.push([]);
     rows.push(['Product', 'Size', 'Units', 'Revenue (RM)']);
     lastStats.products.forEach(function (p) { rows.push([p.name, p.size, p.qty, (p.sales / 100).toFixed(2)]); });
@@ -2764,6 +2769,8 @@
     });
     if (!t.sales) bars.appendChild(el('p', 'mk-bars__empty', 'No paid orders in this period yet.'));
 
+    drawBreakdown(data.breakdown);
+
     // Funnel: visitors → cart → checkout → paid
     var funnel = document.querySelector('[data-an-funnel]');
     funnel.textContent = '';
@@ -2815,6 +2822,35 @@
     drawDevices(data.devices);
     drawPages(data.pages);
     if (!anHistoryLoaded) loadHistory();
+  }
+
+  // Sales breakdown: [name, small text, amount, is it a total]. Fees not known yet are left out, and said
+  function breakdownRows(b) {
+    var orders = plural(b.orders, 'order', 'orders');
+    function known(fee, all, some) { return !b.orders ? 'No orders yet' : fee.known < b.orders ? some + ' ' + fee.known + ' of ' + orders : all; }
+    function less(n) { return n ? '− ' + rm(n) : rm(0); }
+    var waits = b.chip.known < b.orders || b.courier.known < b.orders;
+    return [
+      ['Total sales', 'With postage, before vouchers', rm(b.gross)],
+      ['CHIP fees', known(b.chip, 'Taken from each payment', 'Known for'), b.orders && !b.chip.known ? '—' : less(b.chip.amount)],
+      ['EasyParcel fees', known(b.courier, 'Every order booked', 'Booked for'), b.orders && !b.courier.known ? '—' : less(b.courier.amount)],
+      ['Vouchers', 'Used on ' + plural(b.vouchers.orders, 'order', 'orders'), less(b.vouchers.amount)],
+      b.refunds.amount ? ['Refunds', 'Paid back on ' + plural(b.refunds.orders, 'order', 'orders'), less(b.refunds.amount)] : null,
+      ['Net sales', waits ? 'Before the fees not known yet' : 'After everything above', rm(b.net), true],
+      ['Taken off', b.gross ? 'Net sales is ' + percent(b.net / b.gross) + ' of total sales' : 'Percent of total sales', b.gross ? percent((b.gross - b.net) / b.gross) : '—']
+    ].filter(Boolean);
+  }
+
+  function drawBreakdown(b) {
+    var dl = document.querySelector('[data-an-breakdown]');
+    dl.textContent = '';
+    if (!b) return;
+    breakdownRows(b).forEach(function (r) {
+      var dt = el('dt', r[3] ? 'facts__total' : null, r[0]);
+      dt.appendChild(el('small', null, r[1]));
+      dl.appendChild(dt);
+      dl.appendChild(el('dd', r[3] ? 'facts__total' : null, r[2]));
+    });
   }
 
   /* --- Analytics: visitors, sources, devices, pages, daily numbers by month --- */

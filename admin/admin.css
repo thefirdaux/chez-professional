@@ -959,6 +959,8 @@ a.panel__link { text-decoration: none; }
 .facts dt { color: #4b5563; }
 .facts dd { margin: 0; padding-left: 16px; color: #161823; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .facts .facts__total { padding-top: 10px; border-top: 1px solid #e5e7eb; color: #161823; font-weight: 600; }
+.facts--notes { padding: 0 6px; }
+.facts--notes small { display: block; color: #6b7280; font-size: 12px; font-weight: 400; }
 .facts .facts__neg { color: #b91c1c; }
 .page .bars__bar { background: #fe2c55; }
 
