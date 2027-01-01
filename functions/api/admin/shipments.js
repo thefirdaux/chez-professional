@@ -84,7 +84,7 @@ export async function onRequestGet({ request, env }) {
 
   // Every known courier, plus any other the shop has booked, with what it carried in the period
   const names = COURIERS.slice();
-  Object.keys(couriers).forEach((name) => { if (!names.some((n) => key(n) === key(name))) names.push(name); });
+  Object.keys(couriers).concat(shipping.courier).forEach((name) => { if (!names.some((n) => key(n) === key(name))) names.push(name); });
   const courierList = names.map((name) => {
     const used = Object.values(couriers).filter((c) => key(c.name) === key(name));
     return {
@@ -148,6 +148,13 @@ export async function onRequestPost({ request, env }) {
       const off = (Array.isArray(ship.off) ? ship.off : []).filter((n) => key(n) !== key(body.name));
       if (!body.on) off.push(body.name);
       ship.off = off;
+    } else if (body.action === 'default') {
+      // Booked first. One of the known couriers, or one the shop has booked before
+      if (typeof body.name !== 'string' || !body.name || body.name.length > 60) return json({ error: 'Invalid request.' }, 400);
+      const known = COURIERS.some((n) => key(n) === key(body.name)) || await env.DB.prepare('SELECT 1 FROM orders WHERE ep_courier = ? LIMIT 1').bind(body.name).first();
+      if (!known) return json({ error: 'This courier is not known.' }, 400);
+      if ((ship.off || []).some((n) => key(n) === key(body.name))) return json({ error: 'Turn this courier on first.' }, 400);
+      ship.courier = body.name;
     } else {
       return json({ error: 'Invalid request.' }, 400);
     }

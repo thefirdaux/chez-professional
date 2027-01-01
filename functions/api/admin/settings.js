@@ -104,7 +104,8 @@ export async function onRequestGet({ request, env }) {
       pickup: Object.assign({}, SHIP_FROM, { phone: '0' + SHIP_FROM.phone }),
       states: pickupStates(),
       autoBook: (await loadCatalog(env)).shipping.autoBook === true,
-      couriers: COURIERS.map((name) => ({ name, on: !shipping.off.some((o) => courierKey(o) === courierKey(name)), main: courierKey(name) === courierKey(shipping.courier) }))
+      // the default and the ones turned off may be couriers that are not in the usual list
+      couriers: [shipping.courier].concat(shipping.off).reduce((names, name) => (names.some((n) => courierKey(n) === courierKey(name)) ? names : names.concat(name)), COURIERS).map((name) => ({ name, on: !shipping.off.some((o) => courierKey(o) === courierKey(name)), main: courierKey(name) === courierKey(shipping.courier) }))
     },
     postage: { flat: shipping.flat, free: shipping.free, courier: shipping.courier, countries: countries.filter((c) => c[3]).map((c) => c[1]) },
     meta: { pixelId: await getPixelId(env), events: await pixelEventStats(db).catch(() => []) },
@@ -162,7 +163,7 @@ export async function onRequestPost({ request, env }) {
     if (!/^1\d{7,9}$/.test(pickup.phone)) return json({ error: 'Pickup phone: enter a Malaysian mobile number, e.g. 011-5950 0464.' }, 400);
     const off = Array.isArray(body.off) ? body.off.filter((n) => typeof n === 'string' && n.length <= 60) : [];
     const courier = typeof body.courier === 'string' ? body.courier : shipping.courier;
-    if (!COURIERS.some((n) => courierKey(n) === courierKey(courier))) return json({ error: 'Choose the courier to book first.' }, 400);
+    if (!COURIERS.concat(shipping.courier).some((n) => courierKey(n) === courierKey(courier))) return json({ error: 'Choose the courier to book first.' }, 400);
     if (off.some((n) => courierKey(n) === courierKey(courier))) return json({ error: 'The default courier has to stay ticked.' }, 400);
     const catalog = JSON.parse(JSON.stringify(await loadCatalog(env, true)));
     catalog.shipping = Object.assign({}, catalog.shipping, { pickup, courier, off, autoBook: body.autoBook === true });

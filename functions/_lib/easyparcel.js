@@ -329,10 +329,9 @@ export function isCourierOff(name) {
   return shipping.off.some((off) => courierKey(off) === key);
 }
 
-/** Whether a quoted service is the courier the shop uses (J&T Express), whatever EasyParcel calls it exactly. */
+/** Whether a quoted service is the shop's default courier, whatever EasyParcel calls it exactly. */
 export function isShopCourier(rate) {
-  const key = (name) => String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-  return key(rate.courier).indexOf(key(shipping.courier).replace(/express$/, '')) === 0;
+  return courierKey(rate.courier).indexOf(courierKey(shipping.courier)) === 0;
 }
 
 function shipmentResult(shipment) {

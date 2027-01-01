@@ -440,7 +440,7 @@ window.ChezPhone = (() => {
         if (!d) return waiting('shipments');
         const on = d.courierList.filter((c) => c.on);
         return `${lead('EasyParcel', linked, [`Couriers on: ${on.length} of ${d.courierList.length}`, `Postage: ${amount(d.postage.cost)} for ${plural(d.postage.parcels, 'parcel')}`], '<a class="ap-button" href="#settings/shipping">EasyParcel settings</a>', 'Turn on the couriers you want to use for your parcels.')}
-        ${panel('Couriers', `<span>${on.length} on</span>`, rows(d.courierList.map((c) => row(`<i class="ap-circle is-square">${mark(c.name)}</i>`, esc(c.name), c.parcels ? `${plural(c.parcels, 'parcel')} · ${amount(c.cost)} postage` : 'Not used yet', c.main ? tag('Default', 'is-beige') : flip(c.on, esc(c.name), `data-courier="${esc(c.name)}"`)))))}`;
+        ${panel('Couriers', `<span>${on.length} on</span>`, rows(d.courierList.map((c) => row(`<i class="ap-circle is-square">${mark(c.name)}</i>`, esc(c.name), c.parcels ? `${plural(c.parcels, 'parcel')} · ${amount(c.cost)} postage` : 'Not used yet', c.main ? tag('Default', 'is-beige') : setMain(c, 'ap-small') + flip(c.on, esc(c.name), `data-courier="${esc(c.name)}"`)))))}`;
       },
       zones: () => {
         if (!d) return waiting('shipments');
@@ -748,7 +748,7 @@ window.ChezPhone = (() => {
   const did = { // what a change is called in the log
     'products prices': 'Changed prices', 'products status': 'Changed a product’s status', 'products save': 'Saved a product', 'products stock': 'Counted stock', 'products remove': 'Removed a product', 'products import': 'Changed products from a file', 'products launch': 'Changed a launch date', 'product-image': 'Added a photo',
     'orders printed': 'Packed an order', 'orders shipped': 'Marked an order as shipped', 'orders unshipped': 'Moved an order back to To ship', 'orders delivered': 'Marked an order as delivered', 'orders undelivered': 'Moved an order back to Shipped', 'orders reminded': 'Sent a payment reminder', 'orders cancel': 'Cancelled an order', 'orders restore': 'Restored an order', 'orders delete': 'Deleted an order from the list',
-    'shipping book': 'Booked a courier', 'shipping disconnect': 'Disconnected EasyParcel', 'shipments rates': 'Changed the postage', 'shipments courier': 'Turned a courier on or off', 'refunds add': 'Added a refund', 'refunds status': 'Changed a refund', 'finance markPaid': 'Checked a payment with CHIP',
+    'shipping book': 'Booked a courier', 'shipping disconnect': 'Disconnected EasyParcel', 'shipments rates': 'Changed the postage', 'shipments courier': 'Turned a courier on or off', 'shipments default': 'Changed the default courier', 'refunds add': 'Added a refund', 'refunds status': 'Changed a refund', 'finance markPaid': 'Checked a payment with CHIP',
     'marketing voucher': 'Saved a voucher', 'marketing pause': 'Paused or activated a voucher', 'marketing delete': 'Deleted a voucher', 'marketing set': 'Saved a product set', 'marketing deleteSet': 'Deleted a product set', 'ads add': 'Added ad spend', 'ads delete': 'Removed ad spend',
     'settings payments': 'Changed payment methods', 'settings shipping': 'Changed pickup or couriers', 'settings notify': 'Changed notifications', 'settings tracking': 'Changed visitor counting', 'settings metaPixel': 'Changed the Meta Pixel', 'settings tiktokPixel': 'Changed the TikTok Pixel', 'settings pushSubscribe': 'Turned on phone notifications', 'settings pushRemove': 'Turned off phone notifications',
     'staff invite': 'Invited staff', 'staff renew': 'Made a new invite link', 'staff withdraw': 'Cancelled an invitation', 'staff edit': 'Changed a staff member', 'staff reset': 'Made a new password link', 'staff remove': 'Removed a staff member', 'account name': 'Changed their name', 'account password': 'Changed their password', 'account email': 'Changed the recovery email',
@@ -762,6 +762,8 @@ window.ChezPhone = (() => {
 
   // ---------- Integrations: CHIP, EasyParcel and Meta Pixel ----------
   const HOOK = () => data('settings')?.webhook || '';
+  // Beside a courier that is on: makes it the one booked first
+  const setMain = (c, look) => (c.on && isOwner() ? `<button class="${look}" type="button" data-set-main="${esc(c.name)}" aria-label="Set ${esc(c.name)} as default">Set as Default</button>` : '');
   const mainCourier = () => (data('settings')?.easyparcel?.couriers || []).find((c) => c.main);
   const integrationsPage = (now) => {
     const s = data('settings');
@@ -1192,7 +1194,7 @@ window.ChezPhone = (() => {
         const on_ = d.courierList.filter((c) => c.on);
         return `${dkHero({ art: 'shipping', over: `EasyParcel · ${linked_}`, title: `${plural(d.postage.parcels, 'parcel')} sent`, text: `Postage in the last 30 days: ${amount(d.postage.cost)}`, strip: wait.length ? ['shipping', `${plural(wait.length, 'parcel')} to book`, 'Book the courier for all at once', dkBtn('Book', 'data-shipping-go="pickup"', main)] : ['shipping', 'EasyParcel', l.parcel ? 'Pickup address and credit' : 'Connect it to book couriers', dkBtn('Settings', '', { ...main, href: '#settings/shipping' })] })}
         ${dkFigures([['To book', wait.length, 'Paid, no courier yet'], ['Booked', n('Booked'), 'Waiting for pickup'], ['Shipped', n('Shipped'), 'On the way'], ['Couriers on', `${on_.length} of ${d.courierList.length}`, 'For your parcels']])}
-        ${dkPart('Couriers', `<span>${on_.length} on</span>`, dkRows(d.courierList.map((c) => dkRow(`<i class="dk-tile">${mark(c.name)}</i>`, esc(c.name), c.main ? 'Default courier' : c.parcels ? `${plural(c.parcels, 'parcel')} · ${amount(c.cost)} postage` : 'Not used yet', c.main ? tag('Default', 'is-beige') : flip(c.on, esc(c.name), `data-courier="${esc(c.name)}"`))), 'is-two'))}`;
+        ${dkPart('Couriers', `<span>${on_.length} on</span>`, dkRows(d.courierList.map((c) => dkRow(`<i class="dk-tile">${mark(c.name)}</i>`, esc(c.name), c.main ? 'Default courier' : c.parcels ? `${plural(c.parcels, 'parcel')} · ${amount(c.cost)} postage` : 'Not used yet', c.main ? tag('Default', 'is-beige') : setMain(c, 'dk-btn') + flip(c.on, esc(c.name), `data-courier="${esc(c.name)}"`))), 'is-two'))}`;
       },
       zones: () => {
         if (!d) return dkWait('shipments');
@@ -2280,6 +2282,7 @@ window.ChezPhone = (() => {
     chipTest: async () => { const r = await send('settings', { action: 'testChip' }); if (r) toast('CHIP is connected'); },
     method: async (key, b) => { const off = data('settings').chip.options.filter((o) => (o.key === key ? b.getAttribute('aria-checked') === 'true' : !o.on)).map((o) => o.key); if (await send('settings', { action: 'payments', off })) toast('Saved'); reload('settings'); },
     sender: () => showSender(),
+    setMain: async (name) => { if (await send('shipments', { action: 'default', name })) { toast(`${name} is now the default`); reload('shipments', 'settings'); } },
     mainCourier: () => showMain(),
     main: async (name) => { if (await saveShipping({ courier: name }, inSheet)) { slide.close(); toast(`${name} is booked first`); reload('settings', 'shipments'); } },
     autoBook: async (_, b) => { const now = b.getAttribute('aria-checked') !== 'true'; if (now && !await ask('Turn on Auto-book AWB?', 'Every paid order books a courier by itself and is paid from your EasyParcel credit.', 'Turn on')) return; if (await saveShipping({ autoBook: now })) toast(now ? 'Auto-book is on' : 'Auto-book is off'); reload('settings'); },

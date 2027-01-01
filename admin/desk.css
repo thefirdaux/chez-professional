@@ -430,6 +430,8 @@
 }
 @media (min-width: 1000px) and (max-width: 1199px) {
   .dk { padding-inline: 32px !important; }
+  .dk-rows.is-two:has([data-set-main]) { grid-template-columns: minmax(0, 1fr); }
+  .dk-rows.is-two:has([data-set-main]) > li:nth-child(2) { border-top: 1px solid #e5e5ea; }
   .dk-two { column-gap: 32px; }
   .dk-strip { bottom: 22px; }
   .dk-words { bottom: 146px; }

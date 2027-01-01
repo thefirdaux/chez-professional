@@ -127,7 +127,7 @@ const OWNER_ONLY = {
   settings: ['payments', 'shipping', 'notify', 'tracking', 'tiktokPixel', 'metaPixel', 'announce'],
   products: ['prices', 'status', 'save', 'remove', 'import', 'launch'],
   shipping: ['disconnect'],
-  shipments: ['rates']
+  shipments: ['rates', 'default']
 };
 
 export function allowed(role, area, method, action) {
