@@ -155,6 +155,10 @@ window.ChezPhone = (() => {
   const filter = { find: '', stage: 'all', day: '', page: 0, products: 'all', shipping: 'courier', marketing: 'pixel', analytics: 'sales', finance: 'all', tag: 'All', news: 'all', alerts: 'alerts' };
   const PAGE = 20;
   const ticked = new Set();
+  // Printing many AWB from Orders. now: { n, total, last } while they are prepared; done: what came out of it;
+  // seen: an order was pressed, so it shows beside the list instead of the ticked ones
+  const batch = { now: null, done: null, seen: false };
+  const unpick = () => { ticked.clear(); batch.done = null; batch.seen = false; };
   let busy = false;
   let covered = false; // the balance is hidden with the eye
   let allDays = false; // Daily numbers: every month instead of the last five days
@@ -247,11 +251,69 @@ window.ChezPhone = (() => {
         <section><div class="ap-line"><h2>Integrations</h2></div><ul class="ap-three">${three.map(([to, i, name, small, on, word]) => `<li><a href="#settings/${to}"><i class="ap-tile"><img src="${IMG}admin-${i}.svg" alt=""></i><strong>${name}</strong><small>${small}</small><span class="ap-state ${on ? 'is-linked' : ''}"><i class="ap-dot ${on ? 'is-on' : word ? 'is-warm' : ''}"></i>${on ? 'Connected' : word || (l.known ? 'Not linked' : 'Checking')}</span></a></li>`).join('')}</ul>
           <p class="ap-note">Contact your developer to connect an integration or add a new one</p></section></div>`;
   };
+  // To Ship: orders are ticked, then printed together, as in TikTok Shop and Shopee. Ticks count on every page of the list
+  const picks = () => filter.stage === 'toship' && !isPacker();
+  const picked = () => (picks() && ticked.size ? orderResults().filter((o) => ticked.has(o.id)) : []);
+  const groupsOf = (some) => { // what can be printed, what has no courier yet, and what went wrong
+    const rest = some.filter((o) => !B.canPrint(o));
+    return { ready: some.filter(B.canPrint), none: rest.filter((o) => !o.ep_order_no && !B.awbFailed(o)), failed: rest.filter((o) => o.ep_order_no || B.awbFailed(o)) };
+  };
+  const awbState = (o) => (B.canPrint(o) ? [B.awbFailed(o) ? 'AWB coming' : 'AWB ready', ''] : o.ep_order_no || B.awbFailed(o) ? ['AWB failed', 'is-wrong'] : ['Not booked', 'is-none']);
+  const tickBox = (o) => `<label class="ap-pick-one"><input class="ap-tick" type="checkbox" value="${esc(o.id)}" data-tick${ticked.has(o.id) ? ' checked' : ''}${batch.now ? ' disabled' : ''} aria-label="Select ${esc(o.id)}, ${esc(o.name)}"></label>`;
+  // Rows for the orders that stay behind: [icon, title, small text, button label, button attributes, red]
+  const leftRows = ({ none, failed }) => [
+    none.length && ['shipping', none.length === 1 ? '1 order has no courier yet' : `${none.length} orders have no courier yet`, none.some(B.canBook) ? 'Book a courier, then print' : B.easyparcel().enabled ? 'Test orders cannot be booked' : 'EasyParcel is not connected', none.some(B.canBook) && 'Book Courier', 'data-pick-book="none"'],
+    ...(failed.length > 3 ? [['low', `${failed.length} AWB failed`, `${failed.slice(0, 3).map((o) => esc(o.id)).join(', ')} and ${failed.length - 3} more`, failed.some(B.canBook) && 'Book Again', 'data-pick-book="failed"', true]]
+      : failed.map((o) => ['low', '1 AWB failed', `${esc(o.id)} · ${esc(o.ep_error || 'Open EasyParcel to find this parcel')}`, 'View', `data-order="${esc(o.id)}"`, true])),
+  ].filter(Boolean);
+  const doneRows = (d) => { // after printing: what needs a hand
+    const open_ = (ids) => ids.map(find).filter((o) => o && stage(o) === 'toship');
+    const late = open_(d.skipped.map(([id]) => id));
+    const stuck = open_(d.stuck);
+    return [
+      late.length && ['low', late.length === 1 ? '1 AWB did not come' : `${late.length} AWB did not come`, esc(late.length === 1 ? `${late[0].id} · ${d.skipped.find(([id]) => id === late[0].id)[1]}` : late.map((o) => o.id).join(', ')), 'Print Again', 'data-pick-again', true],
+      stuck.length && ['low', stuck.length === 1 ? '1 order not moved to Shipped' : `${stuck.length} orders not moved to Shipped`, `${stuck.map((o) => esc(o.id)).join(', ')} · Already printed`, 'Mark as Shipped', 'data-pick-ship', true],
+      ...leftRows(groupsOf(open_(d.left))),
+    ].filter(Boolean);
+  };
+  const progress = () => `<span class="ap-batch"><b data-batch-text>Preparing AWB ${batch.now.n} of ${batch.now.total}</b><i><i data-batch-fill style="width:${batch.now.n / batch.now.total * 100}%"></i></i></span>`;
+  const showProgress = () => {
+    const { n, total, last } = batch.now;
+    document.querySelectorAll('[data-batch-text]').forEach((x) => { x.textContent = `Preparing AWB ${n} of ${total}`; });
+    document.querySelectorAll('[data-batch-fill]').forEach((x) => { x.style.width = `${n / total * 100}%`; });
+    document.querySelectorAll('[data-batch-count]').forEach((x) => { x.textContent = `${n} of ${total}`; });
+    document.querySelectorAll('[data-batch-last]').forEach((x) => { x.textContent = last; });
+  };
+  // The bar over the list: tick them all, or what is ticked now
+  const pickBar = (found) => {
+    const n = found.filter((o) => ticked.has(o.id)).length;
+    const every = n === found.length;
+    const desk_ = wide.matches;
+    const ready_ = desk_ ? found.filter((o) => ticked.has(o.id) && B.canPrint(o)).length : 0;
+    return `<div class="ap-picks${n ? ' is-on' : ''}"><label><input class="ap-tick" type="checkbox" data-tick-every${n ? ' checked' : ''}${batch.now ? ' disabled' : ''}>${batch.now && desk_ ? progress() : `<b>${!n ? `Select all ${plural(found.length, 'order')}` : desk_ ? `${plural(n, 'order')} selected` : every ? `All ${plural(n, 'order')} selected` : `${n} of ${found.length} selected`}</b>`}</label>${batch.now ? '' : `${n ? '<button type="button" data-pick-clear>Clear</button>' : ''}${desk_ && batch.seen && (n || batch.done) ? '<button type="button" data-pick-summary>Summary</button>' : ''}${desk_ ? dkBtn(ready_ ? `Print ${ready_} AWB` : 'Print AWB', `data-pick-print${ready_ ? '' : ' disabled'}`, { i: 'print', look: n ? 'is-main' : '' }) : ''}`}</div>`;
+  };
+  const apLeft = (entries) => rows(entries.map(([i, title, small, label, attr, red]) => row(circle(icon(i), red ? 'is-red' : ''), title.replace(/ orders? (?=have|has|not)/, ' '), small, label ? `<button class="ap-small" type="button" ${attr}>${label.replace(/ (Courier|as Shipped)$/, '').replace('Mark', 'Move')}</button>` : '')));
+  // The bar at the bottom of a phone, in the place of the main pages
+  const markPicked = () => {
+    const some = where()[0] === 'orders' ? picked() : [];
+    const all_ = $('[data-tick-every]');
+    if (all_) all_.indeterminate = some.length > 0 && some.length < orderResults().length;
+    const bar = $('.ap-print');
+    const on_ = !wide.matches && where()[0] === 'orders' && picks() && Boolean(some.length || batch.now);
+    bar.hidden = !on_;
+    $('.ad-tabs').classList.toggle('is-away', on_);
+    if (!on_) { bar.innerHTML = ''; return; }
+    const { ready } = groupsOf(some);
+    const others = some.length - ready.length;
+    const late = ready.filter(B.awbFailed).length;
+    bar.innerHTML = batch.now ? progress() : `<p><b>${some.length} selected</b><small>${others ? `${others} cannot print yet` : late ? `${late} AWB still coming` : 'All AWB ready'}</small></p><button class="ap-button" type="button" data-pick-print${ready.length ? '' : ' disabled'}>${icon('print')}${ready.length ? `Print ${ready.length} AWB` : 'Print AWB'}</button>`;
+  };
   const orderCard = (o) => {
+    const tick = picks();
     const s = stage(o);
     const done = { unpaid: 0, toship: 1, shipped: 2, completed: 3, cancelled: 0 }[s];
-    return `<li><button class="ap-order" type="button" data-order="${esc(o.id)}"><span><img src="${photo(o.items[0]?.id)}" alt="" loading="lazy"><span class="ap-who"><strong>${esc(o.name)}</strong><small>${esc(o.id)}${o.is_test ? ' · Test' : ''}</small><small>${plural(units(o), 'item')} · ${clock(o.created_at)}</small></span>${isPacker() ? '' : `<span class="ap-cost">${amount(o.total)}</span>`}${chevron}</span>
-      <span class="ap-steps" aria-hidden="true">${[1, 2, 3].map((n) => `<i${n <= done ? ' class="is-on"' : ''}></i>`).join('')}</span><span class="ap-foot"><b${done ? '' : ' class="is-grey"'}>${s === 'toship' && o.printed_at ? 'Packed' : stages[s]}</b>${s === 'toship' && B.awbFailed(o) ? 'AWB failed' : `${esc(B.courierOf(o) || 'EasyParcel')} · AWB ${esc(awbOf(o) || '-')}`}</span></button></li>`;
+    return `<li${tick ? ' class="is-pick"' : ''}>${tick ? tickBox(o) : ''}<button class="ap-order" type="button" data-order="${esc(o.id)}"><span><img src="${photo(o.items[0]?.id)}" alt="" loading="lazy"><span class="ap-who"><strong>${esc(o.name)}</strong><small>${esc(o.id)}${o.is_test ? ' · Test' : ''}</small><small>${plural(units(o), 'item')} · ${clock(o.created_at)}</small></span>${isPacker() ? '' : `<span class="ap-cost">${amount(o.total)}</span>`}${chevron}</span>
+      <span class="ap-steps" aria-hidden="true">${[1, 2, 3].map((n) => `<i${n <= done ? ' class="is-on"' : ''}></i>`).join('')}</span><span class="ap-foot"><b${done ? '' : ' class="is-grey"'}>${s === 'toship' && o.printed_at ? 'Packed' : stages[s]}</b>${tick ? (([text, look]) => `<span class="${look}">${look ? text.replace('Not booked', 'No courier yet') : `${esc(B.courierOf(o) || 'EasyParcel')} · ${text}`}</span>`)(awbState(o)) : s === 'toship' && B.awbFailed(o) ? 'AWB failed' : `${esc(B.courierOf(o) || 'EasyParcel')} · AWB ${esc(awbOf(o) || '-')}`}</span></button></li>`;
   };
   const orderResults = () => {
     const has = words(filter.find);
@@ -263,7 +325,8 @@ window.ChezPhone = (() => {
     const [some, from] = cut(found);
     const groups = new Map();
     for (const o of some) groups.set(isoDay(o.created_at), [...(groups.get(isoDay(o.created_at)) || []), o]);
-    return `${[...groups].map(([d, orders]) => `<section><div class="ap-line"><h2>${long(noon(d))}</h2><small>${plural(orders.length, 'order')}</small></div><ul>${orders.map(orderCard).join('')}</ul></section>`).join('')}${apPager(from, some.length, found.length)}`;
+    const left = leftRows(groupsOf(picked()));
+    return `${picks() ? pickBar(found) + (left.length && !batch.now ? `<div class="ap-pick-left">${apLeft(left)}</div>` : '') : ''}${[...groups].map(([d, orders]) => `<section><div class="ap-line"><h2>${long(noon(d))}</h2><small>${plural(orders.length, 'order')}</small></div><ul>${orders.map(orderCard).join('')}</ul></section>`).join('')}${apPager(from, some.length, found.length)}`;
   };
   const ordersPage = (sub) => {
     if (isPacker()) return packerOrders();
@@ -271,7 +334,7 @@ window.ChezPhone = (() => {
     const monday = Date.now() - ((now.getUTCDay() + 6) % 7) * 864e5;
     const with_ = new Set(all().map((o) => isoDay(o.created_at)));
     const week = Array.from({ length: 7 }, (_, i) => isoDay(monday + i * 864e5));
-    return `${plainHead('Orders', show_(Date.now(), { month: 'long', year: 'numeric' }), `<div class="ap-pillbar" style="background:#fff">${barButton('download', 'Download orders as CSV', 'data-csv')}${barButton('print', 'Print AWB', 'data-go="#shipping/awb"')}${bellButton()}</div>`, 'is-three')}
+    return `${plainHead('Orders', show_(Date.now(), { month: 'long', year: 'numeric' }), `<div class="ap-pillbar" style="background:#fff">${barButton('download', 'Download orders as CSV', 'data-csv')}${picks() ? '' : barButton('print', 'Print AWB', 'data-go="#orders/toship"')}${bellButton()}</div>`, picks() ? '' : 'is-three')}
       <div class="ap-days" role="group" aria-label="Orders of one day">${week.map((d) => `<button type="button" data-day="${d}" aria-pressed="${(filter.day || today()) === d}" class="${d === today() ? 'is-today' : ''}${with_.has(d) ? ' has-orders' : ''}" aria-label="${long(noon(d))}">${'SMTWTFS'[new Date(noon(d)).getUTCDay()]}<b>${Number(d.slice(8))}</b></button>`).join('')}</div>
       ${apSearch('Search order, name, phone or tracking')}
       ${apChips([['all', 'All', all().length], ...Object.keys(stages).map((id) => [id, stages[id], inStage(id).length])], filter.stage, 'data-stage')}
@@ -909,35 +972,71 @@ window.ChezPhone = (() => {
     return find(desk.open);
   };
   const dkHalf = (o) => (o ? dkPeek(o) : '<aside class="dk-peek is-empty"><p>No order selected</p></aside>');
-  const dkMail = (o, left) => `<div class="dk-mail"><div>${left}</div>${dkHalf(o)}</div>`;
+  const dkMail = (o, left, side = dkHalf(o)) => `<div class="dk-mail"><div>${left}</div>${side}</div>`;
+  // Beside the list while orders are ticked: what will be printed, how far it is, and what came out
+  const dkSide = (title, sub, parts) => `<aside class="dk-peek" data-number="picked" aria-label="Print AWB"><header><div><div class="dk-title"><h2>${title[0]}</h2>${title[1] || ''}</div><p class="dk-sub">${sub}</p></div></header><div class="dk-more">${parts.join('')}</div></aside>`;
+  const dkLeft = (entries) => dkRows(entries.map(([i, title, small, label, attr, red]) => dkRow(circle(icon(i), red ? 'is-red' : ''), title, small, label ? dkBtn(label, attr) : '')));
+  const dkHowMany = (n) => `<span>${n}</span>`;
+  const dkPicked = (some) => {
+    const { ready, none, failed } = groupsOf(some);
+    const others = none.length + failed.length;
+    const late = ready.filter(B.awbFailed).length;
+    const total = orderResults().length;
+    const by = new Map();
+    for (const o of ready) { const c = B.courierOf(o) || 'EasyParcel'; by.set(c, (by.get(c) || 0) + 1); }
+    return dkSide([`${plural(some.length, 'Order')} Selected`], some.length < total ? `${some.length} of ${total} in this list` : filter.day || filter.find ? 'Every order in this list, on all pages' : 'Every order in To Ship, on all pages', [
+      dkPart('Ready to Print', dkHowMany(ready.length), dkRows([dkRow(circle(icon('print')), ready.length ? `${ready.length} AWB in one file` : 'No AWB to print yet', ready.length ? 'Same order as the list, one AWB per A6 page' : 'Book a courier first'), ...(late ? [dkRow(circle(icon('clock')), `${late} of them still coming`, 'EasyParcel is asked again when you print')] : [])])),
+      others ? dkPart('Cannot Print Yet', dkHowMany(others), dkLeft(leftRows({ none, failed }))) : '',
+      by.size ? dkPart('Couriers', '', `<dl class="dk-facts">${[...by].sort((a, b) => b[1] - a[1]).map(([c, n]) => dkFact(esc(c), n)).join('')}</dl>`) : '',
+      ready.length ? dkPart('After Printing', '', dkRows([dkRow(circle(icon('check')), ready.length === 1 ? 'The printed order moves to Shipped' : 'Printed orders move to Shipped', others ? `The other ${others === 1 ? 'one stays' : `${others} stay`} in To Ship` : 'You can move one back from its page')])) : '',
+    ]);
+  };
+  const dkPrinting = () => dkSide([`Preparing ${batch.now.total} AWB`], 'Keep this page open. The file opens by itself.', [`<section class="dk-part"><div class="dk-line"><h2>Progress</h2><div><span data-batch-count>${batch.now.n} of ${batch.now.total}</span></div></div><div class="ap-batch"><i><i data-batch-fill style="width:${batch.now.n / batch.now.total * 100}%"></i></i></div>${dkRows([`<li><div>${circle(icon('shipping'))}<span class="dk-mid"><strong>Getting the AWB from EasyParcel</strong><small data-batch-last>${esc(batch.now.last)}</small></span></div></li>`])}</section>`]);
+  const dkPrinted = (d) => {
+    const left = doneRows(d);
+    const again = dkBtn('Open Again', out, { href: d.url });
+    return dkSide([`${d.n} AWB Ready`, tag('Done', 'is-green')], `${show_(d.at, { weekday: 'long' })}, ${day(d.at)}, ${clock(d.at)}`, [
+      dkPart('Printed', dkHowMany(d.n), dkRows([dkRow(circle(icon('print')), d.opened ? 'Opened in a new tab' : 'Saved in your downloads', 'Print it there on the A6 label printer', again), ...(d.moved ? [dkRow(circle(icon('check')), `${plural(d.moved, 'order')} moved to Shipped`, '', dkBtn('View', 'data-go="#orders/shipped"'))] : [])])),
+      left.length ? dkPart(d.stuck.length ? 'To Do' : 'Not Printed', d.stuck.length ? '' : dkHowMany(d.left.length + d.skipped.length), dkLeft(left)) : '',
+    ]);
+  };
+  const dkBeside = (o) => { // asked before the list is drawn, so no row is marked while this shows
+    const some = batch.seen ? [] : picked();
+    const html = !picks() ? '' : batch.now ? dkPrinting() : some.length ? dkPicked(some) : batch.done && !batch.seen ? dkPrinted(batch.done) : '';
+    desk.covered = Boolean(html);
+    return html || dkHalf(o);
+  };
   const peek = (id) => {
     if (sheet.open) slide.close();
     history.replaceState(null, '', `#orders/${id}`);
     desk.asked = '';
+    batch.seen = true;
     render();
     document.querySelector(`.dk-order [data-order="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
   };
   const dkOrder = (o) => {
     const s = stage(o);
     const done = { unpaid: 0, toship: 1, shipped: 2, completed: 3, cancelled: 0 }[s];
-    const open_ = desk.open === o.id;
-    return `<li class="dk-order${open_ ? ' is-open' : ''}"><img src="${photo(o.items[0]?.id)}" alt="" loading="lazy"><p><button type="button" data-order="${esc(o.id)}"${open_ ? ' aria-current="true"' : ''}>${esc(o.name)}</button><small>${esc(o.id)} · ${clock(o.created_at)}${o.is_test ? ' · Test' : ''}</small></p>
-      <p class="dk-stage is-${s}">${s === 'toship' && B.awbFailed(o) ? 'AWB failed' : s === 'toship' && o.printed_at ? 'Packed' : stages[s]}<span aria-hidden="true">${[1, 2, 3].map((k) => `<i${k <= done ? ' class="is-on"' : ''}></i>`).join('')}</span></p>${isPacker() ? '' : `<strong>${amount(o.total)}</strong>`}</li>`;
+    const open_ = desk.open === o.id && !(picks() && desk.covered);
+    const [awb_, look] = picks() ? awbState(o) : [];
+    return `<li class="dk-order${open_ ? ' is-open' : ''}${awb_ ? ' is-pick' : ''}">${awb_ ? tickBox(o) : ''}<img src="${photo(o.items[0]?.id)}" alt="" loading="lazy"><p><button type="button" data-order="${esc(o.id)}"${open_ ? ' aria-current="true"' : ''}>${esc(o.name)}</button><small>${esc(o.id)} · ${clock(o.created_at)}${o.is_test ? ' · Test' : ''}</small></p>
+      <p class="dk-stage is-${s} ${look || ''}">${awb_ || (s === 'toship' && B.awbFailed(o) ? 'AWB failed' : s === 'toship' && o.printed_at ? 'Packed' : stages[s])}<span aria-hidden="true">${[1, 2, 3].map((k) => `<i${k <= done ? ' class="is-on"' : ''}></i>`).join('')}</span></p>${isPacker() ? '' : `<strong>${amount(o.total)}</strong>`}</li>`;
   };
   const deskOrderList = () => { // openOrder() comes first, so the right row is marked
     const found = orderResults();
     if (!found.length) return dkNone(filter.day ? `No orders on ${long(noon(filter.day))}.` : 'No orders found.');
     const [some, from] = cut(found);
-    return dkDays(some, (o) => o.created_at, dkOrder, 'order') + dkPager(from, some.length, found.length);
+    return (picks() ? pickBar(found) : '') + dkDays(some, (o) => o.created_at, dkOrder, 'order') + dkPager(from, some.length, found.length);
   };
   const dkOrders = () => {
     const o = openOrder();
+    const beside_ = dkBeside(o);
     const week = Array.from({ length: 7 }, (_, i) => isoDay(Date.now() - (6 - i + desk.week * 7) * 864e5));
     const with_ = new Set(all().map((x) => isoDay(x.created_at)));
-    return dkMail(o, `${dkHead('Orders', { over: show_(noon(week[6]), { month: 'long', year: 'numeric' }), right: dkBtn('Export', 'data-csv', { i: 'download' }) + dkBtn('Print AWB', '', { i: 'print', href: '#shipping/awb' }) })}
+    return dkMail(o, `${dkHead('Orders', { over: show_(noon(week[6]), { month: 'long', year: 'numeric' }), right: dkBtn('Export', 'data-csv', { i: 'download' }) + (picks() ? '' : dkBtn('Print AWB', 'data-go="#orders/toship"', { i: 'print' })) })}
       <div class="dk-week" role="group" aria-label="Orders of one day"><button type="button" data-week-step="1" aria-label="Day before">${icon('back')}</button>${week.map((d) => `<button type="button" data-day="${d}" aria-pressed="${filter.day === d}" class="${d === today() ? 'is-today' : ''}${!filter.day && d === today() ? ' is-now' : ''}${with_.has(d) ? ' has-orders' : ''}" aria-label="${long(noon(d))}">${show_(noon(d), { weekday: 'short' })}<b>${Number(d.slice(8))}</b></button>`).join('')}<button type="button" data-week-step="-1" aria-label="Next day"${filter.day && filter.day !== today() ? '' : ' disabled'}>${icon('next')}</button></div>
       ${dkChips([['all', 'All', all().length], ...Object.keys(stages).map((id) => [id, stages[id], inStage(id).length])], filter.stage, 'data-stage', 'Name, phone or order')}
-      <div id="results">${deskOrderList()}</div>`);
+      <div id="results">${deskOrderList()}</div>`, beside_);
   };
   const dkPacker = () => {
     const o = openOrder();
@@ -1803,6 +1902,7 @@ window.ChezPhone = (() => {
     push();
     document.title = `${sections[id]} | Chez Professional Seller Center`;
     markTabs();
+    markPicked();
     const found = $('.dk-found');
     if (!found.hidden) found.innerHTML = seek($('.dk-seek input').value.trim());
     if (wanted) openWanted();
@@ -1880,7 +1980,7 @@ window.ChezPhone = (() => {
     desk.asked = '';
     if (!kept_) desk.open = '';
     if (wide.matches && id === 'orders' && find(sub)) filter.page = Math.max(0, Math.floor(orderResults().findIndex((o) => o.id === sub) / PAGE)); // the page of the list it is on
-    ticked.clear();
+    unpick();
     hideTip();
     closeMenu();
     closeFound();
@@ -2075,7 +2175,7 @@ window.ChezPhone = (() => {
     tagGo: (name) => { filter.tag = name; filter.page = 0; render(); },
     classic: () => { try { sessionStorage.setItem(CLASSIC, '1'); } catch {} history.replaceState(null, '', '/admin/'); location.reload(); },
     day: (d) => { filter.day = filter.day === d ? '' : d; filter.page = 0; render(); },
-    pageStep: (n) => { filter.page += Number(n); ticked.clear(); render(); $('#results')?.scrollIntoView({ block: 'start' }); scroller().scrollBy(0, -120); },
+    pageStep: (n) => { filter.page += Number(n); if (where()[0] !== 'orders') ticked.clear(); render(); $('#results')?.scrollIntoView({ block: 'start' }); scroller().scrollBy(0, -120); },
     // panels
     order: (id) => { closeMenu(); showOrder(id); },
     product: (slug) => { closeMenu(); pricing = null; if (slug) showProduct(slug); },
@@ -2100,6 +2200,31 @@ window.ChezPhone = (() => {
       if (action === 'invoice') { B.invoice(o); return; }
       if (action === 'remind') { if (!B.waPhone(o.phone)) { inSheet('This order has no phone number for WhatsApp.'); return; } slide.close(); B.remind(o); return; }
       if (action === 'delete' && await ask('Delete from the list?', `${esc(o.id)} leaves the list. This does not cancel or refund anything.`, 'Delete')) await orderDo(o.id, 'delete', 'Order deleted', {}, false);
+    },
+    pickClear: () => { unpick(); render(); $('#view [data-tick-every]')?.focus({ preventScroll: true }); },
+    pickSummary: () => { batch.seen = false; render(); },
+    pickPrint: () => printPicked(picked()),
+    pickAgain: () => { if (batch.done) { const ids = batch.done.skipped.map(([id]) => id); printPicked(inStage('toship').filter((o) => ids.includes(o.id))); } },
+    pickBook: (kind) => {
+      const from = batch.done ? batch.done.left.map(find).filter((o) => o && stage(o) === 'toship') : picked();
+      const some = groupsOf(from)[kind].filter(B.canBook);
+      if (!some.length || batch.now) return;
+      if (sheet.open) slide.close();
+      B.book(some, async (notice) => { batch.done = null; batch.seen = false; some.forEach((o) => ticked.add(o.id)); await refresh(); if (notice) toast(notice); });
+    },
+    pickShip: async () => {
+      const d = batch.done;
+      if (!d || busy) return;
+      busy = true;
+      try {
+        const before = d.stuck.length;
+        d.stuck = await B.ship(d.stuck.map(find).filter((o) => o && stage(o) === 'toship'));
+        d.moved += before - d.stuck.length;
+        toast(d.stuck.length ? `Not moved yet: ${d.stuck.join(', ')}` : 'Moved to Shipped');
+      } catch (error) { if (error.status === 401) B.signedOut(); else toast(error.message); }
+      busy = false;
+      await refresh();
+      if (!wide.matches && sheet.open) show(apPrinted(d));
     },
     printReady: () => { const some = inStage('toship').filter(B.canPrint); if (some.length) B.print(some, async (notice) => { await refresh(); toast(notice); }); else toast('No AWB is ready to print yet'); },
     printAwb: () => {
@@ -2188,6 +2313,34 @@ window.ChezPhone = (() => {
     staffReset: async (username) => { const p = data('staff').team.find((x) => x.username === username); if (!await ask('Make a new password link?', `${esc(p.name)} chooses a new password with it. The old password works until then.`, 'Make link')) return; const r = await send('staff', { action: 'reset', username }, inSheet); if (r) { showLink({ ...p, token: r.token }, true); reload('staff'); } },
     staffRemove: async (username) => { const p = data('staff').team.find((x) => x.username === username); if (await ask(`Remove ${esc(p.name)}?`, 'They are signed out at once and cannot sign in again.', 'Remove') && await send('staff', { action: 'remove', username }, inSheet)) { slide.close(); toast('Removed'); reload('staff'); } },
   };
+  // All ticked orders in one file. What could not be printed is kept for the summary
+  const apPrinted = (d) => {
+    const left = doneRows(d);
+    return `${top(`${d.n} AWB ready`)}<p class="ap-after">${plural(d.moved, 'order')} moved to Shipped</p>${left.length ? `<div class="ap-pick-left">${apLeft(left)}</div>` : ''}<a class="co-button" href="${d.url}" target="_blank" rel="noopener">Open AWB File</a><button class="co-button is-line" type="button" data-close>Done</button>`;
+  };
+  const printPicked = (some) => {
+    const can = some.filter(B.canPrint);
+    if (!can.length || batch.now) return;
+    const left = some.filter((o) => !can.includes(o)).map((o) => o.id);
+    if (sheet.open) slide.close();
+    batch.now = { n: 0, total: can.length, last: '' };
+    batch.seen = false;
+    B.print(can, async (notice, result) => {
+      if (batch.url) URL.revokeObjectURL(batch.url);
+      batch.url = result.url;
+      const here = where()[0] === 'orders' && picks();
+      batch.now = null;
+      ticked.clear();
+      batch.done = { ...result, left, at: Date.now() };
+      const d = batch.done;
+      await refresh();
+      if (!here) { batch.done = null; toast(notice); } else if (!wide.matches) show(apPrinted(d));
+    }, {
+      step: (o) => { batch.now.n += 1; batch.now.last = `${o.id} · ${B.courierOf(o) || 'EasyParcel'}`; showProgress(); },
+      failed: () => { batch.now = null; render(); },
+    });
+    render();
+  };
   // Tabs and chips of a page: data-… and the filter it sets
   const pickers = { stage: 'stage', products: 'products', finance: 'finance', shipping: 'shipping', marketing: 'marketing', analytics: 'analytics', tag: 'tag', newstab: 'news', alerts: 'alerts' };
 
@@ -2200,7 +2353,7 @@ window.ChezPhone = (() => {
     if (b.matches('.ap-menu a')) closeDots();
     if (b.matches('#more a')) { closeMenu(); return; }
     if (b.closest('#view') && b.closest('.ap-tabs, .ap-chips, .dk-tabs, .dk-chips')) {
-      for (const [attr, name] of Object.entries(pickers)) if (attr in b.dataset) { filter[name] = b.dataset[attr]; filter.page = 0; if (name === 'shipping') ticked.clear(); if (topNow() > 0 && b.closest('.ap-tabs')) toTop(); render(); if (wide.matches) $(`#view [data-${attr}="${CSS.escape(b.dataset[attr])}"]`)?.focus({ preventScroll: true }); return; }
+      for (const [attr, name] of Object.entries(pickers)) if (attr in b.dataset) { filter[name] = b.dataset[attr]; filter.page = 0; if (name === 'shipping' || name === 'stage') unpick(); if (topNow() > 0 && b.closest('.ap-tabs')) toTop(); render(); if (wide.matches) $(`#view [data-${attr}="${CSS.escape(b.dataset[attr])}"]`)?.focus({ preventScroll: true }); return; }
     }
     if (b.matches('.ap-menu button')) closeDots();
     for (const name of Object.keys(b.dataset)) if (Object.hasOwn(taps, name) && !(name === 'day' && !b.closest('.ap-days, .dk-week'))) { if (busy && name !== 'close') return; taps[name](b.dataset[name], b); return; }
@@ -2306,8 +2459,9 @@ window.ChezPhone = (() => {
       filter.find = t.value;
       filter.page = 0;
       const half = $('.dk-peek');
-      if (half) half.outerHTML = dkHalf(openOrder());
+      if (half) { const o = openOrder(); half.outerHTML = isPacker() ? dkHalf(o) : dkBeside(o); }
       $('#results').innerHTML = (wide.matches ? { orders: deskOrderList, products: deskProductList, customers: dkCustomerList } : { orders: orderList, products: productList, customers: customerList })[where()[0]]();
+      markPicked();
       return;
     }
     if (t.matches('[data-seek]')) {
@@ -2337,9 +2491,11 @@ window.ChezPhone = (() => {
     if ($('[data-seen]')) $('[data-seen]').innerHTML = dkSeen();
     if (f.dataset.form === 'voucher' && t.name === 'type') $('[data-value]', f).hidden = t.value === 'ship';
   };
+  const repick = (again) => { batch.done = null; batch.seen = false; render(); $(`#view ${again}`)?.focus({ preventScroll: true }); };
   const onChange = async (e) => {
     const t = e.target;
-    if (t.matches('[data-tick]')) { if (t.checked) ticked.add(t.value); else ticked.delete(t.value); if (filter.shipping === 'awb') render(); return; }
+    if (t.matches('[data-tick-every]')) { const found = orderResults(); const every = found.every((o) => ticked.has(o.id)); found.forEach((o) => (every ? ticked.delete(o.id) : ticked.add(o.id))); repick('[data-tick-every]'); return; }
+    if (t.matches('[data-tick]')) { if (t.checked) ticked.add(t.value); else ticked.delete(t.value); if (where()[0] === 'orders') repick(`[data-tick][value="${CSS.escape(t.value)}"]`); else if (filter.shipping === 'awb') render(); return; }
     if (t.dataset.share) { share[t.dataset.share] = t.value; $('#share-link').value = shareLink(); $('.ad-share [data-copy]').dataset.copy = shareLink(); return; }
     if (t.matches('.ap-pick input') && t.files[0]) {
       const f = t.form;
@@ -2505,7 +2661,7 @@ window.ChezPhone = (() => {
       <div class="dk-seek"><label>${icon('search')}<span class="sr-only">Search Seller Center</span><input type="search" data-seek placeholder="Search" autocomplete="off"></label><div class="dk-found" hidden></div></div>
       <nav aria-label="Sections"></nav><div class="ad-me"><a href="#settings/name"></a><button type="button" data-logout aria-label="Log out" title="Log out">${icon('logout')}</button></div></aside>
       <div class="ad-body"><div class="ad-pull" aria-hidden="true"></div><main class="ap" id="view" tabindex="-1"></main></div>
-      <div class="ad-over" id="more" hidden></div><nav class="ad-tabs" aria-label="Main sections"></nav></div>
+      <div class="ad-over" id="more" hidden></div><nav class="ad-tabs" aria-label="Main sections"></nav><div class="ap-print" role="region" aria-label="Print AWB" hidden></div></div>
     <dialog class="sheet ad-sheet" id="sheet" aria-labelledby="sheet-title"><div class="drawer-panel sheet-panel" id="sheet-body"></div></dialog>
     <p class="ad-toast" role="status" popover="manual"></p><div class="ad-tip" hidden></div>`;
     sheet = $('#sheet');

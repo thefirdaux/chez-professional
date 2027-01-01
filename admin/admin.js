@@ -1698,14 +1698,15 @@
   });
 
   // Used by the Orders page and the Shipping page (Figma 14:203); after(notice) runs when done
-  function printAwbs(targets, after) {
+  // watch (phone.js): step(order) after each AWB, failed() when nothing could be printed; the file then stays open to open again
+  function printAwbs(targets, after, watch) {
     // Open the tab now, while it still counts as a click (pop-up blockers)
     var tab = window.open('', '_blank');
     if (tab) tab.document.write('<title>AWB</title><p style="font:16px -apple-system,sans-serif;padding:24px">Preparing ' + plural(targets.length, 'AWB') + '…</p>');
 
     bulkBusy = true;
     renderBulk();
-    showMessage('Preparing ' + plural(targets.length, 'AWB') + '…');
+    if (!watch) showMessage('Preparing ' + plural(targets.length, 'AWB') + '…');
     var files = [];
     var skipped = [];
     eachLimited(targets, 3, function (order) {
@@ -1714,7 +1715,7 @@
       }, function (error) {
         if (error.status === 401) throw error;
         skipped.push(order.id + ': ' + error.message);
-      });
+      }).then(function () { if (watch) watch.step(order); });
     }).then(function () {
       if (!files.length) throw new Error('No AWB could be printed. ' + skipped.join('; '));
       return loadPdfLib();
@@ -1740,7 +1741,8 @@
     }).then(function (bytes) {
       var url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
       var printed = targets.length - skipped.length;
-      if (tab && !tab.closed) {
+      var opened = Boolean(tab && !tab.closed);
+      if (opened) {
         tab.location.href = url;
         tab = null; // the labels are open: keep that tab even if marking shipped fails
       } else {
@@ -1751,7 +1753,7 @@
         link.click();
         link.remove();
       }
-      setTimeout(function () { URL.revokeObjectURL(url); }, 60 * 1000);
+      if (!watch) setTimeout(function () { URL.revokeObjectURL(url); }, 60 * 1000);
       var printedOrders = files.filter(function (file) {
         return !skipped.some(function (note) { return note.indexOf(file.order.id + ':') === 0; });
       }).map(function (file) { return file.order; });
@@ -1760,12 +1762,20 @@
         after(plural(printed, 'AWB') + ' opened in a new tab: print from there on the A6 label printer. ' +
           plural(printedOrders.length - failed.length, 'order') + ' moved to Shipped.' +
           (failed.length ? ' Not moved: ' + failed.join(', ') + '.' : '') +
-          (skipped.length ? ' Not included: ' + skipped.join('; ') + '.' : ''));
+          (skipped.length ? ' Not included: ' + skipped.join('; ') + '.' : ''), {
+          url: url,
+          opened: opened,
+          n: printed,
+          moved: printedOrders.length - failed.length,
+          stuck: failed,
+          skipped: skipped.map(function (note) { var at = note.indexOf(': '); return [note.slice(0, at), note.slice(at + 2)]; })
+        });
       });
     }).catch(function (error) {
       if (tab) tab.close();
       bulkBusy = false;
       renderBulk();
+      if (watch) watch.failed();
       handleError(error);
     });
   }
@@ -6545,6 +6555,7 @@
     csv: downloadCsv,
     book: openBulkBooking,
     print: printAwbs,
+    ship: markShipped,
     invoice: openInvoice,
     remind: openReminder,
     product: function (data, p) { catalogData = data; openProduct(p); },

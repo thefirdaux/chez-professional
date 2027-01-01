@@ -227,6 +227,19 @@
   .dk-mail .dk-order > img { width: 52px; height: 52px; }
   .dk-rows > .dk-order.is-open { border-color: transparent; border-radius: 12px; background: #f1f1f4; box-shadow: -10px 0 0 #f1f1f4, 10px 0 0 #f1f1f4; }
   .dk-order.is-open + li { border-color: transparent; }
+  .dk .ap-picks { min-height: 56px; margin: 14px 0 20px; padding: 0 12px 0 10px; border-radius: 14px; background: #f4f4f6; }
+  .dk .ap-picks.is-on { background: #fbeee4; }
+  .dk .ap-picks label { flex: 0 1 auto; min-height: 56px; }
+  .dk .ap-picks label:has(.ap-batch) { flex: 1; }
+  .dk .ap-picks b { font-size: 14px; line-height: 20px; }
+  .dk .ap-picks > button:not(.dk-btn) { min-height: 32px; font-size: 13px; }
+  .dk .ap-picks .dk-btn { min-height: 36px; margin-left: auto; border-radius: 18px; }
+  .dk-mail .dk-order.is-pick { grid-template-columns: 22px 52px minmax(0, 1fr) 96px 84px; gap: 14px; padding-left: 10px; }
+  .dk-order .ap-pick-one { position: relative; width: 42px; height: 72px; margin: -9px -10px; }
+  .dk-stage.is-none { color: #6c6c70; }
+  .dk-stage.is-wrong { color: #a3261b; }
+  .dk-peek .ap-batch { margin: 8px 0 12px; }
+  .ap-picks + .dk-part { margin-top: 0; padding-top: 0; border-top: 0; }
   .dk-peek { position: sticky; top: 0; display: flex; flex-direction: column; height: 100vh; border-left: 1px solid #e5e5ea; background: #fbfbfd; }
   .dk-peek.is-empty { display: grid; place-items: center; color: #6c6c70; }
   .dk-peek > header { padding: 30px 28px 14px; }
@@ -433,6 +446,11 @@
   .dk .dk-mail .dk-week > button:not([data-day]) { width: 26px; }
   .dk-mail .dk-order, .dk-mail .is-packer .dk-order { grid-template-columns: 48px minmax(0, 1fr) auto; gap: 2px 12px; }
   .dk-mail .dk-order > img { grid-row: 1 / 3; width: 48px; height: 48px; }
+  .dk-mail .dk-order.is-pick { grid-template-columns: 22px 48px minmax(0, 1fr) auto; gap: 2px 12px; }
+  .dk-mail .dk-order > .ap-pick-one { grid-row: 1 / 3; }
+  .dk-mail .dk-order.is-pick > .dk-stage { grid-area: 2 / 4; }
+  .dk-mail .dk-order.is-pick > strong { grid-area: 1 / 4; }
+  .dk-mail .dk-order.is-pick > .dk-stage.is-wrong { color: #a3261b; }
   .dk-mail .dk-order > p:first-of-type { grid-row: 1 / 3; }
   .dk-mail .dk-order > .dk-stage { align-self: start; grid-area: 2 / 3; color: #6c6c70; font-size: 13px; text-align: right; }
   .dk-mail .dk-order > strong { align-self: end; grid-area: 1 / 3; }
