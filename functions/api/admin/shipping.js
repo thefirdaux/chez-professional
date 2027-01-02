@@ -2,7 +2,7 @@
  * POST /api/admin/shipping  (signed-in admin only), body { action, id?, ... }
  *   status      {}                                       is EasyParcel connected, and the credit left
  *   disconnect  {}                                       forgets the EasyParcel sign-in
- *   quote       { id, weight? }                          courier prices for the order, cheapest first
+ *   quote       { id, weight? }                          courier prices for the order: the default courier (main) first, then cheapest first
  *   book        { id, serviceId, weight, collectDate? }  books the courier, paid from EasyParcel credit
  *   refresh     { id }                                   fetches the AWB again if it wasn't ready at booking
  *   track       { id }                                   latest courier status (marks the order delivered when it is)

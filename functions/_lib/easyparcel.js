@@ -312,8 +312,9 @@ export async function quote(env, order, weight, box) {
     .filter((rate) => rate.serviceId && Number.isFinite(rate.price))
     // Couriers switched off on the admin Shipping page are never offered
     .filter((rate) => !isCourierOff(rate.courier))
+    .map((rate) => Object.assign(rate, { main: isShopCourier(rate) }))
     // The shop's courier first; then cheapest first; at the same price, a courier who collects beats a drop-off
-    .sort((a, b) => isShopCourier(b) - isShopCourier(a) || a.price - b.price || (a.detail === 'dropoff') - (b.detail === 'dropoff'));
+    .sort((a, b) => b.main - a.main || a.price - b.price || (a.detail === 'dropoff') - (b.detail === 'dropoff'));
 }
 
 const courierKey = (name) => {

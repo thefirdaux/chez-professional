@@ -1,6 +1,6 @@
 /*
  * Postage for an order. Within Malaysia the buyer pays the zone's flat fee (postageFee in products.js),
- * one per order, or nothing above the zone's free-postage amount; EasyParcel is still asked, for the courier to book (J&T first, see easyparcel.quote)
+ * one per order, or nothing above the zone's free-postage amount; EasyParcel is still asked, for the courier to book (the default courier first, see easyparcel.quote)
  * and what it will cost the shop. Singapore and Brunei pay EasyParcel's rate; if EasyParcel can't be
  * reached, postageFor throws PostageUnavailable and the buyer is asked to try again.
  */

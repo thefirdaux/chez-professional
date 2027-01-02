@@ -1259,16 +1259,19 @@
         weight.value = data.weight;
         rates = data.rates;
         choices.querySelectorAll('.ship__rate').forEach(function (node) { node.remove(); });
+        // The courier saved at checkout, unless the shop's default has changed since
+        var saved = rates.findIndex(function (rate) { return rate.serviceId === order.ship_service; });
+        var first = saved > 0 && (rates[saved].main || !rates[0].main) ? saved : 0;
         rates.forEach(function (rate, index) {
           var option = el('label', 'ship__rate');
           var radio = el('input');
           radio.type = 'radio';
           radio.name = 'rate-' + order.id;
           radio.value = String(index);
-          radio.checked = order.ship_service ? rate.serviceId === order.ship_service : index === 0;
+          radio.checked = index === first;
           radio.addEventListener('change', updateConfirm);
           var text = el('span', 'ship__rate-text');
-          text.appendChild(el('strong', null, rate.courier));
+          text.appendChild(el('strong', null, rate.courier + (rate.main ? ' (default)' : '')));
           // Most service names already say "(Pick Up)" or "(Drop-Off)"
           var detail = /pick|drop/i.test(rate.service) ? '' : DETAIL[rate.detail];
           text.appendChild(el('span', null, [rate.service, detail, rate.delivery].filter(Boolean).join(' · ')));
@@ -1277,7 +1280,6 @@
           option.appendChild(el('span', 'ship__price', rm(rate.price)));
           choices.appendChild(option);
         });
-        if (rates.length && !choices.querySelector('input:checked')) choices.querySelector('input').checked = true;
         note.textContent = rates.length ? '' : 'No couriers are available for this address and weight.';
         updateConfirm();
       }, function (error) {
@@ -1510,17 +1512,16 @@
         quote.rates.forEach(function (rate) {
           var option = byService[rate.serviceId];
           if (!option) {
-            option = byService[rate.serviceId] = { serviceId: rate.serviceId, courier: rate.courier, service: rate.service, detail: rate.detail, delivery: rate.delivery, total: 0, prices: {} };
+            option = byService[rate.serviceId] = { serviceId: rate.serviceId, courier: rate.courier, service: rate.service, detail: rate.detail, delivery: rate.delivery, main: !!rate.main, total: 0, prices: {} };
             options.push(option);
           }
           option.prices[order.id] = rate.price;
           option.total += rate.price;
         });
       });
-      // Couriers that reach the most orders first, then the shop's courier (J&T), then the cheapest
-      var shopCourier = function (option) { return /^j\W*t/i.test(option.courier) ? 1 : 0; };
+      // The shop's default courier first, then couriers that reach the most orders, then the cheapest
       options.sort(function (a, b) {
-        return Object.keys(b.prices).length - Object.keys(a.prices).length || shopCourier(b) - shopCourier(a) || a.total - b.total;
+        return b.main - a.main || Object.keys(b.prices).length - Object.keys(a.prices).length || a.total - b.total;
       });
 
       options.forEach(function (option, index) {
@@ -1533,7 +1534,7 @@
         radio.checked = index === 0;
         radio.addEventListener('change', update);
         var text = el('span', 'ship__rate-text');
-        text.appendChild(el('strong', null, option.courier));
+        text.appendChild(el('strong', null, option.courier + (option.main ? ' (default)' : '')));
         var detail = /pick|drop/i.test(option.service) ? '' : DETAIL[option.detail];
         text.appendChild(el('span', null, [option.service, detail, option.delivery].filter(Boolean).join(' · ')));
         text.appendChild(el('span', null, count === targets.length ? 'All ' + plural(count, 'order') : count + ' of ' + targets.length + ' orders'));
